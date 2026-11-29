@@ -2,8 +2,64 @@ import {readFile,readdir,stat} from 'node:fs/promises';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {createHash} from 'node:crypto';
+import assert from 'node:assert/strict';
 import vm from 'node:vm';
+import {loadAvbPresentation} from '../lib/avb-presentation.mjs';
+import {projectAvbHTML} from '../assets/avb-delivery-utils.mjs';
+import {renderAvbLogic} from '../assets/avb-logic.mjs';
+import {verifyAvbReaderWrapper} from './check-avb-release.mjs';
 
+/** Resolve a verified reader's content before checking its real fragment IDs. */
+export function createAvbFragmentReader({root,dist,origin}){
+  const P='/projects/adelic-riemann-roch',editions=new Map();
+  const hash=bytes=>createHash('sha256').update(bytes).digest('hex');
+  return async(target,html)=>{
+    const relative=path.relative(dist,target).split(path.sep).join('/');
+    if(!relative.startsWith(P.slice(1)+'/'))return html;
+    const reader=html.match(/<script\b[^>]*\bsrc=["'][^"']*\/assets\/avb-reader\.mjs\?v=(v\d+\.\d+\.\d+)["']/);
+    if(!reader)return html;
+    const edition=reader[1],F=P+'/editions/'+edition;
+    if(!editions.has(edition))editions.set(edition,(async()=>{
+      const config=JSON.parse(await readFile(path.join(dist,F.slice(1),'reader-config.json'),'utf8'));
+      assert.equal(config.schema,'avb-reader-config/v1');assert.equal(config.edition,edition);
+      assert.equal(config.projectPath,P);assert.equal(config.fixedPath,F);
+      assert.equal(config.base,'');assert.equal(config.origin,origin);
+      const frozen=path.join(root,'public',F.slice(1));
+      const bytes=await readFile(path.join(frozen,'manifest.json')),manifest=JSON.parse(bytes);
+      assert.equal(manifest.schema,'avb-public-edition/v1');assert.equal(manifest.edition,edition);
+      assert.equal(manifest.publication.fixedPath,F);
+      assert.equal(hash(bytes),config.publicManifestSHA256,'AVB fragment source manifest differs from reader configuration');
+      return {config,manifest,frozen};
+    })());
+    const state=await editions.get(edition),{config,manifest,frozen}=state;
+    const pathname='/'+relative.replace(/\/index\.html$/,'/'),fixed=pathname.startsWith(F+'/');
+    const suffix=pathname.slice((fixed?F:P).length),route=manifest.routes.find(row=>row.route===suffix);
+    // Download wrappers expose files, not mathematical page fragments.
+    if(suffix==='/download/')return html;
+    assert.ok(route,'AVB fragment target is not a frozen reading route: '+pathname);
+    verifyAvbReaderWrapper(html,{base:config.base,edition,noindex:route.noindex,pageURL:origin+pathname,canonicalURL:(fixed?manifest.publication.origin:origin)+pathname});
+    const file=suffix.slice(1)+(suffix.endsWith('/')?'index.html':''),source=manifest.files.find(row=>row.path===file);
+    assert.ok(source,'AVB fragment source is absent from its public manifest: '+file);
+    const bytes=await readFile(path.join(frozen,file));
+    assert.equal(bytes.length,source.bytes,'AVB fragment source length differs: '+file);
+    assert.equal(hash(bytes),source.sha256,'AVB fragment source hash differs: '+file);
+    assert.equal(source.sha256,route.sha256,'AVB fragment route and file identities differ: '+file);
+    let presentation;
+    if(!fixed){
+      if(!state.presentation)state.presentation=(async()=>{
+        const loaded=await loadAvbPresentation(root,manifest);
+        assert.deepEqual(config.presentation,loaded.metadata,'AVB fragment presentation differs from reader configuration');
+        const built=await readFile(path.join(dist,'assets',loaded.metadata.path));
+        assert.equal(built.length,loaded.metadata.bytes);assert.equal(hash(built),loaded.metadata.sha256,'AVB fragment presentation asset changed');
+        return loaded.data;
+      })();
+      presentation=await state.presentation;
+    }
+    return projectAvbHTML(bytes.toString('utf8'),{...config,current:!fixed,presentation,sourceSHA256:source.sha256,logicRenderer:renderAvbLogic});
+  };
+}
+
+export async function checkCustomDomain(){
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
 const dist=path.join(root,'dist');
 const origin=(process.env.SITE_ORIGIN||'').replace(/\/$/,'');
@@ -15,6 +71,7 @@ const failures=new Set();
 const fail=message=>failures.add(message);
 const counts={currentPages:0,frozenPages:0,svg:0,links:0,frozenFiles:0,jsonLinks:0};
 const fileCache=new Map(),textCache=new Map(),anchorCache=new Map();
+const readFragmentContent=createAvbFragmentReader({root,dist,origin});
 const slash=value=>value.split(path.sep).join('/');
 const decode=value=>value.replace(/&(?:amp|quot|apos|lt|gt);|&#(?:x[0-9a-f]+|[0-9]+);/gi,entity=>{
   const named={'&amp;':'&','&quot;':'"','&apos;':"'",'&lt;':'<','&gt;':'>'};
@@ -70,7 +127,9 @@ async function checkLink(href,relative,{frozen=false,fragment=false}={}){
     anchor=anchor.split(':~:text=')[0];
     if(anchor){
       if(!anchorCache.has(target)){
-        const content=await text(target);
+        let content;
+        try{content=await readFragmentContent(target,await text(target));}
+        catch(error){fail('Unverified fragment target: '+relative+' -> '+href+' ('+error.message+')');return;}
         anchorCache.set(target,new Set([...content.matchAll(/\b(?:id|name)\s*=\s*(["'])(.*?)\1/gs)].map(match=>decode(match[2]))));
       }
       if(!anchorCache.get(target).has(anchor))fail('Missing fragment: '+relative+' -> '+href);
@@ -145,10 +204,18 @@ for(const page of sitemapURLs){
   }
   const file=path.join(dist,parsed.pathname.slice(1),'index.html');
   if(!await isFile(file)){fail('Missing sitemap page: '+page);continue;}
-  const head=(await text(file)).match(/<head\b[^>]*>([\s\S]*?)<\/head>/i)?.[1]??'';
+  const html=await text(file);
+  const avbReader=parsed.pathname.startsWith('/projects/adelic-riemann-roch/')&&html.match(/<script\b[^>]*\bsrc=["'][^"']*\/assets\/avb-reader\.mjs\?v=(v\d+\.\d+\.\d+)["']/);
+  // AVB's compact, verified wrappers omit optional head/body tags. Resolve
+  // their self-canonical against the real page URL, retaining exact equality.
+  if(avbReader)try{verifyAvbReaderWrapper(html,{edition:avbReader[1],pageURL:page,canonicalURL:page,noindex:false});}
+  catch(error){fail('Invalid sitemap reader: '+page+' ('+error.message+')');}
+  const head=avbReader?html:(html.match(/<head\b[^>]*>([\s\S]*?)<\/head>/i)?.[1]??'');
   const links=[...head.matchAll(/<link\b[^>]*>/gi)].map(([tag])=>headAttributes(tag));
   const canonicals=links.filter(tag=>tag.rel?.toLowerCase().split(/\s+/).includes('canonical'));
-  if(canonicals.length!==1||canonicals[0].href!==page)fail('Sitemap page lacks one matching canonical: '+page);
+  let canonical=canonicals[0]?.href;
+  if(avbReader&&canonical)try{canonical=new URL(canonical,page).href;}catch{canonical=undefined;}
+  if(canonicals.length!==1||canonical!==page)fail('Sitemap page lacks one matching canonical: '+page);
   const metadata=[...head.matchAll(/<meta\b[^>]*>/gi)].map(([tag])=>headAttributes(tag));
   if(metadata.some(tag=>['robots','googlebot'].includes(tag.name?.toLowerCase())&&/\b(?:noindex|none)\b/i.test(tag.content??'')))fail('Sitemap page blocks indexing: '+page);
   if(metadata.some(tag=>tag['http-equiv']?.toLowerCase()==='refresh'))fail('Sitemap page redirects: '+page);
@@ -270,3 +337,6 @@ if(failures.size){
   throw Error(failures.size+' custom-domain checks failed');
 }
 process.stdout.write('Custom domain '+origin+': '+routes.length+' entry points, '+sitemapURLs.length+' indexable canonical sitemap pages, '+counts.currentPages+' mutable pages, '+counts.frozenPages+' frozen pages, '+counts.svg+' SVGs and '+counts.links+' internal links checked; '+counts.frozenFiles+' byte-identical historical aliases, '+counts.jsonLinks+' search links and anchored feedback verified.\n');
+}
+
+if(process.argv[1]&&path.resolve(process.argv[1])===fileURLToPath(import.meta.url))await checkCustomDomain();

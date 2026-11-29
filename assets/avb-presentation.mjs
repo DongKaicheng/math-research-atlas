@@ -11,6 +11,9 @@ const heading=(eyebrow,title,deck)=>`<header class="avb-heading"><p class="eyebr
 const targetFormula=String.raw`[\widehat{\operatorname{ch}}(Rf_*^{\,h}\overline E)]_{Y/S}\simeq f_*[\widehat{\operatorname{ch}}(\overline E)\widehat{\operatorname{Td}}(\overline T_f)]_{X/S}.`;
 
 export function avbPresentationMetadata(route,data){
+ if(route==='/comparison/'&&data.comparison)return {title:'Classical and non-Archimedean comparisons',description:'Compare Grothendieck–Riemann–Roch, arithmetic Riemann–Roch, non-Archimedean direct images, higher characteristic classes and Werner’s Berkovich currents with the AVB constructions and remaining interfaces.'};
+ const featured=(data.featuredResults||[]).find(r=>route==='/theorems/'+r.slug+'/');
+ if(featured)return {title:featured.title,description:featured.meaning||featured.summary};
  const pages={
   '/':{title:data.homepage.title,description:data.homepage.lead},
   '/results/':{title:'Main theorems and constructions',description:'Four principal theorem families: actual coefficient norms, full local secondary Riemann–Roch, complete direct images and controlled adelic isometries, with exact hypotheses and proofs.'},
@@ -20,9 +23,65 @@ export function avbPresentationMetadata(route,data){
  return pages[route];
 }
 
-function theoremRows(data,compact=false){
- return data.mainResults.map(r=>`<section class="avb-main-result" id="theorem-${r.key.toLowerCase()}"><div class="avb-result-number" aria-hidden="true">${r.key}</div><div><p class="avb-result-reference">${esc(r.label)}</p><h${compact?'3':'2'}>${a(r.statementHref,r.title)}</h${compact?'3':'2'}><p class="avb-result-claim">${esc(r.summary)}</p><p class="avb-result-scope"><strong>Scope.</strong> ${esc(r.hypotheses)}</p>${compact?'':`<p><strong>Why it matters.</strong> ${esc(r.meaning)}</p>`}<p class="avb-proof-actions">${a(r.statementHref,'Read the exact theorem →')}${compact?'':`<span> · </span>${a(r.proofLinks[0].href,'Read the proof')}`}</p>${compact?'':`<details class="avb-proof-details"><summary>Proof ingredients and permanent source records</summary><p>${links(r.proofLinks)}</p><ul>${r.sourceRecords.map(s=>`<li>${a(s.href,s.title)} <span class="avb-record-reference">${esc(s.id)}</span><p class="avb-source-actions">${a(s.statementHref,'Statement')} · ${a(s.proofHref,'Complete proof')} · ${a(s.sourceHref,'Exact TeX')}</p></li>`).join('')}</ul></details>`}</div></section>`).join('');
+function definitions(result){
+ if(result.definitionsHtml)return result.definitionsHtml;
+ return result.definitions?.length?`<dl class="avb-definitions">${result.definitions.map(d=>`<div><dt>${d.term}</dt><dd>${d.definitionHtml}${d.sourceHref?` <span class="avb-definition-source">${a(d.sourceHref,'Definition in source')}</span>`:''}</dd></div>`).join('')}</dl>`:'';
 }
+function theoremRows(data,compact=false){
+ return data.mainResults.map(r=>`<section class="avb-main-result" id="theorem-${r.key.toLowerCase()}"><div class="avb-result-number" aria-hidden="true">${r.key}</div><div><p class="avb-result-reference">${esc(r.label)}</p><h${compact?'3':'2'}>${a(r.resultHref||r.statementHref,r.title)}</h${compact?'3':'2'}><p class="avb-result-claim">${esc(r.summary)}</p><p class="avb-result-scope"><strong>Scope.</strong> ${esc(Array.isArray(r.hypotheses)?r.hypotheses.join(' '):r.hypotheses)}</p>${compact&&r.statementHtml?`<div class="avb-home-statement">${definitions(r)}${r.statementHtml}${r.scopeNote?`<p class="avb-result-scope">${esc(r.scopeNote)}</p>`:''}</div>`:''}${compact?'':`<p><strong>Why it matters.</strong> ${esc(r.meaning)}</p>`}<p class="avb-proof-actions">${r.resultHref?a(r.resultHref,'Read the result and its proof →')+' · ':''}${a(r.statementHref,r.resultHref?'Exact source theorem':'Read the exact theorem →')}${compact?'':`<span> · </span>${a(r.proofLinks[0].href,'Read the proof')}`}</p>${compact?'':`<details class="avb-proof-details"><summary>Proof ingredients and permanent source records</summary><p>${links(r.proofLinks)}</p><ul>${r.sourceRecords.map(s=>`<li>${a(s.href,s.title)} <span class="avb-record-reference">${esc(s.id)}</span><p class="avb-source-actions">${a(s.statementHref,'Statement')} · ${a(s.proofHref,'Complete proof')} · ${a(s.sourceHref,'Exact TeX')}</p></li>`).join('')}</ul></details>`}</div></section>`).join('');
+}
+function furtherResults(data){
+ const main=new Set(data.mainResults.map(r=>r.resultHref));
+ const rows=(data.featuredResults||[]).filter(r=>!main.has(P+'/theorems/'+r.slug+'/'));
+ if(!rows.length)return '';
+ return section('further-results','Independent results','Further mathematical conclusions',rows.map(r=>`<section class="avb-featured-result"><p class="avb-result-reference">${esc(r.label)}</p><h3>${a(P+'/theorems/'+r.slug+'/',r.title)}</h3><p>${esc(r.summary||r.meaning)}</p><p class="avb-result-scope"><strong>Scope.</strong> ${esc(Array.isArray(r.hypotheses)?r.hypotheses.join(' '):r.hypotheses)}</p><p class="avb-proof-actions">${a(P+'/theorems/'+r.slug+'/','Statement, proof and logical context →')}</p></section>`).join(''));
+}
+function logic(data,logicRenderer,viewId){return data.logic?logicRenderer(data.logic,{viewId}):'';}
+
+/** The source-bound statement remains HTML supplied by the reviewed data. */
+export function renderAvbFeaturedResult(result,data,{logicRenderer}={}){
+ if(!result?.slug||!result.title||typeof result.statementHtml!=='string'||!result.statementHtml.trim())throw Error('Incomplete source-bound result page');
+ if(data.logic&&!logicRenderer)throw Error('A logical renderer is required for this presentation');
+ const hypotheses=Array.isArray(result.hypotheses)?`<ul>${result.hypotheses.map(h=>`<li>${esc(h)}</li>`).join('')}</ul>`:`<p>${esc(result.hypotheses)}</p>`;
+ return heading(result.label,result.title,result.meaning||result.summary||'')+`<nav class="avb-reading-context" aria-label="Result reading sections">${a('#statement','Statement')}${a('#hypotheses','Hypotheses')}${a('#proof','Proof and source')}${data.logic&&result.graphNodeIds?.length?a('#logical-context','Logical context'):''}</nav><section id="hypotheses"><h2>Definitions and hypotheses</h2>${definitions(result)}${hypotheses}</section><section class="avb-formal-statement" id="statement"><h2>Precise statement</h2>${result.statementHtml}${result.scopeNote?`<p class="avb-result-scope">${esc(result.scopeNote)}</p>`:''}</section><section id="proof"><h2>Read the complete argument</h2><p class="avb-proof-actions">${links(result.proofLinks||[])}${result.sourceHref?(result.proofLinks?.length?' · ':'')+a(result.sourceHref,'Exact mathematical source'):''}</p>${result.proofContextHtml||''}</section>${data.logic&&result.graphNodeIds?.length?`<section id="logical-context">${logicRenderer(data.logic,{nodeIds:result.graphNodeIds})}</section>`:''}<p class="avb-source-actions">${a(P+'/results/','All principal and independent results')} · ${a(P+'/map/','Complete logical reading map')} · ${a(P+'/conjectures/','The open target and remaining interfaces')}</p>`;
+}
+
+// Sections are moved, never regenerated or copied. Their original heading IDs,
+// formula spans, proof text and links occur exactly once in the current page.
+export function moveAvbSourceSections(source,groups,{kind='theory'}={}){
+ const headings=[...source.matchAll(/<h([1-6])\b([^>]*)>([\s\S]*?)<\/h\1>/g)].map(m=>({start:m.index,end:m.index+m[0].length,level:Number(m[1]),id:m[2].match(/\bid="([^"]+)"/)?.[1],html:m[0]}));
+ const ranges=[],used=new Set(),groupIds=new Set(),sourceIds=new Set([...source.matchAll(/\bid="([^"]+)"/g)].map(m=>m[1]));
+ const cards=groups.map((group,index)=>{
+  if(!group.id||!group.title||!group.sectionIds?.length)throw Error('Incomplete inline reading group');
+  if(groupIds.has(group.id)||sourceIds.has(group.id))throw Error('Duplicate inline group identity '+group.id);groupIds.add(group.id);
+  const parts=group.sectionIds.map(key=>{
+   if(used.has(key))throw Error('Repeated inline source section '+key);used.add(key);
+   const matches=headings.filter(h=>h.id===key);if(matches.length!==1)throw Error('Missing or ambiguous inline source section '+key);
+   const start=matches[0],next=headings.find(h=>h.start>start.start&&h.level<=start.level),end=next?.start??source.length;
+   ranges.push({start:start.start,end,id:key});
+   return `<section class="${kind==='programme'?'avb-programme-problem':'avb-inline-theory'}">${source.slice(start.start,end)}</section>`;
+  }).join('');
+  return `<details class="avb-inline-group" id="${esc(group.id)}"><summary><span class="avb-step">${String(index+1).padStart(2,'0')}</span><span class="avb-inline-summary"><strong>${esc(group.title)}</strong>${group.summary?`<span>${esc(group.summary)}</span>`:''}</span><span class="avb-inline-plus" aria-hidden="true">+</span></summary><div class="avb-inline-body">${parts}</div></details>`;
+ }).join('');
+ ranges.sort((a,b)=>a.start-b.start);for(let i=1;i<ranges.length;i++)if(ranges[i].start<ranges[i-1].end)throw Error('Overlapping inline source sections');
+ let remainder='',at=0;for(const range of ranges){remainder+=source.slice(at,range.start);at=range.end;}remainder+=source.slice(at);
+ return {cards,remainder,movedIds:[...used]};
+}
+function inlineReading(route,old,data,logicRenderer){
+ const plan=route==='/plan/'||route==='/papers/programme/',groups=plan?data.interactions?.planGroups:data.interactions?.supplementGroups;
+ if(!groups?.length)return undefined;
+ const header=old.match(/^<header class="avb-heading">[\s\S]*?<\/header>/)?.[0];if(!header)throw Error('Reading page header missing');
+ let source=old.slice(header.length);const moved=moveAvbSourceSections(source,groups,{kind:plan?'programme':'theory'});source=moved.remainder;
+ let priorityHeading='';if(plan){const match=source.match(/<h2 id="4-priority-problems-and-acceptance-criteria">[\s\S]*?<\/h2>/);if(match){priorityHeading=match[0];source=source.replace(match[0],'');}}
+ const intro=plan?`<div class="avb-plan-intro"><p class="avb-reading-lead">${esc(data.programme.lead)}</p><p>Open a priority below to read its complete problem, proposed method and acceptance criteria here.</p>${priorityHeading}<div class="avb-inline-groups">${moved.cards}</div><p>${a(P+'/conjectures/','The five principal open interfaces')} · ${a(P+'/results/','The proved starting points')}</p></div>`:`<div class="avb-reading-intro"><p class="avb-reading-lead">Thirteen mathematical families extend the four main lines of the monograph.</p><p>Open an area to read its full theories, hypotheses and proof links here.</p><div class="avb-inline-groups">${moved.cards}</div><p>${a(P+'/papers/monograph/','The main monograph')} · ${a('#reading-map-for-the-31-later-manuscripts','Reading map for later manuscripts')}</p></div>`;
+ return header+intro+logic(data,logicRenderer,plan?'programme':'supplement')+source;
+}
+function comparisonAddition(data){
+ if(!data.comparison)return '';
+ const c=data.comparison;
+ return `<div class="avb-comparison-introduction">${c.introductionHtml||''}</div>${jump((c.sections||[]).map(r=>[r.id,r.title]))}${(c.sections||[]).map(r=>`<section class="avb-comparison-section avb-section" id="${esc(r.id)}"><h2>${esc(r.title)}</h2>${r.summaryHtml||''}${r.bodyHtml||''}</section>`).join('')}${c.sourceNotesHtml||''}`;
+}
+
 function sectors(data){
  return `<div class="avb-sector-list">${data.adelicSectors.map((r,i)=>`<section><span class="avb-step">0${i+1}</span><div><h3>${esc(r.title)}</h3><p class="avb-result-reference">${esc(r.reference)}</p><p><strong>Given.</strong> ${esc(r.given)}</p><p><strong>Obtained.</strong> ${esc(r.obtained)}</p><p>${a(r.link.href,'Exact hypotheses and proof →')}</p></div></section>`).join('')}</div>`;
 }
@@ -35,24 +94,29 @@ function questions(data,compact=false){
 function paths(data){return `<div class="avb-reading-paths">${data.readingPaths.map(r=>`<section><h3>${esc(r.title)}</h3><p>${esc(r.text)}</p><p>${links(r.links)}</p></section>`).join('')}</div>`;}
 function programme(data){return `<ol class="avb-programme-stages">${data.programme.priorities.map((r,i)=>`<li><span class="avb-step">0${i+1}</span><div><h3>${a(r.href,r.label)}</h3><p>${esc(r.text)}</p></div></li>`).join('')}</ol><p class="avb-proof-actions">${links(data.programme.links)}</p>`;}
 function jump(rows){return `<nav class="avb-jump-nav" aria-label="On this page">${rows.map(([id,label])=>a('#'+id,label)).join('')}</nav>`;}
-function home(data){
+function home(data,logicRenderer){
  return heading(data.homepage.eyebrow,data.homepage.title,data.homepage.lead)+
  `<div class="avb-actions">${a(P+'/results/','Explore the main theorems','button button-dark')}${a(P+'/papers/monograph/','Read the monograph','button button-outline')}</div>`+
  jump([['significance','Why this matters'],['main-theorems','Main theorems'],['history','History'],['open-questions','Open questions'],['reading-paths','Reading paths']])+
  section('significance','The mathematical question','Direct images, with their metrics and maps',`<p>${esc(data.homepage.significance)}</p><div class="avb-target"><p class="avb-section-label">The long-term target <span class="avb-status open">Open</span></p>${math(targetFormula)}<p>${esc(data.homepage.target.text)}</p><p>${a(data.homepage.target.href,'Precise formulation')} · ${a(P+'/results/AVB-000218/','Original conjecture AVB-000218')}</p></div><p class="avb-position"><strong>Current position.</strong> ${esc(data.homepage.statusLine)} ${a(P+'/conjectures/','See the remaining interfaces →')}</p>`)+
  section('main-theorems','What has been established','Four principal theorem families',theoremRows(data,true)+`<p class="avb-section-end">${a(P+'/results/','Theorems, proof ingredients and exact scope →')}</p>`)+
+ logic(data,logicRenderer,'results')+
  section('adelic-sectors','From local constructions to global comparisons','Three established adelic sectors',sectors(data))+
  section('history','Classical foundations and present purpose','From Riemann–Roch to adelic metrics',history(data)+`<p>${a(P+'/comparison/','Compare the classical theories, AVB results and remaining gaps →')}</p>`)+
  section('open-questions','What remains to be proved','The central open interfaces',questions(data,true)+`<p>${a(P+'/conjectures/','Read the open problems')} · ${a(P+'/plan/','Follow the long-term research plan')}</p>`)+
  section('reading-paths','Choose a route','Read the theory at the level you need',paths(data))+
  `<div class="avb-archive-note"><p><strong>The complete research corpus.</strong> ${a(P+'/results/catalogue/','2,929 permanent objects')}, ${a(P+'/sources/','724 canonical source chapters')}, a ${a(P+'/papers/monograph/','103-page monograph')}, and ${a(P+'/supplement/','13 supplementary mathematical families')} remain available with their recorded status and proof links.</p></div>`;
 }
-function results(data){return heading('Progress','Main theorems and constructions','Four principal theorem families build the coefficient theory, local secondary comparisons, complete outputs and controlled adelic isometries.')+`<p class="avb-orientation">Begin with a conclusion, then follow its exact statement and proof. The ${a(P+'/results/catalogue/','complete permanent-object catalogue')} and ${a(P+'/search/','search')} cover the full corpus.</p>`+jump(data.mainResults.map(r=>['theorem-'+r.key.toLowerCase(),r.key+' · '+r.title]))+theoremRows(data)+section('adelic-sectors','The global reach of the results','Three established adelic sectors',sectors(data))+section('next-problems','From proved components to a common domain','What these theorems leave open',`<p>The four constructions have precise domains. A common adelic category must supply compatible overlap maps and preserve its controls under the declared operations.</p><p>${a(P+'/conjectures/','Five main open interfaces →')} · ${a(P+'/plan/','Research plan and acceptance criteria →')}</p>`);}
-function conjectures(data,old){return heading('Conjectures and open problems','Toward a common adelic Riemann–Roch theory','The next task is to join the established constructions on a natural common domain, with compatible metrics, full secondary classes and actual operation maps.')+`<div class="avb-target"><p class="avb-section-label">Original target · AVB-000218 <span class="avb-status open">Open</span></p>${math(targetFormula)}<p>${esc(data.homepage.target.text)}</p><p>${a(data.homepage.target.href,'Full formulation and hypotheses')} · ${a(P+'/results/AVB-000218/','Permanent conjecture record')}</p></div>`+jump(data.openQuestions.map((r,i)=>[r.id,'0'+(i+1)+' · '+['Mixed cones','Orientations','Common category','Units','Classical comparisons'][i]]))+questions(data)+section('long-term-route','Research programme','A route from examples to a category',`<p>${esc(data.programme.lead)}</p>${programme(data)}`)+`<details class="avb-archive-details" id="all-open-records"><summary>All recorded conjectures, problems and questions</summary>${old}</details>`;}
+function results(data,logicRenderer){return heading('Progress','Main theorems and constructions','Four principal theorem families build the coefficient theory, local secondary comparisons, complete outputs and controlled adelic isometries.')+`<p class="avb-orientation">Begin with a conclusion, then follow its exact statement and proof. The ${a(P+'/results/catalogue/','complete permanent-object catalogue')} and ${a(P+'/search/','search')} cover the full corpus.</p>`+jump(data.mainResults.map(r=>['theorem-'+r.key.toLowerCase(),r.key+' · '+r.title]))+logic(data,logicRenderer,'results')+theoremRows(data)+furtherResults(data)+section('adelic-sectors','The global reach of the results','Three established adelic sectors',sectors(data))+section('next-problems','From proved components to a common domain','What these theorems leave open',`<p>The four constructions have precise domains. A common adelic category must supply compatible overlap maps and preserve its controls under the declared operations.</p><p>${a(P+'/conjectures/','Five main open interfaces →')} · ${a(P+'/plan/','Research plan and acceptance criteria →')}</p>`);}
+function conjectures(data,old,logicRenderer){
+ const target=data.target?`<div class="avb-target-statement">${data.target.statementHtml||''}</div>${data.target.significanceHtml||''}${data.target.definitionsHtml||''}${data.target.conditionsHtml||''}`:math(targetFormula)+`<p>${esc(data.homepage.target.text)}</p>`;
+ return heading('Conjectures and open problems','Toward a common adelic Riemann–Roch theory','The next task is to join the established constructions on a natural common domain, with compatible metrics, full secondary classes and actual operation maps.')+`<div class="avb-target"><p class="avb-section-label">Original target · AVB-000218 <span class="avb-status open">Open</span></p>${target}<p>${a(data.homepage.target.href,'Full formulation and hypotheses')} · ${a(P+'/results/AVB-000218/','Permanent conjecture record')}</p></div>`+logic(data,logicRenderer,'target')+jump(data.openQuestions.map((r,i)=>[r.id,'0'+(i+1)+' · '+['Mixed cones','Orientations','Common category','Units','Classical comparisons'][i]]))+questions(data)+section('long-term-route','Research programme','A route from examples to a category',`<p>${esc(data.programme.lead)}</p>${programme(data)}`)+`<details class="avb-archive-details" id="all-open-records"><summary>All recorded conjectures, problems and questions</summary>${old}</details>`;
+}
 function paperRow(number,title,meta,text,actions){return `<section class="avb-paper-row"><span class="avb-paper-number">${number}</span><div><p class="avb-paper-meta">${meta}</p><h2>${title}</h2><p>${text}</p><p class="avb-paper-actions">${links(actions)}</p></div></section>`;}
 function papers(data){return heading('Papers and sources','Read the complete mathematical arguments','Start with the unified monograph, explore a related theory, or follow the precise programme toward the open adelic target.')+paperRow('01','Adelic Arithmetic Riemann–Roch: A Unified Development','Monograph · 103 pages · 15 chapters and 3 appendices','The continuous development of actual coefficient norms, full local secondary RR, complete model outputs and controlled adelic realization. The four main theorem families organize the argument.',[{label:'Read online →',href:P+'/papers/monograph/'},{label:'Download PDF',href:F+'/papers/AVB_Unified_Monograph.pdf'},{label:'LaTeX source',href:F+'/papers/AVB_Monograph_Source.zip'}])+paperRow('02','A programme for the common adelic category','Research programme · 9 priority problems · 8 milestones','The existing constructions, open interfaces, proposed proof mechanisms and explicit completion criteria. Each problem retains its failure branch and precise intended scope.',[{label:'Plan and priorities →',href:P+'/plan/'},{label:'Read the full programme',href:P+'/papers/programme/'},{label:'Original conjecture',href:P+'/results/AVB-000218/'}])+paperRow('03','Thirteen supplementary mathematical families','Thematic essays · statements, proofs and source links','Independent results in integral operations, potential theory, Green currents, excess intersections, cotangent corrections, finite jets and full analytic secondary theory.',[{label:'Choose a theory →',href:P+'/supplement/'},{label:'Later manuscripts',href:P+'/manuscripts/'}])+section('reading-paths','Reading routes','Where to start',paths(data))+section('canonical-sources','The mathematical reference corpus','Browse an exact statement or its source',`<p>Every permanent object links to its statement, standing context, source identity and any recorded proof. Later source-reviewed manuscripts remain separate from the canonical admission baseline.</p><p class="avb-proof-actions">${a(P+'/results/catalogue/','Permanent-object catalogue')} · ${a(P+'/sources/','724 canonical chapters')} · ${a(F+'/papers/AVB_Canonical_Mathematical_Source.zip','Download canonical TeX archive')}</p><p>${a(P+'/edition/','Edition and review scope')} · ${a(P+'/versions/','Publication history')} · ${a(P+'/papers/monograph/references/','Bibliography')}</p>`);}
 
 function introFor(route,data){
+ if(route==='/versions/'&&data.logic)return `<section class="avb-reading-intro" id="presentation-2026-11-29"><h2>29 November 2026 · Statements, logical maps and reading routes</h2><p>The current presentation gives explicit statements of Theorems A–D, thirteen independent result pages, source-bound logical maps with joint premises and open steps, inline research-plan and supplementary-theory sections, and a detailed comparison with the classical literature.</p><p>The source edition remains ${a(F+'/','v1.0.0')}. Its frozen mathematical files and the open status of ${a(P+'/results/AVB-000218/','AVB-000218')} are preserved.</p><p>${a(P+'/versions/1/','Previous project-description snapshot')} · ${a(P+'/versions/0/','Original project-description snapshot')} · ${a(P+'/edition/','Mathematical source and review scope')}</p></section>`;
  if(route==='/versions/')return `<section class="avb-reading-intro" id="presentation-2026-11-29"><h2>29 November 2026 · Reading presentation</h2><p>The current pages organize the four main theorem families, historical context, open questions, research plan and paper reading paths. Citation locators are restored from their exact source, and the mobile formula layout is corrected.</p><p>The source edition remains ${a(F+'/','v1.0.0')}. Its mathematical files and the open status of ${a(P+'/results/AVB-000218/','AVB-000218')} are preserved.</p><p>${a(P+'/versions/0/','Original project-description snapshot')} · ${a(P+'/edition/','Mathematical source and review scope')}</p></section>`;
  if(route==='/plan/'||route==='/papers/programme/')return `<div class="avb-plan-intro"><p class="avb-reading-lead">${esc(data.programme.lead)}</p>${programme(data)}<p>${a(P+'/conjectures/','The five principal open interfaces')} · ${a(P+'/results/','The proved starting points')}</p></div>`;
  if(route==='/comparison/')return `<div class="avb-reading-intro"><p class="avb-reading-lead">What does an adelic refinement add to a Riemann–Roch theorem?</p><p>Follow three comparisons: the algebraic class and actual line map; the arithmetic metric and analytic torsion; and the non-Archimedean model theory. In each case, the table identifies the available AVB result and the remaining bridge.</p>${jump([['2-grothendieck-riemann-roch-and-the-actual-algebraic-drr-map','Algebraic GRR'],['3-arithmetic-riemann-roch-quillen-higher-classes-and-homogeneous-torsion','Arithmetic RR'],['4-gillet-soul-s-non-archimedean-direct-images','Non-Archimedean theory'],['5-boundaries-that-change-the-comparison','Boundaries']])}<p>${a(P+'/#history','Historical context and primary references')} · ${a(P+'/plan/#p7-establish-foundational-and-classical-comparison-theorems','The comparison problem to solve')}</p></div>`;
@@ -71,32 +135,36 @@ function introFor(route,data){
 }
 
 /** Modify the current reading surface only; never mutate frozen source bytes. */
-export function presentAvbHTML(raw,{presentation:data,sourceSHA256}={}){
+export function presentAvbHTML(raw,{presentation:data,sourceSHA256,logicRenderer}={}){
  if(!data)return raw;
+ if(data.logic&&!logicRenderer)throw Error('A logical renderer is required for this presentation');
  if(data.schema!=='avb-current-presentation/v1'||data.sourceEdition!=='v1.0.0')throw Error('Unknown AVB presentation');
  const canonical=raw.match(/<link rel="canonical" href="[^"]*\/editions\/v1\.0\.0([^"?#]*)"/);
  if(!canonical)throw Error('AVB presentation requires an exact edition page');
  const route=canonical[1],sourcePath=route.slice(1)+(route.endsWith('/')?'index.html':'');
  if(data.sourceBindings[sourcePath]&&data.sourceBindings[sourcePath]!==sourceSHA256)throw Error('AVB presentation source binding changed: '+route);
- let html=raw.replace('class="wrap avb-page"',`class="wrap avb-page avb-current${route==='/'?' avb-home':''}${['/','/results/','/conjectures/','/papers/'].includes(route)?' avb-overview':''}" data-avb-presentation="${esc(data.revision)}"`);
+ let html=raw.replace('class="wrap avb-page"',`class="wrap avb-page avb-current${route==='/'?' avb-home':''}${(['/','/results/','/conjectures/','/papers/'].includes(route)||(data.logic&&route==='/map/'))?' avb-overview':''}" data-avb-presentation="${esc(data.revision)}"`);
  const metadata=avbPresentationMetadata(route,data);
  if(metadata){
   html=html.replace(/<title>[\s\S]*?<\/title>/,'<title>'+esc(metadata.title)+' — AVB | OpenMath</title>');
   html=html.replace(/(<meta (?:name="description"|property="og:description") content=")[^"]*(")/g,'$1'+esc(metadata.description)+'$2');
   html=html.replace(/(<meta property="og:title" content=")[^"]*(")/,'$1'+esc(metadata.title)+' — AVB | OpenMath$2');
  }
- html=html.replace('</head>',`<link rel="stylesheet" href="/assets/avb-presentation.css"><link rel="stylesheet" href="/assets/avb-equations.css"></head>`);
+ html=html.replace('</head>',`<link rel="stylesheet" href="/assets/avb-presentation.css"><link rel="stylesheet" href="/assets/avb-equations.css">${data.logic||data.interactions?'<script type="module" src="/assets/avb-logic.mjs?ui=1"></script>':''}</head>`);
  html=html.replace(/<div class="avb-project-bar">[\s\S]*?<\/div>/,`<div class="avb-project-bar">${route==='/'?'<span class="avb-project-label">AVB · Research programme</span>':a(P+'/','Adelic Arithmetic Riemann–Roch','avb-project-name')}<span class="avb-project-utility">${a(P+'/papers/','Papers')} · ${a(P+'/search/','Search')}</span></div>`);
  const nav=[['/','Overview'],['/results/','Progress'],['/conjectures/','Conjectures'],['/comparison/','Comparison'],['/plan/','Plan'],['/supplement/','Further theories'],['/papers/','Papers']];
  html=html.replace(/<nav class="avb-nav"[^>]*>[\s\S]*?<\/nav>/,`<nav class="avb-nav" aria-label="AVB project navigation">${nav.map(([url,label])=>`<a href="${P+url}"${route===url?' aria-current="page"':''}>${label}</a>`).join('')}</nav>`);
  let body;
  html=html.replace(/(<article class="avb-article">)([\s\S]*?)(<footer class="avb-reading-footer">)/,(_all,start,old,end)=>{
   const oldContent=old.replace(/^<header class="avb-heading">[\s\S]*?<\/header>/,'');
-  if(route==='/')body=home(data);
-  else if(route==='/results/')body=results(data);
-  else if(route==='/conjectures/')body=conjectures(data,oldContent);
+  if(route==='/')body=home(data,logicRenderer);
+  else if(route==='/results/')body=results(data,logicRenderer);
+  else if(route==='/conjectures/')body=conjectures(data,oldContent,logicRenderer);
   else if(route==='/papers/')body=papers(data);
-  else body=old.replace(/(<\/header>)/,'$1'+introFor(route,data));
+  else if(route==='/comparison/'&&data.comparison)body=heading('Classical foundations','Classical and non-Archimedean comparisons','Grothendieck–Riemann–Roch, arithmetic Riemann–Roch, non-Archimedean direct images, higher characteristic classes and Werner’s currents on Berkovich spaces.')+comparisonAddition(data)+`<details class="avb-archive-details" id="fixed-comparison-text"><summary>Complete comparison from the fixed edition</summary>${old.replace(/<h1>/,'<h2>').replace(/<\/h1>/,'</h2>')}</details>`;
+  else if(route==='/map/'&&data.logic)body=heading('Logical reading map',data.logic.title,data.logic.scope)+logicRenderer(data.logic,{canonical:true})+`<details class="avb-archive-details" id="original-monograph-diagrams"><summary>Original monograph diagrams and explanations</summary>${oldContent}</details>`;
+  else if(['/plan/','/papers/programme/','/supplement/'].includes(route))body=inlineReading(route,old,data,logicRenderer)||old.replace(/(<\/header>)/,'$1'+introFor(route,data));
+  else body=old.replace(/(<\/header>)/,'$1'+(route==='/comparison/'&&data.comparison?comparisonAddition(data):introFor(route,data)));
   // Retain the previous overview's fragment destinations in an explicit source
   // introduction; a bookmarked section remains readable and hash-revealable.
   if(route==='/')body+=`<details class="avb-archive-details" id="original-introduction"><summary>Complete project introduction from the fixed edition</summary>${oldContent}</details>`;
@@ -116,7 +184,7 @@ export function presentAvbHTML(raw,{presentation:data,sourceSHA256}={}){
    if(stack)inside=inside.replace(/<tr>([\s\S]*?)<\/tr>/g,(_row,cells)=>{let i=0;return '<tr>'+cells.replace(/<td>/g,()=>'<td data-label="'+esc(labels[i++]||'')+'">')+'</tr>';});
    return '<div class="avb-table-scroll" role="region" aria-label="Mathematical comparison table" tabindex="0"><table'+(stack?' data-avb-stacked="true"':'')+'>'+inside+'</table></div>';
   });
-  if(route==='/plan/'||route==='/papers/programme/')body=body.replace(/(<h3 id="p[1-9]-[^>]*>)([\s\S]*?)(?=<h[23]\b|$)/g,'<section class="avb-programme-problem">$1$2</section>');
+  if((route==='/plan/'||route==='/papers/programme/')&&!data.interactions?.planGroups?.length)body=body.replace(/(<h3 id="p[1-9]-[^>]*>)([\s\S]*?)(?=<h[23]\b|$)/g,'<section class="avb-programme-problem">$1$2</section>');
   if(/^\/results\/AVB-\d+\/$/.test(route))body=body.replace(/<section id="statement">/,'<section id="statement" class="avb-formal-statement">');
   return start+body+end;
  });
@@ -124,6 +192,7 @@ export function presentAvbHTML(raw,{presentation:data,sourceSHA256}={}){
  // An overview has its own compact section navigation. Long papers keep only
  // local contents beside the text; the complete volume list is one link away.
  let items=headings.map(m=>`<li>${a('#'+m[1],plain(m[2]))}</li>`).join('');
+ if(route==='/comparison/'&&data.comparison)items=data.comparison.sections.map(r=>`<li>${a('#'+r.id,r.title)}</li>`).join('')+`<li>${a('#fixed-comparison-text','Complete fixed-edition comparison')}</li>`;
  if(!items&&/^\/sources\/[^/]+\/$/.test(route)){
   const formal=/<div class="(?:theorem|lemma|proposition|corollary|definition|conjecture|problem|question)">\s*<p><strong>([^<]+)<\/strong>([\s\S]*?)(?:<em>)?<span id="([^"]+)"><\/span>/g;
   const statements=[...body.matchAll(formal)].filter(m=>m[2].length<2000&&!m[2].includes('</p>'));

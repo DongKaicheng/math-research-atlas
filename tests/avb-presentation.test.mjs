@@ -5,6 +5,7 @@ import path from 'node:path';
 import {createHash} from 'node:crypto';
 import {loadAvbPresentation} from '../lib/avb-presentation.mjs';
 import {projectAvbHTML} from '../assets/avb-delivery-utils.mjs';
+import {renderAvbLogic} from '../assets/avb-logic.mjs';
 
 const root=path.resolve(import.meta.dirname,'..');
 const P='/projects/adelic-riemann-roch',F=P+'/editions/v1.0.0';
@@ -12,7 +13,7 @@ const dir=path.join(root,'public',F.slice(1));
 const manifest=JSON.parse(await readFile(path.join(dir,'manifest.json'),'utf8'));
 const presentation=await loadAvbPresentation(root,manifest);
 const hash=s=>createHash('sha256').update(s).digest('hex');
-const options={projectPath:P,fixedPath:F,origin:'https://openmath-atlas.org',base:'',rawBase:'https://raw.githubusercontent.com/DongKaicheng/math-research-atlas/main/content/adelic-riemann-roch/releases/v1.0.0/',presentation:presentation.data};
+const options={projectPath:P,fixedPath:F,origin:'https://openmath-atlas.org',base:'',rawBase:'https://raw.githubusercontent.com/DongKaicheng/math-research-atlas/main/content/adelic-riemann-roch/releases/v1.0.0/',presentation:presentation.data,logicRenderer:renderAvbLogic};
 async function page(route,extra={}){
  const raw=await readFile(path.join(dir,route.slice(1)+'index.html'),'utf8');
  return {raw,html:projectAvbHTML(raw,{...options,current:true,sourceSHA256:hash(raw),...extra})};
@@ -44,7 +45,8 @@ test('The full plan retains its problem anchors and unchanged mathematical body'
  const {raw,html}=await page('/plan/');
  for(const m of raw.matchAll(/<h3 id="(p\d-[^"]+)"/g))assert.ok(html.includes(m[1]),m[1]);
  for(const m of raw.matchAll(/<annotation encoding="application\/x-tex">([\s\S]*?)<\/annotation>/g))assert.ok(html.includes(m[0]),'An existing programme formula changed');
- assert.match(html,/First concrete test/);
+ assert.match(html,/P2 · The mixed-twist cone/);
+ assert.equal((html.match(/class="avb-inline-group" id="plan-/g)||[]).length,11);
  assert.match(html,/Acceptance/);
 });
 

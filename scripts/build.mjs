@@ -568,7 +568,10 @@ if(!base){
     await mkdir(path.join(oldPath,'projects',project),{recursive:true});
     await cp(path.join(output,frozen),path.join(oldPath,frozen),{recursive:true});
   }
-  await cp(path.join(output,'assets'),path.join(oldPath,'assets'),{recursive:true});
+  // AVB began on the production domain and has no historical legacy asset
+  // consumers. Keep its complete assets at the root, without a redundant
+  // second copy beside the older projects' immutable compatibility assets.
+  await cp(path.join(output,'assets'),path.join(oldPath,'assets'),{recursive:true,filter:source=>!/^avb-|^adelic-riemann-roch\./.test(path.basename(source))});
   for(const route of routes){
     // AVB began on this domain; no obsolete GitHub-Pages paths were published.
     if(route.startsWith('/projects/adelic-riemann-roch/')&&route!=='/projects/adelic-riemann-roch/')continue;

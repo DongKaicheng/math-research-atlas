@@ -7,6 +7,7 @@ import {deliverAvbEdition} from './deliver-avb-edition.mjs';
 import {normalizeAvbMath,avbMathMacros} from '../lib/avb-math.mjs';
 import {loadAvbPresentation} from '../lib/avb-presentation.mjs';
 import {avbPresentationMetadata} from '../assets/avb-presentation.mjs';
+import {avbFeaturedRoutes,renderAvbFeaturedPage} from '../lib/avb-featured-pages.mjs';
 
 const P='/projects/adelic-riemann-roch';
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -160,6 +161,19 @@ export async function buildAdelicRiemannRoch({root,output,base,origin,repository
     if(!item.noindex&&!item.route.startsWith('/sources/'))searchIndex.push({title:metadata.title,summary:metadata.description,keywords:['AVB'],link:base+P+item.route,category:'research',project:'adelic-riemann-roch'});
   }
   routes.push(...allRoutes);
+  for(const route of avbFeaturedRoutes(presentation.data)){
+    const metadata=avbPresentationMetadata(route,presentation.data);
+    routes.push(P+route);indexableRoutes.push(P+route);
+    searchIndex.push({title:metadata.title,summary:metadata.description,keywords:['AVB','theorem'],link:base+P+route,category:'research',project:'adelic-riemann-roch'});
+  }
+  if(process.env.AVB_FULL_PREVIEW==='1'&&presentation.data.featuredResults?.length){
+    const template=await readFile(path.join(fixed,'results/index.html'),'utf8');
+    for(const result of presentation.data.featuredResults){
+      const target=path.join(output,filename(P+'/theorems/'+result.slug+'/'));
+      await mkdir(path.dirname(target),{recursive:true});
+      await writeFile(target,renderAvbFeaturedPage(template,{result,presentation:presentation.data,projectPath:P,fixedPath:F,base,origin,sourceSHA256:sha(template),rawBase:'https://raw.githubusercontent.com/DongKaicheng/math-research-atlas/main/content/adelic-riemann-roch/releases/'+edition+'/'}));
+    }
+  }
   await cp(path.join(root,'node_modules/katex/dist/katex.min.js'),path.join(output,'assets/avb-katex.min.js'));
   await cp(path.join(root,'lib/avb-math.mjs'),path.join(output,'assets/avb-math.mjs'));
   if(process.env.AVB_FULL_PREVIEW!=='1')await deliverAvbEdition({root,output,base,origin,manifest});

@@ -50,7 +50,8 @@ try{
    presentation=JSON.parse(text.decode(content));
    if(presentation.sourceManifestSHA256!==config.publicManifestSHA256)throw Error('The reading presentation belongs to a different source edition.');
   }
-  const html=projectAvbHTML(text.decode(bytes),{...config,presentation,sourceSHA256:item.sha256,current:!fixed});
+  const logicRenderer=presentation?.logic?(await import('./avb-logic.mjs')).renderAvbLogic:undefined;
+  const html=projectAvbHTML(text.decode(bytes),{...config,presentation,sourceSHA256:item.sha256,current:!fixed,logicRenderer});
   document.open();document.write(html);document.close();
  }
 }catch(error){

@@ -104,3 +104,48 @@ current presentation, including its assets, source bindings, base-path-aware
 links, new section fragments and preserved project-history pages. Browser QA
 must inspect the overview, theorem links, plan, comparison tables, source
 citations and numbered equations on both desktop and a narrow mobile viewport.
+
+### Explicit results and logical reading maps
+
+Presentation `2026-11-29.2` adds complete compact statements of Theorems A–D
+to the current overview and thirteen independently addressable result pages
+below `/theorems/`. Each page gives definitions, hypotheses, the exact statement,
+proof links and its logical context. These are reading identities; permanent
+mathematical identities and admission statuses remain those of the frozen
+source. The independent pages are current-only routes with their own canonical
+URLs and presentation hashes, not invented pages in the fixed edition.
+
+The `math-logic-map/v1` record embedded in the presentation binds every source
+file to the frozen manifest. Nodes and typed relations distinguish deductions,
+conditional deductions, proof inputs, open steps and obstructions. Every selected
+relation retains all its joint premises and conditions. The one OR alternative
+records two independently sufficient finite-test routes. The overview, target,
+programme, supplement and complete views derive from the same record, as do the
+connected text view and each result's local diagram. Original monograph diagrams
+and their anchors remain available on the map page.
+
+The plan's nine problems, milestones and route comparison expand in place.
+The thirteen supplementary families use the same native disclosure interaction.
+The original sections are moved whole, without duplicating or rewriting their
+mathematical bodies. Existing deep links open the relevant disclosure. The
+expanded comparison explains classes, current representatives, secondary data,
+independent norms and actual coherent arrows separately, with primary references
+and exact AVB source links. It preserves the complete original comparison in a
+source disclosure. The original conjecture retains both prescribed initial
+systems and both named local laws and remains open.
+
+The release gate checks the added current-only routes against their exact
+presentation and source shell, verifies their links and fragments, and rejects
+missing graph premises or a changed source binding. Browser verification also
+checks inline expansion without navigation, old fragment opening, graph links
+and zoom, readable formulas and the fixed edition. Revision 1 of the project
+description is preserved in `content/history/adelic-riemann-roch/v1.json`.
+
+The reader shells retain their complete titles, language, UTF-8, viewport,
+indexability and versioned module URL while omitting optional HTML tags. On
+the production host their relative self-canonical resolves to the same exact
+page URL; legacy builds retain the required absolute canonical targets. The
+fallback link resolves to the corresponding edition's full paper hub. AVB
+assets are emitted at the root and are not duplicated into the older projects'
+legacy asset directory, since AVB began on the production domain. The domain
+gate still resolves every referenced asset and all exact source fragments.
