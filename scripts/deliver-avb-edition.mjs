@@ -2,6 +2,7 @@ import {readFile,writeFile,mkdir,readdir,rm,cp} from 'node:fs/promises';
 import path from 'node:path';
 import {createHash} from 'node:crypto';
 import {projectAvbHTML} from '../assets/avb-delivery-utils.mjs';
+import {loadAvbPresentation} from '../lib/avb-presentation.mjs';
 const hash=b=>createHash('sha256').update(b).digest('hex');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const decode=s=>s.replaceAll('&lt;','<').replaceAll('&gt;','>').replaceAll('&quot;','"').replaceAll('&#x27;',"'").replaceAll('&#39;',"'").replaceAll('&amp;','&');
@@ -29,7 +30,9 @@ export async function deliverAvbEdition({root,output,base,origin,manifest}){
  const P='/projects/adelic-riemann-roch',F=manifest.publication.fixedPath;
  const rawBase='https://raw.githubusercontent.com/DongKaicheng/math-research-atlas/main/content/adelic-riemann-roch/releases/'+manifest.edition+'/';
  const web=await readFile(path.join(release,'web-index.json.gz'));
- const config={schema:'avb-reader-config/v1',edition:manifest.edition,projectPath:P,fixedPath:F,base,origin,rawBase,index:{path:'web-index.json.gz',sha256:hash(web),bytes:web.length},publicManifestSHA256:index.publicManifestSHA256};
+ const presentation=await loadAvbPresentation(root,manifest);
+ const config={schema:'avb-reader-config/v1',edition:manifest.edition,projectPath:P,fixedPath:F,base,origin,rawBase,index:{path:'web-index.json.gz',sha256:hash(web),bytes:web.length},publicManifestSHA256:index.publicManifestSHA256,presentation:presentation.metadata};
+ await writeFile(path.join(output,'assets',presentation.metadata.path),presentation.bytes);
  
  const publicRoot=path.join(root,'public',F.slice(1));
  const priorVersions=(await readdir(path.dirname(publicRoot),{withFileTypes:true})).filter(e=>e.isDirectory()&&e.name!==manifest.edition);
@@ -38,11 +41,19 @@ export async function deliverAvbEdition({root,output,base,origin,manifest}){
  // new Pages transport tree is replaced; no existing project path is touched.
  const acknowledgementPath=path.join(output,P.slice(1),'acknowledgements/index.html');
  let acknowledgement;try{acknowledgement=await readFile(acknowledgementPath);}catch(e){if(e.code!=='ENOENT')throw e;}
+ const historyPages=[];
+ let historyFiles=[];try{historyFiles=await readdir(path.join(root,'content/history/adelic-riemann-roch'));}catch(e){if(e.code!=='ENOENT')throw e;}
+ for(const name of historyFiles.filter(n=>/^v\d+\.json$/.test(n))){
+  const target=path.join(output,P.slice(1),'versions',name.slice(1,-5),'index.html');
+  historyPages.push([target,await readFile(target)]);
+ }
  await rm(path.join(output,P.slice(1)),{recursive:true,force:true});
  if(acknowledgement){await mkdir(path.dirname(acknowledgementPath),{recursive:true});await writeFile(acknowledgementPath,acknowledgement);}
+ for(const [target,bytes] of historyPages){await mkdir(path.dirname(target),{recursive:true});await writeFile(target,bytes);}
  await mkdir(path.join(output,F.slice(1)),{recursive:true});
  await writeFile(path.join(output,F.slice(1),'reader-config.json'),JSON.stringify(config));
  const staticRoutes=new Set(['/','/comparison/','/supplement/','/plan/','/papers/','/papers/programme/','/papers/monograph/','/map/','/edition/','/versions/']);
+ const currentStaticRoutes=new Set([...staticRoutes,'/results/','/conjectures/']);
  const rows=[];
  for(const item of manifest.routes){
   const original=await readFile(path.join(publicRoot,file(item.route)),'utf8');
@@ -50,10 +61,11 @@ export async function deliverAvbEdition({root,output,base,origin,manifest}){
   for(const current of [false,true]){
    const route=(current?P:F)+item.route,target=path.join(output,file(route));
    let body;
-   if(staticRoutes.has(item.route))body=compactAvbMath(projectAvbHTML(original,{...config,current}));
+   const isStatic=(current?currentStaticRoutes:staticRoutes).has(item.route);
+   if(isStatic)body=compactAvbMath(projectAvbHTML(original,{...config,current,presentation:current?presentation.data:undefined,sourceSHA256:item.sha256}));
    else body='<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+esc(item.title)+' — AVB</title><link rel="canonical" href="'+(current?origin:manifest.publication.origin)+route+'">'+(item.noindex?'<meta name="robots" content="noindex,follow">':'')+'</head><body><script type="module" src="'+base+'/assets/avb-reader.mjs?v='+manifest.edition+'"></script><p>Opening the complete mathematical text… <a href="'+base+P+'/papers/">PDF and sources</a></p></body></html>';
    await mkdir(path.dirname(target),{recursive:true});await writeFile(target,body);
-   rows.push({path:route,mode:staticRoutes.has(item.route)?'static-tex':'verified-reader',sourceSHA256:item.sha256,transportSHA256:hash(body),bytes:Buffer.byteLength(body)});
+   rows.push({path:route,mode:isStatic?'static-tex':'verified-reader',sourceSHA256:item.sha256,transportSHA256:hash(body),bytes:Buffer.byteLength(body)});
   }
  }
  for(const prefix of [P,F]){
@@ -64,7 +76,7 @@ export async function deliverAvbEdition({root,output,base,origin,manifest}){
  for(const n of await readdir(path.join(publicRoot,'figures')))if(n.endsWith('.svg'))await cp(path.join(publicRoot,'figures',n),path.join(output,F.slice(1),'figures',n));
  // A compact public receipt describes the transport without replacing the
  // canonical manifest or claiming a new mathematical admission.
- const receipt={schema:'avb-pages-transport/v1',edition:manifest.edition,publicManifestSHA256:index.publicManifestSHA256,webIndexSHA256:config.index.sha256,staticRoutes:[...staticRoutes],routeCount:rows.length,bytes:rows.reduce((n,r)=>n+r.bytes,0),payloadLocation:rawBase,verification:'SHA-256 checked compressed chunk, decoded file, byte length and frozen HTML identity'};
+ const receipt={schema:'avb-pages-transport/v1',edition:manifest.edition,publicManifestSHA256:index.publicManifestSHA256,webIndexSHA256:config.index.sha256,staticRoutes:[...staticRoutes],currentStaticRoutes:[...currentStaticRoutes],presentation:presentation.metadata,routeCount:rows.length,bytes:rows.reduce((n,r)=>n+r.bytes,0),payloadLocation:rawBase,verification:'SHA-256 checked compressed chunk, decoded file, byte length and frozen HTML identity; current editorial presentation has its own content hash'};
  await writeFile(path.join(output,'assets/avb-delivery.json'),JSON.stringify(receipt,null,2)+'\n');
  await writeFile(path.join(root,'.avb-delivery-inventory.json'),JSON.stringify(rows));
 }

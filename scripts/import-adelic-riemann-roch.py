@@ -27,7 +27,9 @@ def plain(x):
     if isinstance(x, dict):
         if x.get('t') == 'Str': return x['c']
         if x.get('t') in ('Space', 'SoftBreak', 'LineBreak'): return ' '
-        if x.get('t') == 'Math': return x['c'][1]
+        # Pandoc stores inline code as [attributes, value], not a Str node.
+        # Citation locators such as \texttt{032W} must survive flattening.
+        if x.get('t') in ('Math', 'Code'): return x['c'][1]
         return plain(x.get('c', []))
     return ''
 def pandoc(value, frm, to):
@@ -174,7 +176,7 @@ def transform(ast,name,local=None,book=False):
             cites=[]
             for z in c[0]:
                 key=z['citationId'];suffix=plain(z.get('citationSuffix',[]))
-                cites.append('<a href="'+P+('/papers/monograph/references/#bib-' if book else '/sources/references/#bib-')+E(key,quote=True)+'">'+E(key)+'</a>'+E(suffix))
+                cites.append('<a href="'+P+('/papers/monograph/references/#bib-' if book else '/sources/references/#bib-')+E(key,quote=True)+'">'+E(key)+'</a>'+(' '+E(suffix) if suffix else ''))
             return raw('['+'; '.join(cites)+']')
         if t=='Link':
             href=c[2][0]

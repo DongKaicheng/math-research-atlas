@@ -5,6 +5,8 @@ import {marked} from 'marked';
 import katex from 'katex';
 import {deliverAvbEdition} from './deliver-avb-edition.mjs';
 import {normalizeAvbMath,avbMathMacros} from '../lib/avb-math.mjs';
+import {loadAvbPresentation} from '../lib/avb-presentation.mjs';
+import {avbPresentationMetadata} from '../assets/avb-presentation.mjs';
 
 const P='/projects/adelic-riemann-roch';
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -137,6 +139,7 @@ export async function buildAdelicRiemannRoch({root,output,base,origin,repository
   }
   if(!await exists(fixedManifest))throw Error('AVB edition has not been frozen');
   const manifest=JSON.parse(await readFile(fixedManifest,'utf8'));
+  const presentation=await loadAvbPresentation(root,manifest);
   const htmlRoutes=new Set(manifest.routes.map(r=>r.route));
   const allRoutes=manifest.routes.map(r=>F+r.route);
   await cp(fixed,path.join(output,F.slice(1)),{recursive:true});
@@ -153,7 +156,8 @@ export async function buildAdelicRiemannRoch({root,output,base,origin,repository
     routes.push(P+item.route);if(!item.noindex)indexableRoutes.push(P+item.route);
     // The full record directory has its own search. Keep the atlas-wide
     // index lean while retaining every permanent identity and source title.
-    if(!item.noindex&&!item.route.startsWith('/sources/'))searchIndex.push({title:item.title,summary:item.description,keywords:['AVB'],link:base+P+item.route,category:'research',project:'adelic-riemann-roch'});
+    const metadata=avbPresentationMetadata(item.route,presentation.data)||item;
+    if(!item.noindex&&!item.route.startsWith('/sources/'))searchIndex.push({title:metadata.title,summary:metadata.description,keywords:['AVB'],link:base+P+item.route,category:'research',project:'adelic-riemann-roch'});
   }
   routes.push(...allRoutes);
   await cp(path.join(root,'node_modules/katex/dist/katex.min.js'),path.join(output,'assets/avb-katex.min.js'));

@@ -8,6 +8,7 @@ import {fileURLToPath} from 'node:url';
 import assert from 'node:assert/strict';
 import {projectAvbHTML} from '../assets/avb-delivery-utils.mjs';
 import {compactAvbMath} from './deliver-avb-edition.mjs';
+import {loadAvbPresentation} from '../lib/avb-presentation.mjs';
 
 const HERE=path.dirname(fileURLToPath(import.meta.url));
 const PROJECT='adelic-riemann-roch',P='/projects/'+PROJECT;
@@ -181,6 +182,7 @@ export async function verifyAvbRelease(root=path.resolve(HERE,'..'),{output='dis
  assert.equal(sourceManifest.baselineSnapshot,BASELINE);assert.deepEqual(sourceManifest.counts,COUNTS);
  const records=await readJSON(path.join(release,'records.json')),sources=await readJSON(path.join(release,'sources.json')),manuscripts=await readJSON(path.join(release,'manuscripts.json'));
  const {sourceMap,original}=verifyAvbInventory(records,sources,manuscripts,manifest);
+ const presentation=await loadAvbPresentation(root,manifest);
  const counters={edition,baselineSnapshot:BASELINE,draft:manifest.draft,mode:'frozen-source-only',frozenFiles:0,canonicalSources:0,laterManuscripts:0,proofAnchors:0,statementAnchors:0,localLinks:0,fragmentLinks:0,downloadLinks:0,transportRoutes:0,packedFiles:0,packedChunks:0,sourceBytes:0,mathematicalProofCertification:false};
  const declared=new Map(),routeMap=new Map();
  for(const f of manifest.files){
@@ -246,6 +248,10 @@ export async function verifyAvbRelease(root=path.resolve(HERE,'..'),{output='dis
   receipt=await readJSON(path.join(built,'assets/avb-delivery.json'));config=await readJSON(path.join(built,F.slice(1),'reader-config.json'));
   assert.equal(receipt.schema,'avb-pages-transport/v1');assert.equal(config.schema,'avb-reader-config/v1');assert.equal(receipt.edition,edition);assert.equal(config.edition,edition);
   assert.equal(receipt.publicManifestSHA256,manifestHash);assert.equal(config.publicManifestSHA256,manifestHash);assert.equal(config.projectPath,P);assert.equal(config.fixedPath,F);
+  assert.deepEqual(config.presentation,presentation.metadata,'Current presentation configuration differs from reviewed content');
+  assert.deepEqual(receipt.presentation,presentation.metadata,'Current presentation receipt differs');
+  assert.equal(sha256(await readFile(path.join(built,'assets',presentation.metadata.path))),presentation.metadata.sha256,'Current presentation content changed');
+  assert.deepEqual(receipt.currentStaticRoutes,[...receipt.staticRoutes,'/results/','/conjectures/']);
   assert.ok((config.base===''&&config.origin==='https://openmath-atlas.org')||(config.base==='/math-research-atlas'&&config.origin==='https://dongkaicheng.github.io/math-research-atlas'),'Unapproved AVB origin/base pairing');
   assert.equal(config.index.path,'web-index.json.gz','Unexpected AVB web-index path');
   const webBytes=await readFile(path.join(release,config.index.path));assert.equal(webBytes.length,config.index.bytes);assert.equal(sha256(webBytes),config.index.sha256);assert.equal(receipt.webIndexSHA256,config.index.sha256);assert.equal(receipt.payloadLocation,config.rawBase);
@@ -257,9 +263,9 @@ export async function verifyAvbRelease(root=path.resolve(HERE,'..'),{output='dis
    const current=!row.path.startsWith(F+'/'),prefix=current?P:F,suffix=row.path.slice(prefix.length),r=routeMap.get(suffix);
    assert.ok(r,'Unknown transport route: '+row.path);assert.equal(row.sourceSHA256,r.sha256);
    const body=await readFile(path.join(built,routeFile(row.path)));assert.equal(body.length,row.bytes);assert.equal(sha256(body),row.transportSHA256,'AVB transport changed: '+row.path);
-   assert.equal(row.mode,receipt.staticRoutes.includes(suffix)?'static-tex':'verified-reader');
+   assert.equal(row.mode,(current?receipt.currentStaticRoutes:receipt.staticRoutes).includes(suffix)?'static-tex':'verified-reader');
    if(row.mode==='static-tex'){
-    const raw=await readFile(path.join(frozen,routeFile(suffix)),'utf8');assert.equal(body.toString('utf8'),compactAvbMath(projectAvbHTML(raw,{...config,current})),'Static transport no longer projects its exact source');
+    const raw=await readFile(path.join(frozen,routeFile(suffix)),'utf8');assert.equal(body.toString('utf8'),compactAvbMath(projectAvbHTML(raw,{...config,current,presentation:current?presentation.data:undefined,sourceSHA256:r.sha256})),'Static transport no longer projects its exact source and reviewed presentation');
    }else{
     verifyAvbReaderWrapper(body.toString('utf8'),{base:config.base,edition,canonicalURL:(current?config.origin:manifest.publication.origin)+row.path,noindex:r.noindex});assert.ok(body.length<2048,'An AVB reader wrapper contains unexpected expanded content');
    }
@@ -269,7 +275,7 @@ export async function verifyAvbRelease(root=path.resolve(HERE,'..'),{output='dis
   assert.equal(receipt.routeCount,inventory.length);assert.equal(receipt.bytes,total);
   for(const prefix of [P,F])verifyAvbReaderWrapper(await readFile(path.join(built,routeFile(prefix+'/download/')),'utf8'),{base:config.base,edition});
   for(const f of manifest.files.filter(f=>f.path.startsWith('figures/')&&f.path.endsWith('.svg')))assert.equal(sha256(await readFile(path.join(built,F.slice(1),f.path))),f.sha256,'Local AVB figure changed');
-  for(const asset of ['avb-reader.mjs','avb-delivery-utils.mjs'])assert.equal(sha256(await readFile(path.join(built,'assets',asset))),sha256(await readFile(path.join(root,'assets',asset))),'Reader asset/source mismatch');
+  for(const asset of ['avb-reader.mjs','avb-delivery-utils.mjs','avb-presentation.mjs','avb-presentation.css','avb-equations.css','avb-source-corrections.mjs'])assert.equal(sha256(await readFile(path.join(built,'assets',asset))),sha256(await readFile(path.join(root,'assets',asset))),'Reader asset/source mismatch');
   counters.mode='progressive-delivery';
  }else{
   for(const f of [...manifest.files,{path:'manifest.json',bytes:manifestBytes.length,sha256:manifestHash}]){
@@ -279,7 +285,15 @@ export async function verifyAvbRelease(root=path.resolve(HERE,'..'),{output='dis
   counters.mode='full-tree';
  }
  if(verifyLinks){
-  const cachedGlobal=new Map(),deliveredTargets=new Set();
+  const cachedGlobal=new Map(),deliveredTargets=new Set(),currentAnchorCache=new Map();
+  async function currentPageAnchors(file){
+   if(!currentAnchorCache.has(file)){
+    const raw=await readFile(path.join(frozen,file),'utf8');
+    const html=projectAvbHTML(raw,{...config,current:true,presentation:presentation.data,sourceSHA256:declared.get(file).sha256});
+    currentAnchorCache.set(file,anchors(html));
+   }
+   return currentAnchorCache.get(file);
+  }
   async function assertDelivered(filename,message){if(!deliveredTargets.has(filename)){assert.ok(await exists(filename),message);deliveredTargets.add(filename);}}
   async function checkLink(href,from,delivered=false){
    if(!href||/^(?:mailto|tel|data|blob|javascript):/i.test(href))return;
@@ -301,12 +315,12 @@ export async function verifyAvbRelease(root=path.resolve(HERE,'..'),{output='dis
     }
     const file=routeFile(relative);
     if(delivered)await assertDelivered(path.join(built,pathname.slice(1)+(pathname.endsWith('/')?'index.html':'')),'AVB link is archived but not delivered: '+from+' -> '+href);
-    if(!fixed&&relative==='/acknowledgements/'){
-     const target=path.join(built,routeFile(P+relative));assert.ok(await exists(target),'Missing generated AVB acknowledgements');
-     if(fragment)assert.ok(anchors(await readFile(target,'utf8')).has(fragment),'Broken AVB acknowledgements fragment');counters.localLinks++;return;
+    if(!fixed&&(relative==='/acknowledgements/'||/^\/versions\/\d+\/$/.test(relative))){
+     const target=path.join(built,routeFile(P+relative));assert.ok(await exists(target),'Missing generated AVB historical or acknowledgement page');
+     if(fragment)assert.ok(anchors(await readFile(target,'utf8')).has(fragment),'Broken AVB historical or acknowledgement fragment');counters.localLinks++;return;
     }
     assert.ok(declared.has(file)||file==='manifest.json','Broken AVB local link: '+from+' -> '+href);counters.localLinks++;
-    if(fragment&&file.endsWith('.html')){assert.ok((await pageAnchors(file)).has(fragment),'Broken AVB fragment: '+from+' -> '+href);counters.fragmentLinks++;}
+    if(fragment&&file.endsWith('.html')){assert.ok((await (config&&!fixed?currentPageAnchors(file):pageAnchors(file))).has(fragment),'Broken AVB fragment: '+from+' -> '+href);counters.fragmentLinks++;}
     return;
    }
    // Project pages also depend on shared navigation and local CSS/JS. Check
@@ -321,7 +335,7 @@ export async function verifyAvbRelease(root=path.resolve(HERE,'..'),{output='dis
   for(const r of manifest.routes){
    const file=routeFile(r.route),raw=await readFile(path.join(frozen,file),'utf8');
    for(const href of new Set(links(raw)))await checkLink(href,F+r.route,!config);
-   if(config)for(const current of [false,true])for(const href of new Set(links(projectAvbHTML(raw,{...config,current}))))await checkLink(href,(current?P:F)+r.route,true);
+   if(config)for(const current of [false,true])for(const href of new Set(links(projectAvbHTML(raw,{...config,current,presentation:current?presentation.data:undefined,sourceSHA256:r.sha256}))))await checkLink(href,(current?P:F)+r.route,true);
    else for(const href of new Set(links(await readFile(path.join(built,routeFile(P+r.route)),'utf8'))))await checkLink(href,P+r.route,true);
   }
  }

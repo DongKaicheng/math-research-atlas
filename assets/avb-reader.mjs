@@ -41,7 +41,16 @@ try{
   if(bytes.length<4*1024*1024){const pre=document.createElement('pre');pre.textContent=text.decode(bytes);pre.style.cssText='white-space:pre-wrap;overflow-wrap:anywhere;font:13px/1.6 monospace';main.append(pre);}
   document.body.append(main);link.click();
  }else{
-  const html=projectAvbHTML(text.decode(bytes),{...config,current:!fixed});
+  let presentation;
+  if(!fixed&&config.presentation){
+   const meta=config.presentation;
+   if(!/^avb-presentation-\d{4}-\d{2}-\d{2}\.\d+\.json$/.test(meta.path))throw Error('Invalid reading presentation path.');
+   const content=await get(new URL('./'+meta.path,import.meta.url));
+   if(content.length!==meta.bytes||await hash(content)!==meta.sha256)throw Error('The reading presentation failed its integrity check.');
+   presentation=JSON.parse(text.decode(content));
+   if(presentation.sourceManifestSHA256!==config.publicManifestSHA256)throw Error('The reading presentation belongs to a different source edition.');
+  }
+  const html=projectAvbHTML(text.decode(bytes),{...config,presentation,sourceSHA256:item.sha256,current:!fixed});
   document.open();document.write(html);document.close();
  }
 }catch(error){

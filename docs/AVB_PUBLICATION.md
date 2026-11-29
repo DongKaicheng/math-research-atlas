@@ -71,3 +71,36 @@ supplement have separate nonauthor mathematical reading reviews. These checks
 are not a fresh certification of every historical proof and do not establish
 priority over all published literature. Future mathematical corrections must
 enter the original authority through its own review/admission procedure.
+
+## Current reading presentation — 29 November 2026
+
+The presentation pointer in `content/adelic-riemann-roch/presentation/current.json`
+selects a separately versioned editorial description. It is bound to the exact
+v1.0.0 source manifest. The current overview, progress, conjectures and papers
+pages foreground the mathematical question, four principal theorem families,
+visible scope conditions, precise proof links, historical primary references
+and five open interfaces. The complete programme, comparison and supplement
+retain their text and anchors, with shorter reading introductions and local
+navigation. All permanent records and the complete catalogue remain available.
+
+The frozen mathematical release, TeX/PDF downloads, canonical snapshot and
+AVB-000218's open status are unchanged. The current presentation has a separate
+SHA-256 in the reader configuration and transport receipt. Its version files
+are append-only. The project-description revision preserves its original
+snapshot under `content/history/adelic-riemann-roch/v0.json`.
+
+`assets/avb-source-corrections.mjs` restores citation locators that the original
+Pandoc inline-code conversion omitted. Each replacement is derived from an
+exact TeX source, binds the original HTML and TeX SHA-256 values, and checks the
+old citation bytes before replacing them in the current view. The source
+archive and fixed-edition view are not rewritten. The generator and tests check
+the full affected citation sequence and leave all noncitation bytes intact.
+The importer also preserves inline code in future imports. A separate current
+reader stylesheet gives long equations and their numbers distinct space on
+small screens while retaining horizontal formula scrolling.
+
+The release checker verifies both the unchanged frozen edition and the exact
+current presentation, including its assets, source bindings, base-path-aware
+links, new section fragments and preserved project-history pages. Browser QA
+must inspect the overview, theorem links, plan, comparison tables, source
+citations and numbered equations on both desktop and a narrow mobile viewport.
