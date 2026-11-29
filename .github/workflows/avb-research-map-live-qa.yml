@@ -1,0 +1,66 @@
+name: Verify live AVB research map and guides
+
+on:
+  push:
+    branches:
+      - avb-research-map-live-qa-20261130
+    paths:
+      - .github/workflows/avb-research-map-live-qa.yml
+      - qa/verify-avb-research-map-live.mjs
+
+permissions:
+  contents: read
+
+env:
+  # Fill this only after the reviewed main Pages deployment has succeeded.
+  AVB_DEPLOYMENT_COMMIT: 9d3e765418d5965c0a6f117daa5e79835b0c4dab
+  AVB_EXPECTED_PRESENTATION_SHA256: 022b873ca46232f2f918ca43146e581894dc844676931ac0de8f85a4d8d3606d
+
+jobs:
+  actual-live-browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Validate the explicit deployment identity
+        run: |
+          [[ "$AVB_DEPLOYMENT_COMMIT" =~ ^[0-9a-f]{40}$ ]] || { echo 'Set the exact successfully deployed reviewed main commit.'; exit 1; }
+          [[ "$AVB_EXPECTED_PRESENTATION_SHA256" =~ ^[0-9a-f]{64}$ ]] || { echo 'Set the reviewed uncompressed presentation SHA-256.'; exit 1; }
+      - name: Check out only this isolated QA source
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 1
+          sparse-checkout: qa
+      - name: Read the reviewed presentation at the deployed commit
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ env.AVB_DEPLOYMENT_COMMIT }}
+          path: approved-source
+          persist-credentials: false
+          fetch-depth: 1
+          sparse-checkout: content/adelic-riemann-roch/presentation
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install the pinned temporary browser runtime
+        run: |
+          mkdir -p "$RUNNER_TEMP/avb-browser"
+          npm install --prefix "$RUNNER_TEMP/avb-browser" --no-save --package-lock=false --ignore-scripts --no-audit --no-fund playwright@1.56.1
+          node "$RUNNER_TEMP/avb-browser/node_modules/playwright/cli.js" install --with-deps chromium
+      - name: Check the actual public website
+        env:
+          AVB_PLAYWRIGHT_MODULE: ${{ runner.temp }}/avb-browser/node_modules/playwright/index.mjs
+          AVB_QA_OUTPUT: ${{ runner.temp }}/avb-research-map-live-report
+          AVB_SOURCE_ROOT: ${{ github.workspace }}/approved-source
+        run: |
+          node --check qa/verify-avb-research-map-live.mjs
+          node qa/verify-avb-research-map-live.mjs
+      - name: Preserve actual browser evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: avb-research-map-live-evidence
+          path: ${{ runner.temp }}/avb-research-map-live-report
+          if-no-files-found: error
+          retention-days: 14
