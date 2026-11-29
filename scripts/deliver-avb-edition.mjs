@@ -7,6 +7,7 @@ import {loadAdelicRiemannRochCollaboration} from '../lib/adelic-riemann-roch-col
 import {createAdelicRiemannRochCollaborationLinks} from '../assets/adelic-riemann-roch-collaboration-links.mjs';
 import {renderAvbLogic} from '../assets/avb-logic.mjs';
 import {renderAvbFeaturedPage,avbFeaturedRoutes} from '../lib/avb-featured-pages.mjs';
+import {renderAvbGuidePage,avbGuideRoutes} from '../lib/avb-guide-pages.mjs';
 const hash=b=>createHash('sha256').update(b).digest('hex');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const decode=s=>s.replaceAll('&lt;','<').replaceAll('&gt;','>').replaceAll('&quot;','"').replaceAll('&#x27;',"'").replaceAll('&#39;',"'").replaceAll('&amp;','&');
@@ -37,6 +38,44 @@ export function compactAvbMath(html){
  return out+html.slice(at);
 }
 
+/** Shorten only anchor destinations that resolve to the identical same-host URL.
+ * An explicit relative path clears an inherited query, just like the original
+ * root-relative link. Canonical metadata, scripts, other assets and frozen
+ * source files are not rewritten. This operates on the final transport only. */
+export function compactAvbStaticHTML(html,pageURL){
+ const page=new URL(pageURL),probe=new URL(page);
+ if(!['http:','https:'].includes(page.protocol))throw Error('AVB static compaction requires an HTTP page URL');
+ if(/<base\b[^>]*\bhref\s*=/i.test(html))throw Error('AVB static compaction requires the page URL as its document base');
+ probe.search='?avb_transport_query=preserved';probe.hash='#transport-probe';
+ const directory=page.pathname.endsWith('/')?page.pathname:path.posix.dirname(page.pathname)+'/';
+ const entities=/&(?:amp|quot|apos|lt|gt);|&#(?:x[0-9a-f]+|[0-9]+);/gi;
+ const decodeAttribute=value=>value.replace(entities,entity=>{
+  if(entity.startsWith('&#'))return String.fromCodePoint(Number.parseInt(entity.slice(entity[2].toLowerCase()==='x'?3:2,-1),entity[2].toLowerCase()==='x'?16:10));
+  return {'&amp;':'&','&quot;':'"','&apos;':"'",'&lt;':'<','&gt;':'>'}[entity.toLowerCase()];
+ });
+ return compactAvbMath(html).replace(/<!--[\s\S]*?-->|<(?:script|style)\b[^>]*>[\s\S]*?<\/(?:script|style)\s*>|<a\b(?:[^>"']|"[^"]*"|'[^']*')*>/gi,tag=>{
+  if(!/^<a\s/i.test(tag))return tag;
+  return tag.replace(/(\s+href\s*=\s*)(["'])(.*?)\2/i,(attribute,prefix,quote,encoded)=>{
+   // Unknown/semicolon-free entities are deliberately left untouched.
+   if(/&(?:#|[a-z])/i.test(encoded.replace(entities,'')))return attribute;
+   let original;try{original=decodeAttribute(encoded);}catch{return attribute;}
+   if(!/^\/(?!\/)|^https?:\/\//i.test(original))return attribute;
+   let target;try{target=new URL(original,page);}catch{return attribute;}
+   if(target.origin!==page.origin)return attribute;
+   let relative=path.posix.relative(directory,target.pathname);
+   if(!relative)relative='./';
+   else{
+    if(target.pathname.endsWith('/'))relative+='/';
+    if(!relative.startsWith('.')&&relative.split('/')[0].includes(':'))relative='./'+relative;
+   }
+   const candidate=relative+target.search+target.hash;
+   for(const base of [page,probe])if(new URL(candidate,base).href!==new URL(original,base).href)return attribute;
+   const compact=esc(candidate);
+   return Buffer.byteLength(compact)<Buffer.byteLength(encoded)?prefix+quote+compact+quote:attribute;
+  });
+ });
+}
+
 export async function deliverAvbEdition({root,output,base,origin,manifest}){
  const release=path.join(root,'content/adelic-riemann-roch/releases',manifest.edition);
  let index;try{index=JSON.parse(await readFile(path.join(release,'pack-index.json'),'utf8'));}catch(e){if(e.code==='ENOENT')return;throw e;}
@@ -64,15 +103,22 @@ export async function deliverAvbEdition({root,output,base,origin,manifest}){
  // new Pages transport tree is replaced; no existing project path is touched.
  const acknowledgementPath=path.join(output,P.slice(1),'acknowledgements/index.html');
  let acknowledgement;try{acknowledgement=await readFile(acknowledgementPath);}catch(e){if(e.code!=='ENOENT')throw e;}
- const historyPages=[];
+ const preservedPages=[];
  let historyFiles=[];try{historyFiles=await readdir(path.join(root,'content/history/adelic-riemann-roch'));}catch(e){if(e.code!=='ENOENT')throw e;}
  for(const name of historyFiles.filter(n=>/^v\d+\.json$/.test(n))){
   const target=path.join(output,P.slice(1),'versions',name.slice(1,-5),'index.html');
-  historyPages.push([target,await readFile(target)]);
+  preservedPages.push([target,await readFile(target)]);
+ }
+ // The normal full build creates collaboration pages after this transport.
+ // A later exact AVB transport refresh must preserve that current workspace.
+ const collaborationFiles=['index.html','tasks.json',...collaborationLinks.tasks.map(task=>'briefs/'+task.id.toLowerCase()+'.json')];
+ for(const relative of collaborationFiles){
+  const target=path.join(output,P.slice(1),'collaboration',relative);
+  try{preservedPages.push([target,await readFile(target)]);}catch(error){if(error.code!=='ENOENT')throw error;}
  }
  await rm(path.join(output,P.slice(1)),{recursive:true,force:true});
  if(acknowledgement){await mkdir(path.dirname(acknowledgementPath),{recursive:true});await writeFile(acknowledgementPath,acknowledgement);}
- for(const [target,bytes] of historyPages){await mkdir(path.dirname(target),{recursive:true});await writeFile(target,bytes);}
+ for(const [target,bytes] of preservedPages){await mkdir(path.dirname(target),{recursive:true});await writeFile(target,bytes);}
  await mkdir(path.join(output,F.slice(1)),{recursive:true});
  await writeFile(path.join(output,F.slice(1),'reader-config.json'),JSON.stringify(config));
  const staticRoutes=new Set(['/','/comparison/','/supplement/','/plan/','/papers/','/papers/programme/','/papers/monograph/','/map/','/edition/','/versions/']);
@@ -85,7 +131,7 @@ export async function deliverAvbEdition({root,output,base,origin,manifest}){
    const route=(current?P:F)+item.route,target=path.join(output,file(route));
    let body;
    const isStatic=(current?currentStaticRoutes:staticRoutes).has(item.route);
-   if(isStatic)body=compactAvbMath(projectAvbHTML(original,{...config,current,presentation:current?presentation.data:undefined,sourceSHA256:item.sha256,logicRenderer:renderAvbLogic,collaborationLinks:current?collaborationLinks:undefined}));
+   if(isStatic)body=compactAvbStaticHTML(projectAvbHTML(original,{...config,current,presentation:current?presentation.data:undefined,sourceSHA256:item.sha256,logicRenderer:renderAvbLogic,collaborationLinks:current?collaborationLinks:undefined}),origin+route);
    else body=avbReaderWrapper({item,route,prefix:current?P:F,base,origin,edition:manifest.edition,canonicalOrigin:current?origin:manifest.publication.origin});
    await mkdir(path.dirname(target),{recursive:true});await writeFile(target,body);
    rows.push({path:route,mode:isStatic?'static-tex':'verified-reader',sourceSHA256:item.sha256,transportSHA256:hash(body),bytes:Buffer.byteLength(body)});
@@ -96,9 +142,20 @@ export async function deliverAvbEdition({root,output,base,origin,manifest}){
   const source=manifest.routes.find(r=>r.route==='/results/'),template=await readFile(path.join(publicRoot,'results/index.html'),'utf8');
   for(const result of presentation.data.featuredResults){
    const route=P+'/theorems/'+result.slug+'/',target=path.join(output,file(route));
-   const body=compactAvbMath(renderAvbFeaturedPage(template,{...config,result,presentation:presentation.data,sourceSHA256:source.sha256,collaborationLinks}));
+   const body=compactAvbStaticHTML(renderAvbFeaturedPage(template,{...config,result,presentation:presentation.data,sourceSHA256:source.sha256,collaborationLinks}),origin+route);
    await mkdir(path.dirname(target),{recursive:true});await writeFile(target,body);
    rows.push({path:route,mode:'presentation-page',sourceSHA256:source.sha256,presentationSHA256:presentation.metadata.sha256,transportSHA256:hash(body),bytes:Buffer.byteLength(body)});
+  }
+ }
+ const guideRoutes=avbGuideRoutes(presentation.data);
+ if(guideRoutes.length){
+  const source=manifest.routes.find(r=>r.route==='/map/'),template=await readFile(path.join(publicRoot,'map/index.html'),'utf8');
+  if(hash(template)!==source.sha256)throw Error('Reviewed AVB map shell changed');
+  for(const guide of presentation.data.researchMap.guides){
+   const route=P+'/map/'+guide.slug+'/',target=path.join(output,file(route));
+   const body=compactAvbStaticHTML(renderAvbGuidePage(template,{...config,guide,presentation:presentation.data,sourceSHA256:source.sha256,collaborationLinks}),origin+route);
+   await mkdir(path.dirname(target),{recursive:true});await writeFile(target,body);
+   rows.push({path:route,mode:'presentation-guide',sourceSHA256:source.sha256,presentationSHA256:presentation.metadata.sha256,transportSHA256:hash(body),bytes:Buffer.byteLength(body)});
   }
  }
  for(const prefix of [P,F]){
@@ -109,7 +166,7 @@ export async function deliverAvbEdition({root,output,base,origin,manifest}){
  for(const n of await readdir(path.join(publicRoot,'figures')))if(n.endsWith('.svg'))await cp(path.join(publicRoot,'figures',n),path.join(output,F.slice(1),'figures',n));
  // A compact public receipt describes the transport without replacing the
  // canonical manifest or claiming a new mathematical admission.
- const receipt={schema:'avb-pages-transport/v1',edition:manifest.edition,publicManifestSHA256:index.publicManifestSHA256,webIndexSHA256:config.index.sha256,staticRoutes:[...staticRoutes],currentStaticRoutes:[...currentStaticRoutes],featuredRoutes,presentation:presentation.metadata,collaboration,routeCount:rows.length,bytes:rows.reduce((n,r)=>n+r.bytes,0),payloadLocation:rawBase,verification:'SHA-256 checked compressed chunk, decoded file, byte length and frozen HTML identity; current editorial presentation and collaboration links have separate content hashes'};
+ const receipt={schema:'avb-pages-transport/v1',edition:manifest.edition,publicManifestSHA256:index.publicManifestSHA256,webIndexSHA256:config.index.sha256,staticRoutes:[...staticRoutes],currentStaticRoutes:[...currentStaticRoutes],featuredRoutes,guideRoutes,presentation:presentation.metadata,collaboration,routeCount:rows.length,bytes:rows.reduce((n,r)=>n+r.bytes,0),payloadLocation:rawBase,verification:'SHA-256 checked compressed chunk, decoded file, byte length and frozen HTML identity; current editorial presentation and collaboration links have separate content hashes'};
  await writeFile(path.join(output,'assets/avb-delivery.json'),JSON.stringify(receipt,null,2)+'\n');
  await writeFile(path.join(root,'.avb-delivery-inventory.json'),JSON.stringify(rows));
 }

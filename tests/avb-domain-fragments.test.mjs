@@ -22,6 +22,7 @@ async function fixture(t){
  await put(path.join(root,'public',F.slice(1),'manifest.json'),manifestBytes);await put(source,sourceBytes);
  await put(path.join(root,'content/adelic-riemann-roch/presentation/current.json'),JSON.stringify({schema:'avb-presentation-pointer/v1',revision:presentation.data.revision}));
  await put(path.join(root,'content/adelic-riemann-roch/presentation',presentation.data.revision+'.json'),presentation.bytes);
+ if(presentation.data.researchMap)for(const name of ['assets/avb-logic.mjs','assets/avb-guides.mjs','scripts/render-avb-logic.mjs'])await put(path.join(root,name),await readFile(path.join(repo,name)));
  await put(presentationFile,presentation.assetBytes);
  const configFile=path.join(dist,F.slice(1),'reader-config.json');
  const config={schema:'avb-reader-config/v1',edition:manifest.edition,projectPath:P,fixedPath:F,base:'',origin,publicManifestSHA256:hash(manifestBytes),presentation:presentation.metadata};
