@@ -8,6 +8,7 @@ import {loadAvbPresentation,decodeAvbPresentationAsset} from '../lib/avb-present
 import {projectAvbHTML} from '../assets/avb-delivery-utils.mjs';
 import {renderAvbLogic} from '../assets/avb-logic.mjs';
 import {verifyAvbReaderWrapper,avbReaderEdition} from './check-avb-release.mjs';
+import {createCurrentSourceFragmentReader} from '../lib/current-source-delivery.mjs';
 
 /** Resolve a verified reader's content before checking its real fragment IDs. */
 export function createAvbFragmentReader({root,dist,origin}){
@@ -72,6 +73,7 @@ const fail=message=>failures.add(message);
 const counts={currentPages:0,frozenPages:0,svg:0,links:0,frozenFiles:0,jsonLinks:0};
 const fileCache=new Map(),textCache=new Map(),anchorCache=new Map();
 const readFragmentContent=createAvbFragmentReader({root,dist,origin});
+const readCurrentSource=await createCurrentSourceFragmentReader({root,dist,origin});
 const slash=value=>value.split(path.sep).join('/');
 const decode=value=>value.replace(/&(?:amp|quot|apos|lt|gt);|&#(?:x[0-9a-f]+|[0-9]+);/gi,entity=>{
   const named={'&amp;':'&','&quot;':'"','&apos;':"'",'&lt;':'<','&gt;':'>'};
@@ -83,7 +85,7 @@ async function isFile(file){
   return fileCache.get(file);
 }
 async function text(file){
-  if(!textCache.has(file))textCache.set(file,readFile(file,'utf8'));
+  if(!textCache.has(file))textCache.set(file,readFile(file,'utf8').then(content=>file.endsWith('.html')?readCurrentSource(file,content):content));
   return textCache.get(file);
 }
 async function* files(folder){

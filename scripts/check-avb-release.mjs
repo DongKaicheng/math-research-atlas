@@ -11,6 +11,8 @@ import {compactAvbMath,avbReaderWrapper,avbReaderBootstrap} from './deliver-avb-
 import {loadAvbPresentation,decodeAvbPresentationAsset} from '../lib/avb-presentation.mjs';
 import {renderAvbLogic} from '../assets/avb-logic.mjs';
 import {renderAvbFeaturedPage,avbFeaturedRoutes} from '../lib/avb-featured-pages.mjs';
+import {loadAdelicRiemannRochCollaboration} from '../lib/adelic-riemann-roch-collaboration.mjs';
+import {createAdelicRiemannRochCollaborationLinks} from '../assets/adelic-riemann-roch-collaboration-links.mjs';
 
 const HERE=path.dirname(fileURLToPath(import.meta.url));
 const PROJECT='adelic-riemann-roch',P='/projects/'+PROJECT;
@@ -199,6 +201,7 @@ export async function verifyAvbRelease(root=path.resolve(HERE,'..'),{output='dis
  const records=await readJSON(path.join(release,'records.json')),sources=await readJSON(path.join(release,'sources.json')),manuscripts=await readJSON(path.join(release,'manuscripts.json'));
  const {sourceMap,original}=verifyAvbInventory(records,sources,manuscripts,manifest);
  const presentation=await loadAvbPresentation(root,manifest);
+ let collaborationLinks;
  const counters={edition,baselineSnapshot:BASELINE,draft:manifest.draft,mode:'frozen-source-only',frozenFiles:0,canonicalSources:0,laterManuscripts:0,proofAnchors:0,statementAnchors:0,localLinks:0,fragmentLinks:0,downloadLinks:0,transportRoutes:0,packedFiles:0,packedChunks:0,sourceBytes:0,mathematicalProofCertification:false};
  const declared=new Map(),routeMap=new Map();
  for(const f of manifest.files){
@@ -268,6 +271,14 @@ export async function verifyAvbRelease(root=path.resolve(HERE,'..'),{output='dis
   assert.deepEqual(receipt.presentation,presentation.metadata,'Current presentation receipt differs');
   assert.deepEqual(decodeAvbPresentationAsset(await readFile(path.join(built,'assets',presentation.metadata.path)),presentation.metadata),presentation.bytes,'Current presentation content changed');
   assert.equal(await readFile(path.join(built,'avb.js'),'utf8'),avbReaderBootstrap(),'AVB bootstrap no longer imports its exact requested edition');
+  assert.deepEqual(receipt.collaboration,config.collaboration,'Collaboration navigation receipt differs');
+  assert.match(config.collaboration?.path||'',/^avb-collaboration-links-[a-f0-9]{16}\.json$/);
+  const collaborationBytes=await readFile(path.join(built,'assets',config.collaboration.path));
+  assert.equal(collaborationBytes.length,config.collaboration.bytes,'Collaboration navigation length differs');
+  assert.equal(sha256(collaborationBytes),config.collaboration.sha256,'Collaboration navigation hash differs');
+  collaborationLinks=JSON.parse(collaborationBytes);
+  const collaborationInventory=await loadAdelicRiemannRochCollaboration({root,base:config.base,origin:config.origin});
+  assert.deepEqual(collaborationLinks,{...createAdelicRiemannRochCollaborationLinks(collaborationInventory),sourceManifestSHA256:manifestHash},'Collaboration links differ from the inspected current source inventory');
   assert.deepEqual(receipt.currentStaticRoutes,[...receipt.staticRoutes,'/results/','/conjectures/']);
   assert.deepEqual(receipt.featuredRoutes||[],avbFeaturedRoutes(presentation.data),'Current-only result route inventory differs');
   assert.ok((config.base===''&&config.origin==='https://openmath-atlas.org')||(config.base==='/math-research-atlas'&&config.origin==='https://dongkaicheng.github.io/math-research-atlas'),'Unapproved AVB origin/base pairing');
@@ -285,13 +296,13 @@ export async function verifyAvbRelease(root=path.resolve(HERE,'..'),{output='dis
     assert.equal(row.mode,'presentation-page');assert.equal(row.presentationSHA256,presentation.metadata.sha256);
     const template=await readFile(path.join(frozen,'results/index.html'),'utf8'),sourceSHA256=routeMap.get('/results/').sha256;
     assert.equal(row.sourceSHA256,sourceSHA256);
-    assert.equal(body.toString('utf8'),compactAvbMath(renderAvbFeaturedPage(template,{...config,result:featured,presentation:presentation.data,sourceSHA256})),'Current result no longer matches its reviewed presentation');
+    assert.equal(body.toString('utf8'),compactAvbMath(renderAvbFeaturedPage(template,{...config,result:featured,presentation:presentation.data,sourceSHA256,collaborationLinks})),'Current result no longer matches its reviewed presentation');
     total+=body.length;counters.transportRoutes++;continue;
    }
    assert.ok(r,'Unknown transport route: '+row.path);assert.equal(row.sourceSHA256,r.sha256);
    assert.equal(row.mode,(current?receipt.currentStaticRoutes:receipt.staticRoutes).includes(suffix)?'static-tex':'verified-reader');
    if(row.mode==='static-tex'){
-    const raw=await readFile(path.join(frozen,routeFile(suffix)),'utf8');assert.equal(body.toString('utf8'),compactAvbMath(projectAvbHTML(raw,{...config,logicRenderer:renderAvbLogic,current,presentation:current?presentation.data:undefined,sourceSHA256:r.sha256})),'Static transport no longer projects its exact source and reviewed presentation');
+    const raw=await readFile(path.join(frozen,routeFile(suffix)),'utf8');assert.equal(body.toString('utf8'),compactAvbMath(projectAvbHTML(raw,{...config,logicRenderer:renderAvbLogic,current,presentation:current?presentation.data:undefined,sourceSHA256:r.sha256,collaborationLinks:current?collaborationLinks:undefined})),'Static transport no longer projects its exact source, reviewed presentation and collaboration links');
    }else{
     verifyAvbReaderWrapper(body.toString('utf8'),{base:config.base,edition,pageURL:config.origin+row.path,canonicalURL:(current?config.origin:manifest.publication.origin)+row.path,noindex:r.noindex});assert.ok(body.length<2048,'An AVB reader wrapper contains unexpected expanded content');
     assert.equal(body.toString('utf8'),avbReaderWrapper({item:r,route:row.path,prefix,base:config.base,origin:config.origin,edition,canonicalOrigin:current?config.origin:manifest.publication.origin}),'Reader title, fallback or document metadata changed');
@@ -302,7 +313,7 @@ export async function verifyAvbRelease(root=path.resolve(HERE,'..'),{output='dis
   assert.equal(receipt.routeCount,inventory.length);assert.equal(receipt.bytes,total);
   for(const prefix of [P,F])verifyAvbReaderWrapper(await readFile(path.join(built,routeFile(prefix+'/download/')),'utf8'),{base:config.base,edition});
   for(const f of manifest.files.filter(f=>f.path.startsWith('figures/')&&f.path.endsWith('.svg')))assert.equal(sha256(await readFile(path.join(built,F.slice(1),f.path))),f.sha256,'Local AVB figure changed');
-  for(const asset of ['avb-reader.mjs','avb-delivery-utils.mjs','avb-presentation.mjs','avb-presentation.css','avb-equations.css','avb-source-corrections.mjs',...(presentation.data.logic?['avb-logic.mjs']:[])])assert.equal(sha256(await readFile(path.join(built,'assets',asset))),sha256(await readFile(path.join(root,'assets',asset))),'Reader asset/source mismatch');
+  for(const asset of ['avb-reader.mjs','avb-delivery-utils.mjs','avb-presentation.mjs','avb-presentation.css','avb-equations.css','avb-source-corrections.mjs','adelic-riemann-roch-collaboration-links.mjs','collaboration-links.css',...(presentation.data.logic?['avb-logic.mjs']:[])])assert.equal(sha256(await readFile(path.join(built,'assets',asset))),sha256(await readFile(path.join(root,'assets',asset))),'Reader asset/source mismatch');
   counters.mode='progressive-delivery';
  }else{
   for(const f of [...manifest.files,{path:'manifest.json',bytes:manifestBytes.length,sha256:manifestHash}]){
@@ -316,7 +327,7 @@ export async function verifyAvbRelease(root=path.resolve(HERE,'..'),{output='dis
   async function currentPageAnchors(file){
    if(!currentAnchorCache.has(file)){
     const raw=await readFile(path.join(frozen,file),'utf8');
-    const html=projectAvbHTML(raw,{...config,logicRenderer:renderAvbLogic,current:true,presentation:presentation.data,sourceSHA256:declared.get(file).sha256});
+    const html=projectAvbHTML(raw,{...config,logicRenderer:renderAvbLogic,current:true,presentation:presentation.data,sourceSHA256:declared.get(file).sha256,collaborationLinks});
     currentAnchorCache.set(file,anchors(html));
    }
    return currentAnchorCache.get(file);
@@ -346,6 +357,13 @@ export async function verifyAvbRelease(root=path.resolve(HERE,'..'),{output='dis
      const target=path.join(built,routeFile(P+relative));assert.ok(await exists(target),'Missing generated AVB historical or acknowledgement page');
      if(fragment)assert.ok(anchors(await readFile(target,'utf8')).has(fragment),'Broken AVB historical or acknowledgement fragment');counters.localLinks++;return;
     }
+    if(!fixed&&relative.startsWith('/collaboration/')){
+     const allowed=new Set(['collaboration/index.html','collaboration/tasks.json',...(collaborationLinks?.tasks||[]).map(task=>'collaboration/briefs/'+task.id.toLowerCase()+'.json')]);
+     assert.ok(allowed.has(file),'Unknown current AVB collaboration route: '+href);
+     const target=path.join(built,routeFile(P+relative));assert.ok(await exists(target),'Missing generated AVB collaboration target');
+     if(fragment)assert.ok(anchors(await readFile(target,'utf8')).has(fragment),'Broken AVB collaboration fragment: '+href);
+     counters.localLinks++;return;
+    }
     assert.ok(declared.has(file)||file==='manifest.json','Broken AVB local link: '+from+' -> '+href);counters.localLinks++;
     if(fragment&&file.endsWith('.html')){assert.ok((await (config&&!fixed?currentPageAnchors(file):pageAnchors(file))).has(fragment),'Broken AVB fragment: '+from+' -> '+href);counters.fragmentLinks++;}
     return;
@@ -362,7 +380,7 @@ export async function verifyAvbRelease(root=path.resolve(HERE,'..'),{output='dis
   for(const r of manifest.routes){
    const file=routeFile(r.route),raw=await readFile(path.join(frozen,file),'utf8');
    for(const href of new Set(links(raw)))await checkLink(href,F+r.route,!config);
-   if(config)for(const current of [false,true])for(const href of new Set(links(projectAvbHTML(raw,{...config,logicRenderer:renderAvbLogic,current,presentation:current?presentation.data:undefined,sourceSHA256:r.sha256}))))await checkLink(href,(current?P:F)+r.route,true);
+   if(config)for(const current of [false,true])for(const href of new Set(links(projectAvbHTML(raw,{...config,logicRenderer:renderAvbLogic,current,presentation:current?presentation.data:undefined,sourceSHA256:r.sha256,collaborationLinks:current?collaborationLinks:undefined}))))await checkLink(href,(current?P:F)+r.route,true);
    else for(const href of new Set(links(await readFile(path.join(built,routeFile(P+r.route)),'utf8'))))await checkLink(href,P+r.route,true);
   }
   for(const route of avbFeaturedRoutes(presentation.data)){

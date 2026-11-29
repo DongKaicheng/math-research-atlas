@@ -6,6 +6,7 @@ import {buildBedfordTaylor} from './build-bedford-taylor.mjs';
 import {buildAdelicRiemannRoch} from './build-adelic-riemann-roch.mjs';
 import {marked, Renderer} from 'marked';
 import {buildStrongGreen} from './build-strong-green.mjs';
+import {buildResearchCollaborations} from './build-research-collaborations.mjs';
 import {buildFoundationsRelease,loadFoundationsRelease} from './build-foundations.mjs';
 import {foundationsContentsRoute,foundationsHome} from './build-foundations-reader.mjs';
 import {foundationsShell} from './foundations-layout.mjs';
@@ -14,6 +15,7 @@ import {buildCommunityPages} from './build-community.mjs';
 import {buildAcknowledgements} from './build-acknowledgements.mjs';
 import {restorePackedAssets} from './restore-packed-assets.mjs';
 import {restoreAvbEdition} from './restore-avb-edition.mjs';
+import {compressCurrentSourceReading} from '../lib/current-source-delivery.mjs';
 import {createHash} from 'node:crypto';
 
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
@@ -163,7 +165,7 @@ ${extraHead}
 <a href="${url('/foundations/')}">Foundations</a>
 <a href="${url('/research/')}">Research</a>
 <a href="${url('/ai-and-math/')}">AI &amp; Math</a>
-<a href="${url('/projects/bedford-taylor/collaboration/')}">Collaborate</a>
+<a href="${url('/collaborate/')}">Collaborate</a>
 <a href="${url('/feedback/')}">Feedback</a>
 <a href="${url('/contribute/')}">Contribute</a>
 <a href="${url('/about/')}">About</a>
@@ -319,7 +321,7 @@ ${foundationsCurrent?`<a class="home-project-search" href="${url('/search/')}?pr
 <section aria-labelledby="home-agents-title">
 <h2 id="home-agents-title">${agentCountLabel} reusable research agents</h2>
 <p>Bring your own assistant to a research task. Download tools for collaboration, continuing research, source review, publication and exposition.</p>
-<div class="home-resource-links"><a href="${url('/projects/bedford-taylor/collaboration/')}">Collaborate on Bedford–Taylor theory ${externalArrow}</a><a href="${url('/ai-and-math/')}">Explore AI &amp; Math ${externalArrow}</a></div>
+<div class="home-resource-links"><a href="${url('/projects/bedford-taylor/collaboration/')}">Bedford–Taylor collaboration ${externalArrow}</a><a href="${url('/projects/strong-green/collaboration/')}">Beilinson–Bloch collaboration ${externalArrow}</a><a href="${url('/projects/adelic-riemann-roch/collaboration/')}">Adelic Riemann–Roch collaboration ${externalArrow}</a><a href="${url('/ai-and-math/')}">Explore AI &amp; Math ${externalArrow}</a></div>
 </section>
 </div>
 </main>`;
@@ -527,13 +529,14 @@ const strongGreen=await buildStrongGreen({root,output,base,origin,repository});
 const bedfordTaylor=await buildBedfordTaylor({root,output,base,origin,repository});
 const foundationsEdition=await buildFoundationsRelease({release:foundationsRelease,output,url,origin,base});
 const adelicRiemannRoch=await buildAdelicRiemannRoch({root,output,base,origin,repository,loadPage});
+const researchCollaborations=await buildResearchCollaborations({root,output,base,origin,repository,loadPage,strongGreen});
 const searchIndex=[...bundles.map(b=>({title:b.project.title,summary:b.project.summary,keywords:b.project.keywords,link:url('/projects/'+b.project.id+'/'),category:b.project.category,body:[b.project.motivation,b.project.programme].join(' ')})),
   ...entries.map(({entry:e,project:p})=>({title:e.title,summary:e.summary,keywords:p.keywords,link:url('/r/'+e.id+'/'),category:e.kind,body:[e.statement,e.proof,e.motivation].filter(Boolean).join(' ')})),
   ...agentDetails.map(a=>({title:a.title,summary:a.summary,keywords:['agent','skill','logical diagrams','AI & Math'],link:url('/ai-and-math/#'+a.id),category:'tools',body:a.role})),
   {title:'Open mathematical collaboration',summary:collaborationDescription,keywords:['collaboration','agent','research task','contribution','join'],link:url(collaborationRoute),category:'participation',body:collaborationSource},
   ...communityPages.filter(p=>!p.noindex).map(p=>({title:p.title,summary:p.description,keywords:['contribute','new project','project manager','AI management'],link:url(p.route),category:'participation',body:p.description})),
   ...acknowledgements.searchIndex,
-  ...bedfordTaylor.searchIndex,...strongGreen.searchIndex,...foundationsEdition.rows,...adelicRiemannRoch.searchIndex];
+  ...bedfordTaylor.searchIndex,...strongGreen.searchIndex,...foundationsEdition.rows,...adelicRiemannRoch.searchIndex,...researchCollaborations.searchIndex];
 await writeFile(path.join(output,'search-index.json'),JSON.stringify(searchIndex));
 await cp(path.join(root,'assets'),path.join(output,'assets'),{recursive:true});
 if(foundationsCurrent){
@@ -545,7 +548,7 @@ await cp(katexCss,path.join(output,'assets','katex.min.css'));
 await cp(path.join(root,'node_modules','katex','dist','fonts'),path.join(output,'assets','fonts'),{recursive:true});
 await writeFile(path.join(output,'.nojekyll'),'');
 
-const routes=['/','/about/','/manifesto/','/foundations/','/research/','/ai-and-math/',collaborationRoute,'/feedback/','/feedback/guide/','/updates/','/search/','/maintenance/',...communityPages.map(p=>p.route),...acknowledgements.pages.map(p=>p.route),...bedfordTaylor.routes,...strongGreen.routes,...foundationsEdition.routes,...adelicRiemannRoch.routes,
+const routes=['/','/about/','/manifesto/','/foundations/','/research/','/ai-and-math/',collaborationRoute,'/feedback/','/feedback/guide/','/updates/','/search/','/maintenance/',...communityPages.map(p=>p.route),...acknowledgements.pages.map(p=>p.route),...bedfordTaylor.routes,...strongGreen.routes,...foundationsEdition.routes,...adelicRiemannRoch.routes,...researchCollaborations.routes,
  ...bundles.map(b=>'/projects/'+b.project.id+'/'),...entries.map(x=>'/r/'+x.entry.id+'/'),
  ...bundles.flatMap(b=>histories.get(b.project.id).map(s=>'/projects/'+b.project.id+'/versions/'+s.revision+'/'))];
 const xml=s=>esc(s).replace(/'/g,'&apos;');
@@ -559,6 +562,7 @@ await writeFile(path.join(output,'robots.txt'),`User-agent: *\nAllow: /\nSitemap
 const updateItems=bundles.filter(b=>b.revision>0).map(b=>`<item><title>${xml(b.project.title)}</title><link>${xml(canonical('/projects/'+b.project.id+'/'))}</link><description>${xml(b.changeSummary)}</description><pubDate>${new Date(b.publishedAt).toUTCString()}</pubDate></item>`).join('');
 await writeFile(path.join(output,'feed.xml'),`<?xml version="1.0"?><rss version="2.0"><channel><title>${xml(brand)} updates</title><link>${xml(canonical('/'))}</link><description>Changes to published mathematical research</description>${updateItems}</channel></rss>`);
 await writeFile(path.join(output,'404.html'),loadPage('Page not found','This page could not be found.',`<main id="main-content" class="wrap index-page">${heading('NOT FOUND','Page not found','The link may be outdated.')}<p><a class="button button-dark" href="${url('/')}">Return to the atlas</a></p></main>`,'/404.html','<meta name="robots" content="noindex,follow">'));
+await compressCurrentSourceReading({root,output,base,origin});
 if(!base){
   // Old reading editions are immutable and still contain the
   // original GitHub Pages /math-research-atlas/ asset URLs. Supply a legacy
@@ -570,9 +574,9 @@ if(!base){
     await cp(path.join(output,frozen),path.join(oldPath,frozen),{recursive:true});
   }
   // AVB began on the production domain and has no historical legacy asset
-  // consumers. Keep its complete assets at the root, without a redundant
-  // second copy beside the older projects' immutable compatibility assets.
-  await cp(path.join(output,'assets'),path.join(oldPath,'assets'),{recursive:true,filter:source=>!/^avb-|^adelic-riemann-roch\./.test(path.basename(source))});
+  // consumers. The current source reader also serves only the production
+  // route. Keep these assets at the root; frozen compatibility assets remain.
+  await cp(path.join(output,'assets'),path.join(oldPath,'assets'),{recursive:true,filter:source=>!/^avb-|^adelic-riemann-roch\.|^current-source-/.test(path.basename(source))});
   for(const route of routes){
     // AVB began on this domain; no obsolete GitHub-Pages paths were published.
     if(route.startsWith('/projects/adelic-riemann-roch/')&&route!=='/projects/adelic-riemann-roch/')continue;

@@ -28,6 +28,12 @@ The [agent catalogue](/ai-and-math/) describes each package and its release. Cho
 
 ## Choose a project
 
+The three Research projects have dedicated workspaces with source-bound questions, research prompts and downloadable task briefs. [Choose a Research project](/collaborate/), or open a workspace directly:
+
+- [Bedford–Taylor collaboration](/projects/bedford-taylor/collaboration/)
+- [Beilinson–Bloch and Strong Green collaboration](/projects/strong-green/collaboration/)
+- [Adelic Arithmetic Riemann–Roch collaboration](/projects/adelic-riemann-roch/collaboration/)
+
 The four public projects have different aims. Their collaboration plans share a common record format while retaining each project's definitions, hypotheses and authority. The examples below are invitations to prepare a proposal; they are not automatically assigned tasks or newly accepted mathematical results.
 
 | Project | A useful first contribution | A larger collaborative direction |
