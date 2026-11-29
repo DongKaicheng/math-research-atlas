@@ -673,3 +673,50 @@ reviewed sufficient-route locators, check coverage across the reading pages,
 and update the collaboration capability/profile edition fields together. Read
 the reusable collaborator from the actual current public agent-release pointer
 and verify its entry checksum; do not rewrite an existing fixed agent release.
+
+## Research collaboration workspaces
+
+`/collaborate/` is the current directory for the three Research workspaces.
+Strong Green and Adelic Arithmetic Riemann–Roch use the shared
+`build-research-collaboration.mjs` renderer and browser workbench. Their
+project-specific loaders recover source questions, paper formulations,
+retained conditions and programme directions from the actual public source
+edition. Keep these categories distinct and explain overlapping presentations.
+Their collaboration keys do not create permanent mathematical identities.
+
+Inspect source passages as well as the result register. A mathematical question
+can have a different historical register kind, and a later same-scope proof can
+answer an earlier source question. Preserve both source and register status,
+record actual known cases, and exclude an answered route from current open work
+when its exact answer is present. Blocked support is not by itself evidence that
+a theorem should be classified as an open problem. Do not import private or
+unadmitted results as accepted statements.
+
+Strong Green participation links are added to current reading pages after its
+ordinary renderer has run. AVB uses progressive delivery: current static pages
+and verified-reader pages must run the identical collaboration projection after
+the current presentation. The compact link map is separately bound by length,
+SHA-256, source manifest, edition and reading revision, and is never applied
+to a fixed view. Compressed presentation sources expose both transport and
+decoded content identities in their task briefs.
+The fixed source transport still verifies every original byte. Build the new
+AVB workspace after its delivery tree is generated, so it is not removed by
+the transport rebuild.
+
+Check all source placements, source-aware briefs and feedback links, including
+actual AVB reader execution on narrow screens. The shared release checker
+verifies the additional link map against its inspected inventory, and permits
+only the generated workspace and brief routes in that current namespace.
+Changing navigation or work preparation does not revise a mathematical edition.
+
+The production artifact also uses `current-source-delivery.mjs` for one large,
+unindexed current BT source-reading view, `sources/view/854252899cbb/`. Its URL
+is retained. The transport stores the complete final current HTML in a
+content-addressed gzip asset; the reader verifies compressed and decoded bytes
+before restoring that exact document, including its initial fragment and
+feedback behavior. Its fixed-edition fallback remains directly available.
+This is a current delivery optimization, not a source or edition change. The
+legacy build remains static, and no frozen source or compatibility alias is
+compressed or rewritten. The domain checker decodes and verifies this page
+before checking all of its original anchors and outgoing links. Preserve that
+check and the existing 1 GiB publication boundary when changing delivery.

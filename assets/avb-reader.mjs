@@ -54,8 +54,17 @@ try{
    presentation=JSON.parse(text.decode(content));
    if(presentation.sourceManifestSHA256!==config.publicManifestSHA256)throw Error('The reading presentation belongs to a different source edition.');
   }
+  let collaborationLinks;
+  if(!fixed&&config.collaboration){
+   const meta=config.collaboration;
+   if(!/^avb-collaboration-links-[a-f0-9]{16}\.json$/.test(meta.path))throw Error('Invalid collaboration navigation path.');
+   const content=await get(new URL('./'+meta.path,import.meta.url));
+   if(content.length!==meta.bytes||await hash(content)!==meta.sha256)throw Error('The collaboration navigation failed its integrity check.');
+   collaborationLinks=JSON.parse(text.decode(content));
+   if(collaborationLinks.schema!=='avb-collaboration-links/v1'||collaborationLinks.project!=='adelic-riemann-roch'||collaborationLinks.edition!==edition||collaborationLinks.presentationRevision!==config.presentation?.revision||collaborationLinks.sourceManifestSHA256!==config.publicManifestSHA256||collaborationLinks.currentBase!==config.base+config.projectPath)throw Error('The collaboration navigation belongs to a different source edition or reading revision.');
+  }
   const logicRenderer=presentation?.logic?(await import('./avb-logic.mjs')).renderAvbLogic:undefined;
-  const html=projectAvbHTML(text.decode(bytes),{...config,presentation,sourceSHA256:item.sha256,current:!fixed,logicRenderer});
+  const html=projectAvbHTML(text.decode(bytes),{...config,presentation,sourceSHA256:item.sha256,current:!fixed,logicRenderer,collaborationLinks});
   document.open();document.write(html);document.close();
  }
 }catch(error){

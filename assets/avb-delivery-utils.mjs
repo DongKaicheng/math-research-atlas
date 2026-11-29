@@ -1,14 +1,18 @@
 import {presentAvbHTML} from './avb-presentation.mjs';
 import {applyAvbSourceCorrections} from './avb-source-corrections.mjs';
+import {addAdelicRiemannRochCollaborationLinks} from './adelic-riemann-roch-collaboration-links.mjs';
 /** Preserve fixed-edition links while projecting the reviewed current reading view. */
-export function projectAvbHTML(raw,{projectPath:P,fixedPath:F,base='',origin,current=false,rawBase,presentation,sourceSHA256,logicRenderer}){
+export function projectAvbHTML(raw,{projectPath:P,fixedPath:F,base='',origin,current=false,rawBase,presentation,sourceSHA256,logicRenderer,collaborationLinks}){
+ const canonical=raw.match(/<link rel="canonical" href="([^"]*)"/)?.[1];
+ const sourcePath=canonical?new URL(canonical).pathname:'';
+ const sourceRoute=sourcePath.startsWith(F+'/')?sourcePath.slice(F.length):null;
  if(current&&presentation){
   const suffix=raw.match(/<link rel="canonical" href="[^"]*\/editions\/v1\.0\.0([^"?#]*)"/)?.[1];
   const file=suffix?.slice(1)+(suffix?.endsWith('/')?'index.html':'');
   raw=applyAvbSourceCorrections(raw,{path:file,sha256:sourceSHA256,current});
   raw=presentAvbHTML(raw,{presentation,sourceSHA256,logicRenderer});
  }
- return projectAvbLinks(raw,{projectPath:P,fixedPath:F,base,origin,current,rawBase});
+ return addAvbCollaborationNavigation(projectAvbLinks(raw,{projectPath:P,fixedPath:F,base,origin,current,rawBase}),{projectPath:P,base,current,collaborationLinks,sourceRoute});
 }
 
 /** Apply the same edition, download and deployment-base links to current-only pages. */
@@ -24,5 +28,16 @@ export function projectAvbLinks(raw,{projectPath:P,fixedPath:F,base='',origin,cu
  }));
  if(current)html=html.replaceAll('https://openmath-atlas.org'+F,origin+P);
  html=html.replace(/\b(href|src)="(\/[^\"]*)"/g,(_m,a,u)=>a+'="'+base+u+'"');
+ return html;
+}
+
+/** Current navigation only; fixed reading projections retain their original scope. */
+export function addAvbCollaborationNavigation(html,{projectPath:P,base='',current=false,collaborationLinks,sourceRoute}){
+ if(current&&collaborationLinks){
+  html=addAdelicRiemannRochCollaborationLinks(html,{route:sourceRoute,links:collaborationLinks,base});
+  html=html.replace(/(<nav aria-label="Main navigation">)([\s\S]*?)(<\/nav>)/,(_all,open,links,close)=>open+links.replace(/<a\b[^>]*>Collaborate<\/a>/g,'')+`<a href="${base}/collaborate/">Collaborate</a>`+close);
+  if(!html.includes('/assets/collaboration-links.css'))html=html.replace('</head>',`<link rel="stylesheet" href="${base}/assets/collaboration-links.css"></head>`);
+  if(sourceRoute==='/'&&!html.includes('atlas-collaboration-invitation'))html=html.replace(/(<nav class="avb-nav"[^>]*>[\s\S]*?<\/nav>)/,'$1'+`<aside class="atlas-collaboration-invitation"><p>Choose a source question or a research interface and prepare a focused mathematical contribution.</p><a href="${base+P}/collaboration/">Collaborate on this project →</a></aside>`);
+ }
  return html;
 }
