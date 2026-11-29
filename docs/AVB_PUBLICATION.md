@@ -142,10 +142,19 @@ and zoom, readable formulas and the fixed edition. Revision 1 of the project
 description is preserved in `content/history/adelic-riemann-roch/v1.json`.
 
 The reader shells retain their complete titles, language, UTF-8, viewport,
-indexability and versioned module URL while omitting optional HTML tags. On
+indexability and exact edition while omitting optional HTML tags. Their small,
+deferred bootstrap imports the same edition-bound reader module. On
 the production host their relative self-canonical resolves to the same exact
 page URL; legacy builds retain the required absolute canonical targets. The
 fallback link resolves to the corresponding edition's full paper hub. AVB
 assets are emitted at the root and are not duplicated into the older projects'
 legacy asset directory, since AVB began on the production domain. The domain
 gate still resolves every referenced asset and all exact source fragments.
+
+The presentation JSON and current-view citation-correction data use lossless
+gzip transport. Both compressed and decoded lengths and SHA-256 identities are
+checked before use. The presentation source JSON retains its original hash;
+the expanded correction records and corrected HTML must remain identical. All
+current and fixed primary reading pages remain statically rendered. These
+delivery changes accommodate the concurrent Bedford–Taylor collaboration
+publication without removing its content or changing any frozen mathematics.

@@ -10,12 +10,14 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const decode=s=>s.replaceAll('&lt;','<').replaceAll('&gt;','>').replaceAll('&quot;','"').replaceAll('&#x27;',"'").replaceAll('&#39;',"'").replaceAll('&amp;','&');
 const file=r=>r.slice(1)+(r.endsWith('/')?'index.html':'');
 
+export const avbReaderBootstrap=()=>"(()=>{const source=new URL(document.currentScript.src),edition=source.search.slice(1);if(!/^v\\d+\\.\\d+\\.\\d+$/.test(edition))throw Error('Invalid AVB edition');import(new URL('assets/avb-reader.mjs?v='+edition,source).href)})();\n";
+
 /** Omitted optional tags and relative self links preserve the same document.
  * The complete, source-verified reader replaces this shell after loading. */
 export function avbReaderWrapper({item,route,prefix,base,origin,edition,canonicalOrigin}){
  const canonical=base?canonicalOrigin+route:'.';
  const papers=path.posix.relative(route,prefix+'/papers/')+'/';
- return '<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+esc(item.title)+' — AVB</title><link rel="canonical" href="'+esc(canonical)+'">'+(item.noindex?'<meta name="robots" content="noindex,follow">':'')+'<script type="module" src="'+base+'/assets/avb-reader.mjs?v='+edition+'"></script><a href="'+papers+'">PDF / sources</a>';
+ return '<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>'+esc(item.title)+' — AVB</title><link rel="canonical" href="'+esc(canonical)+'">'+(item.noindex?'<meta name=robots content="noindex,follow">':'')+'<script defer src='+base+'/avb.js?'+edition+'></script><a href="'+papers+'">PDF / sources</a>';
 }
 
 // Extract only the exact TeX annotation from complete KaTeX spans. The reviewed
@@ -42,7 +44,10 @@ export async function deliverAvbEdition({root,output,base,origin,manifest}){
  const web=await readFile(path.join(release,'web-index.json.gz'));
  const presentation=await loadAvbPresentation(root,manifest);
  const config={schema:'avb-reader-config/v1',edition:manifest.edition,projectPath:P,fixedPath:F,base,origin,rawBase,index:{path:'web-index.json.gz',sha256:hash(web),bytes:web.length},publicManifestSHA256:index.publicManifestSHA256,presentation:presentation.metadata};
- await writeFile(path.join(output,'assets',presentation.metadata.path),presentation.bytes);
+ await writeFile(path.join(output,'assets',presentation.metadata.path),presentation.assetBytes);
+ await writeFile(path.join(output,'avb.js'),avbReaderBootstrap());
+ // A legacy build is hosted below its base; the production compatibility
+ // tree has no AVB mathematical pages and needs no second bootstrap copy.
  
  const publicRoot=path.join(root,'public',F.slice(1));
  const priorVersions=(await readdir(path.dirname(publicRoot),{withFileTypes:true})).filter(e=>e.isDirectory()&&e.name!==manifest.edition);

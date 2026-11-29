@@ -7,8 +7,8 @@ import {gunzipSync} from 'node:zlib';
 import {fileURLToPath} from 'node:url';
 import assert from 'node:assert/strict';
 import {projectAvbHTML} from '../assets/avb-delivery-utils.mjs';
-import {compactAvbMath,avbReaderWrapper} from './deliver-avb-edition.mjs';
-import {loadAvbPresentation} from '../lib/avb-presentation.mjs';
+import {compactAvbMath,avbReaderWrapper,avbReaderBootstrap} from './deliver-avb-edition.mjs';
+import {loadAvbPresentation,decodeAvbPresentationAsset} from '../lib/avb-presentation.mjs';
 import {renderAvbLogic} from '../assets/avb-logic.mjs';
 import {renderAvbFeaturedPage,avbFeaturedRoutes} from '../lib/avb-featured-pages.mjs';
 
@@ -25,14 +25,28 @@ const exists=async p=>{try{await access(p);return true;}catch(e){if(e.code==='EN
 const readJSON=async p=>JSON.parse(await readFile(p,'utf8'));
 const routeFile=route=>route.slice(1)+(route.endsWith('/')?'index.html':'');
 const anchors=html=>new Set([...html.matchAll(/\b(?:id|name)=(?:"([^"]*)"|'([^']*)')/g)].map(m=>decode(m[1]??m[2])));
-const links=html=>[...html.matchAll(/\b(?:href|src)=(?:"([^"]*)"|'([^']*)')/g)].map(m=>decode(m[1]??m[2]));
-const attributes=tag=>Object.fromEntries([...tag.matchAll(/\b([\w-]+)=(?:"([^"]*)"|'([^']*)')/g)].map(m=>[m[1].toLowerCase(),decode(m[2]??m[3])]));
+const links=html=>[...html.matchAll(/\b(?:href|src)=(?:"([^"]*)"|'([^']*)'|([^\s"'=<>`]+))/g)].map(m=>decode(m[1]??m[2]??m[3]));
+const attributes=tag=>Object.fromEntries([...tag.matchAll(/\b([\w-]+)=(?:"([^"]*)"|'([^']*)'|([^\s"'=<>`]+))/g)].map(m=>[m[1].toLowerCase(),decode(m[2]??m[3]??m[4])]));
+
+export function avbReaderEdition(html){
+ for(const match of html.matchAll(/<script\b[^>]*>/gi)){
+  const src=attributes(match[0]).src||'';
+  const edition=src.match(/\/(?:assets\/avb-reader\.mjs\?v=|avb\.js\?)(v\d+\.\d+\.\d+)$/);
+  if(edition)return edition[1];
+ }
+ return null;
+}
 
 export function verifyAvbReaderWrapper(html,{base='',edition,canonicalURL,pageURL=canonicalURL,noindex}={}){
  const scripts=[...html.matchAll(/<script\b[^>]*>/gi)].map(m=>attributes(m[0]));
  assert.equal(scripts.length,1,'An AVB wrapper must load exactly one reader');
- assert.equal(scripts[0].type,'module','AVB reader must execute as a module');
- assert.equal(scripts[0].src,base+'/assets/avb-reader.mjs?v='+edition,'AVB reader is not bound to its fixed edition');
+ if(scripts[0].src===base+'/avb.js?'+edition){
+  assert.match(html,/<script\s+defer\s+src=/,'AVB bootstrap must defer until its document is parsed');
+  assert.equal(scripts[0].type,undefined,'AVB bootstrap must capture its own script URL');
+ }else{
+  assert.equal(scripts[0].type,'module','AVB reader must execute as a module');
+  assert.equal(scripts[0].src,base+'/assets/avb-reader.mjs?v='+edition,'AVB reader is not bound to its fixed edition');
+ }
  if(canonicalURL){
   const canonical=[...html.matchAll(/<link\b[^>]*>/gi)].map(m=>attributes(m[0])).filter(a=>a.rel==='canonical');
   assert.equal(canonical.length,1,'Missing unique AVB canonical link');assert.equal(new URL(canonical[0].href,pageURL).href,canonicalURL,'Incorrect AVB canonical target');
@@ -252,7 +266,8 @@ export async function verifyAvbRelease(root=path.resolve(HERE,'..'),{output='dis
   assert.equal(receipt.publicManifestSHA256,manifestHash);assert.equal(config.publicManifestSHA256,manifestHash);assert.equal(config.projectPath,P);assert.equal(config.fixedPath,F);
   assert.deepEqual(config.presentation,presentation.metadata,'Current presentation configuration differs from reviewed content');
   assert.deepEqual(receipt.presentation,presentation.metadata,'Current presentation receipt differs');
-  assert.equal(sha256(await readFile(path.join(built,'assets',presentation.metadata.path))),presentation.metadata.sha256,'Current presentation content changed');
+  assert.deepEqual(decodeAvbPresentationAsset(await readFile(path.join(built,'assets',presentation.metadata.path)),presentation.metadata),presentation.bytes,'Current presentation content changed');
+  assert.equal(await readFile(path.join(built,'avb.js'),'utf8'),avbReaderBootstrap(),'AVB bootstrap no longer imports its exact requested edition');
   assert.deepEqual(receipt.currentStaticRoutes,[...receipt.staticRoutes,'/results/','/conjectures/']);
   assert.deepEqual(receipt.featuredRoutes||[],avbFeaturedRoutes(presentation.data),'Current-only result route inventory differs');
   assert.ok((config.base===''&&config.origin==='https://openmath-atlas.org')||(config.base==='/math-research-atlas'&&config.origin==='https://dongkaicheng.github.io/math-research-atlas'),'Unapproved AVB origin/base pairing');

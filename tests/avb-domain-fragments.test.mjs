@@ -22,14 +22,14 @@ async function fixture(t){
  await put(path.join(root,'public',F.slice(1),'manifest.json'),manifestBytes);await put(source,sourceBytes);
  await put(path.join(root,'content/adelic-riemann-roch/presentation/current.json'),JSON.stringify({schema:'avb-presentation-pointer/v1',revision:presentation.data.revision}));
  await put(path.join(root,'content/adelic-riemann-roch/presentation',presentation.data.revision+'.json'),presentation.bytes);
- await put(presentationFile,presentation.bytes);
+ await put(presentationFile,presentation.assetBytes);
  const configFile=path.join(dist,F.slice(1),'reader-config.json');
  const config={schema:'avb-reader-config/v1',edition:manifest.edition,projectPath:P,fixedPath:F,base:'',origin,publicManifestSHA256:hash(manifestBytes),presentation:presentation.metadata};
  await put(configFile,JSON.stringify(config));
  const item=manifest.routes.find(row=>row.route===suffix),target=prefix=>path.join(dist,prefix.slice(1),file);
  const wrapper=prefix=>avbReaderWrapper({item,route:prefix+suffix,prefix,base:'',origin,edition:manifest.edition,canonicalOrigin:origin});
  const reader=()=>createAvbFragmentReader({root,dist,origin});
- return {root,dist,source,sourceBytes,presentationFile,presentationBytes:presentation.bytes,configFile,config,target,wrapper,reader};
+ return {root,dist,source,sourceBytes,presentationFile,presentationBytes:presentation.assetBytes,configFile,config,target,wrapper,reader};
 }
 
 test('Custom-domain fragments use verified frozen content and the actual current projection',async t=>{

@@ -163,6 +163,7 @@ ${extraHead}
 <a href="${url('/foundations/')}">Foundations</a>
 <a href="${url('/research/')}">Research</a>
 <a href="${url('/ai-and-math/')}">AI &amp; Math</a>
+<a href="${url('/projects/bedford-taylor/collaboration/')}">Collaborate</a>
 <a href="${url('/feedback/')}">Feedback</a>
 <a href="${url('/contribute/')}">Contribute</a>
 <a href="${url('/about/')}">About</a>
@@ -318,7 +319,7 @@ ${foundationsCurrent?`<a class="home-project-search" href="${url('/search/')}?pr
 <section aria-labelledby="home-agents-title">
 <h2 id="home-agents-title">${agentCountLabel} reusable research agents</h2>
 <p>Bring your own assistant to a research task. Download tools for collaboration, continuing research, source review, publication and exposition.</p>
-<div class="home-resource-links"><a href="${url('/ai-and-math/')}">Explore AI &amp; Math ${externalArrow}</a></div>
+<div class="home-resource-links"><a href="${url('/projects/bedford-taylor/collaboration/')}">Collaborate on Bedford–Taylor theory ${externalArrow}</a><a href="${url('/ai-and-math/')}">Explore AI &amp; Math ${externalArrow}</a></div>
 </section>
 </div>
 </main>`;

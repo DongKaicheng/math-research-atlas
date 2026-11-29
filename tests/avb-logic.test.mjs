@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import path from 'node:path';
-import {loadAvbPresentation,validateAvbReadingData} from '../lib/avb-presentation.mjs';
+import {loadAvbPresentation,validateAvbReadingData,decodeAvbPresentationAsset} from '../lib/avb-presentation.mjs';
 import {renderAvbFeaturedPage} from '../lib/avb-featured-pages.mjs';
 import {projectAvbHTML} from '../assets/avb-delivery-utils.mjs';
 import {renderAvbLogic} from '../assets/avb-logic.mjs';
@@ -72,7 +72,17 @@ test('Compact reader shells keep exact canonical identity and same-edition paper
   const fallback=html.match(/<a href="([^"]+)"/)[1];
   assert.equal(new URL(fallback,origin+route).href,origin+prefix+'/papers/');
   assert.match(html,/<title>Actual source &amp; theorem — AVB<\/title>/);
-  assert.match(html,/<html lang="en"><meta charset="utf-8"><meta name="viewport"/);
+  assert.match(html,/<html lang=en><meta charset=utf-8><meta name=viewport/);
   assert.throws(()=>verifyAvbReaderWrapper(html.replace('rel="canonical" href="','rel="canonical" href="/wrong/'),{base,edition:'v1.0.0',pageURL:origin+route,canonicalURL:canonicalOrigin+route}),/Incorrect AVB canonical target/);
  }
+});
+
+test('Compressed presentation transport preserves the exact reviewed JSON and rejects either changed identity',async()=>{
+ const loaded=await loadAvbPresentation(root,manifest),{assetBytes,metadata,bytes}=loaded;
+ assert.ok(assetBytes.length<bytes.length);
+ assert.deepEqual(decodeAvbPresentationAsset(assetBytes,metadata),bytes);
+ const corrupted=Buffer.from(assetBytes);corrupted[corrupted.length-1]^=1;
+ assert.throws(()=>decodeAvbPresentationAsset(corrupted,metadata),/presentation asset changed/);
+ assert.throws(()=>decodeAvbPresentationAsset(assetBytes,{...metadata,sha256:'0'.repeat(64)}),/source identity changed/);
+ assert.throws(()=>decodeAvbPresentationAsset(assetBytes,{...metadata,transportBytes:assetBytes.length+1}),/transport length changed/);
 });

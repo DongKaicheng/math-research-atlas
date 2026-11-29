@@ -8,9 +8,12 @@ citation sequence/count agreement is required; ambiguous pages are reported
 and left alone. Run after restore-avb-edition.mjs has restored the exact inputs.
 """
 import argparse
+import base64
 import concurrent.futures
+import gzip
 import hashlib
 import html
+import io
 import json
 from pathlib import Path
 import re
@@ -25,6 +28,82 @@ PUBLIC_PREFIX = 'public' + FIXED + '/'
 
 def sha(value):
     return hashlib.sha256(value).hexdigest()
+
+
+def encode_citation_payload(serialized):
+    """Encode exact UTF-8 JSON bytes; no source discovery or rewriting."""
+    raw = serialized.encode('utf-8')
+    compressed = io.BytesIO()
+    # An empty filename and fixed timestamp keep the gzip header reproducible.
+    with gzip.GzipFile(filename='', mode='wb', fileobj=compressed,
+                       compresslevel=9, mtime=0) as stream:
+        stream.write(raw)
+    packed = compressed.getvalue()
+    return {'gzipBytes': len(packed), 'gzipSHA256': sha(packed),
+            'rawBytes': len(raw), 'rawSHA256': sha(raw),
+            'data': base64.b64encode(packed).decode('ascii')}
+
+
+def render_corrections_module(serialized):
+    payload = json.dumps(encode_citation_payload(serialized), separators=(',', ':'))
+    return '''/**
+ * Current-view citation repairs, derived only from exact v1.0.0 TeX.
+ * Regenerate with scripts/generate-avb-source-corrections.py after restoring
+ * the frozen pack. No frozen file, statement, proof, or status is rewritten.
+ *
+ * Call before navigation/layout projection. `sha256` must be the SHA-256
+ * already verified for the raw HTML by the delivery reader/build pipeline.
+ * Unknown identities and every fixed-edition request are returned unchanged.
+ */
+function freeze(value){
+ if(value&&typeof value==='object'&&!Object.isFrozen(value)){
+  for(const child of Object.values(value))freeze(child);
+  Object.freeze(value);
+ }
+ return value;
+}
+function expand(value){
+ const prefix='/projects/adelic-riemann-roch/editions/v1.0.0/sources/references/#bib-';
+ for(const record of Object.values(value))for(const patch of record.patches){
+  patch[1]=patch[1].replaceAll('@AVB-BIB@',prefix);
+  patch[2]=patch[2].replaceAll('@AVB-BIB@',prefix);
+ }
+ return freeze(value);
+}
+// Only the original JSON data is compressed. Decode and verify it before
+// parsing; browser and Node execute the same standard gzip/UTF-8 path.
+const citationPayload=''' + payload + ''';
+async function decodeCitationPayload(payload){
+ const verify=async(bytes,length,checksum,label)=>{
+  if(bytes.length!==length)throw Error('AVB citation payload '+label+' length differs.');
+  const digest=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),n=>n.toString(16).padStart(2,'0')).join('');
+  if(digest!==checksum)throw Error('AVB citation payload '+label+' checksum differs.');
+ };
+ const compressed=Uint8Array.from(atob(payload.data),c=>c.charCodeAt(0));
+ await verify(compressed,payload.gzipBytes,payload.gzipSHA256,'compressed');
+ const raw=new Uint8Array(await new Response(new Blob([compressed]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer());
+ await verify(raw,payload.rawBytes,payload.rawSHA256,'decoded');
+ return JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(raw));
+}
+export const AVB_SOURCE_CORRECTIONS=expand(await decodeCitationPayload(citationPayload));
+
+export function applyAvbSourceCorrections(rawHTML,{path,sha256,current=false}={}){
+ if(!current)return rawHTML;
+ const record=Object.hasOwn(AVB_SOURCE_CORRECTIONS,path)?AVB_SOURCE_CORRECTIONS[path]:null;
+ if(!record||record.sha256!==sha256)return rawHTML;
+ // Validate every exact old citation before performing any replacement.
+ for(const [offset,before] of record.patches){
+  if(rawHTML.slice(offset,offset+before.length)!==before){
+   throw Error('The current-view citation correction does not match its verified source.');
+  }
+ }
+ let output=rawHTML;
+ for(const [offset,before,after] of [...record.patches].reverse()){
+  output=output.slice(0,offset)+after+output.slice(offset+before.length);
+ }
+ return output;
+}
+'''
 
 
 def plain(value, include_code=False):
@@ -176,49 +255,7 @@ def main():
     if '@AVB-BIB@' in serialized:
         raise ValueError('Citation data collides with the bibliography packing token')
     serialized = serialized.replace('/projects/adelic-riemann-roch/editions/v1.0.0/sources/references/#bib-', '@AVB-BIB@')
-    module = '''/**
- * Current-view citation repairs, derived only from exact v1.0.0 TeX.
- * Regenerate with scripts/generate-avb-source-corrections.py after restoring
- * the frozen pack. No frozen file, statement, proof, or status is rewritten.
- *
- * Call before navigation/layout projection. `sha256` must be the SHA-256
- * already verified for the raw HTML by the delivery reader/build pipeline.
- * Unknown identities and every fixed-edition request are returned unchanged.
- */
-function freeze(value){
- if(value&&typeof value==='object'&&!Object.isFrozen(value)){
-  for(const child of Object.values(value))freeze(child);
-  Object.freeze(value);
- }
- return value;
-}
-function expand(value){
- const prefix='/projects/adelic-riemann-roch/editions/v1.0.0/sources/references/#bib-';
- for(const record of Object.values(value))for(const patch of record.patches){
-  patch[1]=patch[1].replaceAll('@AVB-BIB@',prefix);
-  patch[2]=patch[2].replaceAll('@AVB-BIB@',prefix);
- }
- return freeze(value);
-}
-export const AVB_SOURCE_CORRECTIONS=expand(''' + serialized + ''');
-
-export function applyAvbSourceCorrections(rawHTML,{path,sha256,current=false}={}){
- if(!current)return rawHTML;
- const record=Object.hasOwn(AVB_SOURCE_CORRECTIONS,path)?AVB_SOURCE_CORRECTIONS[path]:null;
- if(!record||record.sha256!==sha256)return rawHTML;
- // Validate every exact old citation before performing any replacement.
- for(const [offset,before] of record.patches){
-  if(rawHTML.slice(offset,offset+before.length)!==before){
-   throw Error('The current-view citation correction does not match its verified source.');
-  }
- }
- let output=rawHTML;
- for(const [offset,before,after] of [...record.patches].reverse()){
-  output=output.slice(0,offset)+after+output.slice(offset+before.length);
- }
- return output;
-}
-'''
+    module = render_corrections_module(serialized)
     args.output.parent.mkdir(parents=True, exist_ok=True)
     temporary_output = args.output.with_suffix(args.output.suffix + '.tmp')
     temporary_output.write_text(module)

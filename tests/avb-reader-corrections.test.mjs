@@ -47,6 +47,49 @@ function sourceCitations(tex){
 }
 function matchingValues(a,b){return a.length===b.length&&a.every((value,i)=>value===b[i]);}
 
+test('The gzip citation payload decodes to the exact pre-compression table',async()=>{
+ const module=await readFile(path.join(root,'assets/avb-source-corrections.mjs'),'utf8');
+ const payload=JSON.parse(module.match(/const citationPayload=([^\n]+);/)[1]);
+ const compressed=Buffer.from(payload.data,'base64'),raw=gunzipSync(compressed);
+ assert.equal(compressed.length,payload.gzipBytes);assert.equal(sha(compressed),payload.gzipSHA256);
+ assert.equal(raw.length,279952);assert.equal(raw.length,payload.rawBytes);
+ assert.equal(sha(raw),'1b1e837183a05d3756233259f8f397c23fc36b6469da8283cbcb479e4cd419d9');
+ assert.equal(sha(raw),payload.rawSHA256);
+ const original=JSON.parse(raw),bibliography='/projects/adelic-riemann-roch/editions/v1.0.0/sources/references/#bib-';
+ for(const row of Object.values(original))for(const patch of row.patches){
+  patch[1]=patch[1].replaceAll('@AVB-BIB@',bibliography);patch[2]=patch[2].replaceAll('@AVB-BIB@',bibliography);
+ }
+ assert.deepEqual(AVB_SOURCE_CORRECTIONS,original);
+ assert.equal(sha(JSON.stringify(AVB_SOURCE_CORRECTIONS)),'16e6006c49a602a6deb05e220bdfc9789d1cfc7152a183c307d65ce0a77c0d15');
+});
+
+test('The common web decoder rejects corrupted payload bytes and both identity boundaries',async()=>{
+ const module=await readFile(path.join(root,'assets/avb-source-corrections.mjs'),'utf8');
+ const encoded=module.match(/const citationPayload=([^\n]+);/)[1],payload=JSON.parse(encoded);
+ const load=changes=>import('data:text/javascript;base64,'+Buffer.from(module.replace('const citationPayload='+encoded+';','const citationPayload='+JSON.stringify({...payload,...changes})+';')).toString('base64'));
+ await assert.rejects(load({gzipBytes:payload.gzipBytes+1}),/compressed length differs/);
+ const damaged=Buffer.from(payload.data,'base64');damaged[damaged.length-12]^=1;
+ await assert.rejects(load({data:damaged.toString('base64')}),/compressed checksum differs/);
+ await assert.rejects(load({rawBytes:payload.rawBytes+1}),/decoded length differs/);
+ await assert.rejects(load({rawSHA256:'0'.repeat(64)}),/decoded checksum differs/);
+});
+
+test('The generator reproduces the encoded module without rediscovering citations',async()=>{
+ const module=await readFile(path.join(root,'assets/avb-source-corrections.mjs'),'utf8');
+ const payload=JSON.parse(module.match(/const citationPayload=([^\n]+);/)[1]);
+ const code=String.raw`
+import runpy, sys
+namespace=runpy.run_path(sys.argv[1],run_name='citation-encoding-check')
+raw=sys.stdin.read()
+render=namespace['render_corrections_module']
+output=render(raw)
+assert output==render(raw)
+sys.stdout.write(output)
+`;
+ const result=spawnSync('python',['-c',code,path.join(root,'scripts/generate-avb-source-corrections.py')],{encoding:'utf8',input:gunzipSync(Buffer.from(payload.data,'base64')).toString('utf8')});
+ assert.equal(result.status,0,result.stderr);assert.equal(result.stdout,module);
+});
+
 // These checks use the actual frozen archive, not a fixture manufactured from
 // the correction table. They verify each source key/tag pair and its provenance.
 test('All current-reader locator corrections are bound to exact source citations',async()=>{

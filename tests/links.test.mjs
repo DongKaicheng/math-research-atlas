@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {readFile,readdir,stat} from 'node:fs/promises';
 import path from 'node:path';
 import {createHash} from 'node:crypto';
-import {verifyAvbReaderWrapper} from '../scripts/check-avb-release.mjs';
+import {verifyAvbReaderWrapper,avbReaderEdition} from '../scripts/check-avb-release.mjs';
 import {loadAvbPresentation} from '../lib/avb-presentation.mjs';
 import {projectAvbHTML} from '../assets/avb-delivery-utils.mjs';
 import {renderAvbLogic} from '../assets/avb-logic.mjs';
@@ -14,7 +14,7 @@ const origin='https://dongkaicheng.github.io';
 const avbPrefix='projects/adelic-riemann-roch/',avbFixed=avbPrefix+'editions/v1.0.0/';
 let avbIdentity;
 async function anchorDocument(file,html){
-  if(!file.startsWith(avbPrefix)||!html.includes('/assets/avb-reader.mjs?v='))return html;
+  if(!file.startsWith(avbPrefix)||!avbReaderEdition(html))return html;
   const fixed=file.startsWith(avbFixed),relative=file.slice((fixed?avbFixed:avbPrefix).length);
   // Download pages display source bytes and have no mathematical fragments.
   if(relative==='download/index.html')return html;
@@ -61,8 +61,8 @@ test('Every local page, paper, source, anchor, and stylesheet URL resolves',asyn
   for(const file of htmlFiles){
     const text=await readFile(path.join(root,file),'utf8');
     const here=origin+base+'/'+file.replace(/index\.html$/,'');
-    for(const match of text.matchAll(/\b(?:href|src)="([^"]+)"/g)){
-      const href=match[1].replaceAll('&amp;','&');
+    for(const match of text.matchAll(/\b(?:href|src)=(?:"([^"]+)"|'([^']+)'|([^\s"'=<>`]+))/g)){
+      const href=(match[1]??match[2]??match[3]).replaceAll('&amp;','&');
       if(/^(?:mailto:|data:|tel:)/.test(href))continue;
       const u=new URL(href,here);
       if(u.origin!==origin)continue;

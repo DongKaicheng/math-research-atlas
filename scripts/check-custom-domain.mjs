@@ -4,10 +4,10 @@ import {fileURLToPath} from 'node:url';
 import {createHash} from 'node:crypto';
 import assert from 'node:assert/strict';
 import vm from 'node:vm';
-import {loadAvbPresentation} from '../lib/avb-presentation.mjs';
+import {loadAvbPresentation,decodeAvbPresentationAsset} from '../lib/avb-presentation.mjs';
 import {projectAvbHTML} from '../assets/avb-delivery-utils.mjs';
 import {renderAvbLogic} from '../assets/avb-logic.mjs';
-import {verifyAvbReaderWrapper} from './check-avb-release.mjs';
+import {verifyAvbReaderWrapper,avbReaderEdition} from './check-avb-release.mjs';
 
 /** Resolve a verified reader's content before checking its real fragment IDs. */
 export function createAvbFragmentReader({root,dist,origin}){
@@ -16,9 +16,9 @@ export function createAvbFragmentReader({root,dist,origin}){
   return async(target,html)=>{
     const relative=path.relative(dist,target).split(path.sep).join('/');
     if(!relative.startsWith(P.slice(1)+'/'))return html;
-    const reader=html.match(/<script\b[^>]*\bsrc=["'][^"']*\/assets\/avb-reader\.mjs\?v=(v\d+\.\d+\.\d+)["']/);
-    if(!reader)return html;
-    const edition=reader[1],F=P+'/editions/'+edition;
+    const edition=avbReaderEdition(html);
+    if(!edition)return html;
+    const F=P+'/editions/'+edition;
     if(!editions.has(edition))editions.set(edition,(async()=>{
       const config=JSON.parse(await readFile(path.join(dist,F.slice(1),'reader-config.json'),'utf8'));
       assert.equal(config.schema,'avb-reader-config/v1');assert.equal(config.edition,edition);
@@ -50,7 +50,7 @@ export function createAvbFragmentReader({root,dist,origin}){
         const loaded=await loadAvbPresentation(root,manifest);
         assert.deepEqual(config.presentation,loaded.metadata,'AVB fragment presentation differs from reader configuration');
         const built=await readFile(path.join(dist,'assets',loaded.metadata.path));
-        assert.equal(built.length,loaded.metadata.bytes);assert.equal(hash(built),loaded.metadata.sha256,'AVB fragment presentation asset changed');
+        assert.deepEqual(decodeAvbPresentationAsset(built,loaded.metadata),loaded.bytes,'AVB fragment presentation asset changed');
         return loaded.data;
       })();
       presentation=await state.presentation;
@@ -104,7 +104,7 @@ for(const project of await readdir(path.join(root,'public/projects'),{withFileTy
 }
 const isFrozen=relative=>frozenRoots.some(prefix=>relative.startsWith(prefix));
 function attributes(content){
-  return [...content.matchAll(/(?:^|[\s<])(?:xlink:)?(?:href|src)\s*=\s*(["'])(.*?)\1/gs)].map(match=>decode(match[2]));
+  return [...content.matchAll(/(?:^|[\s<])(?:xlink:)?(?:href|src)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>`]+))/gs)].map(match=>decode(match[1]??match[2]??match[3]));
 }
 async function checkLink(href,relative,{frozen=false,fragment=false}={}){
   if(!href||/^(?:data:|mailto:|tel:|javascript:)/i.test(href))return;
@@ -193,8 +193,8 @@ const sitemapURLs=[...fullXML.matchAll(/<loc>(.*?)<\/loc>/g)].map(match=>decode(
 const submittedURLs=new Set(sitemapURLs);
 if(submittedURLs.size!==sitemapURLs.length)fail('Main sitemap repeats a URL');
 function headAttributes(tag){
-  return Object.fromEntries([...tag.matchAll(/\b([\w:-]+)\s*=\s*(["'])(.*?)\2/gs)]
-    .map(([,name,,value])=>[name.toLowerCase(),decode(value)]));
+  return Object.fromEntries([...tag.matchAll(/\b([\w:-]+)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>`]+))/gs)]
+    .map(([,name,a,b,c])=>[name.toLowerCase(),decode(a??b??c)]));
 }
 for(const page of sitemapURLs){
   let parsed;
@@ -205,10 +205,10 @@ for(const page of sitemapURLs){
   const file=path.join(dist,parsed.pathname.slice(1),'index.html');
   if(!await isFile(file)){fail('Missing sitemap page: '+page);continue;}
   const html=await text(file);
-  const avbReader=parsed.pathname.startsWith('/projects/adelic-riemann-roch/')&&html.match(/<script\b[^>]*\bsrc=["'][^"']*\/assets\/avb-reader\.mjs\?v=(v\d+\.\d+\.\d+)["']/);
+  const avbReader=parsed.pathname.startsWith('/projects/adelic-riemann-roch/')&&avbReaderEdition(html);
   // AVB's compact, verified wrappers omit optional head/body tags. Resolve
   // their self-canonical against the real page URL, retaining exact equality.
-  if(avbReader)try{verifyAvbReaderWrapper(html,{edition:avbReader[1],pageURL:page,canonicalURL:page,noindex:false});}
+  if(avbReader)try{verifyAvbReaderWrapper(html,{edition:avbReader,pageURL:page,canonicalURL:page,noindex:false});}
   catch(error){fail('Invalid sitemap reader: '+page+' ('+error.message+')');}
   const head=avbReader?html:(html.match(/<head\b[^>]*>([\s\S]*?)<\/head>/i)?.[1]??'');
   const links=[...head.matchAll(/<link\b[^>]*>/gi)].map(([tag])=>headAttributes(tag));
