@@ -2,10 +2,44 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile,readdir,stat} from 'node:fs/promises';
 import path from 'node:path';
+import {createHash} from 'node:crypto';
+import {verifyAvbReaderWrapper} from '../scripts/check-avb-release.mjs';
+import {loadAvbPresentation} from '../lib/avb-presentation.mjs';
+import {projectAvbHTML} from '../assets/avb-delivery-utils.mjs';
 const root=path.resolve(import.meta.dirname,'../dist');
 const repo=path.resolve(import.meta.dirname,'..');
 const base='/math-research-atlas';
 const origin='https://dongkaicheng.github.io';
+const avbPrefix='projects/adelic-riemann-roch/',avbFixed=avbPrefix+'editions/v1.0.0/';
+let avbIdentity;
+async function anchorDocument(file,html){
+  if(!file.startsWith(avbPrefix)||!html.includes('/assets/avb-reader.mjs?v='))return html;
+  const fixed=file.startsWith(avbFixed),relative=file.slice((fixed?avbFixed:avbPrefix).length);
+  // Download pages display source bytes and have no mathematical fragments.
+  if(relative==='download/index.html')return html;
+  if(!avbIdentity){
+    const manifestBytes=await readFile(path.join(repo,'public',avbFixed,'manifest.json'));
+    const manifest=JSON.parse(manifestBytes);
+    const config=JSON.parse(await readFile(path.join(root,avbFixed,'reader-config.json'),'utf8'));
+    assert.equal(createHash('sha256').update(manifestBytes).digest('hex'),config.publicManifestSHA256,'Anchor source manifest identity');
+    const presentation=await loadAvbPresentation(repo,manifest);
+    assert.deepEqual(config.presentation,presentation.metadata,'Anchor presentation identity');
+    avbIdentity={manifest,config,presentation};
+  }
+  const {manifest,config,presentation}=avbIdentity;
+  const item=manifest.files.find(row=>row.path===relative);
+  assert.ok(item,'An AVB reader target must be declared in its frozen manifest: '+file);
+  const route='/'+relative.replace(/index\.html$/,'');
+  const page=manifest.routes.find(row=>row.route===route);
+  assert.ok(page,'An AVB reader target must have a declared route');
+  verifyAvbReaderWrapper(html,{base:config.base,edition:manifest.edition,canonicalURL:(fixed?manifest.publication.origin:config.origin)+'/'+file.replace(/index\.html$/,''),noindex:page.noindex});
+  const bytes=await readFile(path.join(repo,'public',avbFixed,relative));
+  assert.equal(bytes.length,item.bytes,'Anchor source byte length');
+  assert.equal(createHash('sha256').update(bytes).digest('hex'),item.sha256,'Anchor source checksum');
+  // Validate the actual hash-checked document that the browser opens, including
+  // its reviewed current presentation. A shell has no theorem/proof anchors.
+  return projectAvbHTML(bytes.toString('utf8'),{...config,current:!fixed,presentation:fixed?undefined:presentation.data,sourceSHA256:item.sha256});
+}
 async function walk(relative=''){
   const out=[];
   for(const f of await readdir(path.join(root,relative),{withFileTypes:true})){
@@ -18,7 +52,7 @@ test('Every local page, paper, source, anchor, and stylesheet URL resolves',asyn
   let checked=0;
   const htmlFiles=all.filter(f=>f.endsWith('.html'));
   for(const file of htmlFiles){
-    const text=await readFile(path.join(root,file),'utf8');
+    const text=await anchorDocument(file,await readFile(path.join(root,file),'utf8'));
     const values=[...text.matchAll(/\bid="([^"]+)"/g)].map(m=>m[1]);
     assert.equal(new Set(values).size,values.length,'Duplicate HTML anchor in '+file);
     ids.set(file,new Set(values));
