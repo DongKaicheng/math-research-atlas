@@ -53,8 +53,23 @@ async function clickTo(page,link,route){const href=await link.getAttribute('href
 async function anchor(page,id){
  await page.locator('[id="'+id+'"]').waitFor({state:'attached',timeout:45000});await page.waitForFunction(id=>document.activeElement?.id===id,id,{timeout:15000});
  await page.waitForFunction(id=>{const y=document.getElementById(id)?.getBoundingClientRect().top;return y>=0&&y<innerHeight;},id,{timeout:15000});
- const d=await page.evaluate(id=>{const t=document.getElementById(id);let closed=0;for(let p=t;p;p=p.parentElement)if(p.tagName==='DETAILS'&&!p.open)closed++;return {hash:location.hash,activeID:document.activeElement?.id,top:Math.round(t.getBoundingClientRect().top*100)/100,closedDetailsAncestors:closed,context:(t.closest('.theorem,.proof')?.innerText||t.nextElementSibling?.innerText||t.parentElement?.innerText||'').slice(0,280)};},id);
- assert.equal(d.hash,'#'+id);assert.equal(d.closedDetailsAncestors,0);return d;
+ // Observe the real smooth scroll until both the target and document stop moving.
+ // No scroll commands, page modifications, or reduced-motion overrides are applied.
+ const settled=await page.evaluate(id=>new Promise((resolve,reject)=>{
+  const start=performance.now();let previousTop=NaN,previousY=NaN,stableSince=start;
+  function sample(now){
+   const target=document.getElementById(id);if(!target){reject(Error('Anchor disappeared: '+id));return;}
+   const top=target.getBoundingClientRect().top,y=scrollY;
+   if(!Number.isFinite(previousTop)||Math.abs(top-previousTop)>.1||Math.abs(y-previousY)>.1)stableSince=now;
+   previousTop=top;previousY=y;
+   if(now-start>8000){reject(Error('Anchor scroll did not settle: '+id));return;}
+   if(now-start>=300&&now-stableSince>=250){resolve({settledWaitMs:Math.round(now-start),stableForMs:Math.round(now-stableSince)});return;}
+   requestAnimationFrame(sample);
+  }
+  requestAnimationFrame(sample);
+ }),id);
+ const d=await page.evaluate(id=>{const t=document.getElementById(id);let closed=0;for(let p=t;p;p=p.parentElement)if(p.tagName==='DETAILS'&&!p.open)closed++;const top=t.getBoundingClientRect().top,scrollMarginTop=parseFloat(getComputedStyle(t).scrollMarginTop)||0,scrollPaddingTop=parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop)||0,maxScrollY=document.documentElement.scrollHeight-innerHeight,documentTop=top+scrollY,intendedY=Math.min(Math.max(documentTop-scrollMarginTop-scrollPaddingTop,0),maxScrollY);return {hash:location.hash,activeID:document.activeElement?.id,top:Math.round(top*100)/100,viewportHeight:innerHeight,scrollY,maxScrollY,scrollMarginTop,scrollPaddingTop,expectedTop:Math.round((documentTop-intendedY)*100)/100,closedDetailsAncestors:closed,context:(t.closest('.theorem,.proof')?.innerText||t.nextElementSibling?.innerText||t.parentElement?.innerText||'').slice(0,280)};},id);
+ assert.equal(d.hash,'#'+id);assert.equal(d.activeID,id);assert.equal(d.closedDetailsAncestors,0);assert.ok(d.top>=0&&d.top<d.viewportHeight,'Settled anchor outside viewport');assert.ok(Math.abs(d.top-d.expectedTop)<=2,'Settled anchor missed its scroll margin: '+JSON.stringify(d));return {...d,...settled};
 }
 function configCheck(c){assert.equal(c.schema,'avb-reader-config/v1');assert.equal(c.edition,'v1.0.0');assert.equal(c.projectPath,P);assert.equal(c.fixedPath,F);assert.equal(c.base,'');assert.equal(c.origin,origin);assert.equal(c.rawBase,rawBase);assert.equal(c.publicManifestSHA256,EXPECTED.manifestSHA256);assert.equal(c.index.path,'web-index.json.gz');assert.equal(c.index.sha256,EXPECTED.webIndexSHA256);assert.equal(c.index.bytes,EXPECTED.webIndexBytes);assert.equal(c.presentation.revision,EXPECTED.revision);assert.equal(c.presentation.sha256,EXPECTED.presentationSHA256);assert.equal(c.presentation.bytes,EXPECTED.presentationBytes);}
 async function metadata(page,s){
