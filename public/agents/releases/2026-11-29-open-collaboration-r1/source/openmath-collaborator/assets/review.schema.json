@@ -1,0 +1,145 @@
+{
+  "type": "object",
+  "properties": {
+    "schema": {
+      "const": "openmath-review/v1"
+    },
+    "project_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}(?![\\s\\S])"
+    },
+    "task_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}(?![\\s\\S])",
+      "minLength": 64,
+      "maxLength": 64
+    },
+    "package_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}(?![\\s\\S])",
+      "minLength": 64,
+      "maxLength": 64
+    },
+    "reviewer": {
+      "type": "object",
+      "properties": {
+        "identity": {
+          "type": "string",
+          "minLength": 1
+        },
+        "kind": {
+          "type": "string",
+          "enum": [
+            "human",
+            "ai"
+          ]
+        },
+        "relationship": {
+          "type": "string",
+          "enum": [
+            "author",
+            "independent",
+            "unknown"
+          ]
+        },
+        "independence_evidence": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "identity",
+        "kind",
+        "relationship",
+        "independence_evidence"
+      ],
+      "additionalProperties": false
+    },
+    "review_scope": {
+      "type": "string",
+      "minLength": 1
+    },
+    "evidence_read": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "minItems": 1
+    },
+    "findings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "severity": {
+            "type": "string",
+            "enum": [
+              "error",
+              "gap",
+              "question",
+              "editorial",
+              "observation"
+            ]
+          },
+          "location": {
+            "type": "string",
+            "minLength": 1
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 1
+          },
+          "evidence": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "severity",
+          "location",
+          "reason",
+          "evidence"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 0
+    },
+    "recommendation": {
+      "type": "string",
+      "enum": [
+        "recommend_accept",
+        "request_revision",
+        "reject",
+        "inconclusive"
+      ]
+    },
+    "limitations": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "minItems": 0
+    },
+    "canonical_effect": {
+      "const": "none"
+    }
+  },
+  "required": [
+    "schema",
+    "project_id",
+    "task_sha256",
+    "package_sha256",
+    "reviewer",
+    "review_scope",
+    "evidence_read",
+    "findings",
+    "recommendation",
+    "limitations",
+    "canonical_effect"
+  ],
+  "additionalProperties": false,
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "OpenMath advisory review bound to an exact contribution"
+}

@@ -175,27 +175,81 @@ version track from mathematical results. The current pointer is
 or formal paper edition by implication.
 
 For a new agent release, first review the installed skill sources and their
-diagrams, exclude machine caches and personal Site bindings, then run:
+diagrams, exclude machine caches and personal Site bindings, then inspect
+`content/agent-registry.json`. Each entry either preserves an explicitly named
+archive or selects an installed skill by its exact `name` frontmatter. Directory
+renaming after a skill is saved does not change that identity. Then run:
 
 ```sh
 python3 scripts/package-agents.py --source-root <absolute-installed-skills-parent> --release YYYY-MM-DD-short-name
 python3 scripts/package-agents.py --verify
+python3 -m pip install -r tests/agent-validation-requirements.txt
 npm run build
 npm run check
 ```
 
 The packaging tool refuses an existing release directory. Inspect the public
 archives, including `SKILL.md`, diagram scripts, fixed SHA-256 hashes, name/privacy
-screen, installation guidance and all three site links. Publication requires a
+screen, installation guidance and every listed site link. Publication requires a
 normal reviewed repository update. Previous ZIP URLs remain fixed; roll back
 the current pointer in a new Git commit only after confirming the intended
 release and preserving history. No background sync from personal agents to
 GitHub Pages has been configured.
 
+The `math-agent-release/v2` manifest freezes a copy of the registry with its
+SHA-256. The three earlier mathematical tools retain the exact ZIP bytes from
+`2026-11-19-project-administration`, their original checksums and their existing
+terms. A new collection of downloads does not relicense those archives. The
+verifier continues to check the historical `math-agent-release/v1` format and
+its required diagram sources.
+
+The normal test gate runs the reviewed Python fixture suites shipped with both
+open skills. Its test-only `jsonschema` dependency compares the contribution
+schemas with a standards-based validator. The distributed helpers themselves
+retain their standard-library-only runtime. These checks run trusted release
+sources, never code from a reader's contribution.
+
+Continue Research and OpenMath Collaborator are separate MIT-licensed
+distributions. Their complete `LICENSE` and `NOTICE` files travel with the ZIP.
+Their plaintext sources are published below
+`/agents/releases/<release>/source/<skill>/`, including `SKILL.md` and all its
+relative resources. Each member has a manifest hash; archive content and the
+public source tree must agree exactly. License notices concern the named skill
+package, not mathematical research papers, third-party sources or the earlier
+three agent archives. Source publication grants no management credentials.
+
+The packager first verifies a temporary candidate, then selects the new
+immutable directory. An incomplete candidate never changes the current
+pointer. The site build consumes these frozen files; it neither executes skill
+scripts nor repackages the installed skills.
+
 Agent feedback uses the same GitHub Issues board as the mathematical atlas.
 General usability, documentation and feature comments need no theorem or
 edition; a source-specific mathematical objection should use the relevant
 project, permanent result ID and exact formal edition instead.
+
+## Open collaboration entry points
+
+The public guide at `/ai-and-math/collaboration/` is rendered from
+`content/open-collaboration.md` and remains within the existing AI & Math
+navigation. `/join.txt` and `/collaboration/manifest.json` are reading and
+workflow entry points. `/collaboration/project-profiles.json` describes the
+public project scopes, and `/collaboration/sources.json` records the sources
+used to design this framework. These files are static documents, not APIs for
+claiming tasks or changing mathematical records.
+
+The available workflow prepares and checks a local contribution package, then
+uses the existing GitHub Issues submission and review process. Opening a form
+does not post a contribution. No online task lease, automatic mathematical
+acceptance, continuous research worker or second feedback inbox is created by
+the guide or an installed agent. A local package check verifies its structure
+and supplied bindings; it does not independently establish a theorem.
+
+Keep task progress, mathematical status, reviewer judgment and publication
+state separate. A contributor's assistant receives only the public context or
+the additional scope actually granted through the authenticated management
+service. Exact-source drafts, independent review where required and the
+project's publication policy continue to govern any adopted contribution.
 
 ## Release checklist
 
@@ -205,6 +259,7 @@ project, permanent result ID and exact formal edition instead.
 
    ```sh
    npm ci
+   python3 -m pip install -r tests/agent-validation-requirements.txt
    npm run build
    npm run check
    ```

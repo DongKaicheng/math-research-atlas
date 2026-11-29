@@ -88,7 +88,7 @@ test('Maintenance guides preserve complete list items, nested commands and headi
   const maintenance=await read('maintenance/index.html');
   assert.match(maintenance,/<h2>One feedback record<\/h2>/);
   assert.match(maintenance,/<li>Maintainer identifies its scope:[^<]+formalization\.<\/li>/);
-  assert.match(maintenance,/<li><p>Build and test with the repository[^<]+<\/p>\s*<pre><code class="language-sh">npm ci\nnpm run build\nnpm run check\n<\/code><\/pre>\s*<\/li>/);
+  assert.match(maintenance,/<li><p>Build and test with the repository[^<]+<\/p>\s*<pre><code class="language-sh">npm ci\npython3 -m pip install -r tests\/agent-validation-requirements\.txt\nnpm run build\nnpm run check\n<\/code><\/pre>\s*<\/li>/);
   const guide=await read('feedback/guide/index.html');
   assert.match(guide,/<h2>How to submit feedback<\/h2>/);
   assert.match(guide,/href="\/math-research-atlas\/feedback\/"/);
