@@ -6,6 +6,7 @@ import {createHash} from 'node:crypto';
 import {verifyAvbReaderWrapper} from '../scripts/check-avb-release.mjs';
 import {loadAvbPresentation} from '../lib/avb-presentation.mjs';
 import {projectAvbHTML} from '../assets/avb-delivery-utils.mjs';
+import {renderAvbLogic} from '../assets/avb-logic.mjs';
 const root=path.resolve(import.meta.dirname,'../dist');
 const repo=path.resolve(import.meta.dirname,'..');
 const base='/math-research-atlas';
@@ -38,7 +39,7 @@ async function anchorDocument(file,html){
   assert.equal(createHash('sha256').update(bytes).digest('hex'),item.sha256,'Anchor source checksum');
   // Validate the actual hash-checked document that the browser opens, including
   // its reviewed current presentation. A shell has no theorem/proof anchors.
-  return projectAvbHTML(bytes.toString('utf8'),{...config,current:!fixed,presentation:fixed?undefined:presentation.data,sourceSHA256:item.sha256});
+  return projectAvbHTML(bytes.toString('utf8'),{...config,current:!fixed,presentation:fixed?undefined:presentation.data,sourceSHA256:item.sha256,logicRenderer:renderAvbLogic});
 }
 async function walk(relative=''){
   const out=[];
