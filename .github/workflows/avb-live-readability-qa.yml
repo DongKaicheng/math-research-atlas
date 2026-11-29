@@ -1,0 +1,47 @@
+name: Verify live AVB readability
+
+on:
+  push:
+    branches:
+      - avb-live-readability-qa-20261129
+    paths:
+      - .github/workflows/avb-live-readability-qa.yml
+      - qa/verify-avb-live.mjs
+
+permissions:
+  contents: read
+
+jobs:
+  actual-live-browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      AVB_PLAYWRIGHT_MODULE: ${{ runner.temp }}/avb-browser/node_modules/playwright/index.mjs
+    steps:
+      - name: Check out only the QA source
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 1
+          sparse-checkout: qa
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install the pinned temporary browser runtime
+        run: |
+          mkdir -p "$RUNNER_TEMP/avb-browser"
+          npm install --prefix "$RUNNER_TEMP/avb-browser" --no-save --package-lock=false --ignore-scripts --no-audit --no-fund playwright@1.56.1
+          node "$RUNNER_TEMP/avb-browser/node_modules/playwright/cli.js" install --with-deps chromium
+      - name: Check the actual deployed website
+        run: |
+          node --check qa/verify-avb-live.mjs
+          node qa/verify-avb-live.mjs --deployment-commit=46eeb49bcae334e6c33a4dd4d170ba9d5d093b73 --output="$RUNNER_TEMP/avb-live-report"
+      - name: Preserve browser evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: avb-live-readability-evidence
+          path: ${{ runner.temp }}/avb-live-report
+          if-no-files-found: error
+          retention-days: 14
