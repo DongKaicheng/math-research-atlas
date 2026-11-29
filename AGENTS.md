@@ -69,14 +69,27 @@ source receipts and public/projects/<project>/editions are append-only. Create
 a new edition instead of rewriting frozen bytes. Do not copy freeze markers
 or old review hashes to changed input merely to make a check pass.
 
-The three public mathematical skill ZIPs are a separate, explicitly released
+The public mathematical skill ZIPs are a separate, explicitly released
 tool publication. Their immutable archives and checksum manifest live in
 `public/agents/releases/<release>/`; `public/agents/current.json` selects the
-latest. Use `scripts/package-agents.py` with the installed owner skills to
-prepare a new release; never rebuild earlier archives or publish private Site
-bindings. The `AI & Math` page and shared feedback board are the only public
+latest. Use `content/agent-registry.json` and `scripts/package-agents.py` with
+the installed owner skills to prepare a new release. The registry freezes
+display metadata, required sources, declared reuse terms and any inherited
+archive version. Never rebuild earlier archives or publish private Site
+bindings. Preserve the original three ZIPs and their license scope; the new
+Continue Research and OpenMath Collaborator distributions include their own
+MIT LICENSE, NOTICE, public plaintext sources and per-file checksums. Check
+both historical v1 and current v2 manifests. The `AI & Math` page and its
+collaboration guide, together with the shared feedback board, are the public
 tool navigation and discussion routes. A skills update is not automatically
 synchronized until a reviewed atlas release is deployed.
+
+The collaboration guide and static `/join.txt` and `/collaboration/*.json`
+files describe how to prepare local contributions for the existing GitHub
+Issues process. They do not implement online task claims, leases, automatic
+proof acceptance or unattended work. Preserve project scope, exact source
+versions and distinct task, mathematical, review and publication states. A
+public collaborator skill grants no private management or release access.
 
 For Beilinson–Bloch use `content/strong-green/current.json` and the versioned
 records and papers under `content/strong-green/releases/<edition>/`. Follow
@@ -90,7 +103,12 @@ authors' bibliography credit. Necessary hosting URLs remain technical links.
 
 ## Publication checks
 
-Run npm ci, npm run build, npm run check and npm run check:release. Before the
+Run npm ci, install the test-only Python dependencies with
+`python3 -m pip install -r tests/agent-validation-requirements.txt`, then run
+npm run build, npm run check and npm run check:release. The normal test gate
+also executes the two reviewed, packaged helper suites and checks their
+interchange schemas against a standard validator; never execute submitted
+contributor code as part of this gate. Before the
 non-force update, compare protected history to the actual pre-change commit
 with HISTORY_BASE_SHA and npm run check:history. Check rendered pages, narrow
 layout, exact feedback context and PDF files. Verify GitHub Actions and the

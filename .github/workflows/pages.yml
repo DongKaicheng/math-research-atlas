@@ -38,6 +38,12 @@ jobs:
           cache: npm
       - name: Install
         run: npm ci
+      - name: Use Python for trusted agent checks
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install schema interoperability test dependency
+        run: python3 -m pip install -r tests/agent-validation-requirements.txt
       - name: Select approved deployment configuration
         id: deployment_config
         env:

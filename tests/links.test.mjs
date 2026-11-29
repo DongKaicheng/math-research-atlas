@@ -68,7 +68,9 @@ test('Every local page, paper, source, anchor, and stylesheet URL resolves',asyn
       if(!u.pathname.startsWith(base+'/')){fail.push(file+' → wrong base: '+href);continue;}
       let target=decodeURIComponent(u.pathname.slice(base.length+1));
       if(!target||target.endsWith('/'))target+='index.html';
-      else if(!path.extname(target))target+='/index.html';
+      // LICENSE and NOTICE are real extensionless downloads. Resolve an
+      // existing file before treating a bare path as an HTML directory route.
+      else if(!names.has(target)&&!path.extname(target))target+='/index.html';
       if(!names.has(target)){fail.push(file+' → missing '+href);continue;}
       if(u.hash&&target.endsWith('.html')&&!ids.get(target)?.has(decodeURIComponent(u.hash.slice(1))))fail.push(file+' → missing anchor '+href);
       checked++;

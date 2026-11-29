@@ -112,11 +112,17 @@ function markdown(source=''){
 
 // Editorial guides use CommonMark lists and nested code blocks. Keep their
 // renderer separate from mathematical records' explicit TeX handling.
-function guideMarkdown(source=''){
+function guideMarkdown(source='',{headingIds=false}={}){
   const renderer=new Renderer();
+  const headingCounts=new Map();
   renderer.html=({text})=>esc(text);
   renderer.heading=function({text,depth,tokens}){
-    const anchor=text==='Acknowledgements and credit'?' id="acknowledgements-and-credit"':'';
+    let anchor=text==='Acknowledgements and credit'?' id="acknowledgements-and-credit"':'';
+    if(headingIds){
+      const slug=text.replace(/<[^>]*>/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'section';
+      const count=(headingCounts.get(slug)||0)+1;headingCounts.set(slug,count);
+      anchor=` id="${slug}${count===1?'':'-'+count}"`;
+    }
     return `<h${depth}${anchor}>${this.parser.parseInline(tokens)}</h${depth}>\n`;
   };
   renderer.link=function({href,title,tokens}){
@@ -196,19 +202,47 @@ if(!/^\d{4}-\d{2}-\d{2}-[a-z0-9-]+$/.test(agentPointer.release))throw Error('Inv
 const agentBase='/agents/releases/'+agentPointer.release+'/';
 const agentDirectory=path.join(root,'public','agents','releases',agentPointer.release);
 const agentManifest=JSON.parse(await readFile(path.join(agentDirectory,'manifest.json'),'utf8'));
-if(agentManifest.schema!=='math-agent-release/v1'||agentManifest.release!==agentPointer.release)throw Error('Agent release mismatch');
-const agentDetails=[
-  {id:'math-project-maintainer',title:'Math Project Maintainer',role:'Mathematical sources & proof dependencies',summary:'Maintains LaTeX corpora, stable result identities, exact hypotheses, proof support, review records and revisions. Now builds source-bound interactive logical diagrams, with explicit AND premises, valid OR alternatives and open steps.',skill:'6afb6f1142288191b50fba748e131144'},
-  {id:'math-research-publisher',title:'Math Research Publisher',role:'Research websites & public editions',summary:'Publishes foundations and research programmes with stable links, paper editions, revision history and shared feedback. Integrates a principal, complete and focused logical map with an accessible mobile reading view.',skill:'6afbf7e6e934819199b3fe2819550ba7'},
-  {id:'math-writing-editor',title:'Math Writing Editor',role:'Formal mathematical exposition',summary:'Improves definitions, theorem statements, proofs and research programmes without changing their mathematical substance. Now supports concise dependency diagrams for manuscripts and precise explanation of proof gaps.',skill:'6af6c42bc128819199ecf67841a635e5'},
-];
+if(!['math-agent-release/v1','math-agent-release/v2'].includes(agentManifest.schema)||agentManifest.release!==agentPointer.release)throw Error('Agent release mismatch');
+let agentRegistry;
+if(agentManifest.schema==='math-agent-release/v2'){
+  if(agentManifest.registry!=='registry.json')throw Error('Invalid frozen agent registry path');
+  const bytes=await readFile(path.join(agentDirectory,'registry.json'));
+  if(createHash('sha256').update(bytes).digest('hex')!==agentManifest.registrySha256)throw Error('Frozen agent registry hash mismatch');
+  agentRegistry=JSON.parse(bytes);
+}else{
+  const current=JSON.parse(await readFile(path.join(root,'content','agent-registry.json'),'utf8'));
+  agentRegistry={...current,agents:current.agents.filter(a=>Object.hasOwn(agentManifest.agents,a.id))};
+}
+if(agentRegistry.schema!=='math-agent-registry/v1'||!Array.isArray(agentRegistry.agents)||!agentRegistry.agents.length)throw Error('Invalid agent registry');
+const agentDetails=agentRegistry.agents;
+if(new Set(agentDetails.map(a=>a.id)).size!==agentDetails.length)throw Error('Duplicate agent registry ID');
 if(Object.keys(agentManifest.agents).sort().join('|')!==agentDetails.map(a=>a.id).sort().join('|'))throw Error('Agent release is incomplete');
 for(const agent of agentDetails){
   const entry=agentManifest.agents[agent.id];
-  if(entry.file!==agent.id+'.zip'||!/^[0-9a-f]{64}$/.test(entry.sha256))throw Error('Invalid agent archive manifest: '+agent.id);
+  if(!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(agent.id)||entry.file!==agent.id+'.zip'||!/^[0-9a-f]{64}$/.test(entry.sha256))throw Error('Invalid agent archive manifest: '+agent.id);
   const bytes=await readFile(path.join(agentDirectory,entry.file));
   if(bytes.length!==entry.bytes||createHash('sha256').update(bytes).digest('hex')!==entry.sha256)throw Error('Agent archive hash mismatch: '+agent.id);
+  if(agent.preserveFrom){
+    if(agentManifest.schema==='math-agent-release/v2'){
+      if(!/^\d{4}-\d{2}-\d{2}-[a-z0-9-]+$/.test(agent.preserveFrom)||entry.originRelease!==agent.preserveFrom||entry.license||entry.fileHashes||entry.source)throw Error('Preserved agent metadata changed: '+agent.id);
+      const previous=path.join(root,'public','agents','releases',agent.preserveFrom);
+      const oldManifest=JSON.parse(await readFile(path.join(previous,'manifest.json'),'utf8'));
+      if(oldManifest.agents[agent.id].sha256!==entry.sha256||!bytes.equals(await readFile(path.join(previous,entry.file))))throw Error('Preserved agent bytes changed: '+agent.id);
+    }
+  }else{
+    if(entry.license!=='MIT'||entry.source!==`source/${agent.id}/`||!entry.fileHashes||Object.keys(entry.fileHashes).length!==entry.files)throw Error('Incomplete open agent source manifest: '+agent.id);
+    for(const required of agent.requiredPaths||[]){
+      if(!Object.hasOwn(entry.fileHashes,required))throw Error('Missing required public agent source: '+agent.id+'/'+required);
+    }
+    for(const [relative,hash] of Object.entries(entry.fileHashes)){
+      if(relative.startsWith('/')||relative.includes('\\')||relative.split('/').some(p=>!p||p==='.'||p==='..')||!/^[0-9a-f]{64}$/.test(hash))throw Error('Unsafe public agent source path/hash');
+      const source=await readFile(path.join(agentDirectory,entry.source,relative));
+      if(createHash('sha256').update(source).digest('hex')!==hash)throw Error('Public agent source hash mismatch: '+agent.id+'/'+relative);
+    }
+  }
 }
+const agentCountLabel=({3:'Three',5:'Five'})[agentDetails.length]||String(agentDetails.length);
+const hasOpenCollaboration=Object.hasOwn(agentManifest.agents,'openmath-collaborator');
 function card(p){
   return `<a href="${url('/projects/'+encodeURIComponent(p.project.id)+'/')}" class="project-row"><div><span class="micro">${p.project.category==='foundations'?'Foundations':'Research'} · ${p.edition?'Edition '+esc(p.edition):'Version '+p.revision}</span><h3>${esc(p.project.title)}</h3><p>${esc(p.project.summary)}</p></div>${externalArrow}</a>`;
 }
@@ -282,8 +316,8 @@ ${foundationsCurrent?`<a class="home-project-search" href="${url('/search/')}?pr
 <div class="home-resource-links"><a href="${url('/contribute/projects/')}">Propose a project ${externalArrow}</a><a href="${url('/contribute/maintainers/')}">Become a project manager ${externalArrow}</a></div>
 </section>
 <section aria-labelledby="home-agents-title">
-<h2 id="home-agents-title">Three updated research agents</h2>
-<p>Download the mathematical maintainer, research publisher and writing editor for source review, publication and exposition.</p>
+<h2 id="home-agents-title">${agentCountLabel} reusable research agents</h2>
+<p>Bring your own assistant to a research task. Download tools for collaboration, continuing research, source review, publication and exposition.</p>
 <div class="home-resource-links"><a href="${url('/ai-and-math/')}">Explore AI &amp; Math ${externalArrow}</a></div>
 </section>
 </div>
@@ -292,20 +326,28 @@ await save('/',loadPage(brand,'OpenMath is an open research atlas for arithmetic
 
 const agentCards=agentDetails.map(agent=>{
   const info=agentManifest.agents[agent.id];
-  return `<article class="agent-card" id="${esc(agent.id)}"><p class="micro">${esc(agent.role)}</p><h3>${esc(agent.title)}</h3><p>${esc(agent.summary)}</p><div class="agent-actions"><a class="button button-dark" href="${url(agentBase+info.file)}" download>Download ZIP <span aria-hidden="true">↓</span></a><a class="text-link" href="https://chatgpt.com/skills?skill_id=${esc(agent.skill)}" rel="noopener noreferrer">Open skill details ${externalArrow}</a></div><p class="agent-integrity">Fixed snapshot · ${Math.ceil(info.bytes/1024)} KB · SHA-256 <code>${esc(info.sha256)}</code></p></article>`;
+  const detail=agent.skill?`<a class="text-link" href="https://chatgpt.com/skills?skill_id=${esc(agent.skill)}" rel="noopener noreferrer">Open skill details ${externalArrow}</a>`:'';
+  const source=info.source?`<a class="text-link" href="${url(agentBase+info.source+'SKILL.md')}">Read SKILL.md ${externalArrow}</a>`:'';
+  const terms=info.license?`<span class="agent-license">${esc(info.license)} · <a href="${url(agentBase+info.source+'LICENSE')}">License</a> · <a href="${url(agentBase+info.source+'NOTICE')}">Notice</a></span>`:`<span class="agent-license">Preserved ${esc(info.originRelease||agentManifest.release)} snapshot · no additional reuse license granted by this release</span>`;
+  return `<article class="agent-card" id="${esc(agent.id)}"><p class="micro">${esc(agent.role)}</p><h3>${esc(agent.title)}</h3><p>${esc(agent.summary)}</p><div class="agent-actions"><a class="button button-dark" href="${url(agentBase+info.file)}" download>Download ZIP <span aria-hidden="true">↓</span></a>${source}${detail}</div><p class="agent-integrity">${terms}Fixed snapshot · ${Math.ceil(info.bytes/1024)} KB · SHA-256 <code>${esc(info.sha256)}</code></p></article>`;
 }).join('');
 const agentFeedbackPage=canonical('/ai-and-math/');
 const aiMath=`<main id="main-content" class="wrap index-page ai-math-page">
 ${breadcrumbs([['AI & Math']])}
 ${heading('OPEN RESEARCH TOOLS','AI & Math','Download mathematical research agents, study live proof maps, and contribute through the atlas-wide feedback board.')}
-<div class="agent-release-bar"><div><span class="micro">PUBLIC SKILL SNAPSHOT</span><strong>${esc(agentManifest.release)}</strong><p>Three installable ZIPs; source-bound diagram workflow included.</p></div><a href="${url(agentBase+'manifest.json')}">Release manifest &amp; checksums ${externalArrow}</a></div>
-<section id="agents" class="ai-section"><div class="ai-section-heading"><p class="eyebrow">01 / DOWNLOAD</p><h2>Research agents</h2><p>These are downloadable versions of the three active skill packages. They are tools for research work, not independent proof certificates or unattended background services.</p></div><div class="agent-grid">${agentCards}</div></section>
+<div class="agent-release-bar"><div><span class="micro">PUBLIC SKILL SNAPSHOT</span><strong>${esc(agentManifest.release)}</strong><p>${agentCountLabel} installable ZIPs; fixed sources and checksums.</p></div><a href="${url(agentBase+'manifest.json')}">Release manifest &amp; checksums ${externalArrow}</a></div>
+${hasOpenCollaboration?`<section id="open-collaboration" class="ai-collaboration"><p class="eyebrow">OPEN COLLABORATION</p><h2>A precise task. Your assistant. A contribution others can check.</h2><p>Use the public project profiles and contribution workflow to prepare a local package with exact sources, hypotheses, findings and review evidence. Submit through the existing GitHub Issues board.</p><div class="community-actions"><a class="button button-dark" href="${url('/ai-and-math/collaboration/')}">Start collaborating ${externalArrow}</a><a class="button button-outline" href="${url('/join.txt')}">Agent entry: join.txt</a><a class="text-link" href="${url('/collaboration/manifest.json')}">Machine-readable framework</a></div><p class="ai-muted">Available now: local contribution packages and the existing discussion route. Online task leases and automatic mathematical acceptance are not deployed.</p></section>`:''}
+<section id="agents" class="ai-section"><div class="ai-section-heading"><p class="eyebrow">01 / DOWNLOAD</p><h2>Research agents</h2><p>Use these skills in your chosen assistant. They are research tools; mathematical review and publication follow the project's separate policies.</p></div><div class="agent-grid">${agentCards}</div></section>
 <section id="logic-diagrams" class="ai-section"><div class="ai-section-heading"><p class="eyebrow">02 / LOGIC MAPS</p><h2>Logical relationships, not just a list</h2><p>The common drawing workflow starts with exact statements and supporting arguments.</p></div><div class="logic-capability-grid"><div><strong>AND</strong><p>Every jointly required premise, additional hypothesis and input stays visible.</p></div><div><strong>OR</strong><p>Separate sufficient proof routes are distinguished from speculative alternatives.</p></div><div><strong>Open / blocked</strong><p>Missing inferences and invalid shortcuts never become proved arrows.</p></div><div><strong>Source &amp; scope</strong><p>Stable identifiers, detailed argument links, full and focused diagrams, and a text view on phones.</p></div></div><div class="ai-example-links"><a href="${url('/projects/bedford-taylor/map/#total-logic')}">Explore the Bedford–Taylor overall logical map ${externalArrow}</a><a href="${url('/projects/strong-green/results/proof-diagrams/')}">Explore the Strong Green proof maps ${externalArrow}</a></div></section>
 <section id="usage" class="ai-section"><div class="ai-section-heading"><p class="eyebrow">03 / USE &amp; UPDATE</p><h2>Use a fixed version or follow updates</h2></div><ol class="ai-steps"><li>Download a ZIP and extract its single skill folder into your agent's skills directory; read its <code>SKILL.md</code>.</li><li>For portable interactive diagrams, use Python 3.10+ and Graphviz <code>dot</code>. The publisher can integrate the resulting views into an existing website.</li><li>Use the release manifest to verify SHA-256. Each future agent update receives a new immutable ZIP URL; the current download links change only after review and publication.</li></ol><p class="ai-muted">These packages are public snapshots. Updates to the personal agent do not automatically modify the website; a reviewed release must be published here.</p></section>
 <section id="agent-feedback" class="ai-section ai-feedback"><div class="ai-section-heading"><p class="eyebrow">04 / DISCUSSION</p><h2>One feedback system</h2><p>Questions about the agents, accessibility, research maps, or future features use the existing Atlas GitHub Issues board. General comments need no theorem or edition number.</p></div><a class="button button-dark" href="${url('/feedback/')}">Leave general feedback ${externalArrow}</a><a class="text-link" href="${url('/feedback/')}?page=${encodeURIComponent(agentFeedbackPage)}">Discuss this tools page</a><a class="text-link" href="${url('/maintenance/')}">Publication &amp; maintenance</a></section>
 <section id="ai-management" class="ai-section"><div class="ai-section-heading"><p class="eyebrow">MANAGE WITH YOUR AI</p><h2>Use the agents within your project scope</h2><p>Project managers can bring their AI assistant into the management workflow to review content, prepare source changes and keep the evidence with each revision.</p></div><div class="community-actions"><a class="button button-dark" href="${url('/ai-management/')}">AI management guide</a><a class="button button-outline" href="${url('/contribute/maintainers/')}">Become a project manager</a></div></section>
 </main>`;
-await save('/ai-and-math/',loadPage('AI & Math — Research Agents','Three downloadable mathematical research agents with source-bound logical diagrams, proof links and fixed release checksums.',aiMath,'/ai-and-math/'));
+await save('/ai-and-math/',loadPage('AI & Math — Research Agents',`${agentCountLabel} reusable mathematical research agents, open collaboration guidance, exact sources and fixed release checksums.`,aiMath,'/ai-and-math/'));
+const collaborationRoute='/ai-and-math/collaboration/';
+const collaborationSource=await readFile(path.join(root,'content','open-collaboration.md'),'utf8');
+const collaborationDescription='Choose a precise mathematical task, work with your own AI, and prepare a source-bound contribution for OpenMath review.';
+await save(collaborationRoute,loadPage('Open mathematical collaboration',collaborationDescription,`<main id="main-content" class="wrap index-page discussion-page discussion-guide">${breadcrumbs([['AI & Math','/ai-and-math/'],['Open collaboration']])}${heading('OPEN COLLABORATION','Work on mathematics together.',collaborationDescription)}<div class="prose-math">${guideMarkdown(collaborationSource,{headingIds:true})}</div></main>`,collaborationRoute));
 
 for(const [route,title,description,group] of [
   ['/foundations/','Foundations','Definitions, theorems, complete proofs, and stable references.',foundations],
@@ -408,7 +450,7 @@ ${heading('ABOUT THIS SITE','Math is better when we share it.',brand+' is a plac
 <div class="simple-track-list"><a href="${url('/foundations/')}"><div><h3>Foundations</h3><p>Definitions, theorems, and complete proofs.</p></div>${externalArrow}</a>
 <a href="${url('/research/')}"><div><h3>Research</h3><p>Open questions, partial results, and plans for new theories.</p></div>${externalArrow}</a></div></section>
 <section class="simple-about-section"><h2>How we work</h2><p>We use AI to read, organize, and check mathematics. Exact versions and the history of changes remain available. We also aim to use Lean for formal verification.</p><a class="text-link" href="${url('/manifesto/')}">Read more about our goals ${externalArrow}</a></section>
-<section class="simple-about-section"><h2>Research agents</h2><p>Three downloadable mathematical skills support source review, logically precise diagrams, public editions and readable exposition.</p><a class="text-link" href="${url('/ai-and-math/')}">AI &amp; Math: downloads and documentation ${externalArrow}</a></section>
+<section class="simple-about-section"><h2>Research agents</h2><p>${agentCountLabel} downloadable mathematical skills support open contributions, continuing research, source review, public editions and readable exposition.</p><a class="text-link" href="${url('/ai-and-math/')}">AI &amp; Math: downloads and documentation ${externalArrow}</a></section>
 <section class="simple-about-section"><h2>Feedback and editing</h2><p>All projects share one GitHub Issues feedback board. General comments do not need a theorem ID. Mathematical revisions are reviewed separately and published with an edition history.</p><a class="button button-dark" href="${url('/feedback/')}">Read and share feedback ${externalArrow}</a> <a class="text-link" href="${url('/maintenance/')}">Publication and maintenance</a></section>
 </main>`;
 await save('/about/',loadPage('About this site','About the open mathematical atlas and how to contribute.',about,'/about/'));
@@ -463,7 +505,7 @@ const updates=`<main id="main-content" class="wrap index-page simple-track-index
 ${breadcrumbs([['Updates']])}
 ${heading(brand.toUpperCase(),'Updates','Changes to published projects. Old versions remain available.')}
 <div class="simple-project-list">${bundles.filter(x=>x.revision>0).map(x=>`<a href="${url('/projects/'+x.project.id+'/')}"><div><span class="micro">${x.edition?'Edition '+esc(x.edition):'Version '+x.revision} · ${esc(x.publishedAt.slice(0,10))}</span><h3>${esc(x.project.title)}</h3><p>${esc(x.changeSummary)}</p></div></a>`).join('')||'<p class="simple-track-empty">No updates yet.</p>'}</div>
-<div class="agent-update-note"><span class="micro">TOOLS · ${esc(agentManifest.release.slice(0,10))}</span><a href="${url('/ai-and-math/')}">Mathematical agents: logical diagram release ${externalArrow}</a><p>Three new fixed ZIP snapshots; published research editions remain unchanged.</p></div>
+<div class="agent-update-note"><span class="micro">TOOLS · ${esc(agentManifest.release.slice(0,10))}</span><a href="${url('/ai-and-math/')}">Mathematical agents: ${hasOpenCollaboration?'open collaboration release':'logical diagram release'} ${externalArrow}</a><p>${hasOpenCollaboration?'Two new MIT-licensed skills join the three preserved tool snapshots. Local contribution packages use the existing discussion and review process.':'Three fixed ZIP snapshots with source-bound logical diagram tools.'}</p></div>
 <p class="discussion-note">Every publication also has a Git commit and change history in <a href="${gh}/commits/main">GitHub</a>.</p>
 </main>`;
 await save('/updates/',loadPage('Updates','Public revision history for mathematical projects.',updates,'/updates/'));
@@ -487,6 +529,7 @@ const adelicRiemannRoch=await buildAdelicRiemannRoch({root,output,base,origin,re
 const searchIndex=[...bundles.map(b=>({title:b.project.title,summary:b.project.summary,keywords:b.project.keywords,link:url('/projects/'+b.project.id+'/'),category:b.project.category,body:[b.project.motivation,b.project.programme].join(' ')})),
   ...entries.map(({entry:e,project:p})=>({title:e.title,summary:e.summary,keywords:p.keywords,link:url('/r/'+e.id+'/'),category:e.kind,body:[e.statement,e.proof,e.motivation].filter(Boolean).join(' ')})),
   ...agentDetails.map(a=>({title:a.title,summary:a.summary,keywords:['agent','skill','logical diagrams','AI & Math'],link:url('/ai-and-math/#'+a.id),category:'tools',body:a.role})),
+  {title:'Open mathematical collaboration',summary:collaborationDescription,keywords:['collaboration','agent','research task','contribution','join'],link:url(collaborationRoute),category:'participation',body:collaborationSource},
   ...communityPages.filter(p=>!p.noindex).map(p=>({title:p.title,summary:p.description,keywords:['contribute','new project','project manager','AI management'],link:url(p.route),category:'participation',body:p.description})),
   ...acknowledgements.searchIndex,
   ...bedfordTaylor.searchIndex,...strongGreen.searchIndex,...foundationsEdition.rows,...adelicRiemannRoch.searchIndex];
@@ -501,7 +544,7 @@ await cp(katexCss,path.join(output,'assets','katex.min.css'));
 await cp(path.join(root,'node_modules','katex','dist','fonts'),path.join(output,'assets','fonts'),{recursive:true});
 await writeFile(path.join(output,'.nojekyll'),'');
 
-const routes=['/','/about/','/manifesto/','/foundations/','/research/','/ai-and-math/','/feedback/','/feedback/guide/','/updates/','/search/','/maintenance/',...communityPages.map(p=>p.route),...acknowledgements.pages.map(p=>p.route),...bedfordTaylor.routes,...strongGreen.routes,...foundationsEdition.routes,...adelicRiemannRoch.routes,
+const routes=['/','/about/','/manifesto/','/foundations/','/research/','/ai-and-math/',collaborationRoute,'/feedback/','/feedback/guide/','/updates/','/search/','/maintenance/',...communityPages.map(p=>p.route),...acknowledgements.pages.map(p=>p.route),...bedfordTaylor.routes,...strongGreen.routes,...foundationsEdition.routes,...adelicRiemannRoch.routes,
  ...bundles.map(b=>'/projects/'+b.project.id+'/'),...entries.map(x=>'/r/'+x.entry.id+'/'),
  ...bundles.flatMap(b=>histories.get(b.project.id).map(s=>'/projects/'+b.project.id+'/versions/'+s.revision+'/'))];
 const xml=s=>esc(s).replace(/'/g,'&apos;');
