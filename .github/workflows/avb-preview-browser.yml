@@ -1,0 +1,29 @@
+name: Prepare AVB preview browser
+on:
+  push:
+    branches: [avb-preview-browser-20261129]
+permissions:
+  contents: read
+jobs:
+  export-browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Prepare pinned preview runtime
+        env:
+          PLAYWRIGHT_BROWSERS_PATH: ${{ runner.temp }}/avb-browser/browsers
+        run: |
+          npm install --prefix "$RUNNER_TEMP/avb-browser" --no-audit --no-fund --no-save playwright@1.56.1
+          node "$RUNNER_TEMP/avb-browser/node_modules/playwright/cli.js" install --only-shell chromium
+          tar -C "$RUNNER_TEMP" -czf "$RUNNER_TEMP/avb-browser-runtime.tar.gz" avb-browser
+          sha256sum "$RUNNER_TEMP/avb-browser-runtime.tar.gz"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: avb-preview-browser-runtime
+          path: ${{ runner.temp }}/avb-browser-runtime.tar.gz
+          compression-level: 0
+          retention-days: 1
+          if-no-files-found: error
