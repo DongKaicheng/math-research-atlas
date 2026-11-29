@@ -2,6 +2,9 @@ import {readFile,writeFile,mkdir,readdir,cp,access} from 'node:fs/promises';
 import path from 'node:path';
 import {createHash} from 'node:crypto';
 import {buildBedfordTaylorMap} from './build-bedford-taylor-map.mjs';
+import {loadBedfordTaylorCollaboration} from '../lib/bedford-taylor-collaboration.mjs';
+import {addBedfordTaylorCollaborationLinks,addBedfordTaylorSourceCollaborationLinks} from '../lib/bedford-taylor-collaboration-links.mjs';
+import {buildBedfordTaylorCollaboration} from './build-bedford-taylor-collaboration.mjs';
 
 const projectPath='/projects/bedford-taylor';
 const exists=async file=>{try{await access(file);return true;}catch{return false;}};
@@ -76,7 +79,7 @@ export async function buildBedfordTaylor({root,output,base,origin,repository}){
     text=text.replaceAll('>Conjecture Atlas<','>'+esc(process.env.SITE_BRAND||'Conjecture Atlas')+'<');
     text=text.replace('</head>',`<link rel="stylesheet" href="${base}/assets/bedford-taylor-map.css"></head>`);
     text=text.replace(/(<nav id="primary-navigation"[^>]*><a\b[^>]*>Overview<\/a>)/,'$1'+`<a href="${currentBase}/map/">Research map</a>`);
-    text=text.replace(/(<nav id="primary-navigation"[^>]*>)([\s\S]*?)(<\/nav>)/,(_all,open,links,close)=>open+links.replace('<a class="nav-search"',`<a href="${currentBase}/acknowledgements/">Acknowledgements</a><a class="nav-search"`)+close);
+    text=text.replace(/(<nav id="primary-navigation"[^>]*>)([\s\S]*?)(<\/nav>)/,(_all,open,links,close)=>open+links.replace('<a class="nav-search"',`<a href="${currentBase}/collaboration/">Collaborate</a><a href="${currentBase}/acknowledgements/">Acknowledgements</a><a class="nav-search"`)+close);
     text=text.replace(/(<nav class="footer-links"[^>]*>)/,'$1'+`<a href="${currentBase}/acknowledgements/">Acknowledgements</a>`);
     return englishDisplay(text);
   }
@@ -93,10 +96,13 @@ export async function buildBedfordTaylor({root,output,base,origin,repository}){
     const data=JSON.parse(await readFile(path.join(frozenPublic,'data/search-index.json'),'utf8'));
     await writeFile(path.join(dataDirectory,'search-index.json'),JSON.stringify(data.map(item=>({...item,title:englishDisplay(item.title),url:deploymentLink(currentLink(item.url))}))));
   }
+  const collaboration=await loadBedfordTaylorCollaboration({root,revision,frozenPublic,base,origin,currentBase,currentLink});
   for(const route of manifest.routes){
     const source=path.join(frozenPublic,filename(route)),target=path.join(output,projectPath.slice(1),filename(route));
     let html=currentHTML(await readFile(source,'utf8'));
+    html=addBedfordTaylorCollaborationLinks(html,{route,tasks:collaboration.tasks,currentBase});
     if(route==='/')html=html.replace(/<div class="actions">[\s\S]*?<\/div>/,actions=>actions+`<p class="atlas-map-home-link"><a href="${currentBase}/map/">Explore the research map <span aria-hidden="true">→</span></a> <a class="atlas-map-overall-link" href="${currentBase}/map/#total-logic">Overall logical map</a></p>`);
+    if(route==='/')html=html.replace('</header>\n    <section',`<p class="atlas-collaboration-action"><a class="atlas-collaboration-link" href="${currentBase}/collaboration/">Work together on an open problem <span aria-hidden="true">→</span></a></p></header>\n    <section`);
     if(route==='/'&&!base){
       // The current landing projection is mutable; source editions are frozen.
       const pageTitle='Non-Archimedean Bedford–Taylor Theory | OpenMath';
@@ -147,10 +153,33 @@ export async function buildBedfordTaylor({root,output,base,origin,repository}){
   mapPage=mapPage.replace('</head>',`<link rel="stylesheet" href="${base}/assets/bedford-taylor-logic.css?v=${logicAssetHash}"><script defer src="${base}/assets/bedford-taylor-map.js"></script><script defer src="${base}/assets/bedford-taylor-logic.js?v=${logicAssetHash}"></script></head>`);
   // The map is injected after currentHTML; rebase only its rendered link
   // attributes, leaving source-bound SVGs, records and manifests untouched.
-  const mapFile=path.join(output,projectPath.slice(1),'map/index.html');await mkdir(path.dirname(mapFile),{recursive:true});await writeFile(mapFile,deploymentHTML(mapPage));
+  const mapFile=path.join(output,projectPath.slice(1),'map/index.html');await mkdir(path.dirname(mapFile),{recursive:true});await writeFile(mapFile,addBedfordTaylorSourceCollaborationLinks(deploymentHTML(mapPage),{tasks:collaboration.tasks}));
   routes.push(projectPath+'/map/');indexableRoutes.push(projectPath+'/map/');
+  const collaborationPage=await buildBedfordTaylorCollaboration({root,output,base,origin,revision,frozenPublic,currentBase,currentLink,repository,collaboration});
+  const collaborationURL=currentOrigin+'/collaboration/';
+  let collaborationHTML=currentHTML(await readFile(path.join(frozenPublic,'index.html'),'utf8'));
+  collaborationHTML=collaborationHTML.replace(/<main\b[\s\S]*?<\/main>/,collaborationPage.html)
+    .replace('class="bt-current page-home"','class="bt-current page-collaboration"')
+    .replace(/<title>[\s\S]*?<\/title>/,'<title>'+esc(collaborationPage.title)+' · Non-Archimedean Bedford–Taylor Theory</title>')
+    .replace(/(<meta name="description" content=")[^"]*(")/,'$1'+esc(collaborationPage.description)+'$2')
+    .replace(/(<meta property="og:description" content=")[^"]*(")/,'$1'+esc(collaborationPage.description)+'$2')
+    .replace(/(<meta property="og:title" content=")[^"]*(")/,'$1'+esc(collaborationPage.title)+'$2')
+    .replace(/(<link rel="canonical" href=")[^"]*(")/,'$1'+collaborationURL+'$2')
+    .replace(/(<meta property="og:url" content=")[^"]*(")/,'$1'+collaborationURL+'$2')
+    .replace('<meta name="robots" content="noindex,follow">','<meta name="robots" content="index,follow">');
+  collaborationHTML=collaborationHTML.replace(/(<nav id="primary-navigation"[^>]*>)([\s\S]*?)(<\/nav>)/,(_all,open,links,close)=>open+links.replace(/ aria-current="page"/g,'').replace(`href="${currentBase}/collaboration/"`,`href="${currentBase}/collaboration/" aria-current="page"`)+close);
+  collaborationHTML=collaborationHTML.replace(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g,(_all,json)=>{
+    const data=JSON.parse(json);data.name=collaborationPage.title;data.url=collaborationURL;data.description=collaborationPage.description;
+    return '<script type="application/ld+json">'+JSON.stringify(data)+'</script>';
+  });
+  const collaborationFeedback=base+'/feedback/?'+new URLSearchParams({project:'bedford-taylor',version:revision,page:collaborationURL});
+  collaborationHTML=collaborationHTML.replace(/<a\b[^>]*data-atlas-feedback[^>]*>/g,tag=>tag.replace(/\bhref="[^"]*"/,'href="'+esc(collaborationFeedback)+'"'));
+  const collaborationAssets=createHash('sha256').update(await readFile(path.join(root,'assets/bedford-taylor-collaboration.css'))).update(await readFile(path.join(root,'assets/bedford-taylor-collaboration.js'))).digest('hex').slice(0,16);
+  collaborationHTML=collaborationHTML.replace('</head>',`<link rel="stylesheet" href="${base}/assets/bedford-taylor-collaboration.css?v=${collaborationAssets}"><script type="module" src="${base}/assets/bedford-taylor-collaboration.js?v=${collaborationAssets}"></script></head>`);
+  const collaborationFile=path.join(output,projectPath.slice(1),'collaboration/index.html');await mkdir(path.dirname(collaborationFile),{recursive:true});await writeFile(collaborationFile,collaborationHTML);
+  routes.push(...collaborationPage.routes);indexableRoutes.push(...collaborationPage.indexableRoutes);
   const sourceIndex=JSON.parse(await readFile(path.join(frozenPublic,'data/search-index.json'),'utf8'));
-  const searchIndex=[...map.searchIndex,...sourceIndex.map(item=>({title:englishDisplay(item.title),summary:item.excerpt||'',keywords:['Bedford–Taylor',item.id,item.type].filter(Boolean),link:currentLink(item.url),category:item.type,id:item.id,body:item.text||item.excerpt||englishDisplay(item.title),project:'bedford-taylor',version:revision}))];
+  const searchIndex=[...map.searchIndex,...collaborationPage.searchIndex,...sourceIndex.map(item=>({title:englishDisplay(item.title),summary:item.excerpt||'',keywords:['Bedford–Taylor',item.id,item.type].filter(Boolean),link:currentLink(item.url),category:item.type,id:item.id,body:item.text||item.excerpt||englishDisplay(item.title),project:'bedford-taylor',version:revision}))];
   // The detailed index primarily addresses theorem/section anchors. Keep both
   // standalone articles discoverable as pages as well, without invented claims.
   const decode=s=>s.replace(/&quot;/g,'"').replace(/&#39;/g,"'").replace(/&amp;/g,'&').replace(/&lt;/g,'<').replace(/&gt;/g,'>');

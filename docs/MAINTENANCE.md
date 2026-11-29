@@ -641,3 +641,35 @@ expressed by the tangent pairing. The general vanishing of that coefficient
 remains open. Preserve these hypotheses, the original field and absolute value,
 full test classes and ordinary locality in future work. Update an exact source
 and its affected dependencies before changing a public status.
+
+## Bedford–Taylor collaboration page
+
+The current `/projects/bedford-taylor/collaboration/` page is generated from the
+selected fixed edition by `lib/bedford-taylor-collaboration.mjs` and
+`scripts/build-bedford-taylor-collaboration.mjs`. Its source selection is the
+programme's formal open items and sufficient routes, plus the open topic records.
+For v1.0.1 these are 14 formal targets, 8 related topic presentations and 3
+sufficient routes. They overlap and must never be described as 25 independent
+conjectures. Established statements and conditional sufficient propositions are
+not reclassified as open problems.
+
+The loader verifies the actual source bytes, anchors and recorded checksums.
+Task JSON, downloadable briefs and research prompts retain existing identities,
+exact source edition, statements, scope and source files. Sufficient-route IDs
+remain planning references without invented permanent theorem IDs. The shared
+feedback form receives the exact project, entry where applicable, edition and
+source page; it remains the only public contribution route. The workbench neither
+reserves work nor submits a contribution automatically.
+
+Participation links are added only to mutable reading projections: programme
+and conjecture lists, open topic pages and catalogue rows, paper statements and
+route equations, and the accessible source-reference views of the research map.
+All selected source entries must have a contextual link. Frozen pages, PDFs,
+TeX, mathematical statuses and logical graph data retain their original bytes.
+The global and project navigation expose the current collaboration page.
+
+When changing the current edition, reconcile the inventory and the three
+reviewed sufficient-route locators, check coverage across the reading pages,
+and update the collaboration capability/profile edition fields together. Read
+the reusable collaborator from the actual current public agent-release pointer
+and verify its entry checksum; do not rewrite an existing fixed agent release.
