@@ -3,6 +3,7 @@ import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 import katex from 'katex';
 import {buildBedfordTaylor} from './build-bedford-taylor.mjs';
+import {buildAdelicRiemannRoch} from './build-adelic-riemann-roch.mjs';
 import {marked, Renderer} from 'marked';
 import {buildStrongGreen} from './build-strong-green.mjs';
 import {buildFoundationsRelease,loadFoundationsRelease} from './build-foundations.mjs';
@@ -12,6 +13,7 @@ import {FEEDBACK_CATEGORIES, COMMUNITY_CATEGORIES, feedbackIssueUrl} from '../li
 import {buildCommunityPages} from './build-community.mjs';
 import {buildAcknowledgements} from './build-acknowledgements.mjs';
 import {restorePackedAssets} from './restore-packed-assets.mjs';
+import {restoreAvbEdition} from './restore-avb-edition.mjs';
 import {createHash} from 'node:crypto';
 
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
@@ -31,6 +33,7 @@ const section=(id,label,title,body)=>`<section class="document-section" id="${es
 const alert=(title,copy)=>`<div class="outline-notice"><div><strong>${esc(title)}</strong><p>${esc(copy)}</p></div></div>`;
 
 // dist is generated output; a clean build prevents stale public downloads.
+await restoreAvbEdition(root);
 await restorePackedAssets(root);
 await rm(output,{recursive:true,force:true});
 await mkdir(output,{recursive:true});
@@ -480,12 +483,13 @@ await cp(path.join(root,'public'),output,{recursive:true});
 const strongGreen=await buildStrongGreen({root,output,base,origin,repository});
 const bedfordTaylor=await buildBedfordTaylor({root,output,base,origin,repository});
 const foundationsEdition=await buildFoundationsRelease({release:foundationsRelease,output,url,origin,base});
+const adelicRiemannRoch=await buildAdelicRiemannRoch({root,output,base,origin,repository,loadPage});
 const searchIndex=[...bundles.map(b=>({title:b.project.title,summary:b.project.summary,keywords:b.project.keywords,link:url('/projects/'+b.project.id+'/'),category:b.project.category,body:[b.project.motivation,b.project.programme].join(' ')})),
   ...entries.map(({entry:e,project:p})=>({title:e.title,summary:e.summary,keywords:p.keywords,link:url('/r/'+e.id+'/'),category:e.kind,body:[e.statement,e.proof,e.motivation].filter(Boolean).join(' ')})),
   ...agentDetails.map(a=>({title:a.title,summary:a.summary,keywords:['agent','skill','logical diagrams','AI & Math'],link:url('/ai-and-math/#'+a.id),category:'tools',body:a.role})),
   ...communityPages.filter(p=>!p.noindex).map(p=>({title:p.title,summary:p.description,keywords:['contribute','new project','project manager','AI management'],link:url(p.route),category:'participation',body:p.description})),
   ...acknowledgements.searchIndex,
-  ...bedfordTaylor.searchIndex,...strongGreen.searchIndex,...foundationsEdition.rows];
+  ...bedfordTaylor.searchIndex,...strongGreen.searchIndex,...foundationsEdition.rows,...adelicRiemannRoch.searchIndex];
 await writeFile(path.join(output,'search-index.json'),JSON.stringify(searchIndex));
 await cp(path.join(root,'assets'),path.join(output,'assets'),{recursive:true});
 if(foundationsCurrent){
@@ -497,12 +501,12 @@ await cp(katexCss,path.join(output,'assets','katex.min.css'));
 await cp(path.join(root,'node_modules','katex','dist','fonts'),path.join(output,'assets','fonts'),{recursive:true});
 await writeFile(path.join(output,'.nojekyll'),'');
 
-const routes=['/','/about/','/manifesto/','/foundations/','/research/','/ai-and-math/','/feedback/','/feedback/guide/','/updates/','/search/','/maintenance/',...communityPages.map(p=>p.route),...acknowledgements.pages.map(p=>p.route),...bedfordTaylor.routes,...strongGreen.routes,...foundationsEdition.routes,
+const routes=['/','/about/','/manifesto/','/foundations/','/research/','/ai-and-math/','/feedback/','/feedback/guide/','/updates/','/search/','/maintenance/',...communityPages.map(p=>p.route),...acknowledgements.pages.map(p=>p.route),...bedfordTaylor.routes,...strongGreen.routes,...foundationsEdition.routes,...adelicRiemannRoch.routes,
  ...bundles.map(b=>'/projects/'+b.project.id+'/'),...entries.map(x=>'/r/'+x.entry.id+'/'),
  ...bundles.flatMap(b=>histories.get(b.project.id).map(s=>'/projects/'+b.project.id+'/versions/'+s.revision+'/'))];
 const xml=s=>esc(s).replace(/'/g,'&apos;');
-const coreRoutes=['/','/projects/bedford-taylor/','/projects/foundations/','/projects/strong-green/'];
-const indexableRoutes=[...new Set(routes.filter(p=>p!=='/search/'&&p!=='/admin/'&&(!bedfordTaylor.routes.includes(p)||bedfordTaylor.indexableRoutes.includes(p))&&(!strongGreen.routes.includes(p)||strongGreen.indexableRoutes.includes(p))&&(!foundationsEdition.routes.includes(p)||foundationsEdition.indexableRoutes.includes(p))))];
+const coreRoutes=['/','/projects/bedford-taylor/','/projects/foundations/','/projects/strong-green/','/projects/adelic-riemann-roch/'];
+const indexableRoutes=[...new Set(routes.filter(p=>p!=='/search/'&&p!=='/admin/'&&(!bedfordTaylor.routes.includes(p)||bedfordTaylor.indexableRoutes.includes(p))&&(!strongGreen.routes.includes(p)||strongGreen.indexableRoutes.includes(p))&&(!foundationsEdition.routes.includes(p)||foundationsEdition.indexableRoutes.includes(p))&&(!adelicRiemannRoch.routes.includes(p)||adelicRiemannRoch.indexableRoutes.includes(p))))];
 for(const route of coreRoutes)if(!indexableRoutes.includes(route))throw Error('Core Search Console entry is not indexable: '+route);
 const sitemapXML=paths=>'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+paths.map(p=>`<url><loc>${xml(canonical(p))}</loc></url>`).join('\n')+'\n</urlset>\n';
 await writeFile(path.join(output,'sitemap.xml'),sitemapXML([...coreRoutes,...indexableRoutes.filter(p=>!coreRoutes.includes(p))]));
@@ -523,6 +527,8 @@ if(!base){
   }
   await cp(path.join(output,'assets'),path.join(oldPath,'assets'),{recursive:true});
   for(const route of routes){
+    // AVB began on this domain; no obsolete GitHub-Pages paths were published.
+    if(route.startsWith('/projects/adelic-riemann-roch/')&&route!=='/projects/adelic-riemann-roch/')continue;
     if(/^\/projects\/(?:bedford-taylor|strong-green)\/editions\//.test(route))continue;
     if(!route.startsWith('/')||route.includes('..'))throw Error('Unsafe legacy alias route');
     const target=path.join(oldPath,route.endsWith('/')?route.slice(1)+'index.html':route.slice(1));
@@ -531,4 +537,4 @@ if(!base){
     await mkdir(path.dirname(target),{recursive:true});await writeFile(target,legacy);
   }
 }
-process.stdout.write(`Built ${new Set(routes).size} page routes, ${bundles.length} projects and ${entries.length+bedfordTaylor.recordCount+strongGreen.recordCount+foundationsEdition.rows.length} permanent entries into dist/.\n`);
+process.stdout.write(`Built ${new Set(routes).size} page routes, ${bundles.length} projects and ${entries.length+bedfordTaylor.recordCount+strongGreen.recordCount+foundationsEdition.rows.length+adelicRiemannRoch.recordCount} permanent entries into dist/.\n`);

@@ -73,7 +73,8 @@ test('The site is discoverable and contains no server-side program',async()=>{
 test('Projects have unique permanent IDs and explicit mathematical tracks',async()=>{
   const files=(await readdir(path.join(repo,'content','projects'))).filter(x=>x.endsWith('.json'));
   const projects=await Promise.all(files.map(async f=>JSON.parse(await readFile(path.join(repo,'content','projects',f)))));
-  assert.equal(projects.length,3);
+  assert.equal(projects.length,4);
+  assert.deepEqual(projects.map(p=>p.project.id).sort(),['adelic-riemann-roch','bedford-taylor','foundations','strong-green']);
   assert.equal(new Set(projects.map(p=>p.project.id)).size,projects.length);
   const ids=[];
   for(const project of projects){

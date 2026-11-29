@@ -78,7 +78,7 @@ async function checkLink(href,relative,{frozen=false,fragment=false}={}){
   }
 }
 
-const projectRoutes=['/projects/bedford-taylor/','/projects/foundations/','/projects/strong-green/'];
+const projectRoutes=['/projects/bedford-taylor/','/projects/foundations/','/projects/strong-green/','/projects/adelic-riemann-roch/'];
 const routes=['/',...projectRoutes];
 const rootHtml=await text(path.join(dist,'index.html'));
 if(!rootHtml.includes('<h1 id="home-title">'+brand+'</h1>'))fail('Root page does not display '+brand);
@@ -125,10 +125,10 @@ for(const route of routes){
 const coreXML=await text(path.join(dist,'sitemap-core.xml'));
 const expectedCore=routes.map(route=>origin+route);
 const coreURLs=[...coreXML.matchAll(/<loc>(.*?)<\/loc>/g)].map(match=>decode(match[1]));
-if(JSON.stringify(coreURLs)!==JSON.stringify(expectedCore))fail('Core sitemap must contain exactly the four canonical entry points, in order');
+if(JSON.stringify(coreURLs)!==JSON.stringify(expectedCore))fail('Core sitemap must contain exactly the five canonical entry points, in order');
 const fullXML=await text(path.join(dist,'sitemap.xml'));
 for(const page of expectedCore)if(!fullXML.includes('<loc>'+page+'</loc>'))fail('Main sitemap omits priority URL: '+page);
-// Check every submitted page, not only the four project entry points. A sitemap
+// Check every submitted page, not only the five entry points. A sitemap
 // must not advertise a search shell, a redirect, or a noncanonical duplicate.
 const sitemapURLs=[...fullXML.matchAll(/<loc>(.*?)<\/loc>/g)].map(match=>decode(match[1]));
 const submittedURLs=new Set(sitemapURLs);
@@ -215,6 +215,9 @@ await checkIndex(btFixed+'/data/search-index.json',{frozen:true});
 // generated frozen assets not present in public/ yet.
 const digest=buffer=>createHash('sha256').update(buffer).digest('hex');
 for(const prefix of frozenRoots){
+  // AVB is a new checksum-bound reader edition, checked in full by its
+  // dedicated gate below; prior historical trees retain the exact-byte rule.
+  if(prefix.startsWith('projects/adelic-riemann-roch/editions/'))continue;
   for await(const source of files(path.join(root,'public',prefix))){
     const relative=prefix+slash(path.relative(path.join(root,'public',prefix),source));
     if(!await isFile(path.join(dist,relative))){fail('Missing frozen original: '+relative);continue;}
@@ -257,6 +260,10 @@ const paper='/papers/bedford-taylor-products/';
 const manifest=JSON.parse(await readFile(path.join(root,'content/bedford-taylor/releases',pointer.revision,'manifest.json'),'utf8'));
 await feedbackRegression(btFixed+paper+'index.html',manifest.publication.origin+manifest.publication.fixedPath+paper);
 await feedbackRegression('projects/bedford-taylor'+paper+'index.html',origin+'/'+btFixed+paper);
+
+const {verifyAvbRelease}=await import('./check-avb-release.mjs');
+const avbChecks=await verifyAvbRelease(root,{allowDraft:process.env.AVB_PREVIEW_EDITION==='1'});
+process.stdout.write('AVB verified delivery: '+JSON.stringify(avbChecks)+'\n');
 
 if(failures.size){
   for(const message of [...failures].slice(0,30))process.stderr.write(message+'\n');
