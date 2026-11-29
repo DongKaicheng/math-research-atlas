@@ -170,6 +170,12 @@ def main():
     corrections = {row['path']: {key: value for key, value in row.items() if key != 'path'} for row in rows if row and 'path' in row}
     skipped = [row for row in rows if row and 'skip' in row]
     total = sum(len(row['patches']) for row in corrections.values())
+    # The site is close to its Pages size limit. Store the repeated public
+    # bibliography prefix once, then expand it losslessly before validation.
+    serialized = json.dumps(corrections, ensure_ascii=False, separators=(',', ':'))
+    if '@AVB-BIB@' in serialized:
+        raise ValueError('Citation data collides with the bibliography packing token')
+    serialized = serialized.replace('/projects/adelic-riemann-roch/editions/v1.0.0/sources/references/#bib-', '@AVB-BIB@')
     module = '''/**
  * Current-view citation repairs, derived only from exact v1.0.0 TeX.
  * Regenerate with scripts/generate-avb-source-corrections.py after restoring
@@ -186,7 +192,15 @@ function freeze(value){
  }
  return value;
 }
-export const AVB_SOURCE_CORRECTIONS=freeze(''' + json.dumps(corrections, ensure_ascii=False, indent=1) + ''');
+function expand(value){
+ const prefix='/projects/adelic-riemann-roch/editions/v1.0.0/sources/references/#bib-';
+ for(const record of Object.values(value))for(const patch of record.patches){
+  patch[1]=patch[1].replaceAll('@AVB-BIB@',prefix);
+  patch[2]=patch[2].replaceAll('@AVB-BIB@',prefix);
+ }
+ return freeze(value);
+}
+export const AVB_SOURCE_CORRECTIONS=expand(''' + serialized + ''');
 
 export function applyAvbSourceCorrections(rawHTML,{path,sha256,current=false}={}){
  if(!current)return rawHTML;

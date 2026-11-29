@@ -339,6 +339,10 @@ export async function verifyAvbRelease(root=path.resolve(HERE,'..'),{output='dis
    else for(const href of new Set(links(await readFile(path.join(built,routeFile(P+r.route)),'utf8'))))await checkLink(href,P+r.route,true);
   }
  }
+ // The existing atlas is close to the Pages capacity boundary. Report the
+ // actual complete artifact size, rather than estimating from compressed data.
+ counters.siteBytes=0;
+ for(const file of await walk(built))counters.siteBytes+=(await lstat(path.join(built,file))).size;
  return counters;
 }
 
