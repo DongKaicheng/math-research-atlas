@@ -1,0 +1,147 @@
+name: Verify the AVB formula reader in Chromium
+
+# Keep this workflow on an isolated QA branch. It has no publication job.
+on:
+  push:
+    branches: [avb-formula-reader-qa-20261130]
+    paths:
+      - .github/workflows/avb-formula-reader-qa.yml
+      - qa/verify-avb-formula-reader.mjs
+  workflow_dispatch:
+    inputs:
+      source_ref:
+        description: Exact 40-character reviewed candidate or deployed source SHA
+        required: true
+        type: string
+      presentation_sha256:
+        description: Exact SHA-256 of the uncompressed reviewed presentation JSON
+        required: true
+        type: string
+      mode:
+        description: Candidate local build or already deployed public website
+        required: true
+        default: candidate
+        type: choice
+        options: [candidate, public]
+      origin:
+        description: Leave blank for the mode default
+        required: false
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: avb-formula-browser-qa-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  # The owner fills both fallbacks before a QA-branch push. Public mode uses
+  # the exact source commit whose Pages deployment has already succeeded.
+  AVB_SOURCE_REF: ${{ inputs.source_ref || '457eeda832b64a82e374194c9a4cae9879d12731' }}
+  AVB_EXPECTED_PRESENTATION_SHA256: ${{ inputs.presentation_sha256 || '7d20b0f3a10f608adde4cc8c7766a8bf3b0f2cc2580c266db9928eaaa3fba374' }}
+  AVB_QA_MODE: ${{ inputs.mode || 'candidate' }}
+  AVB_QA_ORIGIN_INPUT: ${{ inputs.origin || '' }}
+
+jobs:
+  actual-chromium:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - name: Validate the exact source and scope
+        shell: bash
+        run: |
+          [[ "$AVB_SOURCE_REF" =~ ^[0-9a-f]{40}$ ]] || { echo 'Set an exact reviewed source SHA.'; exit 1; }
+          [[ "$AVB_EXPECTED_PRESENTATION_SHA256" =~ ^[0-9a-f]{64}$ ]] || { echo 'Set the reviewed presentation SHA-256.'; exit 1; }
+          case "$AVB_QA_MODE" in
+            candidate)
+              QA_TARGET_ORIGIN="${AVB_QA_ORIGIN_INPUT:-http://127.0.0.1:8765}"
+              test "$QA_TARGET_ORIGIN" = http://127.0.0.1:8765
+              ;;
+            public)
+              QA_TARGET_ORIGIN="${AVB_QA_ORIGIN_INPUT:-https://openmath-atlas.org}"
+              test "$QA_TARGET_ORIGIN" = https://openmath-atlas.org
+              ;;
+            *) echo 'Mode must be candidate or public.'; exit 1 ;;
+          esac
+          printf 'AVB_QA_ORIGIN=%s\n' "$QA_TARGET_ORIGIN" >> "$GITHUB_ENV"
+      - name: Check out the isolated QA runner
+        uses: actions/checkout@v4
+        with:
+          path: qa-runner
+          persist-credentials: false
+          fetch-depth: 1
+          sparse-checkout: qa
+      - name: Check out the exact reviewed source
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ env.AVB_SOURCE_REF }}
+          path: approved-source
+          persist-credentials: false
+          fetch-depth: 1
+      - name: Confirm the source checkout
+        shell: bash
+        run: test "$(git -C approved-source rev-parse HEAD)" = "$AVB_SOURCE_REF"
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Install candidate source dependencies
+        if: env.AVB_QA_MODE == 'candidate'
+        working-directory: approved-source
+        run: npm ci
+      - name: Build the exact candidate at the OpenMath root
+        if: env.AVB_QA_MODE == 'candidate'
+        working-directory: approved-source
+        env:
+          SITE_BASE_PATH: /
+          SITE_ORIGIN: https://openmath-atlas.org
+          SITE_BRAND: OpenMath
+          GITHUB_REPOSITORY: DongKaicheng/math-research-atlas
+        run: npm run build
+      - name: Install the pinned temporary browser runtime
+        shell: bash
+        run: |
+          mkdir -p "$RUNNER_TEMP/avb-browser"
+          npm install --prefix "$RUNNER_TEMP/avb-browser" --no-save --package-lock=false --ignore-scripts --no-audit --no-fund playwright@1.56.1
+          node "$RUNNER_TEMP/avb-browser/node_modules/playwright/cli.js" install --with-deps chromium
+      - name: Serve the candidate without altering the built files
+        if: env.AVB_QA_MODE == 'candidate'
+        shell: bash
+        run: |
+          python3 -m http.server 8765 --bind 127.0.0.1 --directory approved-source/dist > "$RUNNER_TEMP/avb-formula-server.log" 2>&1 &
+          printf '%s\n' "$!" > "$RUNNER_TEMP/avb-formula-server.pid"
+          node --input-type=module <<'NODE'
+          const target='http://127.0.0.1:8765/projects/adelic-riemann-roch/';
+          const end=Date.now()+30000;
+          while(true){
+            try{const response=await fetch(target);if(response.status===200)break;}catch{}
+            if(Date.now()>end)throw Error('Candidate server did not become ready');
+            await new Promise(resolve=>setTimeout(resolve,200));
+          }
+          NODE
+      - name: Exercise the actual formula reader
+        env:
+          AVB_PLAYWRIGHT_MODULE: ${{ runner.temp }}/avb-browser/node_modules/playwright/index.mjs
+          AVB_QA_OUTPUT: ${{ runner.temp }}/avb-formula-evidence
+          AVB_SOURCE_ROOT: ${{ github.workspace }}/approved-source
+        shell: bash
+        run: |
+          node --check qa-runner/qa/verify-avb-formula-reader.mjs
+          node qa-runner/qa/verify-avb-formula-reader.mjs
+      - name: Preserve candidate server diagnostics
+        if: always() && env.AVB_QA_MODE == 'candidate'
+        shell: bash
+        run: |
+          mkdir -p "$RUNNER_TEMP/avb-formula-evidence"
+          if test -f "$RUNNER_TEMP/avb-formula-server.log"; then
+            cp "$RUNNER_TEMP/avb-formula-server.log" "$RUNNER_TEMP/avb-formula-evidence/server.log"
+          fi
+      - name: Upload real browser reports and screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: avb-formula-${{ env.AVB_QA_MODE }}-${{ github.run_id }}
+          path: ${{ runner.temp }}/avb-formula-evidence
+          if-no-files-found: error
+          retention-days: 14
