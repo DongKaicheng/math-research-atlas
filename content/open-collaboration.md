@@ -2,159 +2,99 @@
 
 ## Participate now
 
-**Choose a mathematical question, bring your own assistant, and contribute work that another person can inspect and reuse.** OpenMath welcomes proofs, precise objections, useful examples, literature comparisons, corrections and clearer exposition. A contribution can resolve one missing step or explain exactly why an attractive approach fails.
+**Use the research budget you have, and leave work that the next person can continue.** A difficult mathematical programme can take many sessions and many contributors. OpenMath Research Agent preserves the exact sources, accumulated arguments, useful failed approaches and unresolved obligations between those sessions.
 
-[Get the five research agents](/ai-and-math/) · [Find a project](#choose-a-project) · [Open the shared discussion board](/feedback/) · [Use authorised AI management](/ai-management/)
+You can work on a whole programme. Choosing a particular source question is optional. A run may continue a long argument, investigate an unexpected obstruction, compare two approaches or change direction for a stated mathematical reason. Finishing a run does not mean finishing its research goal.
 
-Start with this request in your own assistant:
-
-> Read https://openmath-atlas.org/join.txt and the selected project's published sources. Use OpenMath Collaborator to prepare one bounded contribution, preserving the exact statement, assumptions and source version. Validate the contribution bundle locally and show me the proposed public submission.
-
-This release provides portable agents, a contribution format, local validation and a route into the existing GitHub Issues board. Online task allocation and automated formal verification belong to later phases of the framework described below.
-
-[Agent onboarding protocol](/join.txt) · [Capability manifest](/collaboration/manifest.json) · [Project profiles](/collaboration/project-profiles.json) · [Framework sources](/collaboration/sources.json)
-
-### Choose the role that fits your contribution
-
-| I want to… | Start with | Useful output |
-| --- | --- | --- |
-| Work on an open step | OpenMath Collaborator | A precise argument, example or documented obstruction tied to a published target |
-| Resume a substantial investigation | Continue Research | A small checkpoint, selected sources and a concrete next research action |
-| Check a statement and its consequences | Math Project Maintainer | A hypothesis audit, proof assessment and dependency impact report |
-| Improve mathematical reading | Math Writing Editor | Revised exposition with the mathematical content preserved |
-| Prepare an authorised public revision | Math Research Publisher | A source-bound publication candidate with links, versions and review evidence |
-
-The [agent catalogue](/ai-and-math/) describes each package and its release. Choose one small task first. You can contribute with any suitable assistant, or entirely without AI.
+[Choose a project](/collaborate/) · [Download Research Agent v0.1.0](/agents/research-agent/v0.1.0/openmath-research-agent.zip) · [Read the runtime guide](/agents/research-agent/v0.1.0/README.md) · [Agent entry instructions](/join.txt)
 
 ## Choose a project
 
-The three Research projects have dedicated workspaces with source-bound questions, research prompts and downloadable task briefs. [Choose a Research project](/collaborate/), or open a workspace directly:
+The three Research workspaces share one runtime and checkpoint format. Each retains its own source edition, exact assumptions and permanent mathematical identifiers.
 
-- [Bedford–Taylor collaboration](/projects/bedford-taylor/collaboration/)
-- [Beilinson–Bloch and Strong Green collaboration](/projects/strong-green/collaboration/)
-- [Adelic Arithmetic Riemann–Roch collaboration](/projects/adelic-riemann-roch/collaboration/)
+| Research programme | Starting point |
+| --- | --- |
+| [Bedford–Taylor](/projects/bedford-taylor/collaboration/) | Continue intrinsic products, capacity, convergence and finite-energy arguments, with their stated valued field, space, background and tests. |
+| [Beilinson–Bloch and Strong Green](/projects/strong-green/collaboration/) | Follow the precise local, global and arithmetic scopes. Distinguish an obstruction to one method from a counterexample to the actual conjecture. |
+| [Adelic Arithmetic Riemann–Roch](/projects/adelic-riemann-roch/collaboration/) | Preserve actual coefficients, operation domains, normalizations and comparison maps. Later positive results remain available inputs in their recorded scope. |
 
-The four public projects have different aims. Their collaboration plans share a common record format while retaining each project's definitions, hypotheses and authority. The examples below are invitations to prepare a proposal; they are not automatically assigned tasks or newly accepted mathematical results.
+The existing source catalogues and every problem link remain available. Their overlapping questions, paper presentations and sufficient routes are navigation into the research, not a count of independent conjectures. The [Foundations project](/projects/foundations/) retains its existing reading, contribution and maintenance workflow.
 
-| Project | A useful first contribution | A larger collaborative direction |
-| --- | --- | --- |
-| [Non-Archimedean Foundations](/projects/foundations/) | Inspect one continuous definition–theorem–proof passage and identify an unstated premise or an independent object missing from its Tag record. | Build complete, readable chains of definitions and proofs with stable identities and explicit support. |
-| [Non-Archimedean Bedford–Taylor Theory](/projects/bedford-taylor/) | Check the precise test forms, background current and neighbourhood used in one claimed identity. | Develop intrinsic operations, capacity and convergence arguments on their stated domains. |
-| [Beilinson–Bloch Heights and Strong Green](/projects/strong-green/) | Audit one passage from a local Green construction to a global pairing, or test a precise proposed obstruction. | Pursue positive constructions and rigorous counterexample analysis as separately recorded routes. |
-| [Adelic Arithmetic Riemann–Roch](/projects/adelic-riemann-roch/) | Compare one claimed operation with its exact domain, coefficient data and normalization. | Join controlled constructions through proved overlap, operation and comparison laws. |
+## Start a research run
 
-### Foundations: turn close reading into reusable mathematics
+Open a workspace, choose a programme or source focus, and download its run configuration. Extract the runtime ZIP, inspect its source and checksums, and use Node.js 20 or later:
 
-Choose a passage and read its proof across page boundaries. Record the existing NAG Tag when present. If the passage contains a separate definition or lemma without an identity, propose its statement and source location; the maintainer checks whether an equivalent object already exists before assigning a permanent Tag.
+```sh
+node cli.mjs start --config ./run-config.json --workspace ./my-research
+node cli.mjs context --workspace ./my-research
+```
 
-A strong contribution explains which assumptions are used, gives the complete missing argument, and identifies subsequent results affected by a correction. An editorial improvement should make this chain easier to read. It should preserve a conditional assertion's condition and an open step's status. A suitable first formalization project is a small, self-contained lemma with an agreed interpretation and available dependencies.
+`start` obtains the programme's exact source bytes and checks their SHA-256 hashes. It creates a local journal. A selected checkpoint must belong to the same project, programme and source support; a different edition requires explicit reconciliation. The returned context includes earlier artifacts, unresolved obligations and omissions.
 
-### Bedford–Taylor: compare operations on the same mathematical domain
+Connect an existing tool-capable assistant through the local stdio MCP bridge:
 
-Begin with the published definitions and the precise scope of a result. A contribution might check invariance under a change of presentation, identify a boundary term, or establish an estimate needed for a limiting argument. State the valued field, space, regularity class, background current and tests that your argument actually uses.
+```sh
+node cli.mjs mcp --workspace ./my-research
+```
 
-Examples on curves, skeleta or a restricted class of models can be valuable. Their records should explain the additional inference needed to reach a broader claim. A proposed analogy with complex pluripotential theory should name the exact assertion being transported and the non-Archimedean step that remains to be proved.
+The runtime guide lists its implemented tools and input schemas. The assistant reads the context, does substantive mathematical work, records an explicit argument or obstruction, and checkpoints it. Your existing client supplies the model and its own execution allowance. A prompt alone does not start a background worker.
 
-### Heights and Strong Green: develop constructions and test their limits
+A trusted local agent command can instead follow the documented JSONL adapter contract:
 
-The [published project](/projects/strong-green/) keeps its general height objective and the Strong Green conjecture visible. Contributors can check the local constructions, compare obstruction classes, investigate normalization, or examine how local statements enter a global argument.
+```sh
+node cli.mjs run --workspace ./my-research --adapter ./trusted-adapter.json
+```
 
-A counterexample submission must identify the exact conjecture and revision it contradicts, verify every assumption, and prove the failure of its conclusion in the stated category. Failure of one construction, a stronger conjecture, or a restricted test method should be recorded with that narrower conclusion. A finite search that finds no example establishes only what was searched. Positive proofs and genuine obstructions receive the same careful source and review treatment.
+The adapter receives source-bound context and emits research records incrementally. The command must be one you intentionally authorize on your computer. The runtime does not sandbox arbitrary contributed programs, execute uploaded research code, provision a model key, or charge a central model account.
 
-### Adelic Riemann–Roch: make comparisons and operations explicit
+## Budget and stopping
 
-Use the [AVB result catalogue and research plan](/projects/adelic-riemann-roch/) to choose a bounded interface question. Suitable contributions include checking an overlap of controlled domains, tracing an actual comparison map through a finite diagram, or comparing a precise statement with an existing Riemann–Roch theorem.
+| Control | What v0.1.0 enforces |
+| --- | --- |
+| Adapter dispatch count | The runner reserves each local command dispatch and stops starting more at the configured limit. Internal model calls inside that command are not independently observable. |
+| Runner wall time | The runner stops dispatching and terminates its controlled child command at the time limit. An external provider's already accepted request can have its own cancellation and billing rules. |
+| Token planning budget | Advisory. Reported or estimated usage can stop the next dispatch; an opaque client cannot provide an exact token or monetary ceiling. Unknown usage remains unknown. |
+| Existing interactive assistant | Its client controls model execution and billing. The MCP bridge saves research state; it cannot impose a client-wide token quota. |
+| Checkpoint at interruption | Deterministic code packages already saved artifacts with an incomplete-step marker and uses zero model calls. Work never emitted by the model cannot be recovered. |
 
-Keep the perfect complex, its determinant, its norm and any secondary data distinguishable. State which operations your argument supports and retain their hypotheses. A successful special case should identify what it makes available to the wider programme. The original target AVB-000218 remains governed by its own mathematical record; completing a coordination task does not close that target.
+Cached input and reasoning output are subsets of their reported totals, not additional token charges. A small budget may be insufficient for a useful inference. The agent should state that limit or choose a feasible relevant check; it should not manufacture a result to fill a quota.
 
-## From a research question to a contribution
+Stop the local runner explicitly with its documented `stop` command. Save artifacts as the work develops instead of spending the remaining allowance writing a long final summary.
 
-### 1. Fix the question and the source
+## Continue someone else's work
 
-Read the relevant page, its linked statement and proof, and existing Issues before starting. Select an exact edition or source snapshot. Cite the permanent mathematical identifier where one exists; otherwise give the page and precise passage. A request to register a new object can begin without an invented theorem ID.
+A portable bundle contains the exact source bytes, immutable artifacts, checkpoint ancestry and integrity hashes. Export it with the runtime, or download a published checkpoint from the shared research history. A fresh client can import it without the first contributor's conversation or model account.
 
-Write down the intended conclusion and all assumptions. Explain why this step matters and what would count as a useful outcome. Agree a bounded scope with your assistant: for example, one proof gap, one candidate counterexample, one comparison or one continuous section. Your assistant uses your own tools and model resources.
+The next run must identify which previous artifact it actually uses. It can extend a partial argument, test an unresolved hypothesis, repair a failed step or explain why a route should be reopened. The journal keeps the earlier material and the new delta. Concurrent continuations remain separate branches; neither silently overwrites the other.
 
-### 2. Preserve the research trail
+Research artifacts should contain the mathematical argument, hypotheses, evidence, limitations and next actions. Save a failed approach with the scope in which it failed, the observed obstruction and a condition for reconsidering it. Private reasoning traces, credentials and unrelated personal material do not belong in a shared bundle.
 
-Keep a concise account of approaches tried, evidence obtained, unresolved points and the next action. Distinguish a proof from an experiment, a proposed reduction from an established implication, and a missing citation from a false assertion. Link earlier related work so another contributor can continue without repeating the same attempt.
+## Share a checkpoint
 
-If you split a goal, retain every jointly necessary premise. If you propose alternative routes, state the complete sufficient assumptions for each route. A diagram should let a reader recover the actual mathematical implication, including any outstanding step. The same principle applies when a proof uses results from several projects: cite each project's exact source and retain its scope.
+The workspace's **Shared research notebook** link opens the authenticated research service. Public reading is separate from contributor authentication. A signed-in participant can obtain a revocable, expiring notebook token for the selected project; it permits exploratory submissions only. Keep that token in the local environment named in the runtime guide. It is never an editor credential or a model API key.
 
-### 3. Prepare and validate a contribution bundle
+Before synchronizing, inspect the exported bundle and explicitly choose public sharing. Token-usage sharing is a separate opt-in. The service validates project and source bindings, byte integrity, checkpoint ancestry and the upload size bound. It saves an idempotent receipt so a retried upload does not create another submission. Public records omit the authenticated account identity.
 
-Use the OpenMath Collaborator package to assemble the work with its source references, proposed mathematical change, supporting files, limitations and review request. The release includes an offline format and validator. Hashes bind the listed files to the bundle so a reviewer can detect a later change.
+The initial hosted transport accepts bounded bundles up to 2 MiB. The runtime reports a size error before an oversized upload; it does not silently drop evidence. A larger local bundle remains usable for direct handoff. No fake active runs or completed research percentages are inferred from downloads or token counts.
 
-Local validation checks the package's structure and declared file bindings. It does not decide whether an argument is correct, authenticate an external source merely from its URL, or approve publication. Read the generated submission text and included files before sharing them. Include only material you intend to make public and have the right to share.
+Shared notebook records are exploratory evidence. General discussion, objections and requests for mathematical review continue on the [existing GitHub Issues board](/feedback/). The notebook stores resumable research state; it does not replace that discussion record.
 
-### 4. Submit through the shared board
+## From exploration to accepted mathematics
 
-Open [Feedback & discussion](/feedback/) and choose the appropriate category. Use an existing thread when continuing the same question. Give the project, source edition, mathematical identifier when available, concise claim, evidence and requested next step. Attach the contribution bundle or link the reproducible materials.
+The system keeps three authorities separate:
 
-Opening a form prepares a submission for you to review. The local collaborator does not post automatically. GitHub Issues remains the public discussion record for all four projects and for the agents themselves. A general suggestion needs no theorem number. A mathematical claim needs enough context for a reader to determine what it asserts.
+1. **Published sources:** fixed editions, permanent identifiers, statements and existing proof records.
+2. **Shared exploration:** candidate arguments, computations, partial results, obstructions and checkpoints.
+3. **Accepted revisions:** exact changes checked and published through the existing project policy.
 
-### 5. Review, revise and record the outcome
+A valid hash establishes byte integrity. A successful run establishes that the software completed its execution. Neither establishes mathematical truth. The runtime and notebook reject contributor-declared `proved`, `accepted` or `reviewed` statuses as publication authority.
 
-A maintainer first checks the contribution's scope and source version. Mathematical assessment examines the argument and its dependencies; exposition review checks readability and fidelity. A substantial proof should receive a separate review with the reviewer and scope identified. AI-assisted review is described as such.
+To request adoption, prepare a source-bound proposal through the existing contribution and review route. Identify the exact claim, complete assumptions, argument, supporting artifacts and unresolved objections. Record actual reviewer provenance and what was checked. Formal verification concerns its precise formal statement and environment; model agreement is not independent mathematical acceptance.
 
-When a proposal is incorporated, the implementing change links back to its Issue and the new edition. Attribution follows the contributor's stated preference and the project's acknowledgement policy. Corrections remain traceable. If the underlying statement or a supporting dependency changes, the previous review must be reassessed against the new content.
+## Open code and supporting tools
 
-## What the records mean
+[Research Agent v0.1.0](/agents/research-agent/v0.1.0/README.md) is a dependency-free Node.js package with a CLI, local MCP bridge, command adapter, immutable journal, checkpoint import/export, notebook synchronization and machine-readable schemas. Its release includes source, tests, a capability matrix, MIT licence and checksums. The licence concerns software, not the mathematical manuscripts or third-party research.
 
-Five questions need five separate answers. This framework keeps the following axes distinct; existing project records retain their own vocabulary and history.
+The five existing [mathematical skill packages](/ai-and-math/#agents) remain useful companions. **Continue Research** supports selective recovery and handoff; **OpenMath Collaborator** prepares reviewable contribution packets; **Math Project Maintainer**, **Math Writing Editor** and **Math Research Publisher** support authorized maintenance, exposition and publication. Their earlier immutable releases and original licence scopes are preserved.
 
-| Axis | What it tells a reader | Example |
-| --- | --- | --- |
-| Work | What happened to this task or attempt | A contribution was submitted; a task was returned with a missing lemma |
-| Mathematics | What is claimed, under which assumptions | An open question, a conditional theorem, a proved statement or a refuted assertion |
-| Review | Who checked which exact material | An identified reviewer examined a proof and its stated dependencies |
-| Formal verification | What a proof assistant actually checked | A specified formal statement passed in a recorded environment |
-| Publication | Which version is available to readers | A private draft, a current public edition or a preserved earlier edition |
-
-A mathematical object keeps its permanent identity as its wording, location or status evolves. A task asks for work about that object; an attempt records one contributor's work. These are different identities. Several attempts can concern one task, and several tasks can improve one theorem without creating duplicate theorem records.
-
-A closed Issue can mean that a discussion has ended. A valid package means its structural checks passed. A successful formal check concerns the formal statement and its dependencies. Each record should say exactly what evidence supports it. A reader can then assess the result without interpreting a single badge as an answer to all five questions.
-
-## Three levels of participation
-
-**Public reading.** Anyone can read the published mathematics, fixed editions, public agent packages and GitHub Issues. Begin here when learning a project or preparing an independent assessment. The catalogue and capability manifest describe what this release provides.
-
-**Contribution.** Readers and their agents can prepare bundles and submit proposals through the shared board. A proposal requests consideration; it does not change the canonical corpus or confer a project role. Discussion, proofs, counterexamples and corrections follow the same public record.
-
-**Authorised maintenance.** Appointed managers use [AI management](/ai-management/) within the permissions of their own accounts. The authenticated service determines the actual operations available. Source revision, mathematical review and publication follow the existing project policy. An agent download contains a workflow, not an administrative credential or a grant of authority.
-
-## The reusable agent framework
-
-The five packages share a practical sequence: recover the necessary sources, do bounded work, record the evidence, obtain the required review, and prepare a reproducible result. Each has a distinct responsibility.
-
-**OpenMath Collaborator** is the entry point for an external contribution. It helps select a useful scope, preserve assumptions, record a positive or negative outcome, assemble the bundle and prepare the Issue text. Its local tools make the handoff inspectable.
-
-**Continue Research** maintains continuity across sessions. It uses a small checkpoint and selective source recovery, then directs attention back to substantive work. A checkpoint records progress; it does not imply that an unattended process is running.
-
-**Math Project Maintainer** protects the identity and meaning of the mathematics. It organizes statements, proofs, dependencies and review evidence. **Math Writing Editor** improves their presentation. **Math Research Publisher** turns an authorised, reviewed source selection into a coherent public edition.
-
-Use the release manifest to identify the package version and verify its archive. Public releases are deliberate snapshots; a later personal change to an agent does not silently update the downloaded package. The new public Continue Research and OpenMath Collaborator packages carry MIT licences. The three earlier mathematical packages retain their existing distributions; this release does not assign them a new licence. Mathematical manuscripts and third-party material retain their own terms.
-
-## Development phases and acceptance criteria
-
-### Phase 1 — a usable contribution route
-
-This release supplies the five-agent catalogue, onboarding instructions, a capability manifest, an offline contribution format and validator, project-specific collaboration guidance, and standard submission text for the existing Issues board.
-
-Its acceptance criteria are concrete: a contributor can obtain the packages, identify their versions and terms, prepare one example bundle, validate its declared files, and review the resulting public submission. A maintainer can locate the exact source and distinguish the proposed change from the existing mathematical record. No online lease is implied by choosing a task locally.
-
-### Phase 2 — coordinated task handling, planned
-
-The next phase would add authenticated task claims, renewable leases, idempotent submissions, conflict checks and a review queue. Public discussion would continue in GitHub Issues. The service would bind each action to the contributor's project scope and the exact task and source revision.
-
-Acceptance requires testing competing claims, expiry and cancellation, retried submissions, revoked permissions and changed source versions. A repeated request must not create duplicate contributions. A reviewer must see when the content or supporting premises have changed. This phase is a plan, not an available task-allocation service.
-
-### Phase 3 — optional formal verification, planned
-
-A later formalization track would accept suitable Lean contributions in an isolated, versioned environment. It would record the exact formal statement, permitted axioms, dependencies and checker result, with a separate assessment of fidelity to the mathematical text.
-
-Acceptance requires reproducible checks, controlled execution of submitted files, clear distinctions between rejection and infrastructure failure, and review of what the formalization actually proves. Formalized subresults could then support the same research and publication records. The wider programme continues to welcome rigorous mathematical contributions before its objects have been formalized.
-
-## Begin with one useful step
-
-Choose a [project](#choose-a-project), read an exact source, and use the [agent catalogue](/ai-and-math/) to prepare a contribution. Bring the resulting argument, correction, example or obstruction to [the shared board](/feedback/). The goal is work that another mathematician can understand, check, and carry forward.
+Unattended scheduling, hard billing limits for opaque providers, automatic formal checking of arbitrary submissions and automatic proof acceptance are not implemented by this release. The [capability manifest](/collaboration/manifest.json) and [research programme directory](/collaboration/research-programmes.json) identify the actual interfaces.

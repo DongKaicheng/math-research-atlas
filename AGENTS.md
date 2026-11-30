@@ -84,12 +84,15 @@ collaboration guide, together with the shared feedback board, are the public
 tool navigation and discussion routes. A skills update is not automatically
 synchronized until a reviewed atlas release is deployed.
 
-The collaboration guide and static `/join.txt` and `/collaboration/*.json`
-files describe how to prepare local contributions for the existing GitHub
-Issues process. They do not implement online task claims, leases, automatic
-proof acceptance or unattended work. Preserve project scope, exact source
-versions and distinct task, mathematical, review and publication states. A
-public collaborator skill grants no private management or release access.
+The collaboration guide, `/join.txt`, and `/collaboration/*.json` describe the
+released research continuation runtime and its exact capabilities. The three
+Research projects use source-bound programme manifests and consented append-only
+notebook checkpoints. GitHub Issues remains the discussion and review route.
+There are no mandatory task claims, online leases, automatic proof acceptance
+or unattended model workers. Preserve project scope, exact sources, exploratory
+status, review and publication authority. Notebook tokens grant exploratory
+append rights only, never management or release access. Follow
+`docs/RESEARCH-AGENT.md`; new runtime and context release directories are immutable.
 
 For Beilinson–Bloch use `content/strong-green/current.json` and the versioned
 records and papers under `content/strong-green/releases/<edition>/`. Follow

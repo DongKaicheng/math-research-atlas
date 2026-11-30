@@ -1,6 +1,6 @@
 {
   "schema": "openmath-collaboration/v1",
-  "version": "0.1.2",
+  "version": "0.2.0",
   "updated": "2026-11-30",
   "site": "https://openmath-atlas.org/",
   "guide": "/ai-and-math/collaboration/",
@@ -65,12 +65,13 @@
       "permissions": "Discover the current account grants and source adapters in the authenticated service. Downloads grant no permission."
     },
     "atomic_task_claims": {
-      "status": "planned",
-      "endpoint": null
+      "status": "not_implemented",
+      "endpoint": null,
+      "required_for_research": false
     },
     "contribution_write_api": {
-      "status": "planned",
-      "endpoint": null
+      "status": "see_research_notebook",
+      "scope": "Exploratory checkpoints only; review and mathematical publication use the existing process."
     },
     "isolated_formal_verification": {
       "status": "planned",
@@ -104,6 +105,46 @@
       "assignment_effect": "none",
       "automatic_posting": false,
       "mathematical_certification": false
+    },
+    "research_continuation": {
+      "status": "available",
+      "transport": [
+        "local-node-cli",
+        "stdio-mcp",
+        "trusted-local-command"
+      ],
+      "node_minimum": "20",
+      "source_hashes": true,
+      "portable_checkpoints": true,
+      "checkpoint_model_calls": 0,
+      "mandatory_task_assignment": false,
+      "model_credentials": "participant_client_only",
+      "strict_limits": [
+        "adapter_dispatches",
+        "runner_wall_time"
+      ],
+      "token_budget": "advisory",
+      "monetary_ceiling": false,
+      "canonical_publication": false
+    },
+    "research_notebook": {
+      "status": "available",
+      "transport": "authenticated-project-scoped-https",
+      "public_read": true,
+      "api_base": "https://kaicheng-math-atlas.spectacularsheep.chatgpt.site/api/research/v1",
+      "workspace": "https://kaicheng-math-atlas.spectacularsheep.chatgpt.site/research-notebook",
+      "projects": [
+        "bedford-taylor",
+        "strong-green",
+        "adelic-riemann-roch"
+      ],
+      "append_only": true,
+      "idempotent_receipts": true,
+      "concurrent_branches": true,
+      "public_consent_required": true,
+      "usage_consent_separate": true,
+      "canonical_publication": false,
+      "maximum_bundle_bytes": 2097152
     }
   },
   "state_axes": [
@@ -117,12 +158,21 @@
     "canonical_mathematics": "Existing project sources, permanent identities and fixed editions.",
     "public_discussion": "Existing repository GitHub Issues.",
     "contribution_packet": "Portable proposal and byte-integrity evidence; not an authoritative theorem database.",
-    "publication": "Existing exact-revision owner/project release policy."
+    "publication": "Existing exact-revision owner/project release policy.",
+    "research_notebook": "Source-bound exploratory artifacts and checkpoint ancestry. Upload validation does not accept a mathematical claim."
   },
   "license_scope": {
     "openmath-collaborator": "MIT for the new skill distribution only.",
     "continue-research": "MIT for the new skill distribution only.",
     "earlier_three_agents": "Original fixed distributions retained. No new license assigned by this release.",
-    "mathematics_and_external_sources": "Existing terms and contributor permissions remain applicable."
+    "mathematics_and_external_sources": "Existing terms and contributor permissions remain applicable.",
+    "research-agent": "MIT for new runtime and notebook software only."
+  },
+  "research_agent": {
+    "version": "0.1.0",
+    "package": "/agents/research-agent/v0.1.0/openmath-research-agent.zip",
+    "manifest": "/agents/research-agent/v0.1.0/manifest.json",
+    "guide": "/agents/research-agent/v0.1.0/README.md",
+    "programmes": "/collaboration/research-programmes.json"
   }
 }

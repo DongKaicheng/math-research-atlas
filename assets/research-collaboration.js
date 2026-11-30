@@ -1,3 +1,4 @@
+import {initializeResearchContinuation} from "./research-continuation.js";
 // A browser-side preparation workbench. Public discussion uses the existing
 // feedback board; choosing an entry neither reserves work nor submits a result.
 export const CONTRIBUTION_KINDS = Object.freeze([
@@ -148,6 +149,7 @@ function initializeCollaboration() {
   let config;
   try { config = JSON.parse(source.textContent); } catch { return; }
   if (config.schema !== 'openmath-project-collaboration/v1' || !Array.isArray(config.tasks)) return;
+  initializeResearchContinuation(config);
   const tasks = new Map(config.tasks.map(task => [task.id,task]));
   const anchors = new Map(config.tasks.map(task => ['#' + task.anchor,task.id]));
   const cards = new Map([...root.querySelectorAll('[data-research-task]')].map(card => [card.dataset.researchTask,card]));
@@ -250,6 +252,7 @@ function initializeCollaboration() {
     if (!link || !ordinaryClick(event) || !tasks.has(link.dataset.researchPrepare)) return;
     event.preventDefault();
     selectTask(link.dataset.researchPrepare,{navigate:true,announce:true});
+    if (workbench.closest("details")) workbench.closest("details").open = true;
     scrollTo(workbench);
     select.focus({preventScroll:true});
   });

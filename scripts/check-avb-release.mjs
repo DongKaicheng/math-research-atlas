@@ -378,7 +378,7 @@ export async function verifyAvbRelease(root=path.resolve(HERE,'..'),{output='dis
      if(fragment)assert.ok(anchors(await readFile(target,'utf8')).has(fragment),'Broken AVB historical or acknowledgement fragment');counters.localLinks++;return;
     }
     if(!fixed&&relative.startsWith('/collaboration/')){
-     const allowed=new Set(['collaboration/index.html','collaboration/tasks.json',...(collaborationLinks?.tasks||[]).map(task=>'collaboration/briefs/'+task.id.toLowerCase()+'.json')]);
+     const allowed=new Set(['collaboration/index.html','collaboration/tasks.json','collaboration/programme.json','collaboration/research-state.json',...(collaborationLinks?.tasks||[]).map(task=>'collaboration/briefs/'+task.id.toLowerCase()+'.json')]);
      assert.ok(allowed.has(file),'Unknown current AVB collaboration route: '+href);
      const target=path.join(built,routeFile(P+relative));assert.ok(await exists(target),'Missing generated AVB collaboration target');
      if(fragment)assert.ok(anchors(await readFile(target,'utf8')).has(fragment),'Broken AVB collaboration fragment: '+href);

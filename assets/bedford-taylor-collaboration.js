@@ -1,3 +1,4 @@
+import {initializeResearchContinuation} from "./research-continuation.js";
 // The page prepares a local research brief. Submission stays on the shared
 // feedback board; selecting a source entry does not reserve or assign work.
 export const BT_CONTRIBUTION_KINDS = Object.freeze([
@@ -98,6 +99,7 @@ function initializeCollaboration() {
   let config;
   try { config = JSON.parse(source.textContent); } catch { return; }
   if (config.schema !== 'openmath-bt-collaboration/v1' || !Array.isArray(config.tasks)) return;
+  initializeResearchContinuation(config);
   const tasks = new Map(config.tasks.map(task => [task.id,task]));
   const cards = new Map([...root.querySelectorAll('[data-bt-task]')].map(card => [card.dataset.btTask,card]));
   const select = root.querySelector('[data-bt-task-select]');
@@ -216,6 +218,7 @@ function initializeCollaboration() {
     if (!tasks.has(id)) return;
     event.preventDefault();
     selectTask(id,{navigate:true,announce:true});
+    if (workbench.closest('details')) workbench.closest('details').open = true;
     workbench.scrollIntoView({block:'start',behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
     select.focus({preventScroll:true});
   });

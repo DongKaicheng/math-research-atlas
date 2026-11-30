@@ -1,0 +1,479 @@
+% Author: /root/cp27_model_rr, CP27, 2026-11-27.
+% Research candidate only. No independent acceptance or canonical import.
+\section{Controlled relative evaluations with varying complete outputs}
+\label{sec:cp27model-variable-output}
+
+The fixed generic output presentation in
+\Cref{cp22arch:relative-weighted-evaluation} can be removed from a
+supplied system of regular arithmetic models.  The comparison is made
+through the actual derived output maps.  Neither a uniform resolution
+length nor a uniform generation degree is used.
+
+Throughout this section, \(K\) is a number field with exactly one
+archimedean place, \(A=\mathcal O_K\), and
+\[
+             X\xrightarrow fY\xrightarrow hB,\qquad g=hf
+ \tag{VO1}
+\]
+are smooth surjective projective morphisms between smooth projective
+geometrically integral \(K\)-varieties.  Write
+\(n=\dim(Y/B)\) and \(d=\dim(X/B)\).
+Fix a bounded vector complex \(E\) on \(X\), a bounded vector
+complex \(F\) with an actual identification \(F\simeq T_f\), and a
+finite rational characteristic recipe \(P\) on labelled vector
+bundles on \(Y\).  All generic complexes, differentials, coefficient
+occurrences and maps just specified are fixed.
+
+A \emph{supplied model stage} consists of a diagram
+\[
+ \mathcal X_m\xrightarrow{\mathcal f_m}\mathcal Y_m
+       \xrightarrow{\mathcal h_m}\mathcal B_m,
+       \qquad \mathcal g_m=\mathcal h_m\mathcal f_m,
+ \tag{VO2}
+\]
+of regular integral flat projective \(A\)-models of (VO1).  The
+outer maps are faithfully flat of finite presentation and pure
+relative dimensions \(n,d\).  The inner map is an \(A\)-morphism;
+it need not be flat.  The stage also supplies termwise extensions
+\(\mathcal E_m,\mathcal F_m\) of the fixed generic complexes,
+their differentials and the actual model-derived identification
+\(\mathcal F_m\simeq L_{\mathcal f_m}^{\vee}\), whose generic
+restriction is the fixed \(F\simeq T_f\).  Each labelled
+coefficient bundle has its supplied extension.  Terms and
+coefficient occurrences have genuine finite model norms and smooth
+conjugation-invariant Hermitian metrics.  The Hermitian tangent
+structure is the one of \(\mathcal F_m\), or a specified tight
+comparison to it.
+
+Existence of these stages is a hypothesis about the source system.
+It is not asserted for arbitrary metrized inputs.  Complete output
+presentations, in contrast, will be constructed from each stage.
+
+\subsection{Constructing outputs and identifying their generic lines}
+
+\begin{lemma}[Arithmetic perfect-output closure]
+\label{cp27model:arithmetic-perfect-output-closure}
+Every supplied stage admits a bounded model vector complex
+\(\mathcal H_m\) and an actual model-derived identification
+\[
+          \mathcal u_m:R\mathcal f_{m*}\mathcal E_m
+                           \xrightarrow{\sim}\mathcal H_m.
+ \tag{VO3}
+\]
+This is the entire integral perfect direct image.  In particular,
+its determinant retains all vertical cohomology contributions.
+There is no restriction on the ranks, amplitudes or generation
+degrees of the chosen \(\mathcal H_m\) as \(m\) varies.
+Their terms can be metrized before any RR map is considered.
+\end{lemma}
+\begin{proof}
+The algebraic proof of
+\Cref{cp27model:regular-perfect-output} applies over the Dedekind
+base \(A\) as follows.  Take the graph of an absolute projective
+embedding of \(\mathcal X_m\) into a projective space over \(A\).
+It embeds \(\mathcal X_m\) in a projective bundle over the regular
+\(\mathcal Y_m\).  Source and ambient are regular, so this graph
+is a regular immersion by
+\cite[Tag~\texttt{0E9J}]{StacksR11GeneralCotangent}.
+The resulting factorization makes \(\mathcal f_m\) projective,
+lci and perfect.  Its Noetherian target and properness meet
+\cite[Tag~\texttt{0B6G}]{StacksCP15VirtualPerfect}, giving the
+perfection of the whole \(R\mathcal f_{m*}\mathcal E_m\).
+The resolution property of the projective model and
+\cite[Tags~\texttt{0F87}, \texttt{0F8I}]
+{StacksCP11ValuationModels} give (VO3), including its actual
+bounded roof.  At finite places use the genuine term model norms;
+at infinity choose arbitrary smooth Hermitian term metrics.
+This procedure is applied separately at each stage.
+\end{proof}
+
+Put \(D=Rf_*E\).  Fix once a bounded \(K\)-vector-complex
+representative \(H_*\) with an actual identification
+\(u_*:D\simeq H_*\).  No model or norm on \(H_*\) is needed
+to define the following fixed generic rational line:
+\[
+          L_D(P)=\mathcal I_h
+                    ([\operatorname{ch}(H_*)P]_{n+1}).
+ \tag{VO4}
+\]
+Here \(\mathcal I_h\) is the corrected characteristic pairing of
+\Cref{frd:pairing-correction}; its closed correction is a
+canonically trivial algebraic factor.  A different choice of
+\((H_*,u_*)\) is compared by its actual characteristic map.
+
+Write \(H_m=(\mathcal H_m)_K\) and \(u_m=(\mathcal u_m)_K\).
+Set
+\[
+ \begin{split}
+ L_m(P)&=\mathcal I_h([\operatorname{ch}(H_m)P]_{n+1}),\\
+ w_m&=u_*u_m^{-1}:H_m\xrightarrow{\sim}H_*,\\
+ c_m&=c_P(w_m):L_m(P)\xrightarrow{\sim}L_D(P),\\
+ M_E(P)&=\mathcal I_g
+                 ([\operatorname{ch}(E)\operatorname{Td}(F)f^*P]_{d+1}).
+ \end{split}
+ \tag{VO5}
+\]
+The maps \(c_P(w)\) are the actual rational characteristic maps
+of \Cref{cp20rr:output-independence}; their construction factors
+through the derived category.  Thus all differentials, scalars
+and original generic identifications in (VO3) are retained.
+
+The two model pairings at stage \(m\) have independently
+constructed metrics \(\mu_{H_m}(P)\) and \(\mu_{E,m}(P)\).
+Define a metric on \(L_m(P)\) by
+\[
+ \begin{cases}
+ \displaystyle
+ \nu_m(P)=\mu_{H_m}(P)
+     \exp\!\left(\{h_*(T_f^{\rm hom}(E_m,H_m,u_m)
+                                      \bullet P_m)\}_1\right)
+          &\text{at infinity},\\[2mm]
+ \nu_m(P)=\mu_{H_m}(P)&\text{at finite places}.
+ \end{cases}
+ \tag{VO6}
+\]
+The notation \(E_m,P_m\) here records the stage metrics on the
+fixed generic source terms and coefficient occurrences.  The
+homogeneous torsion uses the actual Hermitian tangent structure of
+that stage and additive genus zero.  Finally define a norm on the
+fixed line (VO4) by its actual output comparison:
+\[
+             \widehat\nu_m(P)(s)=\nu_m(P)(c_m^{-1}s).
+ \tag{VO7}
+\]
+The construction (VO3), (VO6), (VO7) uses only complete integral
+outputs, homogeneous torsion, and actual derived output maps.
+It does not use the norm on \(M_E(P)\) to define an output norm.
+
+\begin{proposition}[Stage isometry with varying output presentations]
+\label{cp27model:variable-output-stage-isometry}
+Let \(A_*:L_D(P)\simeq M_E(P)\) be the actual generic relative
+DRR map with output identification \(u_*\).  At every supplied
+stage one has
+\[
+             A_*^*\mu_{E,m}(P)=\widehat\nu_m(P)
+ \tag{VO8}
+\]
+at every place and every analytic point.  No unit is multiplied
+into \(A_*\) or into a stage map.  The metric (VO7) is independent
+of the choice of (VO3) and of all auxiliary Hermitian term metrics
+on the output of that stage.  The comparisons obey identity and
+composition as actual rational maps.
+\end{proposition}
+\begin{proof}
+Fix one stage.  Its independently constructed (VO3), its tangent
+presentation and its two outer flat families satisfy every
+hypothesis of \Cref{cp22arch:relative-weighted-evaluation}.
+Apply that result to this one \(H_m,u_m\); no generic output is
+fixed across different applications.  The formula in (VO6) is a
+smooth positive norm at infinity.  The actual model relative map
+\[
+                   A_m:L_m(P)\xrightarrow{\sim}M_E(P)
+ \tag{VO9}
+\]
+is an isometry at every finite place.  This last assertion also
+follows directly by pulling a common positive tensor power of the
+actual model line map to the valuation ring of each analytic point:
+its multiplier and inverse are integral, so its norm is one.
+
+At infinity the cited result gives a constant discrepancy in
+\(\mathbb Q\log|A^\times|\), conjugation invariant and with sum
+zero over embeddings.  There is only one archimedean place.
+Hence that discrepancy is zero by \Cref{frd:unit-rigidity}.
+Thus the unchanged map (VO9) is an isometry for (VO6) at all
+places, separately at every stage.
+
+Algebraic naturality, with the actual map \(w_m\), gives
+\[
+                         A_*c_m=A_m.
+ \tag{VO10}
+\]
+Equations (VO7), (VO9), (VO10) prove (VO8) after the independent
+left metrics have already been constructed.  If a second output
+\(\mathcal H'_m,\mathcal u'_m\) is used, its actual generic
+comparison is \(w=u'_mu_m^{-1}\), and
+\(A'_mc_P(w)=A_m\).  Both outside maps are the just-proved
+isometries, so \(c_P(w)\) compares the independently defined
+left norms isometrically.  The same argument applies when only
+the auxiliary Hermitian metrics change; alternatively this case
+is the output anomaly assertion in the cited CP22 theorem.
+Finally \(c_P(w'w)=c_P(w')c_P(w)\) and \(c_P(1)=1\) hold in
+the actual characteristic functor.  No independently selected
+scalar comparison has entered these identities.
+\end{proof}
+
+\subsection{Source control and the limit on the fixed output line}
+
+Assume now that the supplied stages form a sequence.  Require the
+fixed source recipe
+\[
+          [\operatorname{ch}(E)\operatorname{Td}(F)f^*P]_{d+1}
+ \tag{VO11}
+\]
+to have the relative source control of
+\Cref{frd:pairing-correction}.  Explicitly, on every projective
+product needed by its one finite Segre expansion, each factor is
+expressed in fixed positive and negative generic nef summand lines.
+The associated nef model and smooth metrics vary at one common
+finite set of places, converge uniformly there, and have the
+stipulated nef limits.  These are controls on the original fixed
+source recipe, including its input, tangent and coefficient slots.
+They are independent of the choice and complexity of the complete
+output representatives.  No norm bound on the terms of
+\(H_m\) is required.
+
+\begin{theorem}[A controlled output limit without a fixed bounded output]
+\label{cp27model:variable-output-controlled-limit}
+Under the supplied-stage and source-control hypotheses above,
+the norms (VO7) converge uniformly at each place to an integrable
+adelic norm \(\widehat\nu_\infty(P)\) on the fixed generic line
+\(L_D(P)\).  They are fixed outside the common finite varying-place
+set after the actual identifications (VO7).  The unmodified map
+\(A_*\) is an isometry
+\[
+       (L_D(P),\widehat\nu_\infty(P))
+          \xrightarrow{\sim}(M_E(P),\mu_{E,\infty}(P)).
+ \tag{VO12}
+\]
+
+The limit depends only on the fixed generic source data, their
+specified maps and the limiting controlled source factors.  It is
+independent of all complete model-output representatives, their
+auxiliary Hermitian metrics, and the supplied model sequence with
+the same limiting source factors.  In particular a common bounded
+generic presentation for all model outputs is not a hypothesis.
+
+For every pair of stages and every place \(v\), there is the exact
+distance identity
+\[
+ \sup_{B_v^{\rm an}}
+        \left|\log\frac{\widehat\nu_m(P)}{\widehat\nu_k(P)}\right|
+  =
+ \sup_{B_v^{\rm an}}
+        \left|\log\frac{\mu_{E,m}(P)}{\mu_{E,k}(P)}\right|.
+ \tag{VO13}
+\]
+Consequently the usual weighted all-place distances are equal as
+well.  Their finite error bounds depend on the fixed source recipe
+and complementary intersection degrees, not on output resolution
+lengths, ranks or generation degrees.
+\end{theorem}
+\begin{proof}
+The source pairing convergence theorem
+\Cref{frd:pairing-correction} applies exactly to (VO11).  It gives
+the independently defined integrable source limit
+\(\mu_{E,\infty}(P)\), uniform convergence at each varying place,
+and fixed norms elsewhere.
+
+The same actual map \(A_*\) occurs in (VO8) for every stage.
+Take the quotient of the equalities for \(m,k\).  Its multiplier
+cancels at every point, leaving the pointwise identity
+\[
+       \log(\widehat\nu_m(P)/\widehat\nu_k(P))
+                     =\log(\mu_{E,m}(P)/\mu_{E,k}(P)).
+ \tag{VO14}
+\]
+This proves (VO13), and hence the Cauchy assertion and the fixed
+norms outside the common finite set.  Uniform limits of these
+positive continuous line norms give the positive continuous
+norm \(\widehat\nu_\infty(P)\).  Taking limits in (VO8) proves
+(VO12).  Since the source limit is integrable, this already
+constructed output limit is integrable as well.
+
+For clarity, a quantitative bound can be read on the fixed signed
+nef expansion of (VO11).  Write one of its monomials as a rational
+coefficient \(a_\alpha\) times a relative Deligne pairing of
+\(r_\alpha+1\) nef lines \(N_{\alpha,0},\ldots,
+N_{\alpha,r_\alpha}\) on a fixed generic tower
+\(Z_\alpha\to B\) of relative dimension \(r_\alpha\).
+Put
+\[
+ M_{\alpha j}
+   =\deg_{Z_{\alpha,\eta}}
+              \prod_{\ell\ne j}N_{\alpha,\ell},
+ \qquad
+ \epsilon_{\alpha j,v}(m,k)
+   =\sup_{Z_{\alpha,v}^{\rm an}}
+          \left|\log\frac{\|\cdot\|_{\alpha j,m}}
+                           {\|\cdot\|_{\alpha j,k}}\right|.
+ \tag{VO15}
+\]
+The local telescoping estimate in
+\Cref{frd:pairing-correction} gives
+\[
+ d_v(\widehat\nu_m,\widehat\nu_k)
+  \leq\sum_\alpha |a_\alpha|
+                  \sum_{j=0}^{r_\alpha}
+                         M_{\alpha j}\epsilon_{\alpha j,v}(m,k).
+ \tag{VO16}
+\]
+All degrees and all generic summand lines in this expression were
+fixed on the source before any \(H_m\) was selected.  The closed
+Segre correction is fixed by that source recipe and cancels from
+the difference.  A finite union of coefficient recipes is handled
+by the finite union of these source expansions.
+
+For a second supplied sequence with the same fixed generic data
+and limiting source factors, source-pairing independence gives the
+same \(\mu_{E,\infty}(P)\).  Equation (VO12), with the same fixed
+actual map, proves equality of the two independently constructed
+output limits.  Replacing the reference \((H_*,u_*)\) gives the
+same limit through its actual characteristic comparison by (VO10).
+This proves all independence assertions.
+\end{proof}
+
+\subsection{Finite diagrams, base change and the retained scope}
+
+The objects and comparisons above live in the rational Picard
+category.  For each specified finite diagram, a common positive
+tensor power realizes its lines and maps as ordinary lines and
+maps, by \Cref{cp15rat:rational-map-positive-norm}.  This power may
+depend on the finite diagram.  It need not be bounded over the
+sequence.  The normalized logarithmic norm of a rational map is
+independent of that choice.  Clearing such a diagram does not
+replace the original input by \(E^{\otimes N}\), and does not
+replace its direct image by an \(N\)-th root of the direct image
+of an input power.
+
+\begin{corollary}[Passage of actual finite diagrams to the limit]
+\label{cp27model:variable-output-limit-diagrams}
+Fix finitely many source objects, coefficient evaluations and
+actual EF naturality, triangle or composition diagrams for which
+the supplied stages and the required source controls all exist.
+Identify their output lines by their actual derived comparisons
+as in (VO5).  Every finite-stage isometric diagram, with its
+prescribed secondary triangle or composition labels, passes to
+the limit as the same commutative diagram of isometries of the
+evaluated lines.
+
+Let \(a:B'\to B\) be a fixed generic base change with supplied
+model maps \(\mathcal B'_m\to\mathcal B_m\).  Suppose the
+Cartesian whole diagrams remain regular integral projective
+arithmetic models with the stated generic smoothness, and use the
+literally pulled source, tangent and coefficient data.  Then the
+actual complete derived base-change and characteristic maps
+identify the independently constructed output limit with the
+ordinary pulled norm \(a^*\widehat\nu_\infty(P)\).
+\end{corollary}
+\begin{proof}
+Each actual generic diagram is independent of the model index;
+the output identifications conjugate its arrows by actual maps,
+whose functorial equalities are exact.  At a finite stage, the
+actual model characteristic maps preserve the genuine model line
+norms; the full comparison and composition labels are those of
+\Cref{cp27model:regular-model-full-class}.  At infinity use
+\Cref{cp23arch:full-labelled-direct-image} with the actual
+Hermitian tangent comparisons.  A composition uses its composed
+Hermitian tangent structure, or retains the full comparison to
+that structure.  The full triangle labels are retained in the
+same way.  The unchanged EF arrows have the stage isometry just
+proved.  These give the stated finite-stage diagrams.  Take uniform limits of
+the finitely many norms.  Equality through each fixed rational
+map persists, and its already commuting algebraic diagram is
+unchanged.  The assertion includes only diagrams whose required
+source recipes have the stipulated controls; it does not assert
+whole-norm convergence of an intermediate output complex.
+
+For the base-change claim, the flatness of both outer model maps
+makes the inner square Tor independent, even if
+\(\mathcal f_m\) is not flat.  Affine locally write
+\(C\to A_0\to D_0\) for the three model rings, and let
+\(C\to C'\) be the base change.  Since \(A_0,D_0\) are
+\(C\)-flat,
+\[
+ D_0\otimes_{A_0}^{\mathbf L}(A_0\otimes_C C')
+       \simeq D_0\otimes_C^{\mathbf L}C'
+       =D_0\otimes_C C'.
+ \tag{VO17}
+\]
+Thus \cite[Tag~\texttt{08IB}]{StacksCP18SmoothBaseChange} gives
+the canonical complete derived base-change map for (VO3).
+It is the map characterized by the pulled adjunction counit,
+with the actual composition normalization of
+\Cref{cp18bc:coherence}.
+The pulled bounded output is consequently a complete output on
+the new diagram.  Any independently chosen new representative is
+compared to it by the stage proposition.
+
+At each finite place the characteristic base-change maps preserve
+the model norms.  At infinity, \(f\) is smooth and the Hermitian
+tangent data are literally pulled; homogeneous torsion base
+change and smooth relative pairing base change identify (VO6)
+with the pulled metric.  These are the finite-stage comparisons
+of \Cref{cp22arch:relative-weighted-evaluation,
+cp23arch:full-labelled-direct-image}.  Pullback does not increase
+the uniform distance on the compact analytic bases.  Therefore
+the equality persists in the uniform limit.  Equivalently one
+can apply source-pairing base change to (VO12), using the same
+actual EF square.  Both arguments retain its original map.
+\end{proof}
+
+\paragraph{Secondary classes and genuine model scope.}
+At each finite stage all non-archimedean full relative classes
+and immersion corrections remain present.  On each regular local
+model they are those of
+\Cref{cp27model:regular-model-full-class}; their full composition
+law and supported agreement are not replaced by their outer
+first-weight evaluations.  The theorem above proves convergence
+of evaluated line norms.  A limit in a full secondary quotient,
+or an identification of its highest closed component, requires
+separate control on every actual test in the finite defining
+constructions.  Such control is not inferred from (VO13).
+Likewise this theorem supplies no new pullback of a higher
+non-archimedean current.  At infinity the finite-stage homogeneous
+classes are smooth; no full BFL class at nonsmooth limiting term
+metrics is asserted by the line-norm limit alone.
+
+The supplied-stage condition is a substantial geometric and metric
+restriction.  Even on a fixed original line over a discretely
+valued field, genuine integral model metrics have discrete possible
+relative values at a fixed original divisorial point: if the
+component has multiplicity \(m_0\) and
+\(\ell=-\log|\pi|\), the relative logarithmic value lies in
+\((\ell/m_0)\mathbb Z\).  An actual common pullback of two
+models does not change that pointwise value group: after taking
+centres, the ratio of two local model frames is a nonzero rational
+function, whose divisorial value lies in that same group.
+For example,
+at multiplicity one the constant rescaling by
+\(|\pi|^{1/2}\) is not a uniform limit of such genuine metrics
+on that original line.  Thus no cofinality or density in an
+arbitrary real or rational-root metrized completion follows here.
+The theorem removes the fixed bounded output requirement for
+systems that are actually supplied; it does not manufacture those
+systems by taking roots of direct images of input powers.
+
+\paragraph{Supplied systems with unbounded output presentations.}
+The hypotheses have examples in every relative dimension.  Take
+\(\mathcal B=\mathbf P_A^c\),
+\(\mathcal Y=\mathbf P_A^b\times_A\mathcal B\) and
+\(\mathcal X=\mathbf P_A^a\times_A\mathcal Y\), with their
+projection maps, and \(\mathcal E=\mathcal O_{\mathcal X}\).
+The model output is \(\mathcal O_{\mathcal Y}\).  For arbitrary
+model vector bundles \(\mathcal V_m\), arbitrary shifts \(s_m\),
+and the original identity differential, the complex
+\[
+ \mathcal H_m=\mathcal O_{\mathcal Y}\oplus
+        [\mathcal V_m\xrightarrow{1}\mathcal V_m][s_m]
+ \tag{VO18}
+\]
+is another actual complete model output.  Its comparison to
+\(\mathcal O_{\mathcal Y}\) is the actual projection.  Ranks,
+amplitudes, twists and auxiliary Hermitian term metrics in
+(VO18) can be unbounded.
+
+One may keep all finite source norms fixed and multiply the
+Hermitian norm on \(\mathcal E\) by \(e^{t_m}\), where
+\(t_m\) is any convergent bounded real sequence.  Every source
+tautological factor then changes by a fixed integer multiple of
+\(t_m\).  A fixed signed-nef presentation exists by
+\Cref{cp23hull:constant-global-charts}.  To make it work for the
+whole bounded sequence, rescale both its nef summands downward by
+the same sufficiently large constant; their quotient is unchanged.
+Put the varying constant in one summand.  Its remaining downward
+rescaling is nonnegative at all stages, so nefness is preserved.
+This yields the stipulated fixed summand lines and uniform source
+control.  Thus (VO18) supplies actual varying outputs in a
+nonconstant controlled system, without any boundedness condition
+on their resolutions.  This example does not remove the finite
+divisorial-value restriction stated above.
