@@ -158,3 +158,38 @@ the expanded correction records and corrected HTML must remain identical. All
 current and fixed primary reading pages remain statically rendered. These
 delivery changes accommodate the concurrent Bedford–Taylor collaboration
 publication without removing its content or changing any frozen mathematics.
+
+## Reader overview and terminology — 30 November 2026
+
+Presentation `2026-11-30.3` reorganizes the current overview around a short
+reading guide, three basic objects and the general adelic Riemann–Roch
+conjecture. Seven visible symbol explanations identify the proposed metrized
+rational line distributions, their evaluation on the base, the tangent and
+orientation data, and the independent construction of determinant norms. A
+separate two-route diagram explains the two sides of the conjecture; its
+comparison remains explicitly OPEN and is not added to the proof graph.
+
+Concept and guide headings now describe their mathematical objects directly.
+The full definitions retain the precise norm, approximation, secondary,
+model, denominator and coherence conditions. In particular, admissibility is
+not summarized as positivity of the original metric. Existing concept routes,
+result IDs, source anchors and proof dependencies retain their identities.
+The thirteen-entry directory, complete concept diagrams, historical references
+and five open questions remain available through native disclosures, including
+old fragment links. The current homepage's collaboration invitation follows
+the reading guide; all six task placements and the research continuation
+runtime are preserved.
+
+This is source-bound exposition. The preceding `target`, `mainResults`,
+`featuredResults`, `logic`, `sourceBindings`, `interactions` and `openQuestions`
+records are unchanged. The fixed v1.0.0 manifest, source bytes, proof authority
+and AVB-000218 OPEN status remain unchanged. Project revision 4 is preserved
+byte-for-byte in `content/history/adelic-riemann-roch/v4.json` before revision 5.
+
+The current research context also pins the presentation revision. The new
+context collection `2026-11-30-avb-reading-r2` contains the updated AVB context
+and programme while reusing the exact previously frozen mathematical sources.
+The Bedford–Taylor and Strong Green programme manifests remain byte-identical
+and continue to reference their original context release. The previous context
+collection and the Research Agent archive are immutable; notebook availability
+and service settings are preserved.

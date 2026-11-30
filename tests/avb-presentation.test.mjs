@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import path from 'node:path';
 import {createHash} from 'node:crypto';
-import {loadAvbPresentation} from '../lib/avb-presentation.mjs';
+import {loadAvbPresentation,validateAvbReadingData} from '../lib/avb-presentation.mjs';
 import {projectAvbHTML} from '../assets/avb-delivery-utils.mjs';
 import {renderAvbLogic} from '../assets/avb-logic.mjs';
 
@@ -33,6 +33,37 @@ test('Current AVB overview begins with sourced definitions, then connects them t
  assert.match(html,/Original conjecture AVB-000218/);
  assert.match(html,/original-introduction/);
  for(const ref of presentation.data.history.items)assert.ok(html.includes(ref.sourceURL),ref.title);
+});
+
+test('The reader overview explains the open formula without changing any preceding mathematical record',async()=>{
+ const previous=JSON.parse(await readFile(path.join(root,'content/adelic-riemann-roch/presentation/2026-11-30.2.json')));
+ const data=presentation.data;
+ for(const field of ['sourceEdition','sourceManifestSHA256','sourceBindings','logic','featuredResults','mainResults','target','interactions'])assert.deepEqual(data[field],previous[field],field);
+ const {html}=await page('/');
+ const order=['reading-paths','core-concepts','general-conjecture','conceptual-map','main-theorems'];
+ for(let i=1;i<order.length;i++)assert.ok(html.indexOf('id="'+order[i-1]+'"')<html.indexOf('id="'+order[i]+'"'),order.join(' → '));
+ for(const symbol of data.readerOverview.conjecture.symbols)assert.ok(html.includes(symbol.meaningHtml),symbol.label);
+ assert.match(html,/Conjectural isometry/);
+ const changed=structuredClone(data);changed.readerOverview.diagram.comparison.status='PROVED';
+ assert.throws(()=>validateAvbReadingData(changed,manifest),/conjectural/);
+ const unbound=structuredClone(data);unbound.readerOverview.sources[0].frozenHTMLSHA256='0'.repeat(64);
+ assert.throws(()=>validateAvbReadingData(unbound,manifest),/Overview source differs/);
+});
+
+test('Every source cited by the new overview exists with its exact frozen identity and fragment',async()=>{
+ const data=presentation.data.readerOverview;
+ for(const source of data.sources){
+  const raw=await readFile(path.join(dir,source.frozenHTMLPath),'utf8');
+  assert.equal(hash(raw),source.frozenHTMLSHA256,source.id);
+  assert.equal(Buffer.byteLength(raw),source.frozenHTMLBytes,source.id);
+  const fragment=decodeURIComponent(new URL(source.href,'https://atlas.invalid').hash.slice(1));
+  if(fragment)assert.ok(raw.includes('id="'+fragment+'"')||raw.includes("id='"+fragment+"'"),source.href);
+ }
+ for(const match of JSON.stringify(data).matchAll(/\/projects\/adelic-riemann-roch\/editions\/v1\.0\.0\/[^\s"<>\\]+/g)){
+  const url=new URL(match[0],'https://atlas.invalid'),file=url.pathname.slice(F.length+1)+(url.pathname.endsWith('/')?'index.html':'');
+  const raw=await readFile(path.join(dir,file),'utf8'),fragment=decodeURIComponent(url.hash.slice(1));
+  if(fragment)assert.ok(raw.includes('id="'+fragment+'"')||raw.includes("id='"+fragment+"'"),match[0]);
+ }
 });
 
 test('Progress is a curated set of theorems with an accessible full catalogue, not a replacement of records',async()=>{

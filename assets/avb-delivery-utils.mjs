@@ -37,7 +37,10 @@ export function addAvbCollaborationNavigation(html,{projectPath:P,base='',curren
   html=addAdelicRiemannRochCollaborationLinks(html,{route:sourceRoute,links:collaborationLinks,base});
   html=html.replace(/(<nav aria-label="Main navigation">)([\s\S]*?)(<\/nav>)/,(_all,open,links,close)=>open+links.replace(/<a\b[^>]*>Collaborate<\/a>/g,'')+`<a href="${base}/collaborate/">Collaborate</a>`+close);
   if(!html.includes('/assets/collaboration-links.css'))html=html.replace('</head>',`<link rel="stylesheet" href="${base}/assets/collaboration-links.css"></head>`);
-  if(sourceRoute==='/'&&!html.includes('atlas-collaboration-invitation'))html=html.replace(/(<nav class="avb-nav"[^>]*>[\s\S]*?<\/nav>)/,'$1'+`<aside class="atlas-collaboration-invitation"><p>Choose a source question or a research interface and prepare a focused mathematical contribution.</p><a href="${base+P}/collaboration/">Collaborate on this project →</a></aside>`);
+  if(sourceRoute==='/'&&!html.includes('atlas-collaboration-invitation')){
+   const invitation=`<aside class="atlas-collaboration-invitation"><p>Choose a source question or a research interface and prepare a focused mathematical contribution.</p><a href="${base+P}/collaboration/">Collaborate on this project →</a></aside>`;
+   html=html.includes('<!-- avb-home-collaboration -->')?html.replace('<!-- avb-home-collaboration -->',invitation):html.replace(/(<nav class="avb-nav"[^>]*>[\s\S]*?<\/nav>)/,'$1'+invitation);
+  }
  }
  return html;
 }
