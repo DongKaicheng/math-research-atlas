@@ -1,0 +1,743 @@
+{
+  "schema": "avb-formula-reader/v1",
+  "sourceRevision": "2026-11-30.3",
+  "sourceEdition": "v1.0.0",
+  "purpose": "Formula-first reading layer; existing complete definitions, hypotheses, proofs and source admission statuses remain authoritative.",
+  "conjecture": {
+    "title": "The general adelic Riemann–Roch conjecture",
+    "ambientHtml": "<p>For a number field <span class=\"avb-math\">K</span>, put <span class=\"avb-math\">S=\\operatorname{Spec}K</span>. Let <span class=\"avb-math\">f:X\\to Y</span> be smooth projective between smooth projective geometrically integral <span class=\"avb-math\">K</span>-varieties, with prescribed metrized tangent and orientation data. Seek a common category of adelically metrized perfect complexes and an isometry of rational line distributions:</p>",
+    "formulaLatex": "\\begin{gathered}[\\widehat{\\operatorname{ch}}(Rf_*^{\\,h}\\overline E)]_{Y/S}\\\\ \\simeq\\ f_*[\\widehat{\\operatorname{ch}}(\\overline E)\\,\\widehat{\\operatorname{Td}}(\\overline T_f)]_{X/S}.\\end{gathered}",
+    "meaningHtml": "<p><strong>AVB-000218 remains OPEN.</strong> The common category must contain the prescribed integral-model systems and their proved determinant limits. The comparison must retain independently constructed output norms, full local secondary classes, actual maps and coherent unit normalizations.</p>",
+    "conceptIds": [
+      "line-distributions",
+      "common-adelic-category"
+    ],
+    "sourceLinks": [
+      {
+        "href": "/projects/adelic-riemann-roch/editions/v1.0.0/sources/determinant_rr_structure/#drr:adelic-refinement",
+        "label": "The unchanged original conjecture"
+      },
+      {
+        "href": "/projects/adelic-riemann-roch/editions/v1.0.0/papers/monograph/1/#I:target",
+        "label": "The formula and its meaning in the monograph"
+      }
+    ]
+  },
+  "definitions": [
+    {
+      "conceptId": "actual-normed-bundles",
+      "formulaLatex": "\\begin{gathered}\\overline E=(E,h)\\ \\text{admissible}\\\\ \\Longleftrightarrow\\quad \\tau_h\\text{ and }\\det h\\text{ are continuous global BE-dpsh}.\\end{gathered}",
+      "qualificationHtml": "Here <span class=\"avb-math\">h</span> is a genuine fibre norm over the stated complete non-Archimedean field. Both induced line metrics satisfy the specified global finite-difference regularization condition.",
+      "comparisonHref": "/projects/adelic-riemann-roch/comparison/#objects",
+      "sourceLinks": [
+        {
+          "href": "/projects/adelic-riemann-roch/editions/v1.0.0/papers/monograph/2/#A:actual-norms",
+          "label": "Monograph §2.1 — actual norm operations"
+        },
+        {
+          "href": "/projects/adelic-riemann-roch/editions/v1.0.0/papers/monograph/2/#A:dpsh-definition",
+          "label": "Monograph ch.2 — positive and dpsh line metrics"
+        },
+        {
+          "href": "/projects/adelic-riemann-roch/editions/v1.0.0/papers/monograph/3/#A:admissible-definition",
+          "label": "Monograph ch.3 — admissibility and regularization"
+        },
+        {
+          "href": "/projects/adelic-riemann-roch/editions/v1.0.0/sources/local_quotient_support/#lsp:quotient-metric-continuity",
+          "label": "AVB-000657 — Continuity from the true quotient metric"
+        },
+        {
+          "href": "/projects/adelic-riemann-roch/editions/v1.0.0/sources/universal_actual_closure_and_whitney/#ucw:envelopes-regularization",
+          "label": "AVB-000811 — Projective envelopes and ordinary local regularization over every ground field"
+        },
+        {
+          "href": "/projects/adelic-riemann-roch/editions/v1.0.0/sources/universal_actual_closure_and_whitney/#ucw:actual-closure-whitney",
+          "label": "AVB-000812 — Actual hereditary closure and full-current Whitney in every dimension and rank"
+        }
+      ]
+    },
+    {
+      "conceptId": "full-secondary-classes",
+      "formulaLatex": "\\begin{gathered}\\widetilde{\\mathcal M}^{p}(V)=\\frac{\\mathcal E_B^{p-1,p-1}(V)}{d'\\mathcal E_B^{p-2,p-1}(V)+d''\\mathcal E_B^{p-1,p-2}(V)},\\\\ D=d' d'',\\qquad 1\\le p\\le\\dim V+1.\\end{gathered}",
+      "qualificationHtml": "Continuous currents act on the full actual-test space. Negative bidegrees are zero; weight-one constants and the top secondary weight are retained.",
+      "comparisonHref": "/projects/adelic-riemann-roch/comparison/#compare-characteristic-recipients",
+      "sourceLinks": [
+        {
+          "href": "/projects/adelic-riemann-roch/editions/v1.0.0/sources/cp17_local_secondary_calculus/#cp17local:open-secondary-space",
+          "label": "AVB-001521 — Full secondary spaces on an analytic open"
+        },
+        {
+          "href": "/projects/adelic-riemann-roch/editions/v1.0.0/sources/continuous_secondary_transgression/#cp11:continuous-intrinsic-anomaly",
+          "label": "AVB-000830 — The intrinsic anomaly for continuous admissible norms"
+        },
+        {
+          "href": "/projects/adelic-riemann-roch/editions/v1.0.0/sources/controlled_secondary_coefficients/#cp11:controlled-characteristic-data",
+          "label": "AVB-000923 — A specified characteristic coefficient"
+        },
+        {
+          "href": "/projects/adelic-riemann-roch/editions/v1.0.0/papers/monograph/5/#B:secondary-space",
+          "label": "Monograph §5.1 — full secondary quotient and normalization"
+        }
+      ]
+    },
+    {
+      "conceptId": "characteristic-recipes",
+      "formulaLatex": "\\begin{gathered}\\xi_E=c_1(\\mathcal O_{\\mathbf P_{\\rm quot}(E)}(1),\\tau_h),\\qquad \\sigma_i(E,h)=p_*\\xi_E^{r-1+i},\\\\ \\sum_{i\\ge0}\\sigma_i(E,h)t^i=c_{-t}(E,h)^{-1}.\\end{gathered}",
+      "qualificationHtml": "A finite rational characteristic recipe fixes a separate projective factor for every occurrence and forms its mixed first-Chern product before proper pushforward.",
+      "comparisonHref": "/projects/adelic-riemann-roch/comparison/#compare-operations",
+      "sourceLinks": [
+        {
+          "href": "/projects/adelic-riemann-roch/editions/v1.0.0/sources/controlled_secondary_coefficients/#cp11:controlled-characteristic-data",
+          "label": "AVB-000923 — A specified characteristic coefficient"
+        },
+        {
+          "href": "/projects/adelic-riemann-roch/editions/v1.0.0/papers/monograph/2/#A:dpsh-tests",
+          "label": "Monograph §2.2 — positive presentations and actual tests"
+        },
+        {
+          "href": "/projects/adelic-riemann-roch/editions/v1.0.0/papers/monograph/2/#A:Segre",
+          "label": "Monograph §2.3 — quotient Segre recipes and signs"
+        }
+      ]
+    },
+    {
+      "conceptId": "exact-normed-categories",
+      "formulaLatex": "\\begin{aligned}\\operatorname{Hom}_{\\mathscr A_1}(\\bar E,\\bar F)&=\\{u:E\\to F\\mid h_F(uv)\\le h_E(v)\\},\\\\ \\operatorname{Hom}_{\\mathcal E_{\\rm adm}}(\\bar E,\\bar F)&=\\operatorname{Hom}_{\\mathcal O_X}(E,F).\\end{aligned}",
+      "qualificationHtml": "The first category uses strict restriction/quotient norm sequences. The second uses algebraic locally free exact sequences with independently admissible endpoint norms.",
+      "comparisonHref": "/projects/adelic-riemann-roch/comparison/#compare-operations",
+      "sourceLinks": [
+        {
+          "href": "/projects/adelic-riemann-roch/editions/v1.0.0/sources/all_admissible_exact_category/#cp11:all-admissible-exact-category",
+          "label": "AVB-000817 — All admissible contractions form an exact category"
+        },
+        {
+          "href": "/projects/adelic-riemann-roch/editions/v1.0.0/sources/all_admissible_exact_category/#cp11:strict-complex-scalar-obstruction",
+          "label": "AVB-000820 — Strict complexes and the scalar obstruction"
+        },
+        {
+          "href": "/projects/adelic-riemann-roch/editions/v1.0.0/sources/cp21_full_secondary_virtual_character/#cp21virt:exact-category-and-current-groupoid",
+          "label": "AVB-001798 — The normed exact category and the current Picard groupoid"
+        },
+        {
+          "href": "/projects/adelic-riemann-roch/editions/v1.0.0/papers/monograph/4/#A:contractions",
+          "label": "Monograph §4.1 — contractions and strict exactness"
+        },
+        {
+          "href": "/projects/adelic-riemann-roch/editions/v1.0.0/papers/monograph/7/#B:picard-inputs",
+          "label": "Monograph §7.2 — virtual inputs with full labels"
+        }
+      ]
+    },
+    {
+      "conceptId": "controlled-adelic-objects",
+      "formulaLatex": "\\begin{gathered}\\overline N_{\\alpha,m}=\\overline N^+_{\\alpha,m}-\\overline N^-_{\\alpha,m},\\\\ h^{\\pm}_{\\alpha,m,v}=h^{\\pm}_{\\alpha,0,v}\\quad(v\\notin S),\\\\ d_v(h^{\\pm}_{\\alpha,m,v},h^{\\pm}_{\\alpha,\\infty,v})\\le\\varepsilon_m\\longrightarrow0\\quad(v\\in S).\\end{gathered}",
+      "qualificationHtml": "Fix one arithmetic model frame, one finite exceptional set <span class=\"avb-math\">S</span>, and fixed rational factor lines. All active source and tangent factors have simultaneous signed-nef controls with nef limits; <span class=\"avb-math\">d_v=\\sup|\\log(h/h')|</span>.",
+      "comparisonHref": "/projects/adelic-riemann-roch/comparison/#objects",
+      "sourceLinks": [
+        {
+          "href": "/projects/adelic-riemann-roch/editions/v1.0.0/sources/adelic_riemann_roch/#arr:controlled-data",
+          "label": "AVB-000192 — Simultaneous controlled model data"
+        },
+        {
+          "href": "/projects/adelic-riemann-roch/editions/v1.0.0/sources/cp23_global_source_word_pairings/#cp23word:arithmetic-source-frame",
+          "label": "AVB-001900 — An arithmetic source frame"
+        },
+        {
+          "href": "/projects/adelic-riemann-roch/editions/v1.0.0/sources/cp23_global_source_word_pairings/#cp23word:global-source-word-limit",
+          "label": "AVB-001904 — Global source-word pairing limits"
+        },
+        {
+          "href": "/projects/adelic-riemann-roch/editions/v1.0.0/papers/monograph/13/#D:source-frame",
+          "label": "Monograph ch.13 — controlled source frame"
+        },
+        {
+          "href": "/projects/adelic-riemann-roch/editions/v1.0.0/papers/monograph/13/#D:stages",
+          "label": "Monograph ch.13 — additional regular integral stages"
+        },
+        {
+          "href": "/projects/adelic-riemann-roch/editions/v1.0.0/papers/monograph/14/#D:common",
+          "label": "Monograph ch.14 — finite-sector common realization"
+        }
+      ]
+    }
+  ],
+  "constructions": [
+    {
+      "conceptId": "labelled-coefficient-objects",
+      "formulaLatex": "\\begin{gathered}\\widehat{\\mathcal V}_Q(X)=\\mathcal V(\\mathcal E_{\\rm adm}(X))\\mathop{\\times^{h}}_{\\mathcal P_D(X)}\\mathcal A(X)_{\\rm disc},\\\\ (x,a,\\sigma):\\quad D\\sigma=\\overline{\\mathbf C}_Q(x)-a,\\\\ v:(x,a,\\sigma)\\to(y,a,\\tau):\\quad \\tau-\\sigma=\\overline{\\mathbf C}_Q(v).\\end{gathered}",
+      "qualificationHtml": "The homotopy pullback retains the actual virtual morphism and its full secondary character, including loop data. The finite recipe <span class=\"avb-math\">Q</span> is fixed.",
+      "comparisonHref": "/projects/adelic-riemann-roch/comparison/#compare-line-distributions",
+      "sourceLinks": [
+        {
+          "href": "/projects/adelic-riemann-roch/editions/v1.0.0/sources/cp21_full_secondary_virtual_character/#cp21virt:exact-category-and-current-groupoid",
+          "label": "AVB-001798 — The normed exact category and the current Picard groupoid"
+        },
+        {
+          "href": "/projects/adelic-riemann-roch/editions/v1.0.0/sources/cp21_full_secondary_virtual_character/#cp21virt:metrized-virtual-realization",
+          "label": "AVB-001801 — A metrized realization of the virtual character"
+        },
+        {
+          "href": "/projects/adelic-riemann-roch/editions/v1.0.0/sources/cp21_virtual_input_relative_rr/#cp21virt:relative-secondary-transformation",
+          "label": "AVB-001807 — The full relative class is a Picard natural transformation"
+        },
+        {
+          "href": "/projects/adelic-riemann-roch/editions/v1.0.0/sources/cp21_virtual_input_relative_rr/#cp21virt:relative-metrized-transformation",
+          "label": "AVB-001808 — Isometric realization and descent of the relative transformation"
+        },
+        {
+          "href": "/projects/adelic-riemann-roch/editions/v1.0.0/sources/cp21_virtual_input_relative_rr/#cp21virt:labelled-tower-coherence",
+          "label": "AVB-001809 — Actual tower coherence of the labelled direct image"
+        },
+        {
+          "href": "/projects/adelic-riemann-roch/editions/v1.0.0/sources/cp23_coefficient_transport_and_todd_descent/#cp23transport:todd-descent-category",
+          "label": "AVB-001970 — The tangent-independent labelled category"
+        },
+        {
+          "href": "/projects/adelic-riemann-roch/editions/v1.0.0/sources/cp23_reconstructible_secondary_presentations/#cp23op:labelled-category",
+          "label": "AVB-001991 — The reconstructible labelled category"
+        },
+        {
+          "href": "/projects/adelic-riemann-roch/editions/v1.0.0/papers/monograph/7/#B:picard-inputs",
+          "label": "Monograph §7.2 — virtual inputs and full labels"
+        }
+      ]
+    },
+    {
+      "conceptId": "current-metrized-lines",
+      "formulaLatex": "\\begin{gathered}[-\\log\\|e\\|_h]_B+T,\\qquad T\\in\\mathcal E_B^{0,0}(Y^{\\rm an}),\\\\ (h,T)\\sim(h',T')\\ \\Longleftrightarrow\\ T'=T+[\\log(h'/h)]_B.\\end{gathered}",
+      "qualificationHtml": "A continuous reference norm and a current determine the local weight. Equality is imposed on the full current, including constants; rational lines and their actual maps use one common positive tensor power.",
+      "comparisonHref": "/projects/adelic-riemann-roch/comparison/#compare-line-distributions",
+      "sourceLinks": [
+        {
+          "href": "/projects/adelic-riemann-roch/editions/v1.0.0/sources/cp18_current_determinant_rr/#cp18cur:current-metric",
+          "label": "AVB-001568 — A current metric on an algebraic line"
+        },
+        {
+          "href": "/projects/adelic-riemann-roch/editions/v1.0.0/sources/cp18_current_determinant_rr/#cp18cur:picard-exact-sequence",
+          "label": "AVB-001569 — Reference independence and actual scalar relations"
+        },
+        {
+          "href": "/projects/adelic-riemann-roch/editions/v1.0.0/sources/cp21_full_secondary_virtual_character/#cp21virt:metrized-virtual-realization",
+          "label": "AVB-001801 — A metrized realization of the virtual character"
+        }
+      ]
+    },
+    {
+      "conceptId": "complete-integral-outputs",
+      "formulaLatex": "\\begin{gathered}(A_n\\otimes_R k)_n\\simeq\\operatorname{const}(H),\\\\ (A_n)\\in\\mathscr B_R\\ \\Longleftrightarrow\\ \\begin{cases}H^i(A_n)=0&i\\notin[a,b],\\\\ \\operatorname{length}_R T_n^i\\le L_i,&\\\\ \\Lambda_n^i\\subset U_i\\subset H^i(H).&\\end{cases}\\end{gathered}",
+      "qualificationHtml": "Over a complete DVR, <span class=\"avb-math\">A_n\\in\\operatorname{Perf}(R)</span> is a coherently marked sequential diagram. The interval, torsion bounds and full containing lattices <span class=\"avb-math\">U_i</span> are fixed for that system; all actual transition maps are retained.",
+      "comparisonHref": "/projects/adelic-riemann-roch/comparison/#compare-characteristic-recipients",
+      "sourceLinks": [
+        {
+          "href": "/projects/adelic-riemann-roch/editions/v1.0.0/papers/monograph/8/#C:BR",
+          "label": "Monograph ch.8 — the bounded marked-system category"
+        },
+        {
+          "href": "/projects/adelic-riemann-roch/editions/v1.0.0/sources/cp30_bounded_complete_output_systems/#cp30bo:bounded-torsion-colimit",
+          "label": "AVB-002619 — A finite-length bound survives an actual filtered colimit"
+        },
+        {
+          "href": "/projects/adelic-riemann-roch/editions/v1.0.0/sources/cp30_bounded_complete_output_systems/#cp30bo:bounded-perfect-output",
+          "label": "AVB-002620 — Construction of a perfect complete output and its genuine norm"
+        },
+        {
+          "href": "/projects/adelic-riemann-roch/editions/v1.0.0/sources/cp30_truncation_balance_output_category/#cp30tc:bounded-system-category",
+          "label": "AVB-002632 — Closure of the constructive bounded-output criterion"
+        },
+        {
+          "href": "/projects/adelic-riemann-roch/editions/v1.0.0/sources/cp30_finite_test_output_construction/#cp30sp:finite-test-perfect-construction",
+          "label": "AVB-002644 — Independent construction from finitely many whole outputs"
+        },
+        {
+          "href": "/projects/adelic-riemann-roch/editions/v1.0.0/papers/monograph/9/#C:main",
+          "label": "Monograph ch.9 — intrinsic finite-test category"
+        }
+      ]
+    },
+    {
+      "conceptId": "independent-determinant-norms",
+      "formulaLatex": "\\begin{gathered}\\alpha:\\mathcal C_k\\simeq F,\\qquad \\mu_{\\mathcal C,\\alpha}\\text{ from the complete model determinant},\\\\ \\nu_{p,e_*}(F)=\\mu_{\\mathcal C,\\alpha}\\exp\\!\\left(-[p_*\\beta^{\\operatorname{Td}}_{T_*}(\\alpha)]_1\\right).\\end{gathered}",
+      "qualificationHtml": "The complete integral output is constructed first, including vertical cohomology. The displayed continuous extension uses a fixed model, tangent reference and a continuous first-weight representative in its proved scope.",
+      "comparisonHref": "/projects/adelic-riemann-roch/comparison/#compare-riemann-roch-targets",
+      "sourceLinks": [
+        {
+          "href": "/projects/adelic-riemann-roch/editions/v1.0.0/papers/monograph/8/#C:model-output",
+          "label": "Monograph ch.8 — complete model output"
+        },
+        {
+          "href": "/projects/adelic-riemann-roch/editions/v1.0.0/papers/monograph/8/#C:torsion-determinant",
+          "label": "Monograph ch.8 — torsion determinant formula"
+        },
+        {
+          "href": "/projects/adelic-riemann-roch/editions/v1.0.0/sources/continuous_projective_determinant_norm/#cp11:model-projective-determinant-norm",
+          "label": "AVB-001003 — A model determinant norm corrected by source comparison"
+        },
+        {
+          "href": "/projects/adelic-riemann-roch/editions/v1.0.0/sources/continuous_projective_determinant_norm/#cp11:independent-model-projective-determinant-norm",
+          "label": "AVB-001004 — The model-source construction defines an independent actual norm"
+        },
+        {
+          "href": "/projects/adelic-riemann-roch/editions/v1.0.0/sources/cp30_bounded_complete_output_systems/#cp30bo:bounded-perfect-output",
+          "label": "AVB-002620 — Construction of a perfect complete output and its genuine norm"
+        }
+      ]
+    },
+    {
+      "conceptId": "root-completion",
+      "formulaLatex": "\\begin{gathered}\\phi:M_k\\simeq L^{\\otimes N},\\qquad h=\\|\\cdot\\|_M^{1/N},\\\\ \\delta_L:\\lambda_f(E_0\\otimes f^*L)\\simeq\\lambda_0\\otimes L^\\chi,\\\\ N_h=\\delta_L^*(N_0\\otimes h^\\chi).\\end{gathered}",
+      "qualificationHtml": "In the fixed base-pullback model sector, <span class=\"avb-math\">\\chi=\\operatorname{vrk}H_0</span>. Actual tensor-power comparison maps transport independently defined model norms before positive roots and qualified limits are taken.",
+      "comparisonHref": "/projects/adelic-riemann-roch/comparison/#compare-adelic-interfaces",
+      "sourceLinks": [
+        {
+          "href": "/projects/adelic-riemann-roch/editions/v1.0.0/sources/cp27_base_pullback_root_completion/#cp27bp:actual-model-system-and-root-norm",
+          "label": "AVB-002426 — A cofiltered model system and its correctly transported roots"
+        },
+        {
+          "href": "/projects/adelic-riemann-roch/editions/v1.0.0/sources/cp27_base_pullback_root_completion/#cp27bp:continuous-root-completion",
+          "label": "AVB-002427 — Continuous completion of the base-pullback determinant sector"
+        },
+        {
+          "href": "/projects/adelic-riemann-roch/editions/v1.0.0/sources/cp27_base_pullback_root_completion/#cp27bp:full-finite-potential-family",
+          "label": "AVB-002428 — Full relative classes on a fixed finite model-potential family"
+        },
+        {
+          "href": "/projects/adelic-riemann-roch/editions/v1.0.0/sources/cp27_base_pullback_root_completion/#cp27bp:finite-coherence-and-extension-boundary",
+          "label": "AVB-002429 — Actual finite coherence and the remaining extension problem"
+        },
+        {
+          "href": "/projects/adelic-riemann-roch/editions/v1.0.0/papers/monograph/14/#D:roots",
+          "label": "Monograph ch.14 — determinant root completion"
+        },
+        {
+          "href": "/projects/adelic-riemann-roch/editions/v1.0.0/papers/monograph/14/#D:irrational",
+          "label": "Monograph ch.14 — irrational finite-place endpoint"
+        }
+      ]
+    },
+    {
+      "conceptId": "coherent-comparisons-and-units",
+      "formulaLatex": "\\begin{gathered}a(u)=\\gamma_R\\,u\\,\\gamma_Q^{-1},\\\\ |a(u)|_v=1\\ (\\forall v)\\quad\\not\\Longrightarrow\\quad a(u)=1.\\end{gathered}",
+      "qualificationHtml": "For equal characteristic polynomials, fixed normal-line identifications give an actual scalar after a common positive power. Comparisons retain this scalar even when every logarithmic norm is zero.",
+      "comparisonHref": "/projects/adelic-riemann-roch/comparison/#compare-adelic-interfaces",
+      "sourceLinks": [
+        {
+          "href": "/projects/adelic-riemann-roch/editions/v1.0.0/sources/cp23_framed_word_comparison_category/#cp23word:comparison-category",
+          "label": "AVB-001921 — The framed word comparison category"
+        },
+        {
+          "href": "/projects/adelic-riemann-roch/editions/v1.0.0/sources/cp23_framed_word_comparison_category/#cp23word:actual-scalar-realization",
+          "label": "AVB-001922 — Object comparison, actual scalar and exact norm defect"
+        },
+        {
+          "href": "/projects/adelic-riemann-roch/editions/v1.0.0/sources/determinant_rr_structure/#drr:unit-rigidity",
+          "label": "AVB-000212 — Continuous unit-valued metric discrepancies"
+        },
+        {
+          "href": "/projects/adelic-riemann-roch/editions/v1.0.0/sources/all_admissible_exact_category/#cp11:strict-complex-scalar-obstruction",
+          "label": "AVB-000820 — Strict complexes and the scalar obstruction"
+        },
+        {
+          "href": "/projects/adelic-riemann-roch/editions/v1.0.0/sources/cp21_prescribed_third_arrow_defect/#cp21third:full-defect",
+          "label": "AVB-001803 — Full comparison with an independent third arrow"
+        },
+        {
+          "href": "/projects/adelic-riemann-roch/editions/v1.0.0/sources/cp21_prescribed_third_arrow_defect/#cp21third:actual-square-and-scalar",
+          "label": "AVB-001804 — The actual characteristic square and its scalar"
+        },
+        {
+          "href": "/projects/adelic-riemann-roch/editions/v1.0.0/papers/monograph/13/#D:unit-rigidity",
+          "label": "Monograph ch.13 — rational-unit discrepancies"
+        }
+      ]
+    }
+  ],
+  "results": [
+    {
+      "slug": "admissible-coefficients",
+      "formulaLatex": "\\begin{gathered}0\\to\\bar F\\to\\bar E\\to\\bar Q\\to0\\quad\\text{strict},\\\\ c_t(E)=c_t(F)c_t(Q),\\\\ \\operatorname{ch}(E\\otimes_\\pi F)=\\operatorname{ch}(E)\\operatorname{ch}(F).\\end{gathered}",
+      "qualificationHtml": "Actual admissible norms on the stated smooth projective bases, with regularization <span class=\"avb-math\">\\mathsf R(Y)</span> on the required auxiliary bases. The identities use the prescribed mixed constructions and full tests.",
+      "comparisonHref": "/projects/adelic-riemann-roch/comparison/#compare-operations",
+      "sourceLinks": [
+        {
+          "href": "/projects/adelic-riemann-roch/editions/v1.0.0/papers/monograph/3/#A:main",
+          "label": "Theorem A · 3.3 · full statement"
+        }
+      ]
+    },
+    {
+      "slug": "full-local-riemann-roch",
+      "formulaLatex": "\\begin{gathered}D\\mathcal R_f^Q(F,H,u)=\\operatorname{ch}(H)Q-f_*\\!\\left(\\operatorname{ch}(F)f^*Q\\,\\theta_f^{\\rm abs}\\right),\\\\ \\theta_f^{\\rm abs}=\\operatorname{Td}(T_X)\\operatorname{Td}(f^*T_Y)^{-1}.\\end{gathered}",
+      "qualificationHtml": "For the actual derived identification <span class=\"avb-math\">u:Rf_*F\\simeq H</span> and the stated admissible local data. The theorem constructs the normalized <em>full</em> secondary class and its composition laws; the curvature equation does not determine its closed part.",
+      "comparisonHref": "/projects/adelic-riemann-roch/comparison/#compare-riemann-roch-targets",
+      "sourceLinks": [
+        {
+          "href": "/projects/adelic-riemann-roch/editions/v1.0.0/papers/monograph/6/#B:main",
+          "label": "Theorem B · 6.2 · full statement"
+        }
+      ]
+    },
+    {
+      "slug": "complete-output-categories",
+      "formulaLatex": "\\begin{gathered}\\bigl(R\\Gamma(S,A_n\\otimes L^{-j})\\bigr)_n\\in\\mathscr B_R\\quad(0\\le j\\le d)\\\\ \\Longleftrightarrow\\quad\\bigl(R\\Gamma(S,A_n\\otimes^{\\mathbf L}F)\\bigr)_n\\in\\mathscr B_R\\quad(\\forall F\\in\\operatorname{Perf}(S)),\\\\ \\operatorname{Tel}_n A_n\\in\\operatorname{Perf}(S).\\end{gathered}",
+      "qualificationHtml": "Regular integral projective flat model over a complete DVR; smooth generic fibre of dimension <span class=\"avb-math\">d</span>; the <em>whole</em> special fibre is pure of dimension <span class=\"avb-math\">d</span>. Here <span class=\"avb-math\">L</span> is very ample and the systems carry coherent generic markings.",
+      "comparisonHref": "/projects/adelic-riemann-roch/comparison/#compare-characteristic-recipients",
+      "sourceLinks": [
+        {
+          "href": "/projects/adelic-riemann-roch/editions/v1.0.0/papers/monograph/9/#C:main",
+          "label": "Theorem C · 9.2 · full statement"
+        }
+      ]
+    },
+    {
+      "slug": "controlled-adelic-riemann-roch",
+      "formulaLatex": "\\begin{gathered}d_v(\\widehat\\nu_m(P),\\widehat\\nu_l(P))=d_v(\\mu_{M,m}(P),\\mu_{M,l}(P)),\\\\ A_*:(L_*(P),\\widehat\\nu_\\infty(P))\\xrightarrow{\\sim}(M(P),\\mu_{M,\\infty}(P)).\\end{gathered}",
+      "qualificationHtml": "Controlled regular stages and a fixed finite characteristic recipe. The displayed unchanged-map isometry is the one-archimedean-place case; over a general number field the stated extension uses the explicitly normalized map <span class=\"avb-math\">v_*A_*</span>.",
+      "comparisonHref": "/projects/adelic-riemann-roch/comparison/#compare-riemann-roch-targets",
+      "sourceLinks": [
+        {
+          "href": "/projects/adelic-riemann-roch/editions/v1.0.0/papers/monograph/13/#D:main",
+          "label": "Theorem D · 13.5 · full statement"
+        }
+      ]
+    },
+    {
+      "slug": "common-realization",
+      "formulaLatex": "\\begin{gathered}\\sigma_{*,\\infty}^{P,\\rm or}=R_{{\\rm abs},\\infty}^P-f_*B_\\infty^P,\\\\ c_m^*\\!\\left(\\mu_{H_*}(P)\\exp(e_h\\sigma_{*,m}^{P,\\rm or})\\right)=\\mu_{H_m}(P),\\\\ e_h(\\sigma)=\\{h_*\\sigma\\}_1.\\end{gathered}",
+      "qualificationHtml": "One supplied finite recipe and operation diagram, controlled genuine tangent endpoints, full actual-test convergence, smooth positive limits at infinity, and commuting actual unit faces. These are additional hypotheses beyond determinant-norm convergence.",
+      "comparisonHref": "/projects/adelic-riemann-roch/comparison/#compare-adelic-interfaces",
+      "sourceLinks": [
+        {
+          "href": "/projects/adelic-riemann-roch/editions/v1.0.0/papers/monograph/14/#D:common",
+          "label": "Theorem 14.2 · full statement"
+        }
+      ]
+    },
+    {
+      "slug": "determinant-root-completion",
+      "formulaLatex": "\\begin{gathered}Rf_*(E_0\\otimes f^*L)\\simeq H_0\\otimes L,\\\\ N_h=\\delta_L^*(N_0\\otimes h^\\chi),\\qquad \\chi=\\operatorname{vrk}H_0,\\\\ \\tau_t=e^{c_1(L,h_t)}\\tau_0\\quad\\text{with BP8}.\\end{gathered}",
+      "qualificationHtml": "The fixed base-pullback sector and its qualified finite model-potential families. The full-label formula requires the additional BP8 factorization and orientation data; the underlying perfect output keeps its original differential.",
+      "comparisonHref": "/projects/adelic-riemann-roch/comparison/#compare-adelic-interfaces",
+      "sourceLinks": [
+        {
+          "href": "/projects/adelic-riemann-roch/editions/v1.0.0/papers/monograph/14/#D:roots",
+          "label": "Proposition 14.3 · full statement"
+        }
+      ]
+    },
+    {
+      "slug": "global-root-sector",
+      "formulaLatex": "\\begin{gathered}N_{h,v}=\\delta_L^*(N_{0,v}\\otimes h_v^\\chi),\\\\ K=\\mathbf Q,\\quad\\chi=1,\\quad h_p(1)=p^{-a}\\ (a\\in\\mathbf R_{>0}\\setminus\\mathbf Q),\\quad h_v(1)=1\\ (v\\ne p).\\end{gathered}",
+      "qualificationHtml": "One global baseline, finitely many varying finite places with the required BP8 finite-potential data, and smooth archimedean metrics. The projective-space example has a non-model determinant norm, within the proved common-base-twist sector.",
+      "comparisonHref": "/projects/adelic-riemann-roch/comparison/#compare-adelic-interfaces",
+      "sourceLinks": [
+        {
+          "href": "/projects/adelic-riemann-roch/editions/v1.0.0/papers/monograph/14/#D:global-roots",
+          "label": "Corollary 14.4 · full statement"
+        }
+      ]
+    },
+    {
+      "slug": "bounded-perfect-output",
+      "formulaLatex": "\\begin{gathered}B=\\operatorname{cofib}\\!\\left(1-\\sigma:\\bigoplus_n A_n\\to\\bigoplus_n A_n\\right)\\in\\operatorname{Perf}(R),\\\\ \\log(N_B/N_n)=-\\ell c_n,\\\\ c_n=\\sum_i(-1)^i\\!\\left(\\operatorname{length}(\\Lambda_\\infty^i/\\Lambda_n^i)+\\operatorname{length}T_\\infty^i-\\operatorname{length}T_n^i\\right).\\end{gathered}",
+      "qualificationHtml": "For a system in <span class=\"avb-math\">\\mathscr B_R</span>, with <span class=\"avb-math\">\\ell=-\\log|\\pi|</span>. The stage norms converge exactly when the integers <span class=\"avb-math\">c_n</span> are eventually constant; the limit equals the telescope norm exactly when the eventual constant is zero.",
+      "comparisonHref": "/projects/adelic-riemann-roch/comparison/#compare-characteristic-recipients",
+      "sourceLinks": [
+        {
+          "href": "/projects/adelic-riemann-roch/editions/v1.0.0/papers/monograph/8/#C:bounded-output",
+          "label": "Theorem 8.5 · AVB-002620 · full statement"
+        }
+      ]
+    },
+    {
+      "slug": "finite-test-reconstruction",
+      "formulaLatex": "\\begin{gathered}T_j=\\bigl(R\\Gamma(S,A_n\\otimes L^{-j})\\bigr)_n\\in\\mathscr B_R\\quad(0\\le j\\le N),\\\\ \\operatorname{gr}_j(i_*B)\\simeq\\operatorname{Tel}_n T_{j,n}\\otimes_R^{\\mathbf L}\\Omega^j_{\\mathbf P_R^N/R}(j)[j],\\\\ B=\\operatorname{Tel}_n A_n\\in\\operatorname{Perf}(S).\\end{gathered}",
+      "qualificationHtml": "A fixed projective embedding of the normal integral flat model; regularity or a common finite Tor-amplitude is required. The displayed pieces belong to the specified diagonal reconstruction filtration, with its actual attaching maps.",
+      "comparisonHref": "/projects/adelic-riemann-roch/comparison/#compare-characteristic-recipients",
+      "sourceLinks": [
+        {
+          "href": "/projects/adelic-riemann-roch/editions/v1.0.0/papers/monograph/9/#C:finite-tests",
+          "label": "Theorem 9.1 · AVB-002644 · full statement"
+        }
+      ]
+    },
+    {
+      "slug": "integral-nilpotence",
+      "formulaLatex": "\\begin{gathered}G=K_0(\\operatorname{Perf}_{\\mathcal X_\\kappa}(\\mathcal X)),\\qquad G F_qG\\subseteq F_{q-1}G,\\\\ G^{n+2}=0,\\qquad x^{n+1}=(-1)^n[\\mathcal O_p]\\ne0\\quad\\text{on the sharp model}.\\end{gathered}",
+      "qualificationHtml": "Regular integral projective flat model with smooth geometrically integral generic fibre of dimension <span class=\"avb-math\">n</span>. The integral bound includes singular or nonreduced special fibres; sharpness uses the specified blowup for <span class=\"avb-math\">n\\ge1</span>.",
+      "comparisonHref": "/projects/adelic-riemann-roch/comparison/#compare-characteristic-recipients",
+      "sourceLinks": [
+        {
+          "href": "/projects/adelic-riemann-roch/editions/v1.0.0/sources/integral_relative_nilpotence/#irn:nilpotence",
+          "label": "AVB-000414–000415 · full statement"
+        }
+      ]
+    },
+    {
+      "slug": "curve-potentials",
+      "formulaLatex": "\\begin{gathered}\\int_{C^{\\rm an}}\\beta=0\\quad\\Longleftrightarrow\\quad\\beta=Du\\quad\\Longleftrightarrow\\quad[\\beta]_B=DT,\\\\ Dg+\\delta_Z=[\\beta]_B,\\qquad\\int_{C^{\\rm an}}\\beta=\\deg Z.\\end{gathered}",
+      "qualificationHtml": "For the stated smooth proper non-Archimedean curve and actual Mihatsch delta-form tests. Potentials are fixed by a point normalization; the Green formula uses the prescribed logarithmic singularities along a rational divisor.",
+      "comparisonHref": "/projects/adelic-riemann-roch/comparison/#compare-characteristic-recipients",
+      "sourceLinks": [
+        {
+          "href": "/projects/adelic-riemann-roch/editions/v1.0.0/sources/curve_actual_potentials/#cap:curve-potential",
+          "label": "AVB-000528 · AVB-000543 · AVB-000544 · full statement"
+        }
+      ]
+    },
+    {
+      "slug": "normal-lift-window",
+      "formulaLatex": "\\begin{gathered}Q_a(P)=Lb^*P\\otimes\\mathcal O(aE),\\qquad0\\le a<c,\\\\ [\\Psi_b(Q_a(P))]_{m+1}=0,\\\\ m=1\\quad\\Longrightarrow\\quad\\Psi_b(Q_a(P))=0.\\end{gathered}",
+      "qualificationHtml": "A regular vertical blowup of codimension <span class=\"avb-math\">c\\ge2</span>, with both model maps projective flat lci and an integral virtual lift of the actual normal class. Vanishing is asserted in the specified exceptional window.",
+      "comparisonHref": "/projects/adelic-riemann-roch/comparison/#compare-riemann-roch-targets",
+      "sourceLinks": [
+        {
+          "href": "/projects/adelic-riemann-roch/editions/v1.0.0/sources/cp31_normal_lift_window_refinement/#cp31nl:normal-lift-window-vanishing",
+          "label": "AVB-002752 · Corollary AVB-002753 · full statement"
+        }
+      ]
+    },
+    {
+      "slug": "determinant-interpolation",
+      "formulaLatex": "\\begin{gathered}F_n=\\det Rf_*(E\\otimes L^{\\otimes n}),\\qquad D=d+1,\\\\ C_r=\\bigotimes_{j=0}^r F_j^{\\otimes(-1)^{r-j}\\binom rj},\\\\ F_n\\xrightarrow{\\sim}\\bigotimes_{r=0}^{D}C_r^{\\otimes\\binom nr}\\qquad(n\\in\\mathbf Z).\\end{gathered}",
+      "qualificationHtml": "Faithfully flat projective finitely presented lci morphism of pure relative dimension <span class=\"avb-math\">d</span>, and a perfect input with global Tor-amplitude. Actual natural arrows, node cancellation, qualified base change and a common positive denominator for each finite coherence diagram are retained.",
+      "comparisonHref": "/projects/adelic-riemann-roch/comparison/#compare-line-distributions",
+      "sourceLinks": [
+        {
+          "href": "/projects/adelic-riemann-roch/editions/v1.0.0/sources/cp30_perfect_polynomial_determinant_datum/#cp30pd:perfect-model-polynomial-datum",
+          "label": "AVB-002558 · full statement"
+        }
+      ]
+    }
+  ],
+  "comparisons": [
+    {
+      "id": "objects",
+      "formulaLatex": "\\begin{aligned}\\overline E_{\\rm Herm}&=(\\mathcal E,h_\\infty),\\\\ \\overline E_{\\rm adelic}&=(E,(h_v)_v),\\\\ \\text{AVB controlled data}&=(E,(h_v)_v;\\ \\text{marked models and signed-nef limits}).\\end{aligned}",
+      "qualificationHtml": "These tuples identify the extra data. Each theory also fixes its base, morphisms, local norm conventions and global conditions; the full definitions below specify domination, measurability or the AVB controlled model frame.",
+      "sourceLinks": [
+        {
+          "href": "/projects/adelic-riemann-roch/editions/v1.0.0/papers/monograph/3/#A:admissible-definition",
+          "label": "AVB admissibility"
+        },
+        {
+          "href": "/projects/adelic-riemann-roch/editions/v1.0.0/papers/monograph/13/",
+          "label": "AVB controlled arithmetic data"
+        },
+        {
+          "href": "https://webusers.imj-prg.fr/~huayi.chen/Recherche/Hilbert_Samuel_Adelic_Curves.pdf",
+          "label": "Chen–Moriwaki, Definition 2.2.1"
+        }
+      ]
+    },
+    {
+      "id": "compare-operations",
+      "formulaLatex": "\\begin{gathered}\\operatorname{Hom}_{\\mathscr A_1}(\\bar E,\\bar F)=\\{u\\mid h_F(uv)\\le h_E(v)\\},\\\\ \\operatorname{Hom}_{\\mathcal E_{\\rm adm}}(\\bar E,\\bar F)=\\operatorname{Hom}_{\\mathcal O_X}(E,F),\\\\ \\mathbf P_{\\rm quot}(E)=\\mathbf P_{\\rm lin}(E^\\vee).\\end{gathered}",
+      "qualificationHtml": "Strict induced-norm sequences and algebraically exact sequences supply different exact inputs. The projective convention also fixes which actual tautological metric enters the Segre construction.",
+      "sourceLinks": [
+        {
+          "href": "/projects/adelic-riemann-roch/editions/v1.0.0/papers/monograph/4/#A:contractions",
+          "label": "The contraction category"
+        },
+        {
+          "href": "/projects/adelic-riemann-roch/editions/v1.0.0/papers/monograph/7/#B:picard-inputs",
+          "label": "All-algebraic virtual input"
+        },
+        {
+          "href": "/projects/adelic-riemann-roch/editions/v1.0.0/sources/werner/#we:line-sign",
+          "label": "The frozen projective sign dictionary"
+        }
+      ]
+    },
+    {
+      "id": "compare-characteristic-recipients",
+      "formulaLatex": "\\begin{gathered}\\widehat{\\operatorname{ch}}(\\bar E')+\\widehat{\\operatorname{ch}}(\\bar E'')-\\widehat{\\operatorname{ch}}(\\bar E)=a\\!\\left(\\widetilde{\\operatorname{ch}}(\\overline{\\mathcal E})\\right),\\\\ \\widetilde{\\mathcal M}^{p}=\\frac{\\mathcal E_B^{p-1,p-1}}{d'\\mathcal E_B^{p-2,p-1}+d''\\mathcal E_B^{p-1,p-2}}.\\end{gathered}",
+      "qualificationHtml": "The first formula is the arithmetic characteristic-class relation for a Hermitian exact sequence. The second displays the AVB full-secondary recipient. Comparing them requires a defined realization and its normalizations.",
+      "sourceLinks": [
+        {
+          "href": "https://www.numdam.org/item/10.5802/afst.1418.pdf",
+          "label": "Gillet–Soulé localized-character comparison"
+        },
+        {
+          "href": "/projects/adelic-riemann-roch/editions/v1.0.0/papers/monograph/5/#B:secondary-quotient",
+          "label": "The full-secondary quotient"
+        }
+      ]
+    },
+    {
+      "id": "compare-line-distributions",
+      "formulaLatex": "\\begin{gathered}\\mathcal T_{S'}:\\mathfrak C^{\\le N}(X\\times_S S')\\longrightarrow\\mathfrak{Pic}(S'),\\\\ [Q]_{X/S}(P)=\\langle PQ\\rangle_{X/S},\\qquad(f_*\\mathcal T)(P)=\\mathcal T(f^*P).\\end{gathered}",
+      "qualificationHtml": "The recipient is the Picard category, with actual maps and coherent base change. The finite degree range and one uniform positive denominator are part of the definition of the rational family.",
+      "sourceLinks": [
+        {
+          "href": "https://www.numdam.org/item/10.5802/jep.254.pdf",
+          "label": "Eriksson–Freixas i Montplet, Definitions 5.28–5.29"
+        },
+        {
+          "href": "/projects/adelic-riemann-roch/editions/v1.0.0/papers/monograph/4/#A:algebraic-DRR",
+          "label": "Algebraic distribution and evaluation conventions"
+        }
+      ]
+    },
+    {
+      "id": "compare-riemann-roch-targets",
+      "formulaLatex": "\\begin{gathered}\\operatorname{ch}(Rf_*E)=f_*\\!\\left(\\operatorname{ch}(E)\\operatorname{Td}(T_f)\\right),\\\\ \\widehat{\\operatorname{ch}}(g_*y)=g_*\\!\\left(\\widehat{\\operatorname{Td}}(g)\\bigl(1-a(R(Tg_{\\mathbf C}))\\bigr)\\widehat{\\operatorname{ch}}(y)\\right).\\end{gathered}",
+      "qualificationHtml": "Algebraic GRR and the Gillet–Rössler–Soulé arithmetic formula use their stated hypotheses and recipients. The second formula retains the original R-genus correction; the homogeneous BFL normalization and AVB full-secondary comparison are specified in the expanded dictionary.",
+      "sourceLinks": [
+        {
+          "href": "https://link.springer.com/book/10.1007/978-1-4612-1700-8",
+          "label": "Fulton, Intersection Theory"
+        },
+        {
+          "href": "https://www.numdam.org/article/AIF_2008__58_6_2169_0.pdf",
+          "label": "Gillet–Rössler–Soulé arithmetic RR"
+        },
+        {
+          "href": "/projects/adelic-riemann-roch/editions/v1.0.0/papers/monograph/6/#B:main",
+          "label": "AVB full local RR"
+        }
+      ]
+    },
+    {
+      "id": "compare-adelic-interfaces",
+      "formulaLatex": "\\begin{gathered}[\\widehat{\\operatorname{ch}}(Rf_*^{\\,h}\\bar E)]_{Y/S}\\\\ \\overset{\\rm OPEN}{\\simeq}\\ f_*[\\widehat{\\operatorname{ch}}(\\bar E)\\widehat{\\operatorname{Td}}(\\bar T_f)]_{X/S},\\\\ \\Omega_\\Delta=1,\\qquad\\Omega_{g,f}=1\\quad\\text{on the proposed common domain}.\\end{gathered}",
+      "qualificationHtml": "AVB-000218 asks for one category containing the prescribed model systems and determinant limits, with independent outputs, full local laws, a controlled topology and simultaneous normalization of the actual maps.",
+      "sourceLinks": [
+        {
+          "href": "/projects/adelic-riemann-roch/editions/v1.0.0/sources/determinant_rr_structure/#drr:adelic-refinement",
+          "label": "AVB-000218 · unchanged OPEN target"
+        },
+        {
+          "href": "/projects/adelic-riemann-roch/editions/v1.0.0/papers/monograph/13/#general-fields-actual-units-and-finite-coherence",
+          "label": "Actual unit equations"
+        },
+        {
+          "href": "/projects/adelic-riemann-roch/editions/v1.0.0/papers/monograph/14/#the-remaining-scope-of-the-original-target",
+          "label": "The remaining scope"
+        }
+      ]
+    }
+  ],
+  "plan": [
+    {
+      "id": "plan-problem-1",
+      "formulaLatex": "\\begin{gathered}D\\sigma=\\overline{\\mathbf C}_Q(x)-a,\\\\ \\tau-\\sigma=\\overline{\\mathbf C}_Q(v).\\end{gathered}",
+      "qualificationHtml": "<strong>Open matching problem.</strong> Realize every coefficient expression and actual arrow of the proposed sector through a finite proved presentation, with its degree window, denominator and complete closed components.",
+      "sourceLinks": [
+        {
+          "href": "/projects/adelic-riemann-roch/editions/v1.0.0/plan/#p1-complete-the-coefficient-and-common-reference-interface",
+          "label": "P1 · Coefficients and common references · question and acceptance criteria"
+        }
+      ]
+    },
+    {
+      "id": "plan-problem-2",
+      "formulaLatex": "\\begin{gathered}f:\\mathbf P_Y^1\\to Y,\\\\ \\mathcal K=\\left[f^*L_0\\xrightarrow{\\ u\\ne0\\ }\\mathcal O_{\\mathbf P^1}(1)\\otimes f^*L_1\\right].\\end{gathered}",
+      "qualificationHtml": "<strong>First proposed test.</strong> Vary the two base-line metrics independently in qualified finite-potential families, including non-model endpoints. Construct the complete output and differential, full triangle label and actual RR unit face.",
+      "sourceLinks": [
+        {
+          "href": "/projects/adelic-riemann-roch/editions/v1.0.0/plan/#p2-construct-a-mixed-twist-cone-in-a-genuinely-adelic-family",
+          "label": "P2 · The mixed-twist cone · question and acceptance criteria"
+        }
+      ]
+    },
+    {
+      "id": "plan-problem-3",
+      "formulaLatex": "\\begin{gathered}f_*B_m^P\\longrightarrow f_*B_\\infty^P\\quad\\text{on every required actual test},\\\\ \\sigma_{*,\\infty}^{P,\\rm or}=R_{{\\rm abs},\\infty}^P-f_*B_\\infty^P.\\end{gathered}",
+      "qualificationHtml": "<strong>Required uniform estimate.</strong> Supply genuine admissible orientation endpoints and a positive mixed budget for the changing coefficients. Convergence of determinant norms alone does not supply this hypothesis.",
+      "sourceLinks": [
+        {
+          "href": "/projects/adelic-riemann-roch/editions/v1.0.0/plan/#p3-control-actual-orientations-and-changing-coefficients",
+          "label": "P3 · Orientations and changing coefficients · question and acceptance criteria"
+        }
+      ]
+    },
+    {
+      "id": "plan-problem-4",
+      "formulaLatex": "\\begin{gathered}\\psi_{ij}:E_i\\xrightarrow{\\sim}E_j,\\qquad \\psi_{jk}\\circ\\psi_{ij}=\\psi_{ik},\\\\ \\det(\\psi_{ij})^*\\nu_j=\\nu_i.\\end{gathered}",
+      "qualificationHtml": "<strong>Descent identities to prove.</strong> Compare integral-output and line-root realizations on overlaps, retain full secondary transport, and define a topology in which the declared operations are continuous and a verified non-model metric family survives.",
+      "sourceLinks": [
+        {
+          "href": "/projects/adelic-riemann-roch/editions/v1.0.0/plan/#p4-prove-overlap-descent-and-a-non-discrete-topology",
+          "label": "P4 · Overlap descent and topology · question and acceptance criteria"
+        }
+      ]
+    },
+    {
+      "id": "plan-problem-5",
+      "formulaLatex": "\\begin{gathered}\\operatorname{Cone}(u),\\quad E\\otimes^{\\mathbf L}F,\\quad Rf_*E,\\quad Lg^*E\\\\ \\in\\mathscr A_{\\rm sector}\\quad\\text{on the declared operation domains}.\\end{gathered}",
+      "qualificationHtml": "<strong>The sector is to be constructed.</strong> Give its objects, actual maps and equivalences; verify independent norms, full endpoints and unit faces uniformly. Proper images and base changes retain their precise hypotheses.",
+      "sourceLinks": [
+        {
+          "href": "/projects/adelic-riemann-roch/editions/v1.0.0/plan/#p5-turn-common-realization-into-an-operation-closed-sector",
+          "label": "P5 · A category closed under operations · question and acceptance criteria"
+        }
+      ]
+    },
+    {
+      "id": "plan-problem-6",
+      "formulaLatex": "\\begin{gathered}\\Omega_\\Delta=\\frac{a_Mv_1}{a_Lv_0v_2}=1,\\\\ \\Omega_{g,f}=1.\\end{gathered}",
+      "qualificationHtml": "<strong>Open simultaneous normalization.</strong> Solve triangle and composition faces over the chosen number field, retaining actual <span class=\"avb-math\">K_1</span> loop scalars and a common denominator. An unchanged RR map also requires a vanishing residual unit vector.",
+      "sourceLinks": [
+        {
+          "href": "/projects/adelic-riemann-roch/editions/v1.0.0/plan/#p6-solve-the-actual-unit-and-math-faces-on-that-domain",
+          "label": "P6 · Actual units and K₁ faces · question and acceptance criteria"
+        }
+      ]
+    },
+    {
+      "id": "plan-problem-7",
+      "formulaLatex": "\\begin{gathered}\\rho(f_*T)\\overset{?}{=}f_*\\rho(T),\\\\ \\rho(\\widetilde{\\operatorname{Td}}_{\\rm GS})\\overset{?}{=}\\widetilde{\\operatorname{Td}}_B.\\end{gathered}",
+      "qualificationHtml": "<strong>Comparison maps to construct beyond the proved finite supported range.</strong> Specify the source, target, topology, torsion normalization and tangent data of <span class=\"avb-math\">\\rho</span>. Keep the regularization premise <span class=\"avb-math\">\\mathsf R(Y)</span> explicit during its separate foundational audit.",
+      "sourceLinks": [
+        {
+          "href": "/projects/adelic-riemann-roch/editions/v1.0.0/plan/#p7-establish-foundational-and-classical-comparison-theorems",
+          "label": "P7 · Foundational and classical comparisons · question and acceptance criteria"
+        }
+      ]
+    },
+    {
+      "id": "plan-problem-8",
+      "formulaLatex": "\\begin{gathered}h_m\\xrightarrow{\\ \\mathcal T\\ }h_\\infty\\\\ \\overset{?}{\\Longrightarrow}\\quad\\sigma(h_m)\\longrightarrow\\sigma(h_\\infty)\\quad\\text{as full secondary classes}.\\end{gathered}",
+      "qualificationHtml": "<strong>Optional analytic enlargement.</strong> Define an endpoint topology <span class=\"avb-math\">\\mathcal T</span> controlling closed periods and prove the anomaly and operation laws on the chosen larger domain. The existing smooth homogeneous interface remains available.",
+      "sourceLinks": [
+        {
+          "href": "/projects/adelic-riemann-roch/editions/v1.0.0/plan/#p8-extend-the-analytic-interface-only-where-needed",
+          "label": "P8 · The analytic interface · question and acceptance criteria"
+        }
+      ]
+    },
+    {
+      "id": "plan-problem-9",
+      "formulaLatex": "\\begin{gathered}\\operatorname{Tel}(A),\\qquad\\Psi_b(Q),\\\\ \\bigl(\\operatorname{gr}_j C,\\ \\text{actual attaching maps}\\bigr),\\qquad\\text{full analytic anomaly}.\\end{gathered}",
+      "qualificationHtml": "<strong>Independent theorem programmes.</strong> Organize complete outputs, exceptional tensor defects, integral cotangent cones or a specified analytic comparison around one precise invariant, its original hypotheses and complete proofs.",
+      "sourceLinks": [
+        {
+          "href": "/projects/adelic-riemann-roch/editions/v1.0.0/plan/#p9-develop-independent-theories-with-a-clear-invariant",
+          "label": "P9 · Independent mathematical theories · question and acceptance criteria"
+        }
+      ]
+    },
+    {
+      "id": "plan-milestones",
+      "formulaLatex": "\\begin{gathered}\\left(Rf_*E,\\ \\nu_{\\det Rf_*E},\\ \\sigma_f^Q,\\ A_f\\right),\\\\ \\Omega_\\Delta=\\Omega_{g,f}=1.\\end{gathered}",
+      "qualificationHtml": "<strong>M1–M8 are acceptance criteria.</strong> A complete output, independent norm, full label and actual coherent comparison must coexist on the same declared domain, which must contain the original prescribed systems. AVB-000218 remains OPEN.",
+      "sourceLinks": [
+        {
+          "href": "/projects/adelic-riemann-roch/editions/v1.0.0/plan/#5-milestones-toward-avb-000218",
+          "label": "Milestones M1–M8 · question and acceptance criteria"
+        }
+      ]
+    },
+    {
+      "id": "plan-routes",
+      "formulaLatex": "\\begin{gathered}\\mathcal K=\\left[f^*L_0\\xrightarrow{\\ u\\ne0\\ }\\mathcal O(1)\\otimes f^*L_1\\right]\\\\ \\longmapsto\\left(Rf_*\\mathcal K,\\ \\nu,\\ \\sigma,\\ A_f\\right).\\end{gathered}",
+      "qualificationHtml": "<strong>Primary route C + E:</strong> establish this complete realization for an operation beyond a shared base-line twist. Finite-place estimates, completion changes, analytic extensions and independent theories support the specific missing hypothesis they resolve.",
+      "sourceLinks": [
+        {
+          "href": "/projects/adelic-riemann-roch/editions/v1.0.0/plan/#6-choice-among-the-research-routes",
+          "label": "Primary and parallel research routes · question and acceptance criteria"
+        }
+      ]
+    }
+  ]
+}

@@ -65,6 +65,7 @@ test('Each guide has its own current canonical page, complete local navigation a
    for(const other of guides)assert.ok(sidebar.includes('href="'+base+P+'/map/'+other.slug+'/"'),guide.id+' to '+other.id);
    for(const source of guide.sourceLinks)assert.ok(html.includes('data-avb-edition href="'+base+source.href+'"'),guide.id+': '+source.href);
    assert.doesNotMatch(html,/\/math-research-atlas\/math-research-atlas\//);
+   assert.doesNotMatch(html,/data-avb-merged-route=/,'A focused guide must not inherit the map-index redirect');
    assert.doesNotMatch(html,/\/editions\/v1\.0\.0\/map\/(?:coefficients|local-secondary|complete-outputs|adelic-realization|root-sector|common-category)\//);
    for(const match of html.matchAll(/\b(?:href|src)="(\/[^\"]*)"/g))assert.ok(match[1].startsWith(base+'/'),match[1]);
    for(const match of html.matchAll(/\bhref="([^"]+)"/g)){
@@ -109,6 +110,51 @@ test('The overall map preserves all canonical node, relation, alternative and pr
  assert.ok(html.includes('id="record-index"'));
  assert.ok(html.includes('id="focused-guides"'));
  assert.ok(html.indexOf('id="total-logic"')<html.indexOf('id="focused-guides"'));
+});
+
+test('Results retain the actual graph, source scope, all AND–OR records and the map-index fragment destinations',async()=>{
+ const raw=await readFile(path.join(frozen,'results/index.html'),'utf8');
+ const html=projectAvbHTML(raw,{...options,sourceSHA256:data.sourceBindings['results/index.html']}),pageIDs=ids(html);
+ assert.equal(pageIDs.length,new Set(pageIDs).size,'Duplicate integrated graph fragment');
+ for(const id of ['theorem-routes','total-logic','overview-principal','overview-complete','focused-guides','record-index','logical-records','logical-relations',...data.logic.views.map(view=>'logic-view-'+view.id)])assert.equal(pageIDs.filter(row=>row===id).length,1,id);
+ assert.ok(html.includes(esc(data.logic.scope)),'The exact source-support interpretation must remain in the embedded record index');
+ assert.match(html,/<strong>AND<\/strong> requires every input and the connection’s additional hypotheses/);
+ assert.match(html,/<strong>OR<\/strong> marks separately sufficient routes/);
+ for(const kind of ['Deduction / conditional deduction','Proof input','Open step','Blocked shortcut'])assert.ok(html.includes(kind),'Missing typed-edge legend: '+kind);
+ for(const node of data.logic.nodes){
+  assert.equal(pageIDs.filter(id=>id==='logic-node-'+node.id).length,1,node.id);
+  assert.ok(html.includes(esc(node.statement)),node.id+' complete statement');
+  assert.ok(html.includes(esc(node.scope)),node.id+' exact scope');
+ }
+ for(const relation of data.logic.relations){
+  assert.equal(pageIDs.filter(id=>id==='logic-relation-'+relation.id).length,1,relation.id);
+  for(const condition of relation.conditions)assert.ok(html.includes('<li>'+esc(condition)+'</li>'),relation.id+' joint condition');
+  assert.ok(html.includes(esc(relation.explanation)),relation.id+' source-bound explanation');
+ }
+ for(const alternative of data.logic.alternatives){
+  assert.equal(pageIDs.filter(id=>id==='logic-alternative-'+alternative.id).length,1,alternative.id);
+  assert.ok(html.includes(esc(alternative.explanation)),alternative.id+' alternative scope');
+ }
+ const alias=projectAvbHTML(template,options),marker=alias.match(/<a\b[^>]*data-avb-merged-route="([^"]+)"[^>]*>/)?.[0];
+ assert.ok(marker,'The redundant map index needs an explicit integrated destination');
+ assert.ok(marker.includes('data-avb-merged-route="'+P+'/results/#theorem-routes"'));
+ assert.ok(marker.includes('data-avb-merged-unknown="stay"'),'Unknown frozen-diagram fragments must remain readable');
+ const mappings=JSON.parse(unescape(marker.match(/data-avb-merged-hashes="([^"]+)"/)[1]));
+ for(const [oldID,target] of Object.entries(mappings))assert.ok(pageIDs.includes(target.slice(1)),oldID+' integrated destination');
+ for(const id of [...data.logic.nodes.map(row=>'logic-node-'+row.id),...data.logic.relations.map(row=>'logic-relation-'+row.id),...data.logic.alternatives.map(row=>'logic-alternative-'+row.id)])assert.equal(mappings[id],'#'+id,id+' explicit migration');
+});
+
+test('The plan embeds the proposed proof routes while preserving each guide as a focused reading destination',async()=>{
+ const raw=await readFile(path.join(frozen,'plan/index.html'),'utf8');
+ const html=projectAvbHTML(raw,{...options,sourceSHA256:data.sourceBindings['plan/index.html']});
+ assert.ok(html.includes('id="research-routes"'));
+ assert.ok(html.includes('id="logic-view-programme"'));
+ const guide=guides.find(row=>row.id==='common-category');
+ for(const panel of avbGuidePanels(guide)){
+  assert.ok(html.includes('id="research-route-'+panel.id+'"'),panel.id);
+  assert.ok(html.includes(P+'/map/'+guide.slug+'/#step-'+panel.id),panel.id+' exact explanatory guide');
+  for(const relationID of panel.relationIds)assert.ok(html.includes('data-logic-relation="'+relationID+'"'),relationID+' actual logical diagram');
+ }
 });
 
 test('Guide collaboration links use the actual current source map without altering proof diagrams or mathematics',async()=>{

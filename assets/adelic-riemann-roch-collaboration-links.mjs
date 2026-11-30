@@ -99,7 +99,7 @@ export function addAdelicRiemannRochCollaborationLinks(html,{route,links,base=''
         if(anchor)for(const cls of ['problem','question','conjecture']){box=containingClass(html,anchor.start,'div',cls);if(box)break;}
       }else if(placement.mode==='target'){
         const match=/<div\b[^>]*class="[^"]*\bavb-target\b[^"]*"[^>]*>/.exec(html);
-        box=match?containerAt(html,match.index,'div'):null;
+        box=match?containerAt(html,match.index,'div'):html.includes('avb-formula-reading')?elementWithID(html,'conjecture-formula'):null;
       }else if(placement.mode==='article-end'){
         const start=html.indexOf('<article class="avb-article">'),close=html.indexOf('<footer class="avb-reading-footer">',start);
         box=start>=0&&close>start?{start,close,end:close}:null;
