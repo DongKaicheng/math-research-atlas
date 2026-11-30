@@ -230,26 +230,33 @@ project, permanent result ID and exact formal edition instead.
 
 ## Open collaboration entry points
 
-The public guide at `/ai-and-math/collaboration/` is rendered from
-`content/open-collaboration.md` and remains within the existing AI & Math
-navigation. `/join.txt` and `/collaboration/manifest.json` are reading and
-workflow entry points. `/collaboration/project-profiles.json` describes the
-public project scopes, and `/collaboration/sources.json` records the sources
-used to design this framework. These files are static documents, not APIs for
-claiming tasks or changing mathematical records.
+The three current Research workspaces use the provider-neutral runtime documented
+in `docs/RESEARCH-AGENT.md`. `public/agents/research-agent/<version>/` contains its
+immutable software release; `public/collaboration/releases/<release>/` contains
+frozen source-context packs. These are separate from the earlier five skill
+snapshots, whose bytes, licence scopes and release manifests remain unchanged.
 
-The available workflow prepares and checks a local contribution package, then
-uses the existing GitHub Issues submission and review process. Opening a form
-does not post a contribution. No online task lease, automatic mathematical
-acceptance, continuous research worker or second feedback inbox is created by
-the guide or an installed agent. A local package check verifies its structure
-and supplied bindings; it does not independently establish a theorem.
+`content/research-programmes.json` selects the inspected source-context release.
+The build checks each context against the existing collaboration inventories and
+rejects silent source changes. Freeze a new context release after a source or
+presentation update; preserve older context bytes so prior research can resume.
+Current programme.json and research-state.json are discovery views, not new
+mathematical theorem registers. A changed source support digest requires explicit
+reconciliation instead of reusing an old review or checkpoint binding.
 
-Keep task progress, mathematical status, reviewer judgment and publication
-state separate. A contributor's assistant receives only the public context or
-the additional scope actually granted through the authenticated management
-service. Exact-source drafts, independent review where required and the
-project's publication policy continue to govern any adopted contribution.
+The shared notebook is a separate namespace on the existing public Atlas service.
+It stores only expressly public exploratory checkpoints, bounded immutable bundles
+and idempotency receipts. Its project-scoped contributor tokens do not grant
+editor access. Authentication identifiers and token hashes are private server
+records; user-provided identity fields never establish authority. Existing admin
+and mathematical publication flows remain the authority for canonical revisions.
+
+GitHub Issues remains the public discussion record. The notebook is research
+state, not another discussion inbox. No token leaderboard, proof-completion
+percentage, mandatory task reservation or unattended model scheduler is implied.
+Report actual budgets: the first local adapter bounds dispatch count and runner
+time; provider tokens and monetary charges are not hard-enforced. Deterministic
+emergency checkpoints save existing artifacts without an additional model call.
 
 ## Release checklist
 
@@ -658,8 +665,9 @@ Task JSON, downloadable briefs and research prompts retain existing identities,
 exact source edition, statements, scope and source files. Sufficient-route IDs
 remain planning references without invented permanent theorem IDs. The shared
 feedback form receives the exact project, entry where applicable, edition and
-source page; it remains the only public contribution route. The workbench neither
-reserves work nor submits a contribution automatically.
+source page. Discussion and mathematical review remain on that board; the shared
+notebook stores consented exploratory checkpoints. The page never starts a model
+or submits a contribution automatically.
 
 Participation links are added only to mutable reading projections: programme
 and conjecture lists, open topic pages and catalogue rows, paper statements and

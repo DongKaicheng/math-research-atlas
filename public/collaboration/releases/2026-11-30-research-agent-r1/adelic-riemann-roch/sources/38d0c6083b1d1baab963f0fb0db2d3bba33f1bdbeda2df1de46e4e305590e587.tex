@@ -1,0 +1,484 @@
+% Author: /root, CP27, 2026-11-27.
+% Candidate; independent source and canonical binding review are separate.
+\section{Independent base-pullback root norms and finite model-potential families}
+\label{sec:cp27bp-base-pullback-root-completion}
+
+Let $R$ be the original complete discrete valuation ring, $K$ its
+fraction field with its fixed absolute value, and $\pi$ a uniformizer.
+Let $\mathcal Y_0$ be a normal integral projective flat $R$-model
+of a smooth projective geometrically integral $Y/K$. Fix a smooth
+surjective projective morphism
+$\mathcal f_0:\mathcal X_0\to\mathcal Y_0$ of pure relative
+dimension, with smooth projective geometrically integral generic
+fibre $f:X\to Y$. The relative dimension may be positive and is
+not bounded in this section. Fix an actual model-perfect object
+$\mathcal E_0$ and its whole direct image
+\[
+ \mathcal H_0=R\mathcal f_{0*}\mathcal E_0,\qquad
+ H_0=Rf_*E_0,\qquad \chi=\operatorname{vrk}H_0,\qquad
+ \lambda_0=\det H_0 .                                      \tag{BP1}
+\]
+An actual bounded global model vector representative and its original
+model-derived identification may be used for $\mathcal H_0$.
+Its determinant model norm is denoted $N_0$. All vertical cohomology
+of $\mathcal H_0$ is retained. In particular, $N_0$ is fixed before
+any characteristic class is formed.
+
+We allow normal integral projective flat base refinements
+$q:\mathcal Y'\to\mathcal Y_0$, with the specified generic identity,
+and the actual Cartesian smooth family
+$\mathcal X'=\mathcal X_0\times_{\mathcal Y_0}\mathcal Y'$.
+The input on $\mathcal X'$ is always the actual derived pullback
+of $\mathcal E_0$, followed by the stated base-line twist.
+These operations do not include arbitrary modifications of the source
+family over the fixed base. A generic line $L$ on $Y$ has a
+\emph{marked root presentation} $(q,N,\mathcal M,\varphi)$ if
+$N\geq1$, $\mathcal M$ is an invertible sheaf on $\mathcal Y'$,
+and $\varphi:\mathcal M_K\simeq L^{\otimes N}$ is its actual
+specified generic identification. Write
+$h=\|\cdot\|_{\mathcal M}^{1/N}$ on the existing line $L$.
+
+\begin{theorem}[A cofiltered model system and its correctly transported roots]
+\label{cp27bp:actual-model-system-and-root-norm}
+Finite collections of these base refinements have actual common
+normal integral projective flat refinements. Every algebraic line
+$L$ has a marked integral model on such a refinement. The complete
+output of the marked root presentation is the perfect object
+\[
+ \mathcal H_{\mathcal M}
+   =R\mathcal f'_*\bigl(Lq_X^*\mathcal E_0
+                            \otimes\mathcal f'^*\mathcal M\bigr)
+   \simeq Lq^*\mathcal H_0\otimes\mathcal M,                 \tag{BP2}
+\]
+with its canonical base-change and projection-formula maps.
+
+Put $\lambda_L=\det Rf_*(E_0\otimes f^*L)$ and use the actual
+graded determinant projection map
+\[
+ \delta_L:\lambda_L\xrightarrow{\sim}
+                         \lambda_0\otimes L^{\otimes\chi}.
+                                                               \tag{BP3}
+\]
+It determines, with the graded symmetry maps fixed, a specific map
+\[
+ \alpha_N:\lambda_L^{\otimes N}\xrightarrow{\sim}
+              \lambda_{L^{\otimes N}}\otimes
+                              \lambda_0^{\otimes(N-1)}.        \tag{BP4}
+\]
+Transport the independently constructed model determinant norm of
+(BP2), tensored with $N_0^{N-1}$, along (BP4), and take its unique
+positive $N$th root. The resulting norm $\nu_h$ on $\lambda_L$
+is independent of the root presentation and satisfies
+\[
+                    \nu_h=\delta_L^*(N_0\otimes h^{\chi}).   \tag{BP5}
+\]
+For $N=1$ this is the ordinary norm of the complete integral output.
+The construction preserves the original generic arrows, including
+all their units. It does not replace $\lambda_L$ by
+$\lambda_{L^{\otimes N}}^{1/N}$.
+\end{theorem}
+\begin{proof}
+For a finite list of refinements take the scheme-theoretic closure
+of the generic diagonal $Y$ in their fibre product over
+$\mathcal Y_0$. It is integral and projective over $R$; each affine
+coordinate ring is a subring of its generic-fibre domain, so it is
+$R$-torsion-free and hence $R$-flat. Normalize this closure.
+A complete Noetherian local ring is Nagata, finite-type algebras
+over it are Nagata, and normalization of a Nagata scheme is finite;
+see \cite[Tags~\texttt{032W}, \texttt{0334}, \texttt{035S}]
+{StacksCP27BasePullback}. Thus the normalized closure is still
+projective and integral, hence $R$-flat. Its generic fibre is the
+original normal $Y$. Its projections are the required actual maps.
+Two maps between these refinements agreeing on $Y$ agree everywhere,
+since their domain is reduced and the target is separated. This
+also supplies the equalizer part of cofilteredness. No commutation
+of normalization with an unrelated base change is asserted.
+
+To model $L$, choose very ample lines $A_1,A_2$ with
+$L=A_1\otimes A_2^{-1}$, use their actual projective embeddings,
+and close the generic graph in the product with $\mathcal Y_0$.
+Normalize as above and restrict the two tautological lines. Their
+quotient, with its original generic identification, is the required
+model. This is also the construction of
+\cite[Lemma~5.8, p.~40]{BoucksomEriksson21Norms}.
+
+Smooth base change preserves the given smooth family. Its source
+is normal because smooth morphisms preserve normality of the base
+(\cite[Tag~\texttt{033C}]{StacksCP27BasePullback}); it is integral
+because it is $R$-flat and its specified generic $R$-fibre is the
+original integral $X$. Indeed every nonempty affine source open
+injects into its generic-$R$-fibre ring by $R$-flatness, and that
+ring is a domain. The source remains projective and $R$-flat. Proper flat
+finite-presentation pushforward of a perfect object is perfect and
+commutes with arbitrary base change, by
+\cite[Tag~\texttt{0B91}]{StacksCP11ValuationModels}. The actual
+projection formula for the invertible coefficient, namely
+\cite[Tag~\texttt{0B54}]{StacksCP27BasePullback}, gives (BP2).
+These are identities of the entire derived objects, before taking
+ranks, determinants or characteristic classes.
+
+The projective resolution property gives bounded global model vector
+representatives. An integral model-derived change of representative
+has an acyclic integral determinant unit of norm one; equivalently
+its local finite locally free cycle sequences are strict model
+sequences. Therefore $N_0$ and the norm of (BP2) do not depend on
+this choice. No torsion-free replacement of a cohomology group is
+made.
+
+On a model open where $\mathcal M$ has frame $m$, the complete
+right side of (BP2) is obtained by tensoring every term of a local
+representative of $Lq^*\mathcal H_0$ with $m$. The determinant norm
+is multiplied by $\|m\|^{\chi}$. Local transition maps and the
+alternating graded convention glue precisely to (BP3). This is the
+rank-one case of \Cref{cp11:actual-determinant-tensor-isometry},
+but here it is already an equality of actual model lattice norms.
+
+Define (BP4) by applying $\delta_L$ to all $N$ factors, using the
+fixed graded symmetry to collect $\lambda_0^{\otimes N}$ and
+$L^{\otimes N\chi}$, and applying
+$\delta_{L^{\otimes N}}^{-1}$ to the designated first
+$\lambda_0\otimes L^{\otimes N\chi}$ factor. Thus every unit and
+sign is specified, rather than supplied after taking a root.
+The norm transported from its target is
+\[
+       N_0\,\|\cdot\|_{\mathcal M}^{\chi}\,N_0^{N-1}
+                      =N_0^N h^{N\chi}.
+\]
+Taking the positive root proves (BP5). Negative $\chi$ uses the
+actual dual line and dual norm. This proves independence of the
+model, $N$, and the presentation of the same actual norm $h$.
+The equalities were obtained from (BP2) and its determinant, not
+from a characteristic-class formula.
+\end{proof}
+
+\begin{theorem}[Continuous completion of the base-pullback determinant sector]
+\label{cp27bp:continuous-root-completion}
+Marked root model metrics on $L$ are uniformly dense in all
+continuous metrics on $L$. They can be chosen on refinements of
+$\mathcal Y_0$ with the actual smooth families and whole outputs
+of (BP2). For any two such metrics one has the exact equality
+\[
+ \log\frac{\nu_h}{\nu_k}
+       =\chi\log\frac h k,\qquad
+ d_\infty(\nu_h,\nu_k)=|\chi|d_\infty(h,k).                 \tag{BP6}
+\]
+Consequently the independent root norms have a unique continuous
+extension to every continuous $h$ on $L$, equal to the determinant
+of the independently normed whole output $H_0\otimes_\pi L_h$
+through its actual projection-formula identification. If $h$ is
+integrable, this output determinant norm is integrable.
+
+This completion is for the base-pullback sector of the fixed model
+input. It does not assert that every continuous norm is an ordinary
+integral lattice norm, that every continuous norm is admissible for
+all mixed-current constructions, or that full secondary classes
+converge for every uniformly convergent sequence.
+\end{theorem}
+\begin{proof}
+In the terminology of \cite[Definition~5.11, Proposition~5.16(vi)
+and Theorem~5.18, pp.~40--43]{BoucksomEriksson21Norms}, a model
+metric is allowed a rational model line. Its pure PL functions are
+uniformly dense when $K$ is nontrivially valued. Apply this to the
+difference from one model metric on $L$. Clear the finitely many
+rational denominators for each approximant. The result is exactly
+$(\mathcal M,N,\varphi)$ above, not an integral model of $L$
+itself unless $N=1$. Its model and $\mathcal Y_0$ have a common
+normal refinement by the preceding theorem. Pulling the model
+line there leaves its actual metric unchanged, as seen from its
+norm-one local frames. Hence all approximants belong to the
+stated geometric system. Successive common refinements can make
+the chosen sequence a tower if desired; this changes no metric.
+
+Equation (BP6) follows on the existing line from (BP5). The space
+of continuous metrics on a fixed line is complete for $d_\infty$,
+so the Cauchy sequence has the asserted unique limit, with the
+same formula. Alternatively, independently give every term of the
+chosen bounded representative of $H_0$ its actual projective tensor
+norm with $L_h$. Its differential is the original differential
+tensored with the identity. The finite determinant tensor isometry
+of \Cref{cp11:actual-determinant-tensor-isometry} gives (BP5)
+directly, agreeing with the preceding model-root limit. Changing
+the model representative preserves it by the same model determinant
+comparison as above.
+
+A genuine model determinant metric is integrable: twist its line
+and the trivial reference by a sufficiently ample model line to
+express it as the quotient of two semipositive model metrics.
+Tensor products, integer powers and duals preserve integrable
+line metrics. Thus $N_0h^{\chi}$ is integrable when $h$ is.
+Integrability of an arbitrary continuous $h$ has not been inferred.
+
+The distinction from integral lattice norms is already visible
+for $\mathcal f_0:\mathbf P^d_R\to\operatorname{Spec}R$,
+$\mathcal E_0=\mathcal O$, and $L=K$: here $\chi=1$, and
+$h=|\pi|^a$ for an irrational real $a$ is the limit of root
+model metrics with rational exponents. It is not the norm of an
+$R$-lattice in the marked line $K$. Conversely, if the fixed input
+is the complex $[\mathcal O\xrightarrow{\pi^b}\mathcal O]$
+in degrees $-1,0$, then $\chi=0$ and (BP6) makes the norm constant
+in $h$, but its canonical acyclic section has norm $|\pi|^b$.
+The vertical contribution of the complete fixed output has not
+been set equal to one by the rank-zero statement.
+\end{proof}
+
+For the full-secondary assertion choose the actual model tangent
+norm of $T_{\mathcal f_0}$ and a compatible regular projective
+factorization with its model Euler and normal data. Retain the
+standard DNC parameter and all actual generic comparison maps.
+Let $\sigma$ be the previously constructed full relative class
+for $(E_0,H_0,u_0)$ with these data. It lies in the original full
+secondary quotient, with weights $1$ through $\dim Y+1$.
+By \Cref{cp14model:smooth-model-determinant-calibration}, its
+weight-one component is the zero continuous function. Nothing in
+what follows asserts $\sigma=0$ in the higher weights.
+
+Choose one normal common base model carrying an actual integral
+model $\mathcal L_0$ of $L$ and finitely many vertical Cartier
+lines $\mathcal O(D_1),\ldots,\mathcal O(D_s)$, marked by their
+canonical generic sections $1$. Put
+\[
+ g_j=-\log\|1\|_{\mathcal O(D_j)},\quad
+ d_j=c_1(\mathcal O(D_j)),\quad c_0=c_1(\mathcal L_0),\quad
+ h_t=h_0\exp\Bigl(-\sum_{j=1}^s t_jg_j\Bigr),\quad
+ c_t=c_0+\sum_{j=1}^s t_jd_j,\qquad t\in\mathbf R^s.          \tag{BP7}
+\]
+The $c_0,d_j$ are closed actual model $B$-forms, not merely
+classes of currents with these curvatures. The given model family
+and inputs have been pulled to this base by (BP2).
+
+\begin{theorem}[Full relative classes on a fixed finite model-potential family]
+\label{cp27bp:full-finite-potential-family}
+Every $h_t$ in (BP7) is a continuous integrable admissible line
+metric. On each bounded parameter box there are fixed finite
+positive presentations giving simultaneous control. Form the
+whole independently normed output $H_0\otimes_\pi L_{h_t}$
+and its actual generic projection map first. Its full relative
+class $\tau_t$ then satisfies
+\[
+ \tau_t=\exp(c_t)\wedge\sigma,\qquad
+ (\tau_t)_p=\sum_{j=0}^{p-1}\frac{c_t^j}{j!}
+                                      \wedge\sigma_{p-j}.    \tag{BP8}
+\]
+Every product is the action of a closed actual form. The equality
+retains the highest closed weight and the original scalar
+normalization. It does not multiply two arbitrary currents.
+In particular $(\tau_t)_1=0$, and the retained relative actual
+determinant norm agrees with the independently constructed
+model-root norm of the first two theorems.
+
+For rational $t$ the data arise from genuine marked integral
+base lines after clearing denominators. For $t_n\to t$, the full
+classes converge on all original actual tests, with a specified
+polynomial representative in each weight. More precisely, after
+fixing one full representative of $\sigma$ and one actual test
+$\eta$ of the relevant degree, there are finitely many constants
+$C_{p,\alpha}(\eta)$ such that
+\[
+ |\langle\tau_{t,p}-\tau_{u,p},\eta\rangle|
+ \leq\sum_{|\alpha|\leq p-1}|t^\alpha-u^\alpha|
+                                      C_{p,\alpha}(\eta).    \tag{BP9}
+\]
+The same estimate holds for every fixed continuous seminorm of
+these finitely many representative currents, with its own finite
+constants. No bound independent of the model-potential family or
+of the actual test has been asserted.
+\end{theorem}
+\begin{proof}
+Write the additive weight of $h_0$ as $a_0-b_0$, where $a_0,b_0$
+are semipositive model metrics on actual lines $A_0,B_0$ with
+$L=A_0\otimes B_0^{-1}$. Write $g_j=a_j-b_j$, using semipositive
+model metrics on the same generic ample line $A_j$; choose a
+sufficiently ample model twist of $\mathcal O(D_j)$ to do so.
+These choices are possible by model admissibility in
+\Cref{cp11:valuation-model-admissible}. For an integer
+$T>0$ and $|t_j|\leq T$, the two weights
+\[
+ \begin{split}
+ a(t)&=a_0+\sum_j\left(\frac{T+t_j}{2}a_j+
+                                   \frac{T-t_j}{2}b_j\right),\\
+ b(t)&=b_0+\sum_j\left(\frac{T-t_j}{2}a_j+
+                                   \frac{T+t_j}{2}b_j\right)
+ \end{split}                                                \tag{BP10}
+\]
+are semipositive metrics on the fixed algebraic lines
+$A_0\otimes\bigotimes_j A_j^T$ and
+$B_0\otimes\bigotimes_j A_j^T$. Indeed each pair of coefficients
+is nonnegative and sums to the integer $T$; after division by
+$T$ it is an actual convex combination of metrics on $A_j$.
+Their difference is precisely the additive weight of $h_t$.
+The retained simultaneous smooth regularization of the fixed finite
+positive tuple, followed by these convex combinations, supplies
+the uniform finite positive presentations on the box. This proves
+admissibility and integrability and gives the claimed control.
+
+The first Chern construction is linear in additive line weights.
+Consequently $c_1(L,h_t)=c_t$ as an actual form on every common
+defining space. The same equality holds after the stationary
+pullbacks used in the relative construction. Multilinearity of
+the full mixed construction and its fixed-tuple BT passage show
+that every finite polynomial in this coefficient is the same
+finite real linear combination of products of the fixed model
+forms $c_0,d_j$. This step can also be proved using (BP10):
+expand the finite products before taking the simultaneous limit.
+It is equality on the original actual tests, including their
+lower-face terms.
+
+Apply \Cref{cp15vir:tensor-and-smooth-calibration} to the actual
+line $L_{h_t}$. Its tensor identity identifies $\tau_t$ with the
+independently normalized construction having coefficient
+$\operatorname{ch}(L,h_t)$. Through every degree required on the
+largest defining projective and parameter spaces this coefficient
+is exactly the finite expansion of $\exp(c_t)$. Each term is a
+real linear combination of characteristic polynomials on the fixed
+genuine formal tuple
+$(\mathcal L_0,\mathcal O(D_1),\ldots,\mathcal O(D_s))$.
+The full formal calibration
+\Cref{cp16coef:formal-calibration} applies term by term. Its proof
+moves these fixed closed forms through the stationary anomalies,
+actual cycles, cones, supplied roofs and the original single-log
+DNC integral, including their reference values. Finite real scalar
+linearity is a linearity of these actual constructions. Therefore
+this argument does not assume a calibration theorem for arbitrary
+singular-current coefficients. It proves (BP8) in the full secondary quotient, including its
+closed top and strict constant terms, without first applying a
+differential. The right side supplies the polynomial representative
+chosen below; no equality of arbitrary native representative currents
+is asserted.
+
+The fixed model tangent comparison has zero full formal Whitney
+correction. Thus the compatible virtual-tangent formula just used
+is the original model-tangent relative class, by the smooth
+calibration clause of the same tensor proposition. Since secondary
+weights begin at one, the first component of (BP8) is $\sigma_1$,
+which is zero by the actual model determinant theorem. The retained
+exact determinant comparison
+\eqref{cp13:bounded-actual-determinant-comparison}, with its fixed sign, now has zero
+logarithmic ratio between the relative norm and the independent
+whole-output norm. This uses a comparison theorem after (BP2)--(BP5),
+not a characteristic definition of the latter norm.
+
+If $t$ is rational, choose $N$ with every $Nt_j$ integral and take
+\[
+        \mathcal M_t=\mathcal L_0^N\otimes
+                                \bigotimes_j\mathcal O(D_j)^{Nt_j}.
+                                                               \tag{BP11}
+\]
+Its prescribed generic fibre is $L^N$, and its positive root
+metric is $h_t$. Negative powers mean actual dual lines. Thus the
+rational stages are the genuine complete model outputs (BP2),
+transported by (BP4).
+
+Finally choose full representative currents for the finitely many
+components of $\sigma$. The right side of (BP8) is a finite
+polynomial in $t$ with fixed current coefficients in every weight;
+its degree is at most $p-1$ in weight $p$. Fixed closed actual
+forms act continuously on the actual test space, as proved in
+\Cref{cp16coef:formal-calibration}. Expand the polynomial and take
+absolute values of its finitely many coefficients evaluated on
+$\eta$ to obtain (BP9). This proves convergence of the chosen
+representatives and hence of their full quotient classes. It also
+proves the stated seminorm version by the triangle inequality.
+There is no varying logarithmic integrability problem in this
+last passage: all singular parameter integrals are already fixed
+in the finitely many coefficient currents.
+\end{proof}
+
+\begin{proposition}[Actual finite coherence and the remaining extension problem]
+\label{cp27bp:finite-coherence-and-extension-boundary}
+The independent norms (BP5), and their continuous extensions,
+preserve the determinant isomorphism of an actual model-perfect
+triangle tensored with one common base line $L_h$. They commute
+with the prescribed base refinements and with composition of
+fixed smooth model morphisms when the varying line is pulled from
+the final base. All statements retain the actual derived maps.
+An integral model automorphism gives an isometry; an arbitrary
+generic $K_1$ automorphism is not silently replaced by a unit.
+
+For a finite diagram with the full model tangent comparisons and
+reference secondary identities of
+\Cref{cp27model:full-model-secondary-data}, twisting from its
+final base by (BP7) preserves the full triangle, projection and
+composition identities on every actual test. The same assertion
+holds after a qualified base change by reconstructing the finite
+formal tuple and all actual objects on the new base. A reference
+zero defect that is an identity of these constructions remains
+zero throughout this finite family.
+
+These conclusions do not provide a category closed under arbitrary
+triangles between inputs with unrelated base-twist metrics, nor
+independence under arbitrary source-model changes. Uniform density
+of the union of all such finite families proves the determinant
+completion above, but does not prove full-secondary convergence
+when the finite tuple or its control constants vary.
+\end{proposition}
+\begin{proof}
+Let $\mathcal E_1\to\mathcal E_2\to\mathcal E_3$ be an actual
+model-perfect triangle. Its complete image is an actual integral
+triangle. Its graded determinant arrow is an isometry of the
+model determinant lines: locally the determinant-functor relation
+is formed from the actual cone and its integral acyclic comparison.
+The equality $\chi_2=\chi_1+\chi_3$ then makes (BP5) an isometry
+after tensoring the same $h$ on all three source inputs. Every
+square follows from naturality of the actual projection formula
+and of the determinant functor, with the prescribed graded
+symmetry. Since (BP5) holds pointwise, this also covers continuous
+$h$, rather than merely a chosen approximating sequence.
+
+For $\mathcal X\xrightarrow{\mathcal f}\mathcal Y
+\xrightarrow{\mathcal g}\mathcal Z$ use the whole objects
+$R\mathcal f_*\mathcal E$ and
+$R\mathcal g_*R\mathcal f_*\mathcal E$, not just their
+intermediate determinant lines. A line $M$ on $\mathcal Z$ gives
+\[
+ R(\mathcal g\mathcal f)_*
+       (\mathcal E\otimes(\mathcal g\mathcal f)^*M)
+  \simeq R\mathcal g_*
+       (R\mathcal f_*\mathcal E\otimes\mathcal g^*M)
+  \simeq R(\mathcal g\mathcal f)_*\mathcal E\otimes M.
+                                                               \tag{BP12}
+\]
+The projection maps here are the canonical adjunction maps; their
+composition is the projection map for $\mathcal g\mathcal f$.
+Local trivialization of $M$ reduces this compatibility to the same
+canonical derived composition map. The full integral output on
+both paths is therefore the same marked object. Its determinant
+model norms agree. Applying (BP4) on the final base proves the
+root statement, and (BP5) proves its continuous extension.
+For base refinement use instead the canonical proper-flat derived
+base-change maps of (BP2); their iterated maps have the same
+adjunction compatibility. None of these comparisons identifies
+two outputs solely from their Euler ranks.
+
+For full classes, write $w_t=\exp(c_t)$ on the final base,
+truncated only on the full required defining spaces. By (BP8)
+each twisted class is the action of the corresponding pulled
+$w_t$ on the untwisted class. The full reference triangle law and
+composition law hold with their actual output and tangent maps.
+Multiply them by this fixed closed actual form. Its proper
+projection formula moves it through every pushforward, so the
+result is precisely the full twisted identity. Exact-model
+Whitney corrections remain zero; any nonzero retained reference
+secondary term is multiplied rather than erased. This proves the
+finite-diagram assertion, including its highest closed components.
+The same proof reconstructs on a qualified new normal flat base,
+using its pulled Cartier lines, original generic sections, actual
+whole outputs and the entire new dimension window. It does not
+pull back an arbitrary equivalence class of singular currents.
+
+If an actual generic output identification is changed from $u$
+to $a\circ u$, transport of the independent output norm changes
+by the norm of $\det a$ in the resulting line comparison. Its
+full secondary comparison is the specified one for that actual
+map. Only when the map is an integral model isomorphism is its
+determinant a local integral unit of norm one. Thus there is no
+extra arbitrary $K_1$ normalization in the construction.
+
+Finally, (BP9) has constants depending on the fixed forms and
+fixed full coefficient currents. Taking a dense union of finite
+tuples supplies no uniform values for these constants and no
+common finite presentation for the full classes. Nor does (BP2)
+compare inputs on unrelated source models: it concerns precisely
+a Cartesian family and a base coefficient. These are the stated
+remaining gaps, not consequences of the scalar norm completion.
+The general target \Cref{drr:adelic-refinement} remains open.
+\end{proof}

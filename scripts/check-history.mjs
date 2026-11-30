@@ -14,7 +14,9 @@ const protectedPath=name=>/^content\/history\//.test(name)||
   /^content\/adelic-riemann-roch\/presentation\/(?!current\.json$)[^/]+\.json$/.test(name)||
   /^content\/[^/]+\/(?:releases|source-receipts)\//.test(name)||
   /^public\/projects\/[^/]+\/editions\//.test(name)||
-  /^public\/agents\/releases\/[^/]+\//.test(name);
+  /^public\/agents\/releases\/[^/]+\//.test(name)||
+  /^public\/agents\/research-agent\/[^/]+\//.test(name)||
+  /^public\/collaboration\/releases\/[^/]+\//.test(name);
 const rewrites=output.trim().split('\n').filter(Boolean).filter(line=>{
   const [status,...names]=line.split('\t');
   return status!=='A'&&names.some(protectedPath);

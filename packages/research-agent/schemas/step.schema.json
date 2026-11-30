@@ -1,0 +1,139 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://openmath-atlas.org/agents/research-agent/v0.1.0/schemas/step.schema.json",
+  "type": "object",
+  "properties": {
+    "idempotency_key": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,199}$"
+    },
+    "summary": {
+      "type": "string",
+      "minLength": 1
+    },
+    "artifact": {
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 1
+        },
+        "media_type": {
+          "enum": [
+            "text/plain",
+            "text/markdown",
+            "application/json",
+            "text/x-tex"
+          ]
+        },
+        "text": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2097152
+        }
+      },
+      "required": [
+        "title",
+        "media_type",
+        "text"
+      ],
+      "additionalProperties": false
+    },
+    "source_ids": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,199}$"
+      },
+      "minItems": 1
+    },
+    "used_artifact_sha256": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[a-f0-9]{64}$"
+      }
+    },
+    "assumptions": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "maxItems": 100
+    },
+    "unresolved_obligations": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "maxItems": 100
+    },
+    "next_actions": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "maxItems": 100
+    },
+    "status": {
+      "enum": [
+        "open",
+        "candidate",
+        "blocked",
+        "superseded",
+        "withdrawn"
+      ]
+    },
+    "negative_attempt": {
+      "type": "object",
+      "properties": {
+        "scope": {
+          "type": "string",
+          "minLength": 1
+        },
+        "attempt": {
+          "type": "string",
+          "minLength": 1
+        },
+        "failure_kind": {
+          "enum": [
+            "not_solved",
+            "method_obstruction",
+            "counterexample_candidate",
+            "execution_failure"
+          ]
+        },
+        "observed_obstruction": {
+          "type": "string",
+          "minLength": 1
+        },
+        "reopen_when": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "scope",
+        "attempt",
+        "failure_kind",
+        "observed_obstruction",
+        "reopen_when"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "idempotency_key",
+    "summary",
+    "artifact",
+    "source_ids",
+    "assumptions",
+    "unresolved_obligations",
+    "next_actions",
+    "status"
+  ],
+  "additionalProperties": false
+}
