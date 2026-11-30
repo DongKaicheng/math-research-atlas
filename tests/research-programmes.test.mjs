@@ -41,7 +41,9 @@ test('Discovery never fabricates research progress or mathematical acceptance',a
     assert.deepEqual(state.checkpoints,[]);
   }
 });
-test('Open runtime archive matches all reviewed public source bytes',()=>{
+test('Open runtime archive matches all reviewed public source bytes',async()=>{
   const output=execFileSync('python3',['scripts/package-research-agent.py','--verify'],{cwd:root,encoding:'utf8'});
-  assert.match(output,/Verified Research Agent 0\.1\.0/);
+  const current=JSON.parse(await readFile(path.join(root,'packages/research-agent/package.json'),'utf8'));
+  assert.equal(registry.agent_version,current.version);
+  assert.ok(output.startsWith('Verified Research Agent '+current.version+': '),output);
 });
