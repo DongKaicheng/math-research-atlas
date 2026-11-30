@@ -363,7 +363,12 @@ try{
    await page.setViewportSize({width,height:width===1440?1000:844});await freshHome(page);
    const position=await invitation.evaluate(node=>{const heading=document.querySelector('main h1'),guide=document.getElementById('reading-paths'),rect=node.getBoundingClientRect();return {afterTitle:!!(heading.compareDocumentPosition(node)&Node.DOCUMENT_POSITION_FOLLOWING),afterGuide:!!(guide.compareDocumentPosition(node)&Node.DOCUMENT_POSITION_FOLLOWING),titleTop:heading.getBoundingClientRect().top,titleBottom:heading.getBoundingClientRect().bottom,guideBottom:guide.getBoundingClientRect().bottom,invitationTop:rect.top,height:innerHeight};});
    assert.equal(position.afterTitle,true);assert.equal(position.afterGuide,true);assert.ok(position.invitationTop>=position.guideBottom-2,'Collaboration banner visually precedes the reading guide');assert.ok(position.titleTop>=-2&&position.titleBottom<=position.height,'Collaboration content displaces the first title outside the entry viewport');
-   await page.locator('#principal-open-questions > summary').click();assert.equal(await page.locator('#principal-open-questions').evaluate(node=>node.open),true);for(const row of HOME_HOOKS.slice(1))assert.equal(await page.locator(row.container+' [data-avb-collaboration-problem]').isVisible(),true);await page.locator('#mixed-cones').scrollIntoViewIfNeeded();await shot(page,'reader-collaboration-hooks-'+width);
+   await page.locator('#principal-open-questions > summary').click();assert.equal(await page.locator('#principal-open-questions').evaluate(node=>node.open),true);for(const row of HOME_HOOKS.slice(1))assert.equal(await page.locator(row.container+' [data-avb-collaboration-problem]').isVisible(),true);await page.locator('#mixed-cones').scrollIntoViewIfNeeded();
+   // Opening the previously hidden questions can initiate new KaTeX font requests.
+   // Complete actual font/layout and network work before screenshot and next viewport reload.
+   // Keep all network failures in the report; do not suppress ERR_ABORTED or weaken assertions.
+   await mathReady(page);await page.waitForLoadState('networkidle',{timeout:45000});
+   await shot(page,'reader-collaboration-hooks-'+width);await mathReady(page);await page.waitForLoadState('networkidle',{timeout:45000});
    widths.push({width,position,geometry:await geometry(page)});
   }
   return {placements,widths};
