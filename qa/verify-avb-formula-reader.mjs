@@ -138,9 +138,17 @@ async function checkDefaultFormulas(page,route){
     const details=page.locator(idSelector(row.id)),summary=details.locator(':scope > summary');
     assert.equal(await details.evaluate(node=>node.tagName),'DETAILS');
     assert.equal(await details.evaluate(node=>node.open),false,'Formula body open by default: '+row.id);
-    assert.equal(await summary.locator('.avb-formula-preview .katex').count(),1,'Missing visible formula: '+row.id);
-    assert.equal(await summary.locator('.avb-formula-preview').isVisible(),true,'Summary formula is hidden: '+row.id);
-    const tex=await summary.locator('annotation[encoding="application/x-tex"]').textContent();
+    // The summary may also contain inline formulas in its scope qualification.
+    // Bind the source comparison to its single direct display-formula preview.
+    const preview=summary.locator(':scope > .avb-formula-preview');
+    assert.equal(await preview.count(),1,'Missing or ambiguous formula preview: '+row.id);
+    const formula=preview.locator(':scope > .avb-math.display');
+    assert.equal(await formula.count(),1,'Missing or ambiguous display formula: '+row.id);
+    assert.equal(await formula.locator(':scope > .katex-display > .katex').count(),1,'Missing rendered display formula: '+row.id);
+    assert.equal(await formula.isVisible(),true,'Summary formula is hidden: '+row.id);
+    const annotation=formula.locator('annotation[encoding="application/x-tex"]');
+    assert.equal(await annotation.count(),1,'Missing or ambiguous display-formula annotation: '+row.id);
+    const tex=await annotation.textContent();
     assert.equal(tex.trim(),normalize(row.tex).trim(),'Displayed formula differs from the exact source presentation: '+row.id);
     assert.equal(await details.locator(':scope > .avb-formula-details').isVisible(),false,'Detail body is not collapsed: '+row.id);
   }
@@ -149,7 +157,7 @@ async function checkDefaultFormulas(page,route){
 async function checkConjecturePosition(page){
   const position=await page.evaluate(()=>{
     const article=document.querySelector('.avb-article'),section=article.querySelector(':scope > section'),target=document.getElementById('general-conjecture');
-    const formula=target.querySelector('.avb-formula-preview'),box=formula.getBoundingClientRect(),definitions=document.getElementById('core-concepts');
+    const formula=target.querySelector(':scope > #conjecture-formula > summary > .avb-formula-preview'),box=formula.getBoundingClientRect(),definitions=document.getElementById('core-concepts');
     return {firstSection:section?.id,formulaTop:box.top,formulaBottom:box.bottom,viewportHeight:innerHeight,viewportWidth:innerWidth,
       beforeDefinitions:!!(target.compareDocumentPosition(definitions)&Node.DOCUMENT_POSITION_FOLLOWING),
       formulaInSummary:formula.parentElement.tagName==='SUMMARY',status:target.querySelector('.avb-formula-status')?.textContent.trim(),
