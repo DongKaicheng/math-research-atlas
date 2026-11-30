@@ -21,7 +21,7 @@ const sha=bytes=>createHash('sha256').update(bytes).digest('hex');
 const report={schema:'avb-formula-browser-qa/v1',startedAt:new Date().toISOString(),mode:MODE,origin:ORIGIN,
   sourceCommit:env.AVB_SOURCE_REF||null,sourceRoot:ROOT,expectedPresentationSHA256:env.AVB_EXPECTED_PRESENTATION_SHA256||null,
   scope:'Actual browser rendering, native keyboard/pointer interactions and HTTP bytes. The source checkout provides expectations only. No interception or DOM/style substitution.',
-  checks:[],screenshots:[],previewLogs:[],pageErrors:[],consoleErrors:[],httpFailures:[],requestFailures:[],captureFailures:[]};
+  checks:[],screenshots:[],previewLogs:[],formulaScrollAudit:[],pageErrors:[],consoleErrors:[],httpFailures:[],requestFailures:[],captureFailures:[]};
 let browser,approved,revision,normalize,active='initialization';
 const previewed=new Set();
 await mkdir(OUTPUT,{recursive:true});
@@ -169,6 +169,23 @@ async function checkConjecturePosition(page){
   if(position.viewportWidth>=390)assert.ok(position.formulaTop<position.viewportHeight&&position.formulaBottom>0,'The main formula does not enter the initial viewport');
   return position;
 }
+// Layout dimensions can remain positive inside a closed native disclosure.
+// Its first direct summary is visible; the remainder is unavailable for focus.
+function formulaVisibilityState(node,index){
+  const ancestors=[];
+  for(let parent=node.parentElement;parent;parent=parent.parentElement){
+    if(parent.tagName!=='DETAILS')continue;
+    const summary=[...parent.children].find(child=>child.tagName==='SUMMARY');
+    ancestors.push({id:parent.id||null,open:parent.open,inSummary:!!summary?.contains(node)});
+  }
+  const box=node.getBoundingClientRect(),style=getComputedStyle(node),active=document.activeElement;
+  return {index,clientWidth:node.clientWidth,scrollWidth:node.scrollWidth,scrollLeft:node.scrollLeft,
+    rect:{left:box.left,top:box.top,width:box.width,height:box.height},display:style.display,visibility:style.visibility,
+    tex:(node.querySelector('annotation[encoding="application/x-tex"]')?.textContent||node.textContent).trim().slice(0,180),
+    ancestors,blockedByClosedDetails:ancestors.some(parent=>!parent.open&&!parent.inSummary),
+    focused:active===node,activeElement:active?{tag:active.tagName,id:active.id,class:active.getAttribute('class')}:null,
+    tabindex:node.getAttribute('tabindex'),role:node.getAttribute('role')};
+}
 async function keyboardRows(page,route,label){
   const results=[];let scrollExample,expandedShot=false;
   for(const {id} of expectedRows(route)){
@@ -181,17 +198,32 @@ async function keyboardRows(page,route,label){
     const layout=await geometry(page);
     if(!expandedShot){await summary.scrollIntoViewIfNeeded();await shot(page,label+'-expanded');expandedShot=true;}
     if(!scrollExample){
-      const selectors=await details.locator('.avb-math.display').evaluateAll(nodes=>nodes.map((node,index)=>({index,visible:node.clientWidth>0,wide:node.scrollWidth>node.clientWidth+2})).filter(row=>row.visible&&row.wide));
-      if(selectors.length){
-        const formula=details.locator('.avb-math.display').nth(selectors[0].index);
+      const formulas=details.locator('.avb-math.display'),candidates=[];
+      for(let index=0;index<await formulas.count();index++){
+        const formula=formulas.nth(index),state=await formula.evaluate(formulaVisibilityState,index);
+        if(state.clientWidth<=0||state.scrollWidth<=state.clientWidth+2)continue;
+        state.nativeVisible=await formula.isVisible();
+        state.eligible=state.nativeVisible&&!state.blockedByClosedDetails;
+        candidates.push(state);
+      }
+      if(candidates.length)report.formulaScrollAudit.push({check:active,route,width:page.viewportSize().width,disclosure:id,candidates});
+      const selected=candidates.find(candidate=>candidate.eligible);
+      if(selected){
+        const formula=formulas.nth(selected.index);
         await formula.scrollIntoViewIfNeeded();
-        const tabindex=await formula.getAttribute('tabindex');
-        assert.notEqual(tabindex,null,'Wide formula has no keyboard focus target');
-        assert.ok(Number(tabindex)>=0,'Wide formula is not keyboard focusable');
-        await formula.focus();assert.equal(await formula.evaluate(node=>document.activeElement===node),true);
+        const visibleState=await formula.evaluate(formulaVisibilityState,selected.index),diagnostic=JSON.stringify({disclosure:id,...visibleState});
+        assert.equal(await formula.isVisible(),true,'Selected formula is not natively visible: '+diagnostic);
+        assert.equal(visibleState.blockedByClosedDetails,false,'Selected formula is inside a closed native disclosure: '+diagnostic);
+        assert.notEqual(visibleState.tabindex,null,'Wide formula has no keyboard focus target: '+diagnostic);
+        assert.ok(Number(visibleState.tabindex)>=0,'Wide formula is not keyboard focusable: '+diagnostic);
+        await formula.focus();
+        const focusState=await formula.evaluate(formulaVisibilityState,selected.index);
+        assert.equal(focusState.focused,true,'Visible wide formula refused keyboard focus: '+JSON.stringify({disclosure:id,...focusState}));
         const before=await formula.evaluate(node=>node.scrollLeft);await formula.press('ArrowRight');
-        await page.waitForFunction(({id,index,before})=>document.getElementById(id).querySelectorAll('.avb-math.display')[index].scrollLeft>before,{id,index:selectors[0].index,before},{timeout:4000});
-        scrollExample=await formula.evaluate(node=>({id:node.closest('.avb-formula-disclosure').id,clientWidth:node.clientWidth,scrollWidth:node.scrollWidth,scrollLeft:node.scrollLeft,tabindex:node.tabIndex,role:node.getAttribute('role')}));
+        try{
+          await page.waitForFunction(({id,index,before})=>document.getElementById(id).querySelectorAll('.avb-math.display')[index].scrollLeft>before,{id,index:selected.index,before},{timeout:4000});
+        }catch(error){throw new Error('ArrowRight did not scroll the visible formula: '+JSON.stringify({disclosure:id,...await formula.evaluate(formulaVisibilityState,selected.index)}),{cause:error});}
+        scrollExample={id,...await formula.evaluate(formulaVisibilityState,selected.index)};
         await shot(page,label+'-formula-scroll');
       }
     }
