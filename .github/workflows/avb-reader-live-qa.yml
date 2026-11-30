@@ -1,8 +1,4 @@
-# Install only on the isolated avb-reader-live-qa-20261130 branch as
-# .github/workflows/avb-reader-live-qa.yml. Never merge this QA branch.
-# This tests the exact candidate's production build on the GitHub Runner.
-# It does not deploy, update main, or provide public-domain deployment evidence.
-name: Verify AVB reader candidate build
+name: Verify live AVB reading overview
 
 on:
   push:
@@ -15,240 +11,71 @@ on:
 permissions:
   contents: read
 
-defaults:
-  run:
-    shell: bash
-
 env:
-  # Fill only with the exact approved candidate source commit before running.
-  AVB_CANDIDATE_COMMIT: e81846c368063ae41323f96a86a71b7d2b6c268c
-  # Observed .3 at template preparation; rebind if the approved bytes change.
+  # Fill this only after the reviewed main Pages deployment has succeeded.
+  AVB_DEPLOYMENT_COMMIT: e81846c368063ae41323f96a86a71b7d2b6c268c
+  # Exact reviewed .3 bytes, shared with the candidate-build QA template.
   AVB_EXPECTED_PRESENTATION_SHA256: 2eb6d9ce0913bfb6e0dcae710150bae4ece32511475747d58485bf717b92e22e
-  AVB_QA_MODE: local
+  AVB_QA_MODE: public
   AVB_QA_STATIC_ONLY: '0'
-  AVB_QA_ORIGIN: http://127.0.0.1:8765
-  SITE_BASE_PATH: /
-  SITE_ORIGIN: https://openmath-atlas.org
-  SITE_BRAND: OpenMath
+  AVB_QA_ORIGIN: https://openmath-atlas.org
 
 jobs:
-  candidate-browser:
+  actual-live-browser:
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 15
     steps:
-      - name: Require the explicit reviewed candidate identity
+      - name: Validate the explicit deployment identity
         run: |
-          [[ "$AVB_CANDIDATE_COMMIT" =~ ^[0-9a-f]{40}$ ]] || { echo 'Set the exact reviewed candidate source commit.'; exit 1; }
-          [[ "$AVB_EXPECTED_PRESENTATION_SHA256" =~ ^[0-9a-f]{64}$ ]] || { echo 'Set the exact reviewed uncompressed presentation SHA-256.'; exit 1; }
-          test "$AVB_QA_MODE" = local
+          [[ "$AVB_DEPLOYMENT_COMMIT" =~ ^[0-9a-f]{40}$ ]] || { echo 'Set the exact successfully deployed reviewed main commit.'; exit 1; }
+          [[ "$AVB_EXPECTED_PRESENTATION_SHA256" =~ ^[0-9a-f]{64}$ ]] || { echo 'Set the reviewed uncompressed presentation SHA-256.'; exit 1; }
+          test "$AVB_QA_MODE" = public
           test "$AVB_QA_STATIC_ONLY" = 0
-          test "$AVB_QA_ORIGIN" = http://127.0.0.1:8765
-
-      - name: Check out only the isolated QA source
+          test "$AVB_QA_ORIGIN" = https://openmath-atlas.org
+      - name: Check out only this isolated QA source
         uses: actions/checkout@v4
         with:
           persist-credentials: false
           fetch-depth: 1
           sparse-checkout: qa
-
-      - name: Check out the complete fixed candidate source
+      - name: Read the reviewed presentation at the deployed commit
         uses: actions/checkout@v4
         with:
-          ref: ${{ env.AVB_CANDIDATE_COMMIT }}
-          path: candidate-source
+          ref: ${{ env.AVB_DEPLOYMENT_COMMIT }}
+          path: approved-source
           persist-credentials: false
           fetch-depth: 1
-          # Deliberately no sparse checkout: run the repository's full build.
-
+          sparse-checkout: |
+            content/adelic-riemann-roch/presentation
+            content/adelic-riemann-roch/releases/v1.0.0
+            scripts
+            lib
       - name: Set up Node
         uses: actions/setup-node@v4
         with:
           node-version: '24'
-          cache: npm
-          cache-dependency-path: candidate-source/package-lock.json
-
-      - name: Bind the complete source checkout to its reviewed presentation
-        env:
-          AVB_SOURCE_ROOT: ${{ github.workspace }}/candidate-source
-          AVB_QA_OUTPUT: ${{ runner.temp }}/avb-reader-build-report
+      - name: Verify the checkout and restore exact frozen source assertions
         run: |
-          node --input-type=module <<'NODE'
-          import assert from 'node:assert/strict';
-          import {execFileSync} from 'node:child_process';
-          import {readFile,mkdir,writeFile} from 'node:fs/promises';
-          import {createHash} from 'node:crypto';
-          import path from 'node:path';
-          const root=process.env.AVB_SOURCE_ROOT,output=process.env.AVB_QA_OUTPUT;
-          const sha256=bytes=>createHash('sha256').update(bytes).digest('hex');
-          const commit=execFileSync('git',['rev-parse','HEAD'],{cwd:root,encoding:'utf8'}).trim();
-          const tree=execFileSync('git',['rev-parse','HEAD^{tree}'],{cwd:root,encoding:'utf8'}).trim();
-          assert.equal(commit,process.env.AVB_CANDIDATE_COMMIT);
-          const directory=path.join(root,'content/adelic-riemann-roch/presentation');
-          const pointer=JSON.parse(await readFile(path.join(directory,'current.json')));
-          assert.equal(pointer.revision,'2026-11-30.3');
-          const bytes=await readFile(path.join(directory,pointer.revision+'.json'));
-          assert.equal(sha256(bytes),process.env.AVB_EXPECTED_PRESENTATION_SHA256);
-          const script=await readFile('qa/verify-avb-reader-live.mjs');
-          await mkdir(output,{recursive:true});
-          const identity={schema:'avb-reader-build-identity/v1',kind:'candidate-localhost-build',
-            candidateCommit:commit,candidateTree:tree,revision:pointer.revision,
-            presentationSHA256:sha256(bytes),presentationBytes:bytes.length,
-            verifierSHA256:sha256(script),verifierBytes:script.length,
-            build:{base:'/',origin:'https://openmath-atlas.org',brand:'OpenMath'},
-            browserOrigin:process.env.AVB_QA_ORIGIN,publicDeploymentEvidence:false};
-          await writeFile(path.join(output,'build-identity.json'),JSON.stringify(identity,null,2)+'\n');
-          console.log(JSON.stringify(identity));
-          NODE
-
-      - name: Install repository dependencies
-        working-directory: candidate-source
-        run: npm ci 2>&1 | tee "$RUNNER_TEMP/avb-reader-build-report/npm-ci.log"
-
-      - name: Build the normal production artifact
-        working-directory: candidate-source
-        # build.mjs restores the exact packed source itself. It does not need
-        # the Python-only schema dependency used by the separate full test gate.
-        run: npm run build 2>&1 | tee "$RUNNER_TEMP/avb-reader-build-report/production-build.log"
-
+          test "$(git -C approved-source rev-parse HEAD)" = "$AVB_DEPLOYMENT_COMMIT"
+          node --input-type=module -e 'import {restoreAvbEdition} from "./approved-source/scripts/restore-avb-edition.mjs"; console.log(JSON.stringify({restored:await restoreAvbEdition(process.cwd()+"/approved-source")}));'
       - name: Install the pinned temporary browser runtime
         run: |
           mkdir -p "$RUNNER_TEMP/avb-browser"
           npm install --prefix "$RUNNER_TEMP/avb-browser" --no-save --package-lock=false --ignore-scripts --no-audit --no-fund playwright@1.56.1
           node "$RUNNER_TEMP/avb-browser/node_modules/playwright/cli.js" install --with-deps chromium
-
-      - name: Serve exact dist bytes and run all 29 original and reader checks
+      - name: Check the actual public website
         env:
           AVB_PLAYWRIGHT_MODULE: ${{ runner.temp }}/avb-browser/node_modules/playwright/index.mjs
-          AVB_QA_OUTPUT: ${{ runner.temp }}/avb-reader-build-report
-          AVB_SOURCE_ROOT: ${{ github.workspace }}/candidate-source
+          AVB_QA_OUTPUT: ${{ runner.temp }}/avb-reader-live-report
+          AVB_SOURCE_ROOT: ${{ github.workspace }}/approved-source
         run: |
           node --check qa/verify-avb-reader-live.mjs
-          node --input-type=module <<'NODE'
-          import assert from 'node:assert/strict';
-          import {spawn} from 'node:child_process';
-          import {createWriteStream} from 'node:fs';
-          import {mkdir,readFile,writeFile,realpath} from 'node:fs/promises';
-          import {once} from 'node:events';
-          import path from 'node:path';
-
-          const output=process.env.AVB_QA_OUTPUT;
-          const dist=await realpath(path.join(process.env.AVB_SOURCE_ROOT,'dist'));
-          assert.equal(process.env.AVB_QA_MODE,'local');
-          assert.equal(process.env.AVB_QA_STATIC_ONLY,'0');
-          assert.equal(process.env.AVB_QA_ORIGIN,'http://127.0.0.1:8765');
-          // This run is a candidate build, not an already deployed revision.
-          assert.ok(!process.env.AVB_DEPLOYMENT_COMMIT);
-          await mkdir(output,{recursive:true});
-          const metadata={schema:'avb-reader-build-runtime/v1',startedAt:new Date().toISOString(),
-            candidateCommit:process.env.AVB_CANDIDATE_COMMIT,origin:process.env.AVB_QA_ORIGIN,
-            staticRoot:dist,mode:'local',staticOnly:false,expectedChecks:29,expectedNotRun:0,
-            publicDeploymentEvidence:false};
-          const serverProgram=String.raw`
-            import {createServer} from 'node:http';
-            import {createReadStream} from 'node:fs';
-            import {realpath,stat} from 'node:fs/promises';
-            import path from 'node:path';
-            const root=await realpath(process.argv[1]);
-            const mime={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8',
-              '.mjs':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8',
-              '.json':'application/json; charset=utf-8','.gz':'application/gzip',
-              '.svg':'image/svg+xml','.png':'image/png','.jpg':'image/jpeg','.jpeg':'image/jpeg',
-              '.webp':'image/webp','.gif':'image/gif','.ico':'image/x-icon',
-              '.woff':'font/woff','.woff2':'font/woff2','.ttf':'font/ttf',
-              '.pdf':'application/pdf','.zip':'application/zip','.wasm':'application/wasm',
-              '.txt':'text/plain; charset=utf-8','.tex':'text/plain; charset=utf-8',
-              '.xml':'application/xml; charset=utf-8','.map':'application/json'};
-            const inside=file=>file===root||file.startsWith(root+path.sep);
-            const server=createServer(async(req,res)=>{
-              res.on('finish',()=>console.log(JSON.stringify({method:req.method,url:req.url,status:res.statusCode})));
-              const fail=code=>{res.writeHead(code,{'Content-Type':'text/plain; charset=utf-8','Cache-Control':'no-store'});res.end(String(code));};
-              try{
-                if(!['GET','HEAD'].includes(req.method)){fail(405);return;}
-                const url=new URL(req.url,'http://127.0.0.1:8765');
-                let pathname;try{pathname=decodeURIComponent(url.pathname);}catch{fail(400);return;}
-                if(pathname.includes('\0')){fail(400);return;}
-                let file=path.resolve(root,'.'+pathname);
-                if(!inside(file)){fail(403);return;}
-                let info=await stat(file);
-                if(info.isDirectory()){
-                  if(!url.pathname.endsWith('/')){res.writeHead(301,{Location:url.pathname+'/'+url.search,'Cache-Control':'no-store'});res.end();return;}
-                  file=path.join(file,'index.html');info=await stat(file);
-                }
-                file=await realpath(file);
-                if(!inside(file)){fail(403);return;}
-                if(!info.isFile()){fail(404);return;}
-                // Serve unmodified built files; no SPA fallback, rewrites,
-                // decompression, response substitution or external proxy.
-                res.writeHead(200,{'Content-Type':mime[path.extname(file).toLowerCase()]||'application/octet-stream',
-                  'Content-Length':info.size,'Cache-Control':'no-store'});
-                if(req.method==='HEAD'){res.end();return;}
-                const stream=createReadStream(file);
-                stream.on('error',error=>{console.error(String(error));res.destroy(error);});
-                stream.pipe(res);
-              }catch(error){
-                if(['ENOENT','ENOTDIR'].includes(error.code)){fail(404);return;}
-                console.error(String(error));if(!res.headersSent)fail(500);else res.destroy(error);
-              }
-            });
-            server.on('error',error=>{console.error(error);process.exit(1);});
-            server.listen(8765,'127.0.0.1',()=>{
-              const ready={ready:true,host:'127.0.0.1',port:8765,root};
-              console.log(JSON.stringify(ready));process.send(ready);
-            });
-            process.on('SIGTERM',()=>{server.close(()=>process.exit(0));server.closeAllConnections();});
-          `;
-          const log=createWriteStream(path.join(output,'static-server.log'));
-          const server=spawn(process.execPath,['--input-type=module','-e',serverProgram,dist],
-            {stdio:['ignore','pipe','pipe','ipc']});
-          server.stdout.pipe(log,{end:false});server.stderr.pipe(log,{end:false});
-          let stopping=false,verifier;
-          const serverExit=new Promise(resolve=>server.once('close',(code,signal)=>{
-            metadata.serverExit={code,signal,expected:stopping};
-            if(!stopping){metadata.unexpectedServerExit=true;verifier?.kill('SIGTERM');}
-            resolve();
-          }));
-          try{
-            await new Promise((resolve,reject)=>{
-              const timeout=setTimeout(()=>reject(Error('Static server did not start within 15 seconds')),15000);
-              const cleanup=()=>{clearTimeout(timeout);server.off('message',onMessage);server.off('error',onError);server.off('close',onClose);};
-              const onMessage=value=>{try{assert.deepEqual(value,{ready:true,host:'127.0.0.1',port:8765,root:dist});cleanup();resolve();}catch(error){cleanup();reject(error);}};
-              const onError=error=>{cleanup();reject(error);};
-              const onClose=(code,signal)=>{cleanup();reject(Error('Static server exited before readiness: '+code+' '+signal));};
-              server.on('message',onMessage);server.on('error',onError);server.on('close',onClose);
-            });
-            metadata.serverReady=true;
-            verifier=spawn(process.execPath,['qa/verify-avb-reader-live.mjs'],{env:process.env,stdio:'inherit'});
-            const outcome=await new Promise((resolve,reject)=>{verifier.once('error',reject);verifier.once('close',(code,signal)=>resolve({code,signal}));});
-            metadata.verifierExit=outcome;
-            assert.equal(metadata.unexpectedServerExit,undefined,'Static server exited during verification');
-            assert.equal(outcome.code,0,'The unchanged verifier failed');assert.equal(outcome.signal,null);
-            const report=JSON.parse(await readFile(path.join(output,'report.json')));
-            assert.equal(report.schema,'avb-reader-browser-qa/v1');
-            assert.equal(report.mode,'local');assert.equal(report.staticOnly,false);
-            assert.equal(report.origin,'http://127.0.0.1:8765');
-            assert.equal(report.expected.presentationSHA256,process.env.AVB_EXPECTED_PRESENTATION_SHA256);
-            assert.equal(report.expectedCheckCount,29);assert.equal(report.expectedExecutedCheckCount,29);
-            assert.equal(report.checks.length,29);assert.equal(report.passed,29);assert.equal(report.failed,0);
-            assert.deepEqual(report.notRun,[]);assert.equal(report.overall,'PASS');assert.ok(!report.fatal);
-            metadata.result='PASS_CANDIDATE_BUILD';metadata.actualChecks=29;metadata.notRun=0;
-          }catch(error){
-            metadata.result='FAIL_CANDIDATE_BUILD';metadata.error=String(error);process.exitCode=1;console.error(error);
-          }finally{
-            stopping=true;verifier?.kill('SIGTERM');server.kill('SIGTERM');
-            const stopTimeout=setTimeout(()=>server.kill('SIGKILL'),5000);
-            await serverExit;clearTimeout(stopTimeout);
-            log.end();await once(log,'finish');
-            metadata.finishedAt=new Date().toISOString();
-            await writeFile(path.join(output,'build-runtime.json'),JSON.stringify(metadata,null,2)+'\n');
-            console.log(JSON.stringify(metadata));
-          }
-          NODE
-
-      - name: Preserve candidate browser evidence independently
+          node qa/verify-avb-reader-live.mjs
+      - name: Preserve actual browser evidence
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: avb-reader-build-evidence
-          path: ${{ runner.temp }}/avb-reader-build-report
+          name: avb-reader-live-evidence
+          path: ${{ runner.temp }}/avb-reader-live-report
           if-no-files-found: error
           retention-days: 14
