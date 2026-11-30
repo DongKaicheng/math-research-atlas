@@ -10,6 +10,8 @@ import {avbPresentationMetadata} from '../assets/avb-presentation.mjs';
 import {avbFeaturedRoutes,renderAvbFeaturedPage} from '../lib/avb-featured-pages.mjs';
 import {avbGuideRoutes,renderAvbGuidePage} from '../lib/avb-guide-pages.mjs';
 import {avbGuideMetadata} from '../assets/avb-guides.mjs';
+import {avbConceptRoutes,renderAvbConceptPage} from '../lib/avb-concept-pages.mjs';
+import {avbConceptMetadata} from '../assets/avb-concepts.mjs';
 import {projectAvbHTML} from '../assets/avb-delivery-utils.mjs';
 import {renderAvbLogic} from '../assets/avb-logic.mjs';
 import {loadAdelicRiemannRochCollaboration} from '../lib/adelic-riemann-roch-collaboration.mjs';
@@ -179,6 +181,12 @@ export async function buildAdelicRiemannRoch({root,output,base,origin,repository
     routes.push(P+route);indexableRoutes.push(P+route);
     searchIndex.push({title:metadata.title,summary:metadata.description,keywords:['AVB','research map','research guide'],link:base+P+route,category:'research',project:'adelic-riemann-roch'});
   }
+  const conceptRoutes=avbConceptRoutes(presentation.data);
+  for(const route of conceptRoutes){
+    const metadata=avbConceptMetadata(route,presentation.data);
+    routes.push(P+route);indexableRoutes.push(P+route);
+    searchIndex.push({title:metadata.title,summary:metadata.description,keywords:['AVB','concept','definition'],link:base+P+route,category:'research',project:'adelic-riemann-roch'});
+  }
   if(process.env.AVB_FULL_PREVIEW==='1'&&presentation.data.featuredResults?.length){
     const template=await readFile(path.join(fixed,'results/index.html'),'utf8');
     for(const result of presentation.data.featuredResults){
@@ -195,6 +203,15 @@ export async function buildAdelicRiemannRoch({root,output,base,origin,repository
       await writeFile(target,renderAvbGuidePage(template,{guide,presentation:presentation.data,projectPath:P,fixedPath:F,base,origin,sourceSHA256:sha(template),collaborationLinks,rawBase:'https://raw.githubusercontent.com/DongKaicheng/math-research-atlas/main/content/adelic-riemann-roch/releases/'+edition+'/'}));
     }
   }
+  if(process.env.AVB_FULL_PREVIEW==='1'&&conceptRoutes.length){
+    const template=await readFile(path.join(fixed,'map/index.html'),'utf8');
+    for(const route of conceptRoutes){
+      const target=path.join(output,filename(P+route));
+      await mkdir(path.dirname(target),{recursive:true});
+      await writeFile(target,renderAvbConceptPage(template,{route,presentation:presentation.data,projectPath:P,fixedPath:F,base,origin,sourceSHA256:sha(template),collaborationLinks,rawBase:'https://raw.githubusercontent.com/DongKaicheng/math-research-atlas/main/content/adelic-riemann-roch/releases/'+edition+'/'}));
+    }
+  }
+  if(conceptRoutes.length)await cp(path.join(root,'assets/avb-concepts.mjs'),path.join(output,'assets/avb-concepts.mjs'));
   await cp(path.join(root,'node_modules/katex/dist/katex.min.js'),path.join(output,'assets/avb-katex.min.js'));
   await cp(path.join(root,'lib/avb-math.mjs'),path.join(output,'assets/avb-math.mjs'));
   if(process.env.AVB_FULL_PREVIEW!=='1')await deliverAvbEdition({root,output,base,origin,manifest});

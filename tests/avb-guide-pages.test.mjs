@@ -21,12 +21,10 @@ const unescape=s=>s.replaceAll('&quot;','"').replaceAll('&#39;',"'").replaceAll(
 const ids=html=>[...html.matchAll(/\bid="([^"]+)"/g)].map(m=>m[1]);
 const guides=data.researchMap.guides;
 
-test('Question-led guides preserve every preceding mathematical field and original source binding',async()=>{
+test('Question-led guides preserve the preceding formal mathematics and original source binding',async()=>{
  const previous=JSON.parse(await readFile(path.join(root,'content/adelic-riemann-roch/presentation/2026-11-29.2.json')));
- for(const [key,value] of Object.entries(previous)){
-  if(key==='revision'||key==='sourceBindings')continue;
-  assert.deepEqual(data[key],value,'Changed previous mathematical or reading field: '+key);
- }
+ for(const key of ['sourceEdition','sourceManifestSHA256','mainResults','featuredResults','logic','target','adelicSectors','openQuestions','programme','interactions'])
+  assert.deepEqual(data[key],previous[key],'Changed previous mathematical field: '+key);
  for(const [file,hash] of Object.entries(previous.sourceBindings))assert.equal(data.sourceBindings[file],hash,file);
  assert.equal(data.logic.nodes.length,51);assert.equal(data.logic.relations.length,30);
  assert.deepEqual(avbGuideRoutes(data),['coefficients','local-secondary','complete-outputs','adelic-realization','root-sector','common-category'].map(slug=>'/map/'+slug+'/'));

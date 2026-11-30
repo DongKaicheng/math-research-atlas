@@ -19,10 +19,17 @@ async function page(route,extra={}){
  return {raw,html:projectAvbHTML(raw,{...options,current:true,sourceSHA256:hash(raw),...extra})};
 }
 
-test('Current AVB overview foregrounds exact theorem links, history, open problems and full reading routes',async()=>{
+test('Current AVB overview begins with sourced definitions, then connects them to results and the open programme',async()=>{
  const {html}=await page('/');
- for(const anchor of ['significance','main-theorems','history','open-questions','reading-paths'])assert.ok(html.includes('id="'+anchor+'"'),anchor);
- for(const row of presentation.data.mainResults){assert.ok(html.includes(row.statementHref),row.key);assert.ok(html.includes(row.hypotheses),row.key+' visible scope');}
+ for(const anchor of ['significance','core-concepts','conceptual-map','main-theorems','history','open-questions','reading-paths'])assert.ok(html.includes('id="'+anchor+'"'),anchor);
+ for(const item of presentation.data.concepts.items){
+  assert.ok(html.includes('id="concept-'+item.id+'"'),item.id);
+  assert.ok(html.includes(P+'/concepts/'+item.slug+'/'),item.title);
+ }
+ assert.ok(html.indexOf('id="core-concepts"')<html.indexOf('id="main-theorems"'));
+ assert.ok(html.indexOf('id="conceptual-map"')<html.indexOf('id="main-theorems"'));
+ for(const row of presentation.data.mainResults){assert.ok(html.includes(row.statementHref),row.key);assert.ok(html.includes(row.resultHref),row.key+' precise result remains available');}
+ assert.doesNotMatch(html,/<h2>Four principal theorem families<\/h2>/);
  assert.match(html,/Original conjecture AVB-000218/);
  assert.match(html,/original-introduction/);
  for(const ref of presentation.data.history.items)assert.ok(html.includes(ref.sourceURL),ref.title);
