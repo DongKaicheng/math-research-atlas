@@ -90,9 +90,10 @@ test('Released local helpers pass their trusted fixture and schema interoperabil
   }
 });
 
-test('Homepage exposes five agents without replacing its three primary links',async()=>{
+test('Homepage exposes five skills and an executable research agent without replacing its three primary links',async()=>{
   const home=await read('index.html');
-  assert.match(home,/id="home-agents-title">Five reusable research agents/);
+  assert.match(home,/id="home-agents-title">Five research skills and one executable agent/);
+  assert.ok(home.includes("/math-research-atlas/ai-and-math/#openmath-research-agent"));
   assert.match(home,/href="\/math-research-atlas\/ai-and-math\/"/);
   assert.equal((home.match(/class="simple-quick-links"/g)||[]).length,1);
   assert.match(home,/About this site/);
@@ -139,4 +140,21 @@ test('Open collaboration has precise public entry points and keeps one feedback 
   assert.match(await read('search-index.json'),/Open mathematical collaboration/);
   assert.ok((await read('join.txt')).trim());
   for(const filename of ['manifest.json','project-profiles.json','sources.json'])JSON.parse(await read('collaboration/'+filename));
+});
+
+
+test('Executable Research Agent has its own catalogue card and search entry, separate from skill archives',async()=>{
+  const registry=JSON.parse(await readFile(path.join(repo,'content/research-programmes.json'),'utf8'));
+  const runtime='agents/research-agent/v'+registry.agent_version+'/';
+  const released=JSON.parse(await readFile(path.join(repo,'public',runtime,'manifest.json'),'utf8'));
+  const page=await read('ai-and-math/index.html');
+  assert.equal((page.match(/id="openmath-research-agent"/g)||[]).length,1);
+  const card=page.match(/<article class="agent-card" id="openmath-research-agent">[\s\S]*?<\/article>/)?.[0];
+  assert.ok(card);
+  assert.ok(card.includes('OpenMath Research Agent v'+registry.agent_version));
+  for(const file of [released.archive,'README.md','manifest.json','LICENSE','NOTICE'])assert.ok(card.includes('/math-research-atlas/'+runtime+file));
+  assert.ok(card.includes(released.archive_sha256));
+  assert.ok(card.includes('NODE.JS 20+'));
+  const search=JSON.parse(await read('search-index.json'));
+  assert.ok(search.some(row=>row.title==='OpenMath Research Agent'&&row.link==='/math-research-atlas/ai-and-math/#openmath-research-agent'));
 });
