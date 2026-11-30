@@ -12,35 +12,82 @@ const P='/projects/adelic-riemann-roch',F=P+'/editions/v1.0.0';
 const dir=path.join(root,'public',F.slice(1));
 const manifest=JSON.parse(await readFile(path.join(dir,'manifest.json'),'utf8'));
 const presentation=await loadAvbPresentation(root,manifest);
+const previousReader=JSON.parse(await readFile(path.join(root,'content/adelic-riemann-roch/presentation/2026-11-30.3.json'),'utf8'));
 const hash=s=>createHash('sha256').update(s).digest('hex');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const options={projectPath:P,fixedPath:F,origin:'https://openmath-atlas.org',base:'',rawBase:'https://raw.githubusercontent.com/DongKaicheng/math-research-atlas/main/content/adelic-riemann-roch/releases/v1.0.0/',presentation:presentation.data,logicRenderer:renderAvbLogic};
 async function page(route,extra={}){
  const raw=await readFile(path.join(dir,route.slice(1)+'index.html'),'utf8');
  return {raw,html:projectAvbHTML(raw,{...options,current:true,sourceSHA256:hash(raw),...extra})};
 }
 
-test('Current AVB overview begins with sourced definitions, then connects them to results and the open programme',async()=>{
- const {html}=await page('/');
+// Source payloads contain nested disclosures. Balance their tags so a test
+// checks the complete native disclosure rather than stopping at its first child.
+function element(html,tag,id){
+ const match=new RegExp('<'+tag+'\\b[^>]*\\bid="'+id+'"[^>]*>').exec(html);
+ assert.ok(match,'Missing '+tag+' #'+id);
+ let depth=0;
+ for(const token of html.slice(match.index).matchAll(new RegExp('<\\/?'+tag+'\\b[^>]*>','g'))){
+  depth+=token[0].startsWith('</')?-1:1;
+  if(depth===0){const end=match.index+token.index+token[0].length;return {html:html.slice(match.index,end),start:match.index,end,opening:match[0]};}
+ }
+ assert.fail('Unclosed '+tag+' #'+id);
+}
+
+test('The preceding reader presentation remains reproducible from its unchanged data',async()=>{
+ const {html}=await page('/',{presentation:previousReader});
  for(const anchor of ['significance','core-concepts','conceptual-map','main-theorems','history','open-questions','reading-paths'])assert.ok(html.includes('id="'+anchor+'"'),anchor);
- for(const item of presentation.data.concepts.items){
+ for(const item of previousReader.concepts.items){
   assert.ok(html.includes('id="concept-'+item.id+'"'),item.id);
   assert.ok(html.includes(P+'/concepts/'+item.slug+'/'),item.title);
  }
  assert.ok(html.indexOf('id="core-concepts"')<html.indexOf('id="main-theorems"'));
  assert.ok(html.indexOf('id="conceptual-map"')<html.indexOf('id="main-theorems"'));
- for(const row of presentation.data.mainResults){assert.ok(html.includes(row.statementHref),row.key);assert.ok(html.includes(row.resultHref),row.key+' precise result remains available');}
+ for(const row of previousReader.mainResults){assert.ok(html.includes(row.statementHref),row.key);assert.ok(html.includes(row.resultHref),row.key+' precise result remains available');}
  assert.doesNotMatch(html,/<h2>Four principal theorem families<\/h2>/);
  assert.match(html,/Original conjecture AVB-000218/);
  assert.match(html,/original-introduction/);
- for(const ref of presentation.data.history.items)assert.ok(html.includes(ref.sourceURL),ref.title);
+ for(const ref of previousReader.history.items)assert.ok(html.includes(ref.sourceURL),ref.title);
 });
 
-test('The reader overview explains the open formula without changing any preceding mathematical record',async()=>{
+test('The formula overview begins with the open conjecture and immediately follows it with project definitions',async()=>{
+ const {html}=await page('/'),data=presentation.data;
+ assert.ok(data.formulaReader,'The current presentation must enable the formula reader');
+ const target=element(html,'section','general-conjecture'),definitions=element(html,'section','core-concepts');
+ assert.equal(html.slice(target.end,definitions.start).trim(),'','Definitions must immediately follow the main conjecture');
+ assert.ok(target.start<html.indexOf('id="reading-paths"'));
+ assert.match(target.html,/AVB-000218/);
+ assert.match(target.html,/>OPEN<\/span>/);
+ const formula=element(html,'details','conjecture-formula');
+ assert.doesNotMatch(formula.opening,/\bopen(?:\s|>)/);
+ assert.ok(formula.html.includes(esc(data.formulaReader.conjecture.formulaLatex)));
+ const summary=formula.html.match(/<summary>[\s\S]*?<\/summary>/)?.[0];
+ assert.ok(summary.indexOf(esc(data.formulaReader.conjecture.formulaLatex))<summary.indexOf('avb-formula-qualification'),'The main formula precedes its visible scope');
+ assert.ok(summary.includes(data.formulaReader.conjecture.ambientHtml.replace(/<\/?p\b[^>]*>/g,' ').trim()),'The precise ambient hypotheses remain beside the formula');
+ const core=new Set(data.formulaReader.definitions.map(row=>row.conceptId));
+ const constructed=new Set(data.formulaReader.constructions.map(row=>row.conceptId));
+ const background=new Set(data.formulaReader.conjecture.conceptIds);
+ assert.equal(core.size+constructed.size+background.size,data.concepts.items.length);
+ for(const item of data.concepts.items){
+  assert.equal((html.match(new RegExp('id="concept-'+item.id+'"','g'))||[]).length,1,item.id);
+  const detail=element(html,'details','concept-'+item.id);
+  assert.ok(detail.html.includes(item.definitionHtml),item.id+' exact definition');
+  assert.doesNotMatch(detail.opening,/\bopen(?:\s|>)/,item.id+' starts closed');
+  assert.equal(formula.html.includes('id="concept-'+item.id+'"'),background.has(item.id),item.id+' placement');
+  if(core.has(item.id))assert.ok(definitions.html.includes(detail.html),item.id+' follows conjecture');
+  if(constructed.has(item.id))assert.ok(element(html,'section','developed-constructions').html.includes(detail.html),item.id+' construction');
+ }
+ assert.doesNotMatch(html,/class="avb-basic-objects"/);
+ for(const item of data.readerOverview.basicObjects)assert.ok(!html.includes(item.html),'Elementary background definition should be left to the comparison: '+item.id);
+ assert.ok(html.includes('id="original-introduction"'));
+});
+
+test('Formula editing preserves the preceding mathematical records, hypotheses and frozen source bindings',async()=>{
  const previous=JSON.parse(await readFile(path.join(root,'content/adelic-riemann-roch/presentation/2026-11-30.2.json')));
  const data=presentation.data;
  for(const field of ['sourceEdition','sourceManifestSHA256','sourceBindings','logic','featuredResults','mainResults','target','interactions'])assert.deepEqual(data[field],previous[field],field);
  const {html}=await page('/');
- const order=['reading-paths','core-concepts','general-conjecture','conceptual-map','main-theorems'];
+ const order=['general-conjecture','core-concepts','developed-constructions','main-theorems','open-questions'];
  for(let i=1;i<order.length;i++)assert.ok(html.indexOf('id="'+order[i-1]+'"')<html.indexOf('id="'+order[i]+'"'),order.join(' → '));
  for(const symbol of data.readerOverview.conjecture.symbols)assert.ok(html.includes(symbol.meaningHtml),symbol.label);
  assert.match(html,/Conjectural isometry/);
@@ -66,9 +113,21 @@ test('Every source cited by the new overview exists with its exact frozen identi
  }
 });
 
-test('Progress is a curated set of theorems with an accessible full catalogue, not a replacement of records',async()=>{
+test('All thirteen result formulas open unchanged statements, hypotheses, proof sources and comparison links',async()=>{
  const {html}=await page('/results/');
- assert.equal((html.match(/class="avb-main-result"/g)||[]).length,4);
+ assert.equal((html.match(/class="avb-formula-disclosure" id="result-/g)||[]).length,13);
+ for(const result of presentation.data.featuredResults){
+  const detail=element(html,'details','result-'+result.slug),preview=presentation.data.formulaReader.results.find(row=>row.slug===result.slug);
+  assert.doesNotMatch(detail.opening,/\bopen(?:\s|>)/,result.slug+' starts closed');
+  const summary=detail.html.match(/<summary>[\s\S]*?<\/summary>/)?.[0];
+  assert.ok(summary.includes(esc(preview.formulaLatex)),result.slug+' displayed formula');
+  assert.ok(detail.html.indexOf(result.statementHtml)>detail.html.indexOf('</summary>'),result.slug+' exact statement is inside disclosure');
+  for(const hypothesis of Array.isArray(result.hypotheses)?result.hypotheses:[result.hypotheses])assert.ok(detail.html.includes(esc(hypothesis)),result.slug+' hypothesis');
+  assert.ok(detail.html.includes('href="'+preview.comparisonHref+'"'),result.slug+' comparison');
+  for(const source of result.proofLinks)assert.ok(detail.html.includes(source.href),result.slug+' proof');
+ }
+ assert.equal((html.match(/>Comparison with existing theories<\/a>/g)||[]).length,13);
+ for(const main of presentation.data.mainResults)assert.ok(html.includes('id="theorem-'+main.key.toLowerCase()+'"'),main.key+' bookmark');
  assert.ok(html.includes(P+'/results/catalogue/'));
  assert.ok(!html.includes('id="avb-filter"'));
  assert.match((await page('/results/catalogue/')).html,/id="avb-filter"/);
@@ -84,8 +143,40 @@ test('The full plan retains its problem anchors and unchanged mathematical body'
  for(const m of raw.matchAll(/<h3 id="(p\d-[^"]+)"/g))assert.ok(html.includes(m[1]),m[1]);
  for(const m of raw.matchAll(/<annotation encoding="application\/x-tex">([\s\S]*?)<\/annotation>/g))assert.ok(html.includes(m[0]),'An existing programme formula changed');
  assert.match(html,/P2 · The mixed-twist cone/);
- assert.equal((html.match(/class="avb-inline-group" id="plan-/g)||[]).length,11);
+ assert.equal((html.match(/class="avb-formula-disclosure avb-formula-problem" id="plan-/g)||[]).length,11);
+ for(const group of presentation.data.interactions.planGroups){
+  const detail=element(html,'details',group.id),preview=presentation.data.formulaReader.plan.find(row=>row.id===group.id);
+  assert.doesNotMatch(detail.opening,/\bopen(?:\s|>)/);
+  assert.ok(detail.html.includes(esc(preview.formulaLatex)),group.id+' formula');
+  for(const id of group.sectionIds)assert.equal((detail.html.match(new RegExp('id="'+id+'"','g'))||[]).length,1,id+' source identity');
+ }
  assert.match(html,/Acceptance/);
+});
+
+test('Comparison formulas retain the detailed mathematical tables, formulas and source anchors',async()=>{
+ const {html}=await page('/comparison/');
+ assert.equal((html.match(/class="avb-formula-disclosure"/g)||[]).length,6);
+ for(const source of presentation.data.comparison.sections){
+  const detail=element(html,'details',source.id),preview=presentation.data.formulaReader.comparisons.find(row=>row.id===source.id);
+  const summary=detail.html.match(/<summary>[\s\S]*?<\/summary>/)?.[0];
+  assert.doesNotMatch(detail.opening,/\bopen(?:\s|>)/);
+  assert.ok(summary.includes(esc(preview.formulaLatex)),source.id+' preview');
+  assert.equal((detail.html.match(/<table\b/g)||[]).length,(source.bodyHtml.match(/<table\b/g)||[]).length,source.id+' tables');
+  for(const formula of source.bodyHtml.matchAll(/<span class="avb-math(?: display)?"[^>]*>[\s\S]*?<\/span>/g))assert.ok(detail.html.includes(formula[0]),source.id+' original formula');
+  for(const fragment of source.bodyHtml.matchAll(/\bid="([^"]+)"/g))assert.equal((detail.html.match(new RegExp('id="'+fragment[1]+'"','g'))||[]).length,1,fragment[1]);
+ }
+ assert.ok(html.includes('id="comparison-primary-reading"'));
+ assert.ok(html.includes('id="fixed-comparison-text"'));
+});
+
+test('Current primary navigation integrates definitions and diagrams into the reading pages',async()=>{
+ for(const route of ['/','/results/','/comparison/','/plan/']){
+  const {html}=await page(route),nav=html.match(/<nav class="avb-nav"[^>]*>[\s\S]*?<\/nav>/)?.[0];
+  assert.ok(nav,route+' project navigation');
+  assert.doesNotMatch(nav,/\/(?:concepts|map)\//,route+' redundant index navigation');
+  for(const label of ['Overview','Results','Conjectures','Comparison','Plan','Supplement','Papers'])assert.ok(nav.includes('>'+label+'</a>'),label);
+  assert.match(html,/<body class="[^"]*\bavb-formula-reading\b/);
+ }
 });
 
 test('A fixed-edition request never receives the current editorial overlay',async()=>{

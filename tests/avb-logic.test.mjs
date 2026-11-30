@@ -51,7 +51,8 @@ test('Inline plan and supplement retain every original fragment exactly once',as
   const after=ids(html);
   for(const id of ids(raw))assert.equal(after.filter(x=>x===id).length,1,route+': '+id);
   const expected=route==='/plan/'?11:13;
-  assert.equal((html.match(/class="avb-inline-group"/g)||[]).length,expected);
+  const groups=route==='/plan/'&&data.formulaReader?/class="avb-formula-disclosure avb-formula-problem"/g:/class="avb-inline-group"/g;
+  assert.equal((html.match(groups)||[]).length,expected);
  }
 });
 
