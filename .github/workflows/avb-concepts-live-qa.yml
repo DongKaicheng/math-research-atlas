@@ -1,0 +1,77 @@
+name: Verify live AVB concepts and comparisons
+
+on:
+  push:
+    branches:
+      - avb-concepts-live-qa-20261130
+    paths:
+      - .github/workflows/avb-concepts-live-qa.yml
+      - qa/verify-avb-concepts-live.mjs
+
+permissions:
+  contents: read
+
+env:
+  # Fill this only after the reviewed main Pages deployment has succeeded.
+  AVB_DEPLOYMENT_COMMIT: ee8f990c136bdbd771c816d330a40ecee9472952
+  AVB_EXPECTED_PRESENTATION_SHA256: e51edf8b627494b87c3a7c94b771a82300f3d2360a2a432406230a51154c567b
+  AVB_QA_MODE: public
+  AVB_QA_STATIC_ONLY: '0'
+  AVB_QA_ORIGIN: https://openmath-atlas.org
+
+jobs:
+  actual-live-browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Validate the explicit deployment identity
+        run: |
+          [[ "$AVB_DEPLOYMENT_COMMIT" =~ ^[0-9a-f]{40}$ ]] || { echo 'Set the exact successfully deployed reviewed main commit.'; exit 1; }
+          [[ "$AVB_EXPECTED_PRESENTATION_SHA256" =~ ^[0-9a-f]{64}$ ]] || { echo 'Set the reviewed uncompressed presentation SHA-256.'; exit 1; }
+      - name: Check out only this isolated QA source
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 1
+          sparse-checkout: qa
+      - name: Read the reviewed presentation at the deployed commit
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ env.AVB_DEPLOYMENT_COMMIT }}
+          path: approved-source
+          persist-credentials: false
+          fetch-depth: 1
+          sparse-checkout: |
+            content/adelic-riemann-roch/presentation
+            content/adelic-riemann-roch/releases/v1.0.0
+            scripts
+            lib
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Verify the checkout and restore exact frozen source assertions
+        run: |
+          test "$(git -C approved-source rev-parse HEAD)" = "$AVB_DEPLOYMENT_COMMIT"
+          node --input-type=module -e 'import {restoreAvbEdition} from "./approved-source/scripts/restore-avb-edition.mjs"; console.log(JSON.stringify({restored:await restoreAvbEdition(process.cwd()+"/approved-source")}));'
+      - name: Install the pinned temporary browser runtime
+        run: |
+          mkdir -p "$RUNNER_TEMP/avb-browser"
+          npm install --prefix "$RUNNER_TEMP/avb-browser" --no-save --package-lock=false --ignore-scripts --no-audit --no-fund playwright@1.56.1
+          node "$RUNNER_TEMP/avb-browser/node_modules/playwright/cli.js" install --with-deps chromium
+      - name: Check the actual public website
+        env:
+          AVB_PLAYWRIGHT_MODULE: ${{ runner.temp }}/avb-browser/node_modules/playwright/index.mjs
+          AVB_QA_OUTPUT: ${{ runner.temp }}/avb-concepts-live-report
+          AVB_SOURCE_ROOT: ${{ github.workspace }}/approved-source
+        run: |
+          node --check qa/verify-avb-concepts-live.mjs
+          node qa/verify-avb-concepts-live.mjs
+      - name: Preserve actual browser evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: avb-concepts-live-evidence
+          path: ${{ runner.temp }}/avb-concepts-live-report
+          if-no-files-found: error
+          retention-days: 14
