@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {createTestDatabase} from './sqlite-d1.mjs';
 import {createResearchNotebook,loadPublishedResearchProgramme,NOTEBOOK_LIMITS} from '../lib/research-notebook.ts';
 import {canonicalJSON,digest,sha256,sourceSupportSha256,validateBundle} from '../lib/research-agent-protocol/protocol.mjs';
+import './runtime-integration-suite.mjs';
 
 function fixture({project='bedford-taylor',branch='branch-a',parent=null,usage=[],extra='one'}={}){
   const text='Software validation fixture only. Source assumptions must be retained.';

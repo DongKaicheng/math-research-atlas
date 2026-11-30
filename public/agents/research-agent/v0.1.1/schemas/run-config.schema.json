@@ -1,0 +1,57 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://openmath-atlas.org/agents/research-agent/v0.1.1/schemas/run-config.schema.json",
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "const": "openmath-research-run-config/v1"
+    },
+    "project_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,199}$"
+    },
+    "programme_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,199}$"
+    },
+    "programme_url": {
+      "type": "string",
+      "format": "uri",
+      "pattern": "^https://"
+    },
+    "focus_source_id": {
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,199}$"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "budget": {
+      "$ref": "budget.schema.json"
+    },
+    "checkpoint_file": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "adapter_file": {
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "schema_version",
+    "project_id",
+    "programme_id",
+    "programme_url",
+    "budget"
+  ],
+  "additionalProperties": false
+}
