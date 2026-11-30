@@ -87,10 +87,19 @@ async function mathReady(page){
  await page.waitForFunction(()=>[...document.querySelectorAll('.avb-math')].every(node=>node.querySelector('.katex')||node.classList.contains('avb-retained-tex')),null,{timeout:45000});
  await page.evaluate(()=>document.fonts.ready);assert.equal(await page.locator('.katex-error').count(),0,'Math rendering error');
 }
-async function ready(page,{fixed=false}={}){
+async function ready(page,{fixed=false,frozenSourcePath='index.html'}={}){
  await page.waitForFunction(({revision,fixed})=>document.querySelector('main.avb-page')&&(fixed||document.querySelector('main[data-avb-presentation="'+revision+'"]'))||[...document.querySelectorAll('h1')].some(e=>e.textContent==='The reading page could not be opened'),{revision:pointer.revision,fixed},{timeout:45000});
  assert.equal(await page.getByRole('heading',{name:'The reading page could not be opened',exact:true}).count(),0,'Verified reader failed');
- assert.equal(await page.locator('main h1').count(),1);await mathReady(page);
+ if(fixed){
+  const expected=files.get(frozenSourcePath);assert.ok(expected,'Unknown frozen heading source');
+  const bytes=await readFile(path.join(ROOT,'public',F.slice(1),frozenSourcePath));
+  assert.equal(bytes.length,expected.bytes);assert.equal(hash(bytes),expected.sha256,'Frozen heading source differs from its manifest');
+  const headings=await page.evaluate(raw=>[...new DOMParser().parseFromString(raw,'text/html').querySelectorAll('main h1')].map(node=>node.textContent.replace(/\s+/g,' ').trim()),bytes.toString('utf8'));
+  const actual=await page.locator('main h1').evaluateAll(nodes=>nodes.map(node=>node.textContent.replace(/\s+/g,' ').trim()));
+  assert.ok(headings.length>0,'Frozen source has no page heading');assert.deepEqual(actual,headings,'Fixed reader headings differ from the exact frozen source');
+  (report.frozenHeadingChecks??=[]).push({url:page.url(),source:frozenSourcePath,sourceSHA256:expected.sha256,expected:headings,actual});
+ }else assert.equal(await page.locator('main h1').count(),1);
+ await mathReady(page);
 }
 async function go(page,route,options){const response=await page.goto(ORIGIN+route,{waitUntil:'domcontentloaded',timeout:45000});assert.equal(response?.status(),200,'Page HTTP: '+route);await ready(page,options);return response;}
 async function canonical(page,route){assert.equal(await page.locator('link[rel="canonical"]').count(),1);assert.equal(await page.locator('link[rel="canonical"]').getAttribute('href'),config.origin+route);}
@@ -262,7 +271,7 @@ try{
   return {geometry:await atWidths(page,'fixed-home',{capture:[390],strictMath:false}),title:await page.title()};
  }));
  await check('Cold fixed-edition proof reader does not load current concept navigation',()=>withPage(async(page,state)=>{
-  await go(page,F+'/sources/cp27_base_pullback_root_completion/#'+PROOF,{fixed:true});await canonical(page,F+'/sources/cp27_base_pullback_root_completion/');const anchor=await stableAnchor(page,PROOF);assert.match(anchor.text,/Proof/i);
+  await go(page,F+'/sources/cp27_base_pullback_root_completion/#'+PROOF,{fixed:true,frozenSourcePath:SOURCE});await canonical(page,F+'/sources/cp27_base_pullback_root_completion/');const anchor=await stableAnchor(page,PROOF);assert.match(anchor.text,/Proof/i);
   assert.equal(await page.locator('[data-avb-presentation],.avb-concept-navigation,.avb-concept-backlinks').count(),0);assert.equal((await hrefs(page.locator('.avb-nav a'))).filter(href=>href.includes('/concepts/')).length,0);
   await state.drain();assert.equal([...state.captured.keys()].filter(url=>url.startsWith(ORIGIN+'/assets/avb-presentation-')).length,0,'Fixed reader loaded current presentation data');
   return {anchor,geometry:await atWidths(page,'fixed-source',{capture:[],strictMath:false}),currentConceptOverlayAbsent:true};
