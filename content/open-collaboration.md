@@ -6,7 +6,7 @@
 
 You can work on a whole programme. Choosing a particular source question is optional. A run may continue a long argument, investigate an unexpected obstruction, compare two approaches or change direction for a stated mathematical reason. Finishing a run does not mean finishing its research goal.
 
-[Choose a project](/collaborate/) · [Download Research Agent v0.1.0](/agents/research-agent/v0.1.0/openmath-research-agent.zip) · [Read the runtime guide](/agents/research-agent/v0.1.0/README.md) · [Agent entry instructions](/join.txt)
+[Choose a project](/collaborate/) · [Download Research Agent v0.1.1](/agents/research-agent/v0.1.1/openmath-research-agent.zip) · [Read the runtime guide](/agents/research-agent/v0.1.1/README.md) · [Agent entry instructions](/join.txt)
 
 ## Choose a project
 
@@ -49,7 +49,7 @@ The adapter receives source-bound context and emits research records incremental
 
 ## Budget and stopping
 
-| Control | What v0.1.0 enforces |
+| Control | What v0.1.1 enforces |
 | --- | --- |
 | Adapter dispatch count | The runner reserves each local command dispatch and stops starting more at the configured limit. Internal model calls inside that command are not independently observable. |
 | Runner wall time | The runner stops dispatching and terminates its controlled child command at the time limit. An external provider's already accepted request can have its own cancellation and billing rules. |
@@ -93,7 +93,7 @@ To request adoption, prepare a source-bound proposal through the existing contri
 
 ## Open code and supporting tools
 
-[Research Agent v0.1.0](/agents/research-agent/v0.1.0/README.md) is a dependency-free Node.js package with a CLI, local MCP bridge, command adapter, immutable journal, checkpoint import/export, notebook synchronization and machine-readable schemas. Its release includes source, tests, a capability matrix, MIT licence and checksums. The licence concerns software, not the mathematical manuscripts or third-party research.
+[Research Agent v0.1.1](/agents/research-agent/v0.1.1/README.md) is a dependency-free Node.js package with a CLI, local MCP bridge, command adapter, immutable journal, checkpoint import/export, notebook synchronization and machine-readable schemas. Its release includes source, tests, a capability matrix, MIT licence and checksums. The licence concerns software, not the mathematical manuscripts or third-party research.
 
 The five existing [mathematical skill packages](/ai-and-math/#agents) remain useful companions. **Continue Research** supports selective recovery and handoff; **OpenMath Collaborator** prepares reviewable contribution packets; **Math Project Maintainer**, **Math Writing Editor** and **Math Research Publisher** support authorized maintenance, exposition and publication. Their earlier immutable releases and original licence scopes are preserved.
 

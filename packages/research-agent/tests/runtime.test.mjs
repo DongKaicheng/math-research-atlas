@@ -37,3 +37,32 @@ test('failed dispatch preserves reported usage and marks remaining consumption u
 test('overview is bounded and ranged retrieval preserves exact UTF-8 source bytes',async t=>{const {directory,p}=await setup(t);const bytes=Buffer.from('Exact hypothesis αβγ.\n'.repeat(20000));p.source_refs[0].sha256=sha256(bytes);p.source_refs[0].byte_length=bytes.length;p.source_support_sha256=sourceSupportSha256(p);const w=new Workspace(path.join(directory,'large'));await w.initialize(p,{sourceBytes:new Map([[sha256(bytes),bytes]])});const context=await w.context();assert.ok(Buffer.byteLength(JSON.stringify(context))<=24576);assert.equal(context.sources[0].content_included,false);assert.match(context.omissions.at(-1).effect_on_claims,/not sufficient/);let offset=0;const chunks=[];do{const chunk=await w.readSource({source_id:'fixed-source',offset,max_bytes:10001});chunks.push(Buffer.from(chunk.text));offset=chunk.next_offset;}while(offset!==null);assert.equal(sha256(Buffer.concat(chunks)),sha256(bytes));await assert.rejects(w.readObject({sha256:'f'.repeat(64)}),/outside/);});
 test('mismatched service checkpoint receipts cannot advance local sync pointer',async t=>{const {w}=await setup(t);await w.recordStep(step());const fetchImpl=async(url,options)=>{const {bundle}=JSON.parse(options.body);return {ok:true,json:async()=>({receipt_id:'wrong',bundle_sha256:bundle.digest_sha256,checkpoint_sha256:'f'.repeat(64),project_id:bundle.programme.project_id,programme_id:bundle.programme.programme_id})};};await assert.rejects(syncWorkspace(w,{token:'fixture-local-token',public_consent:true,fetchImpl}),/mismatched/);await assert.rejects(fs.access(w.file('last-sync.json')));});
 test('valid constructor idempotency key and leftover temporary object cannot poison writes',async t=>{const {w}=await setup(t);const input=step('constructor');const objectHash=sha256(Buffer.from(input.artifact.text));await fs.writeFile(w.file('objects',objectHash+'.tmp-interrupted'),'partial');await w.recordStep(input);assert.equal((await w.recordStep(input)).replayed,true);assert.equal(sha256(await w.getObject(objectHash)),objectHash);});
+test('sync derives the exported parent for sequential and fresh-client continuations, with stable retries',async t=>{
+  const {directory,w,p}=await setup(t);const requests=[];const receipts=new Map();
+  const fetchImpl=async(url,options)=>{
+    const payload=JSON.parse(options.body);const validated=validateBundle(payload.bundle);
+    const head=validated.checkpoints.get(payload.bundle.head_checkpoint_sha256);
+    assert.equal(payload.expected_head,head.parent_checkpoint_sha256);
+    requests.push(options.body);const prior=receipts.get(payload.idempotency_key);
+    if(prior){assert.equal(options.body,prior.body);return {ok:true,json:async()=>({...prior.receipt,duplicate:true})};}
+    const receipt={receipt_id:'receipt-'+receipts.size,bundle_sha256:payload.bundle.digest_sha256,checkpoint_sha256:payload.bundle.head_checkpoint_sha256,project_id:payload.bundle.programme.project_id,programme_id:payload.bundle.programme.programme_id,duplicate:false};
+    receipts.set(payload.idempotency_key,{body:options.body,receipt});return {ok:true,json:async()=>receipt};
+  };
+  const options={token:'fixture-scoped-notebook-token',public_consent:true,fetchImpl};
+  const aStep=await w.recordStep(step('a-first'));await w.addUsage({metering:'estimated',input_tokens:7,output_tokens:3});await w.checkpoint();
+  const privateFirstHead=(await w.state()).head_checkpoint_sha256;
+  await syncWorkspace(w,options);const first=JSON.parse(requests[0]);assert.equal(first.expected_head,null);
+  assert.notEqual(first.bundle.head_checkpoint_sha256,privateFirstHead,'Usage redaction changes the private checkpoint hash');
+  await w.recordStep(step('a-second',[aStep.artifact_sha256]));await syncWorkspace(w,options);
+  const sequential=JSON.parse(requests[1]);assert.equal(sequential.expected_head,first.bundle.head_checkpoint_sha256);
+  assert.notEqual(sequential.expected_head,(await w.state()).parent_checkpoint_sha256,'The exported parent, not its private counterpart, is sent');
+  const b=new Workspace(path.join(directory,'resumed-sync'));
+  await b.initialize(p,{sourceBytes:new Map([[p.source_refs[0].sha256,sourceBytes]])});await b.importBundle(first.bundle);
+  await assert.rejects(fs.access(b.file('last-sync.json')));
+  await b.recordStep(step('b-continuation',[aStep.artifact_sha256]));
+  const before=requests.length;await assert.rejects(syncWorkspace(b,{...options,expected_head:null}),/exported checkpoint parent/);assert.equal(requests.length,before,'An explicit wrong parent is rejected before any HTTP write');
+  const firstReceipt=await syncWorkspace(b,options);const secondReceipt=await syncWorkspace(b,options);
+  const continued=JSON.parse(requests.at(-1));assert.equal(continued.expected_head,first.bundle.head_checkpoint_sha256);
+  assert.equal(requests.at(-1),requests.at(-2));assert.equal(firstReceipt.receipt.receipt_id,secondReceipt.receipt.receipt_id);assert.equal(secondReceipt.receipt.duplicate,true);
+  assert.equal(JSON.parse(await fs.readFile(b.file('last-sync.json'),'utf8')).receipt.checkpoint_sha256,continued.bundle.head_checkpoint_sha256);
+});

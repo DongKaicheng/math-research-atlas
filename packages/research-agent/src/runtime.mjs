@@ -2,7 +2,7 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import { randomUUID } from 'node:crypto';
 import { spawn } from 'node:child_process';
-import { canonicalJSON, digest, sha256, invariant, hash, exactKeys, validateProgramme, validateBudget, validateStep, validateCheckpoint, normalizedUsage, safeURL, LIMITS, validateBundle } from './protocol.mjs';
+import { canonicalJSON, digest, sha256, invariant, hash, exactKeys, validateProgramme, validateBudget, validateStep, validateCheckpoint, normalizedUsage, safeURL, LIMITS, validateBundle, VERSION } from './protocol.mjs';
 
 export { validateBundle } from './protocol.mjs';
 
@@ -174,7 +174,7 @@ export class Workspace {
     return this.checkpoint({stop_reason:'interrupted',emergency:true,interrupted_step:state.active_dispatch ?? 'Previous client ended before an orderly checkpoint'});
   }
 }
-export function capabilities(){return {version:'0.1.0',model_execution:'existing_client_or_explicit_local_command',model_credentials:'stay_in_local_client',canonical_publication:false,mathematical_authority:'exploration_only',manual_client_budget_enforcement:'client_controlled',local_command:{strict_dimensions:['adapter_dispatch_count','runner_wall_time'],token_budget:'advisory_after_reported_usage',monetary_ceiling:false,internal_model_calls:'not_observable',process_isolation:'trusted_local_command_not_a_sandbox'},checkpoint_model_calls:0,shared_transport:'portable_bundle_or_explicit_notebook_adapter'};}
+export function capabilities(){return {version:VERSION,model_execution:'existing_client_or_explicit_local_command',model_credentials:'stay_in_local_client',canonical_publication:false,mathematical_authority:'exploration_only',manual_client_budget_enforcement:'client_controlled',local_command:{strict_dimensions:['adapter_dispatch_count','runner_wall_time'],token_budget:'advisory_after_reported_usage',monetary_ceiling:false,internal_model_calls:'not_observable',process_isolation:'trusted_local_command_not_a_sandbox'},checkpoint_model_calls:0,shared_transport:'portable_bundle_or_explicit_notebook_adapter'};}
 
 export async function runLocalCommand(workspace, adapter, { budget, signal, new_run = false } = {}) {
   exactKeys(adapter,['schema_version','command','args','cwd','env_names','label'],['schema_version','command','args']);

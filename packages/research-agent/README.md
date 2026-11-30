@@ -1,4 +1,10 @@
-# OpenMath Research Agent 0.1.0
+# OpenMath Research Agent 0.1.1
+
+Version 0.1.1 corrects shared-checkpoint synchronization after the first run.
+The client now derives the append precondition from the exported checkpoint's
+exact parent, including after usage redaction and on a fresh resumed client.
+Explicitly conflicting parent overrides are rejected before upload. The earlier
+0.1.0 release remains immutable; the protocol's `/v1` wire formats are unchanged.
 
 Use a finite amount of your existing AI client's capacity to continue a shared
 mathematical investigation. The agent recovers exact sources and earlier
@@ -190,6 +196,14 @@ No public name is inferred or added. The client uploads the same immutable
 bundle and stable idempotency key on retry. It saves a shared-state receipt only
 after the service returns a matching durable acknowledgement. A timeout means
 the outcome is unknown; retrying does not fabricate success.
+
+Each submission's expected head is the exact parent of the exported checkpoint.
+It is derived from the validated bundle, so a fresh participant can continue a
+downloaded handoff without a previous local sync receipt. Usage redaction may
+change checkpoint hashes; the client uses the public exported ancestry. A
+caller-supplied conflicting expected head is rejected locally before any HTTP
+write. Parallel continuations remain separate branches under the service's
+existing append rules.
 
 The hosted notebook accepts uploads up to 2 MiB. Larger portable bundles remain
 local and can use the Atlas's existing reviewed GitHub contribution process.

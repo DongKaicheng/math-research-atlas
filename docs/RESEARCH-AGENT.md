@@ -68,7 +68,7 @@ The local command runner controls its dispatches and wall time. It does not know
 all model calls or charges hidden inside an external client. Token totals are
 provider-reported, estimated or unavailable; cached input and reasoning output
 are subsets. Interactive MCP clients retain control of their own model budget.
-No advertised monetary ceiling is supplied by v0.1.0.
+No advertised monetary ceiling is supplied by v0.1.1.
 
 Artifacts are saved incrementally. Both regular and emergency checkpoints use
 zero model calls. Emergency state states what was last completed and what was
@@ -91,3 +91,18 @@ Deterministic fixtures test software behavior, not the mathematics or a second
 model provider. Record a real research handoff separately with its exact sources,
 actual model provenance and substantive limitations. Never populate production
 with synthetic runs or fabricated progress.
+
+## Runtime 0.1.1 continuation correction
+
+The current runtime derives each notebook append expectation from the validated
+exported checkpoint parent. This also handles usage redaction, which can rehash
+the exported ancestry, and a fresh participant who has no local sync receipt.
+An explicit mismatched parent is rejected before any upload. Retrying identical
+bytes preserves the idempotency key and recovers the same durable receipt.
+
+The 0.1.0 archive remains immutable. New entry points use 0.1.1; existing local
+workspaces and portable bundles retain their v1 wire format and exact evidence.
+The notebook integration gate covers sequential uploads, a fresh resumed client,
+a lost response after server commit, and the preserved actual Bedford–Taylor
+A/B bundles through the real SQL core. These software checks confer no
+mathematical acceptance.

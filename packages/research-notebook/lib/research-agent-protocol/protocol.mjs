@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto';
 
-export const VERSION = '0.1.0';
+export const VERSION = '0.1.1';
 export const LIMITS = Object.freeze({ sourceBytes: 16 * 1024 * 1024, totalBytes: 48 * 1024 * 1024, artifactBytes: 2 * 1024 * 1024, objects: 1000, sources: 64, contextBytes: 24 * 1024 * 1024 });
 export const STATES = ['open', 'candidate', 'blocked', 'superseded', 'withdrawn'];
 export function canonicalJSON(value) {

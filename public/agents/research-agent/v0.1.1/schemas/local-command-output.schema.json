@@ -1,0 +1,59 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://openmath-atlas.org/agents/research-agent/v0.1.1/schemas/local-command-output.schema.json",
+  "oneOf": [
+    {
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "step"
+        },
+        "step": {
+          "$ref": "step.schema.json"
+        }
+      },
+      "required": [
+        "type",
+        "step"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "usage"
+        },
+        "usage": {
+          "$ref": "usage.schema.json"
+        }
+      },
+      "required": [
+        "type",
+        "usage"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "finish"
+        },
+        "reason": {
+          "enum": [
+            "continue",
+            "completed",
+            "blocked",
+            "checkpoint"
+          ]
+        }
+      },
+      "required": [
+        "type",
+        "reason"
+      ],
+      "additionalProperties": false
+    }
+  ]
+}

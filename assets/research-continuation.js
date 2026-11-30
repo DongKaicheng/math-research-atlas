@@ -86,7 +86,7 @@ export function validateResearchState(state,programme) {
 export function renderResearchContinuation(config,{base = ''} = {}) {
   const title = config.title || 'Bedford–Taylor theory';
   const programmeURL = researchProgrammeURL(config);
-  const agentPath = base + '/agents/research-agent/v0.1.0/';
+  const agentPath = base + '/agents/research-agent/v0.1.1/';
   const sourceOptions = config.tasks.map(task => `<option value="${esc(task.id)}">${esc(task.id)} · ${esc(task.title)}</option>`).join('');
   const approaches = config.tasks.filter(task => task.category === 'route' || task.kind === 'route' || /route/i.test(task.category)).slice(0,3);
   return `<section class="research-continuation" data-research-continuation data-project="${esc(config.project)}" aria-label="Continue the shared research">
