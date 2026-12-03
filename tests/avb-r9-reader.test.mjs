@@ -57,6 +57,31 @@ test('Display conversion retains leading class brackets and mathematical citatio
  assert.match(weightOne,/<span class="avb-math" data-display="false">\\Rightarrow<\/span>/,'Citation implication must remain mathematics');
 });
 
+test('Standalone reading fragments retain fixed canonical reference targets on both deployment bases',async()=>{
+ const book=await loadAvbMonograph(root),origin='https://openmath-atlas.org';
+ const targets=new Map();
+ for(const route of book.manifest.routes){
+  const page=await readFile(path.join(book.directory,route.path),'utf8');
+  targets.set(route.route,new Set(ids(page)));
+ }
+ let checked=0;
+ for(const chapter of book.chapters){
+  const fragment=await readFile(path.join(book.directory,chapter.html),'utf8');
+  for(const match of fragment.matchAll(/<a\b[^>]*\bhref="([^"]+)"/g)){
+   const href=decode(match[1]);
+   const target=new URL(href,origin+book.manifest.fixedPath+'/'+chapter.html);
+   if(!target.pathname.startsWith(book.manifest.fixedPath+'/')||!target.hash||href.startsWith('#'))continue;
+   for(const base of [origin,'https://dongkaicheng.github.io/math-research-atlas']){
+    const resolved=new URL(href,base+book.manifest.fixedPath+'/'+chapter.html);
+    assert.equal(resolved.origin,origin,'A fixed reader reference must keep its canonical origin');
+    assert.ok(targets.get(resolved.pathname)?.has(decodeURIComponent(resolved.hash.slice(1))),'Missing exact reference target: '+href);
+   }
+   checked++;
+  }
+ }
+ assert.ok(checked>700,'Reference coverage must include the complete book');
+});
+
 test('A labelled section keeps its own compiled number without relabelling an earlier heading',async()=>{
  const book=await loadAvbMonograph(root);
  const html=await readFile(path.join(book.directory,'html/06_calibration.html'),'utf8');

@@ -19,6 +19,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 P = '/projects/adelic-riemann-roch'
+ORIGIN = 'https://openmath-atlas.org'
 ESC = html.escape
 
 
@@ -353,6 +354,11 @@ def main():
             return '<h' + level + attrs + '>' + title + '</h' + level + '>'
         body = re.sub(r'<h([2-6])([^>]*)>((?:(?!</h[1-6]>).)*)</h\1>',
                       number_native_heading, body, flags=re.S)
+        # Raw reading fragments are published at fixed addresses too. Their
+        # internal links must retain the canonical destination when downloaded
+        # or read through the legacy deployment's /math-research-atlas base.
+        body = re.sub(r'\b(href|src)="(/(?!/)[^"]*)"',
+                      lambda match: match[1] + '="' + ORIGIN + match[2] + '"', body)
         # All declared semantic labels remain exact, visible deep-link targets.
         found = set(re.findall(r'\bid="([^"]+)"', body))
         absent = [label for label in row['labels'] if label not in found]

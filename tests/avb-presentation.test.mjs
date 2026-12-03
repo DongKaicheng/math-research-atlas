@@ -13,6 +13,7 @@ const dir=path.join(root,'public',F.slice(1));
 const manifest=JSON.parse(await readFile(path.join(dir,'manifest.json'),'utf8'));
 const presentation=await loadAvbPresentation(root,manifest);
 const previousReader=JSON.parse(await readFile(path.join(root,'content/adelic-riemann-roch/presentation/2026-11-30.3.json'),'utf8'));
+const previousFormulaReader=JSON.parse(await readFile(path.join(root,'content/adelic-riemann-roch/presentation/2026-11-30.4.json'),'utf8'));
 const hash=s=>createHash('sha256').update(s).digest('hex');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const options={projectPath:P,fixedPath:F,origin:'https://openmath-atlas.org',base:'',rawBase:'https://raw.githubusercontent.com/DongKaicheng/math-research-atlas/main/content/adelic-riemann-roch/releases/v1.0.0/',presentation:presentation.data,logicRenderer:renderAvbLogic};
@@ -169,12 +170,21 @@ test('Comparison formulas retain the detailed mathematical tables, formulas and 
  assert.ok(html.includes('id="fixed-comparison-text"'));
 });
 
-test('Current primary navigation integrates definitions and diagrams into the reading pages',async()=>{
- for(const route of ['/','/results/','/comparison/','/plan/']){
-  const {html}=await page(route),nav=html.match(/<nav class="avb-nav"[^>]*>[\s\S]*?<\/nav>/)?.[0];
-  assert.ok(nav,route+' project navigation');
+test('Previous formula navigation and current R9 navigation retain their exact links and selected sections',async()=>{
+ const previousLinks=[['/','Overview'],['/results/','Results'],['/conjectures/','Conjectures'],['/comparison/','Comparison'],['/plan/','Plan'],['/supplement/','Supplement'],['/papers/','Papers']];
+ const currentLinks=[['/','Overview'],['/theory/','Theory'],['/results/','Results'],['/conjecture/','Conjecture'],['/monograph/','Monograph & Archive'],['/collaboration/','Collaborate']];
+ const currentSections={'/':'/','/results/':'/results/','/comparison/':'/theory/','/plan/':'/conjecture/'};
+ for(const [data,expected,isCurrent] of [[previousFormulaReader,previousLinks,false],[presentation.data,currentLinks,true]])for(const route of Object.keys(currentSections)){
+  const {html}=await page(route,{presentation:data});
+  const navigation=[...html.matchAll(/<nav\b[^>]*class="[^"]*\bavb-nav\b[^"]*"[^>]*>[\s\S]*?<\/nav>/g)];
+  assert.equal(navigation.length,1,route+' has exactly one project navigation');
+  const nav=navigation[0][0],links=[...nav.matchAll(/<a\b([^>]*)>([^<]*)<\/a>/g)];
+  assert.deepEqual(links.map(link=>[link[1].match(/\bhref="([^"]*)"/)?.[1],link[2]]),expected.map(([href,label])=>[P+href,esc(label)]));
+  const selected=links.filter(link=>/\baria-current="page"/.test(link[1]));
+  assert.equal(selected.length,1,route+' has exactly one current project section');
+  assert.equal(selected[0][1].match(/\bhref="([^"]*)"/)?.[1],P+(isCurrent?currentSections[route]:route));
+  if(isCurrent)assert.match(nav,/\bavb-r9-nav\b/);else assert.doesNotMatch(nav,/\bavb-r9-nav\b/);
   assert.doesNotMatch(nav,/\/(?:concepts|map)\//,route+' redundant index navigation');
-  for(const label of ['Overview','Results','Conjectures','Comparison','Plan','Supplement','Papers'])assert.ok(nav.includes('>'+label+'</a>'),label);
   assert.match(html,/<body class="[^"]*\bavb-formula-reading\b/);
  }
 });

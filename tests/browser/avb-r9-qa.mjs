@@ -30,7 +30,7 @@ const compact=value=>String(value).replace(/\s+/g,'');
 const report={schema:'avb-r9-browser-qa/v1',startedAt:new Date().toISOString(),origin:ORIGIN,
   sourceCommit:env.AVB_SOURCE_REF||null,sourceRoot:ROOT,playwrightVersion:'1.56.1',
   scope:'Exact candidate bytes on runner-local HTTPS; actual Chromium, native interactions and local downloads. Software/rendering evidence only; no mathematical admission.',
-  checks:[],screenshots:[],downloads:[],bracketAudit:[],referenceAudit:[],
+  checks:[],screenshots:[],downloads:[],bracketAudit:[],referenceAudit:[],equationTagAudit:[],equationScrollAudit:[],
   pageErrors:[],consoleErrors:[],httpFailures:[],requestFailures:[],externalReads:[],candidateIdentityFailures:[],mutationRequests:[],captureFailures:[]};
 let browser,book,chapters,bookPages,labels,collaboration,active='initialization';
 const responseAudits=[];
@@ -80,7 +80,12 @@ async function withPage(fn,width=390){
   const auditStart=responseAudits.length;
   const page=await context.newPage();page.setDefaultTimeout(15000);observe(page);
   try{return await fn(page,context);}
-  catch(error){try{await shot(page,'failure-'+String(report.checks.length+1).padStart(2,'0'));}catch(capture){report.captureFailures.push({check:active,error:String(capture)});}throw error;}
+  catch(error){try{
+    // Keep normal failure pages complete; very long chapters retain a focused
+    // viewport capture after geometry has scrolled to the offending element.
+    const height=await page.evaluate(()=>document.documentElement.scrollHeight);
+    await shot(page,'failure-'+String(report.checks.length+1).padStart(2,'0'),{fullPage:height<=12000});
+  }catch(capture){report.captureFailures.push({check:active,error:String(capture)});}throw error;}
   finally{await Promise.all(responseAudits.slice(auditStart));await context.close();}
 }
 
@@ -113,8 +118,36 @@ async function geometry(page,{bookPage=false}={}){
     const formulas=[...document.querySelectorAll(bookPage?'.avb-math.display':'.avb-r9-article > :not(.avb-r9-legacy) .katex-display')].filter(visible).map(node=>{
       const box=node.getBoundingClientRect(),focus=node.closest('[tabindex]');return {left:box.left,right:box.right,width:box.width,clientWidth:node.clientWidth,scrollWidth:node.scrollWidth,overflowX:getComputedStyle(node).overflowX,tabindex:focus?.getAttribute('tabindex')??null};
     });
-    return {viewport:innerWidth,height:innerHeight,documentWidth:document.documentElement.scrollWidth,articleFont:parseFloat(getComputedStyle(article).fontSize),duplicateIDs,formulas};
+    // Diagnose genuine page overflow without mistaking a locally scrollable
+    // formula or table's offscreen descendants for a page-wide defect.
+    const selectorFor=node=>{
+      const steps=[];
+      for(let current=node;current&&current!==document.documentElement;current=current.parentElement){
+        if(current.id){steps.unshift('#'+CSS.escape(current.id));break;}
+        const siblings=[...current.parentElement.children].filter(n=>n.tagName===current.tagName);
+        steps.unshift(current.tagName.toLowerCase()+':nth-of-type('+(siblings.indexOf(current)+1)+')');
+      }
+      return steps.join(' > ');
+    };
+    const boxFor=node=>{
+      const box=node.getBoundingClientRect(),style=getComputedStyle(node);
+      return {selector:selectorFor(node),tag:node.tagName,className:node.getAttribute('class'),left:box.left,right:box.right,width:box.width,clientWidth:node.clientWidth,scrollWidth:node.scrollWidth,overflowX:style.overflowX,whiteSpace:style.whiteSpace};
+    };
+    const overflowElements=document.documentElement.scrollWidth>innerWidth+2?[...document.querySelectorAll('body *')].filter(node=>visible(node)&&!node.closest('.katex-mathml')).map(node=>{
+      const box=node.getBoundingClientRect();
+      if(box.right<=innerWidth+2&&box.left>=-2)return null;
+      const ancestors=[];let containedByScrollContainer=false,containedByClippingAncestor=false;
+      for(let parent=node.parentElement;parent&&parent!==document.body;parent=parent.parentElement){
+        const ancestor=boxFor(parent);
+        if(ancestors.length<6)ancestors.push(ancestor);
+        if(/auto|scroll/.test(ancestor.overflowX))containedByScrollContainer=true;
+        if(/hidden|clip/.test(ancestor.overflowX))containedByClippingAncestor=true;
+      }
+      return {...boxFor(node),containedByScrollContainer,containedByClippingAncestor,ancestors,text:(node.textContent||'').trim().slice(0,180)};
+    }).filter(Boolean).sort((a,b)=>Number(a.containedByScrollContainer||a.containedByClippingAncestor)-Number(b.containedByScrollContainer||b.containedByClippingAncestor)||b.right-a.right).slice(0,20):[];
+    return {viewport:innerWidth,height:innerHeight,documentWidth:document.documentElement.scrollWidth,articleFont:parseFloat(getComputedStyle(article).fontSize),duplicateIDs,formulas,overflowElements};
   },bookPage);
+  if(result.documentWidth>result.viewport+2&&result.overflowElements.length)await page.locator(result.overflowElements[0].selector).scrollIntoViewIfNeeded();
   assert.ok(result.documentWidth<=result.viewport+2,'Page-wide horizontal overflow: '+JSON.stringify(result));
   assert.ok(result.articleFont>=(bookPage?18:16),'Reading font is too small');
   assert.deepEqual(result.duplicateIDs,[],'Duplicate fragment IDs');
@@ -156,6 +189,54 @@ function sourceBracketDisplays(tex){
   return expressions;
 }
 
+async function numberedDisplayCheck(page,chapter){
+  const displays=page.locator('.avb-math.display');
+  const rows=await displays.evaluateAll(nodes=>nodes.map((node,index)=>{
+    const html=node.querySelector('.katex-display > .katex > .katex-html');
+    const tag=html?.querySelector(':scope > .tag');if(!tag)return null;
+    const bases=[...html.querySelectorAll(':scope > .base')].map(base=>base.getBoundingClientRect());
+    const tagBox=tag.getBoundingClientRect();
+    return {index,number:tag.textContent.replace(/[\s\u200B]+/g,''),baseCount:bases.length,bodyLeft:Math.min(...bases.map(box=>box.left)),bodyRight:Math.max(...bases.map(box=>box.right)),tagLeft:tagBox.left,tagRight:tagBox.right};
+  }).filter(Boolean));
+  report.equationTagAudit.push({chapter:chapter.slug,width:page.viewportSize().width,count:rows.length,details:rows});
+  for(const row of rows){
+    if(!row.baseCount||row.bodyRight>row.tagLeft-2)await displays.nth(row.index).scrollIntoViewIfNeeded();
+    assert.ok(row.baseCount>0,'A numbered display has no direct formula base: '+JSON.stringify(row));
+    assert.ok(row.bodyRight<=row.tagLeft-2,'Equation content overlaps its number: '+JSON.stringify(row));
+  }
+  if(chapter.slug==='06_calibration'&&page.viewportSize().width===390){
+    const row=rows.find(row=>row.number==='(7.5)');assert.ok(row,'The reference display (7.5) was not exercised');
+    const formula=displays.nth(row.index);await formula.scrollIntoViewIfNeeded();
+    const scrollState=await formula.evaluate(node=>{
+      const candidates=[node,...node.querySelectorAll('.katex-display')];
+      const index=candidates.findIndex(candidate=>candidate.scrollWidth>candidate.clientWidth+2&&/auto|scroll/.test(getComputedStyle(candidate).overflowX));
+      const scroller=candidates[index];
+      return scroller?{index,scrollLeft:scroller.scrollLeft,clientWidth:scroller.clientWidth,scrollWidth:scroller.scrollWidth,tabIndex:scroller.tabIndex}:null;
+    });
+    assert.ok(scrollState,'The long reference equation (7.5) has no local horizontal scroller');
+    assert.equal(scrollState.scrollLeft,0,'Reference equation (7.5) did not start at the left edge');
+    assert.ok(scrollState.tabIndex>=0,'The actual formula scroller cannot receive keyboard focus');
+    const scroller=scrollState.index===0?formula:formula.locator('.katex-display').nth(scrollState.index-1);
+    await shot(page,'book-numbered-7-5-390-left');
+    await scroller.hover();await page.mouse.wheel(scrollState.scrollWidth+100,0);
+    const handle=await scroller.elementHandle();
+    await page.waitForFunction(node=>node.scrollLeft>=node.scrollWidth-node.clientWidth-2,handle);
+    const end=await formula.evaluate(node=>{
+      const candidates=[node,...node.querySelectorAll('.katex-display')];
+      const scroller=candidates.find(candidate=>candidate.scrollWidth>candidate.clientWidth+2&&/auto|scroll/.test(getComputedStyle(candidate).overflowX));
+      const box=scroller.getBoundingClientRect(),html=node.querySelector('.katex-display > .katex > .katex-html'),tag=html.querySelector(':scope > .tag').getBoundingClientRect();
+      const bases=[...html.querySelectorAll(':scope > .base')].map(base=>base.getBoundingClientRect());
+      return {scrollLeft:scroller.scrollLeft,left:box.left,right:box.right,tagLeft:tag.left,tagRight:tag.right,bodyRight:Math.max(...bases.map(base=>base.right))};
+    });
+    assert.ok(end.tagLeft>=end.left-2&&end.tagRight<=end.right+2,'The equation number cannot be reached by local scrolling');
+    assert.ok(end.bodyRight>=end.left-2&&end.bodyRight<=end.right+2,'The equation ending cannot be reached by local scrolling');
+    await shot(page,'book-numbered-7-5-390-right');
+    await page.mouse.wheel(-scrollState.scrollWidth-100,0);await page.waitForFunction(node=>node.scrollLeft<=1,handle);await handle.dispose();
+    report.equationScrollAudit.push({chapter:chapter.slug,width:390,number:'(7.5)',nativeWheel:true,start:scrollState,end});
+  }
+  return rows.length;
+}
+
 async function bracketCheck(page,chapter,source){
   const expected=sourceBracketDisplays(source),details=[];
   const displays=page.locator('.avb-math.display');
@@ -173,7 +254,9 @@ async function bracketCheck(page,chapter,source){
       while(closing&&!closing.textContent.includes(']'))closing=walk.nextNode();
       if(closing)firstTerm.setEnd(closing,closing.textContent.indexOf(']')+1);
       const termBox=firstTerm.getBoundingClientRect();
-      return {scrollLeft:node.scrollLeft,left:box.left,right:box.right,firstGlyph:first.textContent.trim()[0],firstLeft:glyph.left,firstRight:glyph.right,firstTermLeft:termBox.left,firstTermRight:termBox.right,visual:visual.textContent.replace(/\s+/g,'').slice(0,120)};
+      // KaTeX's vlist-s includes U+200B for subscript layout. It is not a
+      // mathematical glyph, and JavaScript's \s does not remove it.
+      return {scrollLeft:node.scrollLeft,left:box.left,right:box.right,firstGlyph:first.textContent.trim()[0],firstLeft:glyph.left,firstRight:glyph.right,firstTermLeft:termBox.left,firstTermRight:termBox.right,visual:visual.textContent.replace(/[\s\u200B]+/g,'').slice(0,120)};
     });
     assert.equal(geometry.firstGlyph,'[');assert.equal(geometry.scrollLeft,0,'A bracket display did not start at its initial horizontal position');
     assert.ok(geometry.firstLeft>=geometry.left-2&&geometry.firstRight<=geometry.right+2,'The opening bracket is clipped before horizontal scrolling: '+JSON.stringify(geometry));
@@ -278,37 +361,45 @@ try{
     return {ancestors,graphLinks:await page.locator('#overview-principal svg a').count(),alias:page.url()};
   },width));
 
-  for(const width of [1440,390])await check('All 32 collaboration entries prepare local briefs and run settings-'+width,()=>withPage(async page=>{
-    await go(page,P+'/collaboration/',{kind:'collaboration'});await verifyNavigation(page,'/collaboration/');
-    const actual=await page.locator('#research-collaboration-data').evaluate(node=>JSON.parse(node.textContent));
-    assert.deepEqual(actual.tasks,collaboration.tasks);assert.equal(await page.locator('[data-research-task]').count(),32);
-    const tools=page.locator('details.continuation-brief-tools');await tools.locator(':scope > summary').click();
-    await page.waitForFunction(()=>!document.querySelector('[data-continuation-download]').disabled,null,{timeout:45000});
-    await page.locator('[data-continuation-calls]').fill('1');await page.locator('[data-continuation-minutes]').fill('1');await page.locator('[data-continuation-tokens]').selectOption('4000');
+  for(const width of [1440,390])await check('All 32 collaboration entries prepare local briefs and run settings-'+width,async()=>{
     const checked=[];
-    for(const task of collaboration.tasks){
-      await page.locator('[data-research-task-select]').selectOption(task.id);
-      await page.locator('[data-research-kind]').selectOption('source-audit');
-      const focus='Browser QA only: inspect the stated hypotheses without submitting research.';
-      await page.locator('[data-research-focus]').fill(focus);
-      const prompt=await page.locator('[data-research-prompt]').inputValue();
-      for(const text of ['Entry: '+task.id,'Source edition: '+collaboration.edition,task.sourceUrl,focus])assert.ok(prompt.includes(text),'Prompt lost source context: '+task.id);
-      const slug=task.id.replace(/[^A-Za-z0-9._-]/g,'-');
-      const brief=await downloadJSON(page,page.locator('[data-research-download]'),width+'/'+slug+'-brief.json');
-      assert.equal(brief.schema,'openmath-project-task-brief/v1');assert.equal(brief.preparationOnly,true);assert.deepEqual(brief.task,task);assert.equal(brief.edition,collaboration.edition);assert.equal(brief.contribution.boundedFocus,focus);assert.deepEqual(brief.sourceBindings,collaboration.sourceBindings,'The downloaded brief lost source or R9 reading bindings');
-      await page.locator('[data-continuation-focus]').selectOption(task.id);
-      const settings=await downloadJSON(page,page.locator('[data-continuation-download]'),width+'/'+slug+'-run-config.json');
-      assert.equal(settings.schema_version,'openmath-research-run-config/v1');assert.equal(settings.project_id,'adelic-riemann-roch');assert.equal(settings.focus_source_id,task.id);assert.equal(settings.adapter_file,null);assert.equal(settings.checkpoint_file,null);
-      assert.deepEqual(settings.budget,{max_calls:1,max_seconds:60,token_budget:4000,budget_mode:'advisory'});
-      assert.equal(settings.programme_url,ORIGIN+P+'/collaboration/programme.json');
+    for(const [index,task] of collaboration.tasks.entries()){
+      // Exercise each source entry as an independent user visit. Each visit
+      // performs two native clicks/downloads, rather than an artificial burst
+      // of 64 downloads that trips Chromium's per-frame download limiter.
+      await withPage(async page=>{
+        await go(page,P+'/collaboration/',{kind:'collaboration'});await verifyNavigation(page,'/collaboration/');
+        const actual=await page.locator('#research-collaboration-data').evaluate(node=>JSON.parse(node.textContent));
+        assert.deepEqual(actual.tasks,collaboration.tasks);assert.equal(await page.locator('[data-research-task]').count(),32);
+        const tools=page.locator('details.continuation-brief-tools');await tools.locator(':scope > summary').click();
+        await page.waitForFunction(()=>!document.querySelector('[data-continuation-download]').disabled,null,{timeout:45000});
+        await page.locator('[data-continuation-calls]').fill('1');await page.locator('[data-continuation-minutes]').fill('1');await page.locator('[data-continuation-tokens]').selectOption('4000');
+        await page.locator('[data-research-task-select]').selectOption(task.id);
+        await page.locator('[data-research-kind]').selectOption('source-audit');
+        const focus='Browser QA only: inspect the stated hypotheses without submitting research.';
+        await page.locator('[data-research-focus]').fill(focus);
+        const prompt=await page.locator('[data-research-prompt]').inputValue();
+        for(const text of ['Entry: '+task.id,'Source edition: '+collaboration.edition,task.sourceUrl,focus])assert.ok(prompt.includes(text),'Prompt lost source context: '+task.id);
+        const slug=task.id.replace(/[^A-Za-z0-9._-]/g,'-');
+        const brief=await downloadJSON(page,page.locator('[data-research-download]'),width+'/'+slug+'-brief.json');
+        assert.equal(brief.schema,'openmath-project-task-brief/v1');assert.equal(brief.preparationOnly,true);assert.deepEqual(brief.task,task);assert.equal(brief.edition,collaboration.edition);assert.equal(brief.contribution.boundedFocus,focus);assert.deepEqual(brief.sourceBindings,collaboration.sourceBindings,'The downloaded brief lost source or R9 reading bindings');
+        await page.locator('[data-continuation-focus]').selectOption(task.id);
+        const settings=await downloadJSON(page,page.locator('[data-continuation-download]'),width+'/'+slug+'-run-config.json');
+        assert.equal(settings.schema_version,'openmath-research-run-config/v1');assert.equal(settings.project_id,'adelic-riemann-roch');assert.equal(settings.focus_source_id,task.id);assert.equal(settings.adapter_file,null);assert.equal(settings.checkpoint_file,null);
+        assert.deepEqual(settings.budget,{max_calls:1,max_seconds:60,token_budget:4000,budget_mode:'advisory'});
+        assert.equal(settings.programme_url,ORIGIN+P+'/collaboration/programme.json');
+        if(index===0){
+          await page.locator('[data-continuation-form]').scrollIntoViewIfNeeded();await shot(page,'collaboration-local-settings-'+width);
+          await page.locator('[data-research-workbench]').scrollIntoViewIfNeeded();await shot(page,'collaboration-source-brief-'+width);
+        }
+        assert.match(await page.locator('[data-continuation-status]').textContent(),/nothing has been uploaded/);
+        assert.equal(report.mutationRequests.length,0,'Preparing settings sent a mutation request');
+      },width);
       checked.push(task.id);
     }
-    await page.locator('[data-continuation-form]').scrollIntoViewIfNeeded();await shot(page,'collaboration-local-settings-'+width);
-    await page.locator('[data-research-workbench]').scrollIntoViewIfNeeded();await shot(page,'collaboration-source-brief-'+width);
-    assert.match(await page.locator('[data-continuation-status]').textContent(),/nothing has been uploaded/);
-    assert.equal(report.mutationRequests.length,0,'Preparing settings sent a mutation request');
+    assert.deepEqual(checked,collaboration.tasks.map(task=>task.id));
     return {taskCount:checked.length,entries:checked,sourceEdition:collaboration.edition,downloadsOnly:true};
-  },width));
+  });
 
   for(const width of BOOK_WIDTHS)for(const chapter of bookPages)await check('Complete monograph mathematics '+chapter.slug+'-'+width,()=>withPage(async page=>{
     await go(page,chapter.route,{kind:'book'});
@@ -317,6 +408,7 @@ try{
     assert.equal(await page.locator('.avb-math').count(),count);assert.equal(await page.locator('.avb-math > .katex,.avb-math > .katex-display').count(),count,'A book expression was not actually rendered');
     assert.equal(await page.locator('.avb-retained-tex,.math-error,.katex-error,.source-reference').count(),0,'The book contains a failed rendering or unresolved reference');
     const layout=await geometry(page,{bookPage:true});
+    const numberedDisplays=await numberedDisplayCheck(page,chapter);
     for(const label of chapter.labels)assert.equal(await page.locator(idSelector(label)).count(),1,'Missing semantic source anchor: '+label);
     const references=await page.locator('a.math-reference').evaluateAll(nodes=>nodes.map(node=>({href:node.href,text:node.textContent.trim()})));
     for(const reference of references){
@@ -330,7 +422,7 @@ try{
     if(['00_introduction','06_calibration','09_determinants','15_polynomial_completion','22_weight_one_model_realization'].includes(chapter.slug)){
       await page.keyboard.press('Control+Home');await shot(page,'book-'+chapter.slug+'-'+width);
     }
-    return {mathematicalExpressions:count,semanticLabels:chapter.labels.length,references:references.length,leadingBracketDisplays:brackets,layout};
+    return {mathematicalExpressions:count,semanticLabels:chapter.labels.length,references:references.length,leadingBracketDisplays:brackets,numberedDisplays,layout};
   },width));
 
   await check('No candidate substitution, rendering failure or public write',async()=>{
@@ -347,6 +439,8 @@ try{
     });
     assert.deepEqual(renderingConsole,[],'Unexpected browser console error');
     assert.ok(report.referenceAudit.some(row=>row.parenthesized>0),'No parenthesized equation reference was exercised');
+    assert.ok(report.equationTagAudit.some(row=>row.count>0),'No equation number was checked against its formula');
+    assert.equal(report.equationScrollAudit.length,1,'The reference equation was not checked at both scroll positions');
     return {candidateErrors:0,publicWriteRequests:0,externalReadCount:report.externalReads.length,bookPages:bookPages.length,chapterSourceUnits:chapters.length,widths:WIDTHS};
   });
 }catch(error){report.fatal=String(error);report.fatalStack=error.stack;process.exitCode=1;}
