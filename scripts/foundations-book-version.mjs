@@ -2,6 +2,7 @@ import {createHash} from 'node:crypto';
 import {readFile,readdir,lstat} from 'node:fs/promises';
 import path from 'node:path';
 import {gunzipSync} from 'node:zlib';
+import {presentationResource,restoreMathPresentation} from './foundations-math-delivery.mjs';
 import {escape,foundationsShell,link} from './foundations-layout.mjs';
 
 const project='/projects/foundations/';
@@ -109,8 +110,10 @@ export async function emitBookVersion({book,output,emit,url,origin,base}){
   if(profile)assert(JSON.stringify(observed)===JSON.stringify(book.history.fixedOutputs[profile]),'historical fixed pages '+profile);
   if(profile==='custom'){
     for(const entry of book.manifest.readerReceipt.chapters){
-      const bytes=await readFile(path.join(output,entry.route.slice(1),'index.html'));
-      assert(digest(bytes)===entry.sha256,'offline source bound to online chapter '+entry.slug);
+      const page=await readFile(path.join(output,entry.route.slice(1),'index.html'),'utf8');
+      const resource=presentationResource(page);
+      const original=resource ? restoreMathPresentation(page,await readFile(path.join(output,resource))) : page;
+      assert(digest(original)===entry.sha256,'offline source bound to online chapter '+entry.slug);
     }
   }
   const older=project+'editions/version-2/';
