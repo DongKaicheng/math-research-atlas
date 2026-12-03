@@ -133,7 +133,9 @@ async function geometry(page,{bookPage=false}={}){
       const box=node.getBoundingClientRect(),style=getComputedStyle(node);
       return {selector:selectorFor(node),tag:node.tagName,className:node.getAttribute('class'),left:box.left,right:box.right,width:box.width,clientWidth:node.clientWidth,scrollWidth:node.scrollWidth,overflowX:style.overflowX,whiteSpace:style.whiteSpace};
     };
-    const overflowElements=document.documentElement.scrollWidth>innerWidth+2?[...document.querySelectorAll('body *')].filter(node=>visible(node)&&!node.closest('.katex-mathml')).map(node=>{
+    // Hidden MathML is preserved for assistive technology and recorded
+    // separately; the intentionally offscreen skip link is not a visual leak.
+    const overflowElements=document.documentElement.scrollWidth>innerWidth+2?[...document.querySelectorAll('body *')].filter(node=>visible(node)&&!node.closest('.katex-mathml,.skip')).map(node=>{
       const box=node.getBoundingClientRect();
       if(box.right<=innerWidth+2&&box.left>=-2)return null;
       const ancestors=[];let containedByScrollContainer=false,containedByClippingAncestor=false;
@@ -145,9 +147,15 @@ async function geometry(page,{bookPage=false}={}){
       }
       return {...boxFor(node),containedByScrollContainer,containedByClippingAncestor,ancestors,text:(node.textContent||'').trim().slice(0,180)};
     }).filter(Boolean).sort((a,b)=>Number(a.containedByScrollContainer||a.containedByClippingAncestor)-Number(b.containedByScrollContainer||b.containedByClippingAncestor)||b.right-a.right).slice(0,20):[];
-    return {viewport:innerWidth,height:innerHeight,documentWidth:document.documentElement.scrollWidth,articleFont:parseFloat(getComputedStyle(article).fontSize),duplicateIDs,formulas,overflowElements};
+    const mathmlOverflow=document.documentElement.scrollWidth>innerWidth+2?[...document.querySelectorAll('.katex-mathml')].map(node=>{
+      const box=node.getBoundingClientRect();if(box.right<=innerWidth+2&&box.left>=-2)return null;
+      const style=getComputedStyle(node),parent=node.offsetParent;
+      return {...boxFor(node),position:style.position,clip:style.clip,offsetParent:parent?{...boxFor(parent),position:getComputedStyle(parent).position}:null,tex:node.querySelector('annotation[encoding="application/x-tex"]')?.textContent.slice(0,220)||''};
+    }).filter(Boolean):[];
+    return {viewport:innerWidth,height:innerHeight,documentWidth:document.documentElement.scrollWidth,articleFont:parseFloat(getComputedStyle(article).fontSize),duplicateIDs,formulas,overflowElements,mathmlOverflow};
   },bookPage);
-  if(result.documentWidth>result.viewport+2&&result.overflowElements.length)await page.locator(result.overflowElements[0].selector).scrollIntoViewIfNeeded();
+  const primaryOverflow=result.overflowElements.find(row=>!row.containedByScrollContainer&&!row.containedByClippingAncestor);
+  if(result.documentWidth>result.viewport+2&&primaryOverflow)await page.locator(primaryOverflow.selector).scrollIntoViewIfNeeded();
   assert.ok(result.documentWidth<=result.viewport+2,'Page-wide horizontal overflow: '+JSON.stringify(result));
   assert.ok(result.articleFont>=(bookPage?18:16),'Reading font is too small');
   assert.deepEqual(result.duplicateIDs,[],'Duplicate fragment IDs');
@@ -421,6 +429,10 @@ try{
     const brackets=await bracketCheck(page,chapter,source);
     if(['00_introduction','06_calibration','09_determinants','15_polynomial_completion','22_weight_one_model_realization'].includes(chapter.slug)){
       await page.keyboard.press('Control+Home');await shot(page,'book-'+chapter.slug+'-'+width);
+    }
+    if(width===390&&['scope','references'].includes(chapter.slug)){
+      await page.keyboard.press('Control+Home');const height=await page.evaluate(()=>document.documentElement.scrollHeight);
+      await shot(page,'book-'+chapter.slug+'-390-review',{fullPage:height<=12000});
     }
     return {mathematicalExpressions:count,semanticLabels:chapter.labels.length,references:references.length,leadingBracketDisplays:brackets,numberedDisplays,layout};
   },width));
