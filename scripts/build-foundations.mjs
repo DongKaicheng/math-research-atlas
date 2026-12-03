@@ -3,6 +3,7 @@ import {loadBookVersion,emitBookVersion} from './foundations-book-version.mjs';
 import {lstat, mkdir, readFile, readdir, writeFile} from 'node:fs/promises';
 import path from 'node:path';
 import {buildFoundationsUpdate, loadFoundationsUpdate} from './build-foundations-update.mjs';
+import {prepareMathPresentation,scriptPath} from './foundations-math-delivery.mjs';
 import {augmentFoundationsLogic} from './build-foundations-logic.mjs';
 import {foundationsBookRoute, retiredFoundationsRoutes} from './build-foundations-web.mjs';
 import {createFoundationsNative, loadFoundationsNative, loadHistoricalStatements} from './build-foundations-native.mjs';
@@ -275,6 +276,16 @@ export async function buildFoundationsRelease({release, output, url, origin, bas
     await mkdir(path.dirname(dest),{recursive:true});
     await writeFile(dest,bytes);
   }
+  const presentations=new Set();
+  async function emitCurrent(route,page) {
+    const rendered=renderFoundationsPage(page,url,origin,null);
+    const delivery=prepareMathPresentation(rendered,url);
+    if(delivery.resource && !presentations.has(delivery.resource)){
+      await emit(delivery.resource,delivery.bytes);
+      presentations.add(delivery.resource);
+    }
+    await emit(route.slice(1)+'index.html',delivery.page);
+  }
   for (const [name,bytes] of contents) {
     if (!name.endsWith('/index.html')) {
       await emit(name,bytes);
@@ -288,20 +299,23 @@ export async function buildFoundationsRelease({release, output, url, origin, bas
     if(native && route!==publicHome) {
       const activeText = native.pages.get(route) ?? retired.get(route);
       requireFact(activeText, 'missing current reading page for '+route);
-      await emit(name,renderFoundationsPage(activeText,url,origin,null));
+      await emitCurrent(route,activeText);
     }
   }
   if (native) {
     // Do not materialize every rendered page before the first asynchronous write.
     for (const collection of [native.pages,retired]) {
       for (const route of collection.keys()) {
-        if (!fixed.has(route)) await emit(route.slice(1)+'index.html',renderFoundationsPage(collection.get(route),url,origin,null));
+        if (!fixed.has(route)) await emitCurrent(route,collection.get(route));
       }
     }
     const rewrite = entries => Object.fromEntries(Object.entries(entries).map(([key,href])=>[key,url(href)]));
     const tagURLs = Object.fromEntries(Object.entries(native.tags).map(([id,record])=>[id,record.href]));
     await emit(foundationsBookRoute.slice(1)+'tags.json',JSON.stringify({tags:rewrite(tagURLs),
       destinations:rewrite(native.destinations),pages:rewrite(native.readerPages),pageLocationInfo:native.pageLocationInfo}));
+  }
+  if (presentations.size) {
+    await emit(scriptPath.slice(1),await readFile(new URL('./foundations-math-presentation.js',import.meta.url)));
   }
   for (const [route,page] of projection?.frozen ?? []) {
     await emit(route.slice(1)+'index.html',renderFoundationsPage(page,url,origin,null).replace('</head>',
