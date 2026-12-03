@@ -127,4 +127,16 @@ test('A new source context retains deployed services, unchanged project checkpoi
     assert.equal(state.checkpoint_count,null);
     assert.deepEqual(state.checkpoints,[]);
   }
+
+  // A byte-bound transport mismatch is rejected and identifies the exact field.
+  const divergent=JSON.parse(await readFile(path.join(fixture,avbTasks),'utf8'));
+  divergent.sourceBindings.files[0].sha256='f'.repeat(64);
+  await write(avbTasks,jsonBytes(divergent));
+  await assert.rejects(buildResearchProgrammes({root:fixture,output:path.join(fixture,'dist'),base:'/preview'}),error=>{
+    assert.match(error.message,/Research context changed\. Review and freeze a new context release for adelic-riemann-roch/);
+    assert.ok(error.message.includes('$.source_bindings.files[0].sha256: expected '));
+    assert.ok(error.message.includes('actual "'+'f'.repeat(64)+'"'));
+    assert.ok(error.message.length<4000,'Context diagnostics must stay bounded');
+    return true;
+  });
 });
