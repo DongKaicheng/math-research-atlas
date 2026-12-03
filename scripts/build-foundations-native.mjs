@@ -1,4 +1,5 @@
-import {additionalChapterSection, applyFoundationsCoverage, createFoundationsReadingUpdate, currentChapterRecord,
+import {FoundationsPageRegistry} from './foundations-page-registry.mjs';
+import {additionalChapterSection, appendixISupplementTagReadings, renderAppendixISupplement, applyFoundationsCoverage, createFoundationsReadingUpdate, currentChapterRecord,
   currentProofHref, currentProofTitle, historicalReadingAnchors, linkFormalChapterReferences,
   linkInheritedProofReferences, printed, selectedScopeHref} from './build-foundations-update.mjs';
 import {readFile} from 'node:fs/promises';
@@ -10,10 +11,20 @@ import katex from 'katex';
 import {foundationsBookmark, linkProofParagraphs, sourcePolicyNotice} from './build-foundations-web.mjs';
 import {foundationsCoverage, gapCount} from './foundations-reading-status.mjs';
 import {editFoundationsReadingHtml, foundationsReferenceLabels, foundationsRemarkNumbers, linkFoundationsBibliographyKeys, linkFoundationsProofInputs, linkFoundationsStacksCitations, linkFoundationsTagCitations, restoreFoundationsNumberedLinks} from './foundations-reading-editor.mjs';
-import {bindActiveReadingLocators, foundationsReadingLocations, restoreActiveInheritedProofs, restoreChapterEightBoundaryArgument, restorePrintedSectionLevels} from './foundations-reading-locations.mjs';
-import {closureGroup, coverageGroups, groupLabels, registerFoundationsTags, statusLabels, tagRoute} from './foundations-tag-register.mjs';
+import {bindActivePageLocations, bindActiveReadingLocators, foundationsReadingLocations, prependActivePageAnchors, restoreActiveInheritedProofs, restoreChapterEightBoundaryArgument, restorePrintedSectionLevels} from './foundations-reading-locations.mjs';
+import {closureGroup, coverageGroups, groupLabels, proofParagraphPattern, registerFoundationsTags, statusLabels, tagRoute} from './foundations-tag-register.mjs';
 import {contentsRoute, coverageRoute, escape, foundationsFeedback, foundationsPdfLink, foundationsSearchForm, foundationsShell, guideRoute, link, project, searchRoute} from './foundations-layout.mjs';
 import {foundationsGuide, shortStatus} from './foundations-guide.mjs';
+import {bindActiveProseEdits, activeProseSectionTitles} from './foundations-prose-edits.mjs';
+import {bindReviewedChapterProjection, renderReviewedChapterBlock, assertReviewedChapterLinks, renderReviewedTagReading} from './foundations-reviewed-chapter.mjs';
+import {bindReviewedChapterProjection as bindReviewedChapter23Projection,
+  renderReviewedChapterBlock as renderReviewedChapter23Block,
+  assertReviewedChapterLinks as assertReviewedChapter23Links,
+  renderReviewedTagReading as renderReviewedTag23Reading} from './foundations-reviewed-chapter23.mjs';
+import {bindReviewedChapterProjection as bindReviewedChapter24Projection,
+  renderReviewedChapterBlock as renderReviewedChapter24Block,
+  assertReviewedChapterLinks as assertReviewedChapter24Links,
+  renderReviewedTagReading as renderReviewedTag24Reading} from './foundations-reviewed-chapter24.mjs';
 
 export const nativeReaderRoute = project + 'reader/';
 const chapterCoverageRoute = chapter => coverageRoute+'chapters/'+chapter.slug+'/';
@@ -34,24 +45,38 @@ const divisorSectionId = 'ii:PL';
 const chapterEightRoute = project + 'chapters/8/';
 const authorLabelAnchor = label => 'label-'+Buffer.from(label).toString('hex');
 const chapterTenRoute = project + 'chapters/10/';
+const chapterElevenRoute = project + 'chapters/11/';
+const completeReadingRoutes = new Set([chapterTenRoute, chapterElevenRoute]);
 // The assumptions opening §4.41 also apply in §4.42 (seal 1174 p. 754).
 const splitModelContext='011:340';
 const splitModelContextId='split-nodal-model-assumptions';
 const splitModelStatements=new Set(['011:341','011:343','011:349']);
 // Seal 1174 p. 1349, after Theorem 11.20.4.
+const finiteEnergyReference='I(a)+E(a,c)=I(a)+E(a,b)+E(b,c)=I(b)+E(b,c)';
 const wideInlineMath = new Map([
   [project+'chapters/11/',[String.raw`G_{j+1}+2\eta_{j+1}\leq u_{j+1}+3\eta_{j+1}\leq u_j+\eta_j\leq G_j+2\eta_j`,'Decreasing sequence inequality']],
-  [project+'chapters/23/',['I(a)+E(a,c)=I(a)+E(a,b)+E(b,c)=I(b)+E(b,c)','Finite-energy reference identity']],
+  [project+'chapters/23/',[finiteEnergyReference,'Finite-energy reference identity']],
 ]);
 // Exact inline expressions that would otherwise widen the chapter at 320px.
 const scrollableInlineMath = new Map([
   ['1',new Map([
+    ["p(T)=T^r+a_1T^{r-1}+\\cdots+a_r\\in R_d[T]","Monic equation for the finite algebra"],
     ["\\Gamma_K^{\\mathrm{div}}=\\{t>0:t^n\\in|K^\\times|\\text{ for some }n\\geq 1\\}","Divisible value group formula"],
   ])],
   ['10',new Map([
     ["\\rho_j\\mathrm d'\\mathrm d''\\eta,\\ d'\\rho_j\\wedge d''\\eta,\\\n-d''\\rho_j\\wedge d'\\eta,\\ \\mathrm d'\\mathrm d''\\rho_j\\wedge\\eta","Differentiated terms in the localization argument"],
   ])],
   ['11',new Map([
+    ["\\|f\\circ(-\\log)\\circ r_j-f\\circ(-\\log)\\circ r\\|_C \\leq L_C\\|r_j-r\\|_C\\longrightarrow0","Uniform bound for the composition error"],
+    ["\\begin{gathered} v_1=(1,0),\\quad v_2=(0,1),\\quad v_3=(1,1),\\quad v_4=(-1,-1),\\\\ (w_1,w_2,w_3,w_4)=(1,1,1,2). \\end{gathered}","Ray generators and weights"],
+    ["(+\\infty,\\ldots,+\\infty,y)\\in S, \\qquad F(t,y)=F(+\\infty,\\ldots,+\\infty,y).","Value on the face at infinity"],
+    ["S=\\{(1/y,y):0<y\\leq1\\}\\cup\\{(2/y,y):0<y\\leq1\\}\\cup\\{(+\\infty,0)\\}.","Two branches and their common endpoint"],
+    ["S=\\{(( -\\log|g_i(z)|)_{i=1}^s,(-\\log|h_j(z)|)_{j=1}^d):z\\in V\\}","Image of the simultaneous logarithms"],
+    ["h(x)=\\max_{1\\leq a\\leq m}\\langle m_a,x\\rangle\\geq0, \\qquad h|_\\delta=0.","Support function and its vanishing along the ray"],
+    ["\\lim_{\\min_i t_i\\to+\\infty} H\\left(\\sum_i t_i v_i+z\\right) =\\int_Q h^\\delta(z-b)\\rho_Q(b)\\,db.","Limit in the directions of the rays"],
+    ["F(A)=0,\\qquad F(B)=F(C)=F(D)=a,","Values at the four marked points"],
+    ["\\operatorname{Lip}_B(G-m)\\geq\\max\\{\\|p-p_1\\|,\\|p-p_2\\|\\}","Lipschitz lower bound"],
+    ["\\|p_1-p_2\\|\\leq\\|p_1-p\\|+\\|p-p_2\\|\\leq2\\operatorname{Lip}_B(G-m)","Distance estimate between the two marked vectors"],
     ["(p_1,p_2,p_t,q_l,q_r)=(m/N,(m+1)/N,0,1,0)","Local coordinates at the marked points"],
   ])],
   ['21',new Map([
@@ -67,11 +92,25 @@ const scrollableInlineMath = new Map([
     ["\\max(d(x,A),d(x,B))=d/2+d(x,c)>d/2","Distance comparison"],
   ])],
   ['5',new Map([
+    ["\\operatorname{trop}(x)=(-\\log|z_1(x)|,\\ldots,-\\log|z_r(x)|)","Tropical coordinates of an analytic point"],
+    ["M_0=\\{m\\in M:\\langle m,\\ell\\rangle=0\\text{ for every }\\ell\\in L\\}","Annihilator lattice"],
+    ["F^*(a(y)d'y\\wedge d''y)=d^2a(dt)d't\\wedge d''t","Pullback of a one-dimensional superform"],
+    ["G\\in K^\\circ[X_0,\\ldots,X_r,T_1,\\ldots,T_q,Y_1,\\ldots,Y_m]^m","Polynomial tuple over the valuation ring"],
+    ["P\\in K^\\circ[X_0,\\ldots,X_r,T_1,\\ldots,T_q,Y_1,\\ldots,Y_m,Q]","Polynomial over the valuation ring"],
     ["A_0=O\\langle X_0,\\ldots,X_r,T_1,\\ldots,T_q\\rangle/\n(X_0\\cdots X_r-a)","Standard chart presentation"],
   ])],
   ['appendix-c',new Map([
     ["\\alpha=s_d A\\,d'y_1\\wedge\\cdots\\wedge d'y_d\n\\wedge d''y_1\\wedge\\cdots\\wedge d''y_d","Top-degree form in coordinates"],
     ["S/(f_1,\\ldots,f_{i-1})S\\simeq\n(R/(f_1,\\ldots,f_{i-1}))^n","Quotient module isomorphism"],
+  ])],
+  ['12',new Map([
+    ["W_t=\\{y\\in V:|f_i(y)|\\leq e^t\\lambda_i|g(y)|\\text{ for every }i\\}","Domain of the logarithmic bound"],
+  ])],
+  ['17',new Map([
+    ["(-1)^{k+1}T(D\\alpha\\wedge\\eta)+(-1)^{k+a+1}T(\\alpha\\wedge D\\eta)","Signs in the current product rule"],
+  ])],
+  ['appendix-a',new Map([
+    ["0=f(0)\\leq(f(e_1)+f(-e_1))/2=-1","Midpoint convexity inequality"],
   ])],
 ]);
 const inlineMathScroller = (math, label) => '<span class="book-equation book-inline-equation" role="group" aria-label="'+escape(label)+'" tabindex="0">'+math+'</span>';
@@ -186,11 +225,31 @@ const statementContexts = new Map([
   ['032:132',{before:[121,131]}], // 21.12.3: positive simplex input in the source setting
   ['032:161',{before:[158,159,160],after:[163,164,165]}], // 21.15.1: totally degenerate setting and inputs
   ['035:23',{before:[22],after:[24,25]}], // 23.2.1: the imported field-extension calibration
+  ['039:91',{before:[90]}], // 3.HS.1: graded fields, valuation spaces, and the subgroup H
   ['039:123',{before:[122],after:[151]}], // Global Stokes with interior compact support
   ['039:228',{after:[229]}], // C.1.17: exact external DVR characterization
   ['039:865',{before:[863],after:[866]}], // C.1.110: retained multiplicity and the supported-cycle computation
+  ['041:2',{before:[1]}], // E.0.1: the exact Kummer coefficient hypothesis
+  ['042:16',{before:[9,10,11,12,13,14]}], // F.1.2: the model, geometric tubes, and compatible cuts
+  ['042:19',{after:[21]}], // F.1.3: the original-field tube and residue interpretation
+  ['042:28',{before:[26]}], // F.1.5: the actual quadratic midpoint field and model
+  ['042:40',{before:[39]}], // F.1.6: ordinary moment and interior conventions
+  ['042:45',{before:[44]}], // F.1.7: the test, its absolute-interior support, and the regular equation
+  ['042:50',{before:[49]}], // F.1.8: analytic dimension and the Abhyankar invariant
+  ['042:61',{before:[58]}], // F.1.9: the generalized affinoid and norm conventions
+  ['042:65',{before:[64]}], // F.1.10: notation and component hypotheses in (F.1.3)
+  ['043:4',{before:[1,2]}], ['043:7',{before:[1,2]}], // G.0.1–2: original-field model and stable-family conventions
+  ['043:18',{before:[13,14,15,16]}], ['043:23',{before:[13,14,15]}], // G.0.3–4: DVR normalization and root model measure
   ['045:156',{before:[154,155],after:[157]}], // Whole-fibre passage: interior on the actual charts
-  ['043:36',{after:[37]}], // Seal 1174 p. 2013: direct inputs to the coherent tensor argument
+  ['043:36',{before:[33,34],after:[37]}], // Seal 1174 p. 2013: direct inputs to the coherent tensor argument
+  ['043:44',{before:[13,14,15,16]}], ['043:50',{before:[48]}], // G.0.6–7: model norm conventions and weak convergence setup
+  ['043:65',{before:[62,63]}], // G.0.9: embedded torsion and the supplied Serre comparison
+  ['043:74',{before:[72]}], ['043:77',{before:[72]}], ['043:81',{before:[72,80]}], // G.0.10–12: finite logarithmic graph
+  ['043:92',{before:[87,88,89,90]}], ['043:100',{before:[97,98]}], ['043:112',{before:[111]}], // G.0.13–17: chart hypotheses, retraction and actual Cartier quotient
+  ['043:124',{before:[120,122]}], ['043:129',{before:[120,121,122]}], ['043:134',{before:[120,121,122]}], ['043:139',{before:[120,121,122]}], // G.0.18–21: complete fields and exact Kummer coefficients
+  ['043:153',{before:[147,148,149,150,151]}], ['043:157',{before:[147,148,155]}], ['043:163',{before:[147,149,150,162]}], // G.0.22–24: product, Gauss section and radial data
+  ['043:176',{before:[170,172,174]}], // G.0.25: original field convention, exact coefficients and actual tower uses
+  ['044:5',{before:[2,3]}], ['044:10',{before:[2,3]}], // H.0.1–2: mixed coefficient data and action convention
   ['045:68',{after:[69]}], ['045:77',{before:[76],after:[78]}],
   ['045:131',{before:[126,129],after:[132]}], ['045:136',{before:[126,128],after:[137]}],
   ['045:140',{before:[129],after:[141]}], ['045:145',{before:[143],after:[146]}],
@@ -231,6 +290,9 @@ const proofNoteInputs = new Map([
 function linkProofNoteSources(html, key) {
   let note=linkFoundationsBibliographyKeys(html,
     proofNoteBibliography.get(key) ?? middleProofNoteBibliography.get(key.split(':',1)[0]));
+  if (key==='016:153') {
+    note=note.replace('inputs imported from Gubler.', 'inputs imported from '+link(project+'chapters/appendix-a/#ref-Gubler16','Gubler16')+'.');
+  }
   for (const [words,id] of proofNoteInputs.get(key) ?? []) {
     note=note.replace(words,link(tagRoute(id),words));
   }
@@ -282,7 +344,16 @@ function linkChapterTenBibliography(html) {
   return html.replace('support theorems in CLD25 have additional hypotheses.',
     'support theorems in '+cite('CLD25')+' have additional hypotheses.')
     .replace('affinoid boundary lemma of CLD12 supplies',
-      'affinoid boundary lemma of '+cite('CLD12')+' supplies');
+      'affinoid boundary lemma of '+cite('CLD12')+' supplies')
+    .replace('actual spectral-radius formulation of CLD12, Lemma 3.4.3.',
+      'actual spectral-radius formulation of '+cite('CLD12')+', Lemma 3.4.3.');
+}
+function readingSearchWithFormulas(html) {
+  return readingText(html.replace(/<math\b[\s\S]*?<\/math>/g,math=>{
+    const tex=math.match(/<annotation[^>]*encoding="application\/x-tex"[^>]*>([\s\S]*?)<\/annotation>/)?.[1];
+    if (tex===undefined) throw Error('Missing source formula annotation in reviewed Search text');
+    return ' '+tex+' ';
+  }));
 }
 const divisorProofReaders = new Map([
   ['proof.',{title:'Finite localization lemma', destination:'section*.62', page:1207}],
@@ -312,9 +383,198 @@ const divisorInputTags = new Map([
   ['F8MG-O','NAG-002999'],
   ['F8MG-T','NAG-003002'],
 ]);
+// Numbered literature sources stay separate from project Tags and proof inputs.
+const cldBodySources = new Map([
+  ['Proposition 8.3.2',201],
+  ['Definition 7.5.1',172],
+  ['Proposition 8.11.1',220],
+  ['Corollary 8.11.2',222],
+  ['Corollary 8.11.3',223],
+]);
+const bodyLiterature = new Map([
+  ['020:40',['Proposition\u00a08.3.2']],
+  ['037:11',['Proposition\u00a08.3.2']],
+  ['037:69',['Proposition 8.3.2','Corollary 8.11.3']],
+  ['023:5',['Definition\u00a07.5.1']],
+  ['023:15',['Proposition\u00a08.11.1']],
+  ['023:16',['Corollary\u00a08.11.2','Corollary\u00a08.11.3']],
+  ['023:31',['Corollary\u00a08.11.3']],
+  ['023:38',['Corollary 8.11.3']],
+  ['037:42',['Corollary 8.11.3']],
+  ['037:43',['Proposition\u00a08.11.1','Corollary\u00a08.11.2','Corollary\u00a08.11.3']],
+]);
+function linkBodyLiterature(block,key,source=block) {
+  for (const label of bodyLiterature.get(key) ?? []) {
+    const page=cldBodySources.get(label.replace('\u00a0',' '));
+    if (!page || source.split(label).length!==2 || block.split(label).length!==2) {
+      throw Error('Unbound body literature locator '+key+': '+label);
+    }
+    block=block.replace(label,link('https://arxiv.org/pdf/1204.6277v2#page='+page,label));
+  }
+  return block;
+}
+
+// These exact source passages select only part of a block's literature labels.
+// Validate the whole original block first, then link precisely the selected labels.
+const excerptBodyLiterature = new Map([
+  ['NAG-901244',{key:'023:15',kind:'lemma',range:[1583,2493],
+    source:'c937062c0d3ed163ec513c6b37fc0e3aeb2057dba9ffe7859ba6242e82fe824c',
+    passage:'736637f93c2ef54cdaa8e76eaf9612050b6909de10d2260f1d8fb0559a3f7d40',
+    labels:['Proposition\u00a08.11.1']}],
+  ['NAG-901245',{key:'023:16',kind:'theorem',range:[3,169],
+    source:'993bfdf0ce6d0d1110330e54be048114501cec91af9d71e23ec072617f74a370',
+    passage:'e6a3961e45b0b5936a81d8dfda833825727e399394cd34c8e4265c8f83bcf442',
+    labels:['Corollary\u00a08.11.2','Corollary\u00a08.11.3']}],
+]);
+function linkBodyStatementLiterature(block,key,record,originalSourceChapter,id) {
+  const exact=excerptBodyLiterature.get(id);
+  if (!exact) return linkBodyLiterature(block,key);
+  const source=originalSourceChapter?.blocks[record.index],passage=record.sourcePassage;
+  const digest=value=>createHash('sha256').update(value).digest('hex');
+  if (key!==exact.key || originalSourceChapter?.key+':'+record.index!==key || record.statementEnd!==record.index ||
+      record.kind!==exact.kind || !record.inlineProof || !record.bodyRegistration ||
+      typeof source!=='string' || digest(source)!==exact.source ||
+      passage?.coordinate!=='utf16' || !Array.isArray(passage.range) || passage.range.length!==2 ||
+      !passage.range.every((value,index)=>value===exact.range[index]) || passage.sha256!==exact.passage ||
+      JSON.stringify(bodyLiterature.get(key))!==JSON.stringify(exact.labels)) {
+    throw Error('Unbound excerpt literature source '+id);
+  }
+  const [start,end]=exact.range,fragment=source.slice(start,end);
+  if (digest(fragment)!==exact.passage || block!=='<p>'+fragment+'</p>' || record.manuscriptExcerpt!==block) {
+    throw Error('Unbound excerpt literature bytes '+id);
+  }
+  linkBodyLiterature(source,key); // Keep every complete-block uniqueness and page guard.
+  for (const label of exact.labels) {
+    const at=source.indexOf(label),last=at+label.length;
+    if (start<=at && last<=end) {
+      if (block.split(label).length!==2) throw Error('Unbound selected literature label '+id);
+      block=block.replace(label,link('https://arxiv.org/pdf/1204.6277v2#page='+
+        cldBodySources.get(label.replace('\u00a0',' ')),label));
+    } else if (!(last<=start || end<=at) || block.includes(label)) {
+      throw Error('Literature label crosses its selected source passage '+id);
+    }
+  }
+  return block;
+}
+
+// Accept local chapter/Tag routes, the exact notation-source anchor, and the
+// exact Liu erratum URL required by Chapter24. This is not a general Markdown
+// or HTML renderer.
+// Math tokens take precedence, including
+// when a TeX expression itself happens to contain bracket-like prose.
+const readingInlineTokens = () => /\\\([\s\S]*?\\\)|\\\[[\s\S]*?\\\]|\[((?:[^\[\]\r\n]|\[[^\[\]\r\n]*\])+)\]\(((?:\/projects\/foundations\/chapters\/[a-z0-9-]+\/|\/r\/NAG-\d{6}\/)(?:#[A-Za-z0-9_.:%*~-]+)?|\/projects\/foundations\/reader\/conventions\/#label-7365633a6e6f746174696f6e|https:\/\/liuyf0719\.github\.io\/assets\/asens2423_erratum\.pdf)\)/g;
+const readingSourceLinkLabels = text => text.replace(readingInlineTokens(),(whole,label)=>label ?? whole);
+
+export function readingEntryParagraphs(paragraphs, tagReferences=[], inputLinks) {
+  const references=new Set(tagReferences);
+  const renderInline=(text,automaticTags=true,sourceLinks=true)=>{
+    const plain=piece=>automaticTags ? escape(piece).replace(/\bNAG-\d{6}\b/g,id=>references.has(id) ? link(inputLinks?.get(id.slice(4)) ?? tagRoute(id),id) : id) : escape(piece);
+    const tokens=sourceLinks ? readingInlineTokens() : /\\\([\s\S]*?\\\)|\\\[[\s\S]*?\\\]/g;
+    let html='',end=0;
+    for (const token of text.matchAll(tokens)) {
+      html+=plain(text.slice(end,token.index));
+      end=token.index+token[0].length;
+      if (token[1]!==undefined) {
+        // Escaping the target and rendering the label without automatic Tag
+        // linking prevents both raw HTML trust and nested links.
+        html+='<a href="'+escape(token[2])+'">'+renderInline(token[1],false,false)+'</a>';
+        continue;
+      }
+      const piece=token[0];
+      const displayMode=piece.startsWith('\\[');
+      const math=katex.renderToString(piece.slice(2,-2),{
+        output:'mathml',displayMode,throwOnError:true,strict:'error',trust:false});
+      const displayLabel=piece.slice(2,-2)===finiteEnergyReference+'.' ? 'Finite-energy reference identity' : 'Displayed formula';
+      html+=displayMode ? '<span class="book-equation" role="group" aria-label="'+displayLabel+'" tabindex="0">'+math+'</span>' : math;
+    }
+    return html+plain(text.slice(end));
+  };
+  return paragraphs.map(paragraph=>'<p>'+renderInline(paragraph)+'</p>').join('');
+}
+
+function standardReadingStatement(kind,title,entry,showHeading,readingLabel) {
+  if (readingLabel!==undefined && (readingLabel!=='Edited reading' || kind!==undefined || entry.argument!==undefined)) {
+    throw Error('Invalid explicit edited-reading label');
+  }
+  if (readingLabel===undefined && (typeof kind!=='string' || !kind)) {
+    throw Error('Missing result kind for a standard reading statement');
+  }
+  const label=readingLabel ?? kind.charAt(0).toUpperCase()+kind.slice(1);
+  const caption=title===label || title.startsWith(label+' ') ? title : label+' · '+title;
+  const heading=showHeading ? '<h4>'+escape(caption)+'</h4>' :
+    '<p><strong>'+escape(label)+'.</strong></p>';
+  return '<div class="book-standard-statement">'+heading+readingEntryParagraphs(entry.statement,entry.tagReferences)+'</div>';
+}
+
+function sealedReadingProjection(location,title,embedded) {
+  const statement=standardReadingStatement(location.kind,title,location.readingEntry,embedded);
+  const argument=location.readingEntry.argument;
+  if (!argument) return statement;
+  const binding=location.sealedReadingBinding;
+  if (binding?.edition!=='sealed-1174' || !binding.proof?.sourceSha256) {
+    throw Error('Unbound edited sealed proof reading');
+  }
+  const heading=embedded ? 'h4' : 'h2';
+  return statement+'<section class="book-edited-proof-reading" data-source-proof-sha256="'+
+    escape(binding.proof.sourceSha256)+'"><'+heading+'>Edited proof reading</'+heading+'>'+
+    readingEntryParagraphs(argument,location.readingEntry.tagReferences)+'</section>';
+}
+
+function ordinarySourceEntries(entries) {
+  return (entries ?? []).map(entry=>{
+    const status=entry.kind==='definition' ? 'definition' : 'pending';
+    const marker='<p class="book-result-link" id="'+escape(entry.anchor)+'">'+link(tagRoute(entry.id),entry.id)+
+      ' <small class="book-tag-status">'+escape(statusLabels[status])+'</small></p>';
+    const argument=entry.argumentAnchor
+      ? '<div class="chapter-proof-links" id="'+escape(entry.argumentAnchor)+'" role="group" aria-label="Tag link for this argument">'+
+        link(tagRoute(entry.id)+'#foundations-exact-proof',entry.id)+'</div><h4>Argument</h4>'+
+        readingEntryParagraphs(entry.readingEntry.argument,entry.readingEntry.tagReferences) : '';
+    return '<section class="book-source-passage">'+marker+
+      standardReadingStatement(entry.kind,entry.title,entry.readingEntry,true)+argument+'</section>';
+  }).join('');
+}
+
+export function renderBodyReuseLinks(reuses) {
+  return reuses.map(reuse=>'<p class="book-note" id="'+escape(reuse.anchor)+'">'+
+    link(tagRoute(reuse.id),'See Tag '+reuse.id)+' · '+escape(reuse.label)+
+    (reuse.proofHref ? ' · '+link(reuse.proofHref,'Complete containing proof') : '')+'</p>').join('');
+}
+
+function bindInlineSourceArguments(native, registry) {
+  const byBlock=new Map(), byTag=new Map();
+  const occupied=new Set([
+    ...Object.values(registry.tagLocations).flatMap(record=>[record.href,record.argumentHref].filter(Boolean)),
+    ...[...registry.reuses.byBlock.values()].flat().map(record=>record.href),
+  ]);
+  for (const [id,record] of Object.entries(registry.tagLocations)) {
+    // Partial source and proof passages have their own exact locators. Here the
+    // source-bound statement interval also contains the manuscript argument.
+    if ((!record.bodyRegistration && !record.inlineExampleArgument) || !record.inlineProof || record.manuscriptExcerpt || record.proof!=null) continue;
+    const chapter=native.byKey.get(record.key);
+    if (record.inlineExampleArgument && (id!=='NAG-900323' || record.key!=='027' || record.index!==129 ||
+        record.kind!=='example' || record.proofEnd!=null || !record.readingEntry?.argument ||
+        createHash('sha256').update(chapter.blocks[129]).digest('hex')!=='d2883b25350878a7e44956fda597dec68616c7b8481a483e16fd080de107a43e' ||
+        chapter.proofs.some(range=>range.index<=129 && 129<=range.end))) {
+      throw Error('Unbound inline manuscript example argument '+id);
+    }
+    const anchor=record.href.split('#')[1]+'-source-argument';
+    const href=chapter.route+'#'+anchor;
+    const key=record.key+':'+record.index;
+    if (registry.byBlock.get(key)!==id || byBlock.has(key) || occupied.has(href) ||
+        chapter.blocks.some(block=>block.includes('id="'+anchor+'"'))) {
+      throw Error('Unbound inline source argument '+id);
+    }
+    const argument={id,anchor,href};
+    occupied.add(href);
+    byBlock.set(key,argument);
+    byTag.set(id,argument);
+  }
+  return {byBlock,byTag};
+}
+
 const suppressTags = (html, ids = []) => ids.reduce((text,id) => text.replaceAll(link(tagRoute(id), id), ''), html);
 
-function restoreEquationCaptions(page, captions, readerPath) {
+export function restoreEquationCaptions(page, captions, readerPath) {
   if (!captions?.size) return page;
   return page.replace(/<span id="([^"]+)"><\/span>\s*<span class="book-equation">[\s\S]*?<\/annotation><\/semantics><\/math><\/span><\/span>/g,
     (formula,anchor) => {
@@ -325,19 +585,31 @@ function restoreEquationCaptions(page, captions, readerPath) {
         const number='('+reader.number+')';
         return reader.destination ? printed(reader,number) : link(readerPath+'#page='+reader.page,number);
       }).join(', ');
-      return formula+'<span class="book-note equation-number"'+rowOrder+'>'+links+'</span>';
+      const bound=formula.replace('<span class="book-equation">','<span class="book-equation" data-source-equation-caption>');
+      return bound+'<span class="book-note equation-number"'+rowOrder+'>'+links+'</span>';
     });
 }
 
-function typesetReadingMath(page, cache, route) {
+// The printed PDF caption is already source-bound. Conceal only empty generated
+// auto-counter carriers, keeping their boxes and pseudo-counter progression.
+// Explicit tag text, mathematical nodes and original TeX annotations remain.
+export function concealSourceEquationAutoNumbers(rendered) {
+  const carrier=/<(span|mtd) class( ?)="(eqn-num|mml-eqn-num)"><\/\1>/g;
+  return rendered.replace(carrier,(original,element,space,kind)=>{
+    if ((element==='span')!==(kind==='eqn-num')) throw Error('Unexpected KaTeX equation counter carrier');
+    return `<${element} class${space}="${kind}" aria-hidden="true" style="visibility:hidden"></${element}>`;
+  });
+}
+
+export function typesetReadingMath(page, cache, route) {
   if (!page.includes('class="katex"')) return page;
   const tag = tagId.test(route.split('/').at(-2));
   const wideInline = wideInlineMath.get(route);
   const scrollable = scrollableInlineMath.get(chapterSlug(route));
   // A chapter can have thousands of short inline expressions. Keep its simple MathML
   // compact and typeset the displays, font variants and layout-sensitive formulas.
-  const rendered = page.replace(/<span class="katex"><math([^>]*)>[\s\S]*?<annotation encoding="application\/x-tex">([\s\S]*?)<\/annotation><\/semantics><\/math><\/span>/g,
-    (math, attrs, source) => {
+  const rendered = page.replace(/(<span class="book-equation" data-source-equation-caption>)?<span class="katex"><math([^>]*)>[\s\S]*?<annotation encoding="application\/x-tex">([\s\S]*?)<\/annotation><\/semantics><\/math><\/span>/g,
+    (math, sourceEquation, attrs, source) => {
       const displayMode = attrs.includes('display="block"');
       if (!displayMode && wideInline?.[0]===source) {
         return inlineMathScroller(math,wideInline[1]);
@@ -346,15 +618,16 @@ function typesetReadingMath(page, cache, route) {
       const label = displayMode ? undefined : scrollable?.get(tex.replaceAll('\r\n','\n'));
       const contain = rendered => label ? inlineMathScroller(rendered,label) : rendered;
       if (!tag && !displayMode && !complexMath.test(math)) return contain(math);
-      const key = (displayMode ? 'display:' : 'inline:') + source;
+      const key = (sourceEquation ? 'pdf-caption:' : '') + (displayMode ? 'display:' : 'inline:') + source;
       if (!cache.has(key)) {
         try {
-          cache.set(key, katex.renderToString(tex, {output:'htmlAndMathml', displayMode, strict:'ignore', trust:false}));
+          const typeset=katex.renderToString(tex, {output:'htmlAndMathml', displayMode, strict:'ignore', trust:false});
+          cache.set(key,sourceEquation ? concealSourceEquationAutoNumbers(typeset) : typeset);
         } catch (error) {
           throw new Error(`Cannot typeset Foundations formula on ${route}: ${error.message}`, {cause:error});
         }
       }
-      return contain(cache.get(key));
+      return (sourceEquation ?? '')+contain(cache.get(key));
     });
   return rendered.replace('</head>', mathStyles + '</head>');
 }
@@ -478,9 +751,9 @@ function partChapterOutline(chapter, index, catalogue, coverage) {
 function chapterSections(chapter, reading) {
   if (!reading) return chapter.sections;
   const sections = chapter.sections.map(section => {
-    if (section.number) return section;
-    const number = reading.headingNumbers.get(chapter.route+'#'+section.id);
-    return number ? {...section,number} : section;
+    const number = section.number || reading.headingNumbers.get(chapter.route+'#'+section.id) || section.number;
+    const title = reading.sectionDisplayTitles?.get(chapter.key+':'+section.index) ?? section.title;
+    return number!==section.number || title!==section.title ? {...section,number,title} : section;
   });
   const additional=additionalChapterSection(reading,chapter.route);
   return additional ? [...sections,{...additional,level:2}] : sections;
@@ -489,10 +762,10 @@ function chapterSections(chapter, reading) {
 function newChapterSection(reading, route) {
   const section=additionalChapterSection(reading,route);
   return section ? `<section id="${section.id}"><h2>${escape(section.title)}</h2>
-    ${reading.additional.get(route).map(record=>currentChapterRecord(record)).join('')}</section>` : '';
+    ${renderAppendixISupplement(reading,route,readingEntryParagraphs) || reading.additional.get(route).map(record=>currentChapterRecord(record)).join('')}</section>` : '';
 }
 
-function updateDivisorContext(html) {
+function updateDivisorContext(html, sourceKey) {
   const comparison=printed(divisorScalarComparison,'finite-refinement scalar comparison');
   let context = html.replace('Their transitive prerequisite cone is still under review. '+
     'References to the detached quotient comparison and its two formulae are printed by their permanent identifiers.',
@@ -501,6 +774,17 @@ function updateDivisorContext(html) {
     .replace('The separate nonauthor interface-fit receipt discharges those premises on the actual pure affinoids and reduced components used there. '+
       'These are reviewed applications, still separate from canonical admission.',
     'The '+comparison+' checks these premises on the actual pure affinoids and reduced components.');
+  // The active reading replaces the frozen F8NM line numbers by permanent
+  // Tags. Preserve the exact proof paragraphs at these four applications.
+  for (const [key,caption,id,paragraph] of [
+    ['018:36','localized proof','NAG-003103',1],
+    ['018:35','degree-zero positive transpose sign','NAG-003106',4],
+    ['018:43','frame gluing and Stokes calculation','NAG-003103',2],
+  ]) {
+    if (sourceKey===key) context=context.replace(caption,link(tagRoute(id)+'#proof-paragraph-'+paragraph,caption));
+  }
+  if (sourceKey==='018:35') context=context.replace('The proof of '+link(tagRoute('NAG-003103'),'NAG-003103')+' applies scalar',
+    'The '+link(tagRoute('NAG-003103')+'#proof-paragraph-1','proof')+' of '+link(tagRoute('NAG-003103'),'NAG-003103')+' applies scalar');
   for (const [caption,id,paragraph] of divisorProofPassages) {
     context=context.replace(caption,link(tagRoute(id)+'#proof-paragraph-'+paragraph,caption));
   }
@@ -551,7 +835,7 @@ function bindChapterIntroductions(entries, native, registry, scopes) {
   return introductions;
 }
 
-function chapterPage(chapter, catalogue, proofs, dependencies, coverage, locations, registry, reading) {
+function chapterPage(chapter, catalogue, proofs, dependencies, coverage, locations, registry, reading, inlineArguments) {
   const title = heading(chapter.number, chapter.title);
   const index = catalogue.findIndex(entry => entry.key===chapter.key);
   const nav = `<nav class="book-adjacent" aria-label="Chapter navigation">${[-1,1].map(offset => {
@@ -602,17 +886,30 @@ function chapterPage(chapter, catalogue, proofs, dependencies, coverage, locatio
       }
       publishedTags.set(location.index,id);
     }
+    for (const [id,argument] of reading.textArguments) {
+      const location=registry.tagLocations[id];
+      if (argument.kind!=='passage' || location.key!==chapter.key) continue;
+      if (publishedTags.has(location.excerpt)) throw Error('Conflicting published passage Tag '+id);
+      publishedTags.set(location.excerpt,id);
+    }
   }
-  const body = chapter.blocks.map((block,i)=> {
+  const reviewed=reading?.reviewedChapters?.get(chapter.key) ?? null;
+  const bodyBlocks = chapter.blocks.map((block,i)=> {
     const key = `${chapter.key}:${i}`;
     const proof=proofs.get(i);
     const replacement=reading?.replacements.get(key);
-    if (replacement && !replacement.custody) return currentChapterRecord(replacement,block,true);
+    if (replacement && !replacement.custody) {
+      const location=registry.tagLocations[replacement.id];
+      const standalone=location?.sealedReadingBinding
+        ? sealedReadingProjection(location,registry.tags.get(replacement.id).title,true) : '';
+      return currentChapterRecord(replacement,block,true,standalone)+renderBodyReuseLinks(registry.reuses.byBlock.get(key) ?? []);
+    }
     if (reading?.superseded.has(key)) {
       const reveal = chapter.route===chapterTenRoute ? ' data-reveal-proof-bookmark' : '';
       const oldAnchor=proof ? `<div class="chapter-proof-links" id="${proof.anchor}" role="group" aria-label="Proof links"${reveal}>
         ${link(currentProofHref(reading.superseded.get(key)),'Current proof')} ${proof.tagLinks}</div>` : '';
-      return oldAnchor+historicalReadingAnchors(block);
+      return oldAnchor+historicalReadingAnchors(block)+
+        renderBodyReuseLinks(registry.reuses.byBlock.get(key) ?? []);
     }
     const note=coverage.sourceNotes.get(key);
     const review=coverage.reviewMarkers.get(key);
@@ -644,12 +941,55 @@ function chapterPage(chapter, catalogue, proofs, dependencies, coverage, locatio
     const statusBookmark = reading && (earlyBookmark || numberedBookmark || citedBookmark || lateScopeBookmark) ? fragment : null;
     const bookmarkStatus = statusBookmark ? ' data-statement-bookmark="'+escape(statusBookmark)+'" tabindex="-1"' : '';
     const offsetClass = earlyBookmark ? ' early-status-bookmark' : reading && numberedBookmark ? ' midchapter-status-bookmark' : '';
-    const resultLink = result ? `<p class="book-result-link${offsetClass}"${manuscript?.generatedAnchor ? ` id="${manuscript.generatedAnchor}"` : ''}${bookmarkStatus}>${link(result.link,result.id)}
+    const projectedStatement=reviewed?.byTag.get(id)?.statement;
+    const statementRenderedInContainingProof=Boolean(reviewed?.chapter==='035' &&
+      projectedStatement?.sourceBlock===i && projectedStatement.block!==i);
+    const resultLink = result && !statementRenderedInContainingProof ? `<p class="book-result-link${offsetClass}"${manuscript?.generatedAnchor ? ` id="${manuscript.generatedAnchor}"` : ''}${bookmarkStatus}>${link(result.link,result.id)}
       <small class="book-tag-status${result.status === 'open' ? ' book-source-open' : ''}">${escape(statusLabels[result.status])}</small></p>` : '';
+    const tagLocation=registry.tagLocations[id];
+    const standardStatement=reading && tagLocation?.readingEntry
+      ? standardReadingStatement(tagLocation.kind,result.title,tagLocation.readingEntry,true,tagLocation.readingLabel) : '';
+    const sourceEntries=reading ? ordinarySourceEntries(registry.sourcePassagesByBlock.get(key)) : '';
+    const sourceArgument=inlineArguments.byBlock.get(key);
+    const sourceArgumentLink=sourceArgument && !statementRenderedInContainingProof
+      ? '<div class="chapter-proof-links" id="'+escape(sourceArgument.anchor)+'" role="group" aria-label="Tag link for this source argument">'+
+        link(tagRoute(sourceArgument.id)+'#foundations-exact-proof','Source argument for '+sourceArgument.id)+'</div>' : '';
+    const reuseLink=reading ? renderBodyReuseLinks(registry.reuses.byBlock.get(key) ?? []) : '';
     const open = coverage.byBlock.get(key) ?? [];
     const gapMarks = open.length ? `<p class="book-gap-marks">${open.map(gap => link(gap.route+'#open-status', gap.id+' · '+gapLabel)).join(' ')}</p>` : '';
     const selectedInputs = reading && proof ? proof.tags.map(tag=>selectedProofInputs.get(tag.id)).filter(Boolean) : [];
     const proofLink = !proof ? '' : proof.tagLinks ? `<div class="chapter-proof-links" id="${proof.anchor}" role="group" aria-label="Tag links for this proof">${[chapterProofTagLinks(proof),...selectedInputs].join(' ')}</div>` : `<span id="${proof.anchor}"></span>`;
+    if (reviewed) {
+      // The source remains the registry/location authority. Only the current
+      // mathematical reading is selected here; no old statement is appended.
+      const renderReviewed=reviewed.chapter==='036' ? renderReviewedChapter24Block : reviewed.chapter==='035' ? renderReviewedChapter23Block : renderReviewedChapterBlock;
+      let mathematics=renderReviewed(reviewed,i,readingEntryParagraphs,{excludeIds:locator ? [locator] : []});
+      const restored=restoredHeadings.get(i);
+      if (restored) {
+        const opening='<h'+restored.level+' id="'+escape(restored.id)+'">';
+        if (mathematics.split(opening).length!==2) throw Error('Missing reviewed heading '+restored.id);
+        const numbered=opening+escape(restored.number)+' ';
+        if (!mathematics.includes(numbered)) mathematics=mathematics.replace(opening,()=>numbered);
+      }
+      const additional=reviewed.units.get(i).bindings.filter(binding=>binding.part==='statement' && binding.owner!==id)
+        .map(binding=>{
+          const row=registry.tags.get(binding.owner),location=registry.tagLocations[binding.owner];
+          const anchor=location.href.split('#')[1];
+          const label=link(row.link,row.id)+' <small class="book-tag-status">'+escape(statusLabels[row.status])+'</small>';
+          if (binding.sourceBlock!==undefined) {
+            const placeholder='<span id="'+escape(anchor)+'"></span>';
+            if (mathematics.split(placeholder).length!==2) throw Error('Missing or duplicate relocated Tag bookmark '+row.id);
+            mathematics=mathematics.replace(placeholder,'<p class="book-result-link" id="'+escape(anchor)+'">'+label+'</p>');
+            return '';
+          }
+          const marker=mathematics.includes('id="'+anchor+'"') ? '' : ' id="'+escape(anchor)+'"';
+          return '<p class="book-result-link"'+marker+'>'+label+'</p>';
+        }).join('');
+      const sourceNote=note ? '<span id="'+escape(note.href.split('#')[1])+'"></span>' : '';
+      const reviewNote=review ? '<p class="reviewed-proof-passage" id="'+escape(review.href.split('#')[1])+'">'+
+        link(tagRoute(sourceId),sourceId+' · '+statusLabels[review.status])+'</p>' : '';
+      return notice+resultLink+additional+gapMarks+reviewNote+proofLink+sourceArgumentLink+sourceNote+mathematics+reuseLink;
+    }
     block = suppressTags(block, locations.suppressed.get(key));
     let sourceBlock = locator ? block.replace(` id="${locator}"`,'') : block;
     if (lateScopeBookmark) {
@@ -664,6 +1004,24 @@ function chapterPage(chapter, catalogue, proofs, dependencies, coverage, locatio
         sourceBlock='<p id="'+splitModelContextId+'">'+sourceBlock.slice(3);
       }
       sourceBlock=restoreSourceStatementNumber(linkStatementContext(sourceBlock,key),key,reading.statementNumbers);
+      if (key==='020:10') {
+        // This exact policy note owns the original author anchor. Preserve the
+        // compiled remark number after that anchor moves out of the source copy.
+        const anchor='label-72656d3a666e642d7073682d636f6e7665727365';
+        const original=manuscript?.chapter.blocks[i];
+        const caption='<em>Remark 11.1.3</em>';
+        if (id!=='NAG-900103' || result?.status!=='open' || locator!==anchor ||
+            reading.remarkNumbers?.get(anchor)!=='11.1.3' ||
+            createHash('sha256').update(original ?? '').digest('hex')!=='2c742de85494e27a509f16708f9d60bcefe41e0ff2a2f0ddfc0150f3486eaff7' ||
+            original.split('id="'+anchor+'"').length!==2 || sourceBlock.includes('id="'+anchor+'"') ||
+            sourceBlock.split(caption).length!==2) {
+          throw Error('Unbound Chapter 11 policy remark caption '+JSON.stringify({id,status:result?.status,locator,
+            number:reading.remarkNumbers?.get(anchor),sourceSha256:createHash('sha256').update(original ?? '').digest('hex'),
+            originalAnchors:(original ?? '').split('id="'+anchor+'"').length-1,
+            remainingAnchor:sourceBlock.includes('id="'+anchor+'"'),captions:sourceBlock.split(caption).length-1}));
+        }
+        sourceBlock=sourceBlock.replace(caption,'<em data-source-remark-number="11.1.3">Remark 11.1.3</em>');
+      }
       sourceBlock=editProofCitations(sourceBlock,reading.proofCitations.get(key));
       const printedAnchor=reading.appendixPassageAnchors.get(key);
       if (printedAnchor) {
@@ -675,11 +1033,13 @@ function chapterPage(chapter, catalogue, proofs, dependencies, coverage, locatio
     }
     if (reading && divisorStart!=null && i>=divisorStart && i<divisorEnd) {
       sourceBlock=linkFoundationsTagCitations(sourceBlock,registry.tags)
+        .replace('The finite localization lemma '+link(tagRoute('NAG-900508'),'NAG-900508')+' supplies',
+          'The '+link('#finite-localization-lemma.','finite localization lemma')+' '+link(tagRoute('NAG-900508'),'NAG-900508')+' supplies')
         .replace('The independently reviewed finite cutoff lemma supplies',
           'The independently reviewed '+link('#finite-localization-lemma.','finite cutoff lemma')+' supplies')
         .replace(/(The exact (component|reviewed meromorphic) source has SHA-256<\/p>\s*<div class="center">\s*<p>)\.<\/p>/g,
           (_,opening,source)=>opening+'<code>'+divisorSourceDigests[source]+'</code>.</p>');
-      sourceBlock=updateDivisorContext(sourceBlock);
+      sourceBlock=updateDivisorContext(sourceBlock,chapter.key+':'+i);
     }
     if (purityNote && i===120) {
       sourceBlock=sourceBlock.replace('The proof is useful beyond the dimension theorem:',
@@ -688,7 +1048,8 @@ function chapterPage(chapter, catalogue, proofs, dependencies, coverage, locatio
     if (purityNote && i===128) {
       sourceBlock=sourceBlock.replace('The proof above expands the finite-projection and Shilov-boundary argument; analytic dimension,',
         'For the finite-projection and Shilov-boundary argument, see the cited references and the '+
-        link('#'+purityNote.href.split('#')[1],'open proof obligation for Theorem 6.10.2')+'. Analytic dimension,');
+        link('#'+purityNote.href.split('#')[1],'open proof obligation for Theorem 6.10.2')+'. Analytic dimension,')
+        .replace('the RC2 obligation stated in Theorem 6.10.2',link('#'+purityNote.href.split('#')[1],'the RC2 obligation stated in Theorem 6.10.2'));
     }
     const restored = reading && restoredHeadings.get(i);
     if (restored) {
@@ -709,6 +1070,15 @@ function chapterPage(chapter, catalogue, proofs, dependencies, coverage, locatio
         if (tag.id===signedMeasureTag) sourceBlock=linkFoundationsProofInputs(sourceBlock,signedMeasureInputLinks);
       }
     }
+    if (reading) sourceBlock=linkBodyLiterature(sourceBlock,key,block);
+    if (reading && key==='037:11') {
+      const previous=link(project+'chapters/11/#label-72656d3a726570726573656e746174697665','Remark 11.2.9');
+      const id='NAG-900543';
+      if (sourceBlock.split(previous).length!==2 || registry.tags.get(id)?.status!=='pending') {
+        throw Error('Unbound Appendix A reference to Remark 11.2.9');
+      }
+      sourceBlock=sourceBlock.replace(previous,previous+' ('+link(tagRoute(id),id)+')');
+    }
     if (reading && chapter.route===project+'chapters/3/') {
       sourceBlock=linkFormalChapterReferences(sourceBlock,key,reading.update.data);
     }
@@ -717,9 +1087,30 @@ function chapterPage(chapter, catalogue, proofs, dependencies, coverage, locatio
     if (exportReceipt) sourceBlock+=`<p class="book-note">${printed(exportReceipt.reader,exportReceipt.onWeb ?
       'Statement and proof in the English PDF' : 'Complete argument in the English PDF')}</p>`;
     const reviewLink = review ? `<p class="reviewed-proof-passage" id="${review.href.split('#')[1]}">${link(tagRoute(sourceId),sourceId+' · '+statusLabels[review.status])}</p>` : '';
+    const embedded=reading && registry.embeddedByBlock.get(key);
+    if (embedded) {
+      const starts=new Map(embedded.map(entry=>[entry.first, entry]));
+      let paragraph=0;
+      sourceBlock=sourceBlock.replace(proofParagraphPattern(),source=>{
+        const entry=starts.get(paragraph++);
+        if (!entry) return source;
+        const location=registry.tagLocations[entry.id];
+        const currentArgumentLink=['027','028','030','031','032'].includes(chapter.key) && location?.bodyRegistration===true &&
+          location.inlineProof===true && location.proof==null && location.proofEnd==null &&
+          location.sourceParent && location.containingProofHref && !location.sourcePassage &&
+          Array.isArray(location.readingEntry?.argument) && location.readingEntry.argument.length>0
+          ? ' '+link(tagRoute(entry.id)+'#foundations-exact-proof','Current argument') : '';
+        return '<p class="book-result-link" id="'+escape(entry.anchor)+'">'+link(tagRoute(entry.id),entry.id)+
+          ' <small class="book-tag-status">'+escape(statusLabels.pending)+'</small>'+currentArgumentLink+'</p>'+
+          standardReadingStatement(entry.kind,entry.title,entry.readingEntry,true)+source;
+      });
+      if (embedded.some(entry=>entry.last>=paragraph)) throw Error('Missing rendered body Tag proof passage '+key);
+    }
     const wrapped = note ? `<div class="source-proof-note" id="${note.href.split('#')[1]}">${linkProofNoteSources(sourceBlock,key)}<p>${link(tagRoute(sourceId),sourceId+' · Proof status')}</p></div>` : sourceBlock;
-    return notice+resultLink+gapMarks+reviewLink+proofLink+wrapped;
-  }).join('');
+    return notice+resultLink+standardStatement+sourceEntries+gapMarks+reviewLink+proofLink+sourceArgumentLink+wrapped+reuseLink;
+  }).map((rendered,index)=>prependActivePageAnchors(rendered,reading?.pageAnchorsByBlock.get(chapter.key+':'+index)));
+  if (reviewed) (reviewed.chapter==='036' ? assertReviewedChapter24Links : reviewed.chapter==='035' ? assertReviewedChapter23Links : assertReviewedChapterLinks)(reviewed,bodyBlocks);
+  const body=bodyBlocks.join('');
   const reader=reading?.update.data.chapterReaders[chapterSlug(chapter.route)];
   const links=reader ? `<p class="page-actions">${printed(reader,'Chapter in the English PDF')}
     ${link(reading.update.fixed+'logic/chapters/'+chapterSlug(chapter.route)+'/','Proof map')}
@@ -811,19 +1202,114 @@ function manuscriptArgumentBookmarks(chapter, start, end) {
 
 const fixedTextLabels = new Map([['NAG-002484','Example and argument'],['NAG-002856','Passage'],['NAG-003210','Example']]);
 
-function tagPage(row, {record, chapter, fixed, gap, scopes, archivedProof, historical, proofLocation, policy, suppressed = [], manuscript, guide, currentEdition, reading, statementReader}) {
+
+// Three source Remarks have a true printed number but no author-label anchor.
+// Bind their original bytes and actual PDF page map before preserving a display
+// caption through the general legacy Remark normalization. No native source,
+// identity, proof classification or mathematical statement is changed.
+function bindChapterNineteenRemarkCaptions(displayChapters,native,release) {
+  const groups=release.activeReadingLocators?.pageLocations?.filter(group=>group.chapter==='030') ?? [];
+  if (!groups.length) return;
+  const source=native.byKey.get('030');
+  const digest=raw=>createHash('sha256').update(raw).digest('hex');
+  const pins=[[45,"002432721baad0c9863a5c5c83506f18ea116f2ba9da67de45ce54d6cfb5088a","Remark 1.3","Remark 19.2.6","remark.19.2.6",1497],[51,"146d1a0e1e93b926e95cef51d6c9da881b8577b6bc12414c058a29cd8fc1249c","Remark 1.4","Remark 19.2.8","remark.19.2.8",1498],[61,"906058c65beea2d7f62558cd7a92b2f92735c50139a8d693be6a9cf583f96e14","Remark 1.5","Remark 19.2.12","remark.19.2.12",1499]];
+  const pageRows=[{"page":1497,"block":41,"sourceSha256":"627f076064842ad9e799f9ae5bcb72dfe4591d009e5f2535e34f23b3461c2910","startsWithinBlock":false,"target":{"kind":"source-anchor","anchor":"label-74686d3a636c6173736963616c2d706c"}},{"page":1498,"block":48,"sourceSha256":"635e9f957ad6500bf7441dca7b1c35e58757c972accee90e7d83ce3635b7df65","startsWithinBlock":false,"target":{"kind":"source-anchor","anchor":"label-70726f703a636c6173736963616c2d636c643235"}},{"page":1499,"block":57,"sourceSha256":"c34889d91c356023ec38deeee867201fe794da12449e110e248af08ea91b8239","startsWithinBlock":false,"target":{"kind":"source-anchor","anchor":"label-6c656d3a6c66732d67656e657261746564"}}];
+  if (groups.length!==1 || source?.key!=='030' || source.blocks.length!==348 ||
+      release.update?.data.reader.sha256!=='c8ea494eb514aff4af81fa5de449af04d5f78247c4c7e6f6a04682fc54bf46d5' ||
+      groups[0].pageRange?.[0]!==1491 || groups[0].pageRange?.[1]!==1551 ||
+      groups[0].chapterSourceSha256!==digest(source.blocks.join('')) ||
+      pageRows.some(expected=>JSON.stringify(groups[0].locations.filter(row=>row.page===expected.page))!==JSON.stringify([expected]))) {
+    throw Error('Unbound Chapter19 anchorless Remark page map');
+  }
+  const display=displayChapters.get('030');
+  if (!display || display.key!=='030' || display.blocks.length!==348) throw Error('Missing Chapter19 display source');
+  const revised={...display,blocks:[...display.blocks]};
+  for (const [block,hash,original,printed,destination,page] of pins) {
+    const raw=source.blocks[block];
+    const before='<em>'+original+'</em>';
+    const number=printed.slice('Remark '.length);
+    if (digest(raw)!==hash || !raw.startsWith('<div class="remark">') ||
+        /\bid="label-[0-9a-f]+"/.test(raw) || native.destinations[destination]!==undefined ||
+        raw.split(before).length!==2 || display.blocks[block].split(before).length!==2 ||
+        !groups[0].locations.some(row=>row.page===page)) {
+      throw Error('Unbound Chapter19 anchorless Remark caption '+block);
+    }
+    revised.blocks[block]=display.blocks[block].replace(before,
+      '<em data-source-remark-number="'+number+'">'+printed+'</em>');
+  }
+  displayChapters.set('030',revised);
+}
+
+function bindChapterSeventeenRemarkCaptionRepair(release,native,registry) {
+  const child=registry.tagLocations['NAG-901363'];
+  if (!child) return page=>page;
+  const source=native.byKey.get('027');
+  const hash=raw=>createHash('sha256').update(raw).digest('hex');
+  const fragment=child.sourcePassage;
+  const groups=release.activeReadingLocators?.pageLocations?.filter(group=>group.chapter==='027') ?? [];
+  const numberedSource=source?.route+'#label-72656d3a676a722d63616e6f6e6963616c';
+  if (release.update?.data.reader.sha256!=='c8ea494eb514aff4af81fa5de449af04d5f78247c4c7e6f6a04682fc54bf46d5' ||
+      source?.key!=='027' || groups.length!==1 || groups[0].pageRange[0]!==1456 || groups[0].pageRange[1]!==1478 ||
+      !groups[0].locations.some(row=>row.page===1462 && row.block===40 && row.startsWithinBlock===true &&
+        row.sourceSha256==='6581fd9a849ed11623ea5c5d3f4a19eb4af0e1e09ea88a4992e24aaef905192d') ||
+      !groups[0].locations.some(row=>row.page===1463 && row.block===46 && row.startsWithinBlock===false &&
+        row.sourceSha256==='04a8942776e8809ef79b29a873c11c50b7f6b3a40aed4c99d3fdc486659bbaa6') ||
+      hash(source.blocks[41])!=='66554e179b7346ed5f30d2b76c3fe008412d742b259707ffa1e8e48765b4c462' ||
+      hash(source.blocks[52])!=='db5733d82d3a7d686eff535f836015f0444a85a58d957e62c6008a5d12a36c8d' ||
+      native.destinations['remark.17.2.12']!==undefined || native.destinations['remark.17.2.17']!==numberedSource ||
+      child.key!=='027' || child.index!==52 || child.kind!=='proposition' || child.sourceParent!=='NAG-900312' ||
+      fragment?.coordinate!=='utf16' || fragment.range?.length!==2 || fragment.range[0]!==25 || fragment.range[1]!==322 ||
+      fragment.sha256!=='f7df9f56ec1e196a59a6aaaa8fd3e7e7df2c4ddc6af5c58f84f5b548c03e21a4' ||
+      fragment.parentTag!=='NAG-900312' || fragment.scope!=='parent-statement') {
+    throw Error('Unbound Chapter17 printed Remark caption repair');
+  }
+  // The frozen PDF has remark.17.2.12 at physical1462 although the native
+  // destination catalogue omits it. Only this exact source heading is restored.
+  const unnumbered='<em>Remark</em> (What this proposition does not identify).';
+  const originalFragment='<em>Remark 1.4</em>';
+  return (page,route)=>{
+    if (route===source.route || route===tagRoute('NAG-900308')) {
+      if (page.split(unnumbered).length!==2) throw Error('Ambiguous exact Remark17.2.12 display heading');
+      page=page.replace(unnumbered,'<em>Remark 17.2.12</em> (What this proposition does not identify).');
+    }
+    if (route===tagRoute('NAG-901363')) {
+      if (page.split(originalFragment).length!==2) throw Error('Ambiguous exact Remark17.2.17 source fragment heading');
+      page=page.replace(originalFragment,'<em>Remark 17.2.17</em>');
+    }
+    return page;
+  };
+}
+
+function tagPage(row, {record, chapter, originalSourceChapter, fixed, gap, scopes, archivedProof, historical, proofLocation, sourceArgumentHref, policy, suppressed = [], manuscript, guide, currentEdition, reading, statementReader, sourceChildren=[]}) {
   const title = row.title;
   const trail = crumb([[chapter?.route ?? coverageRoute,chapter ? heading(chapter.number,chapter.title) : 'Tag index']]);
   const archive = fixed+'r/'+row.id+'/';
   const location = record ? link(record.href,'Read in chapter') : link(coverageRoute+(gap ? '#open-'+row.id : ''),'Find in Tag index');
   const textArgument=reading?.textArguments.get(row.id);
+  const candidateReviewed=reading?.reviewedChapters?.get(record?.key);
+  const reviewed=candidateReviewed?.byTag.has(row.id) ? candidateReviewed : null;
+  // These are the current, independently edited arguments of strictly
+  // registered Chapter17, Chapter18 and Chapter19 body objects. Their original source remains below.
+  const currentEditedBodyArgument=(['027','028','030','031','032'].includes(record?.key) || Boolean(reviewed)) && record.bodyRegistration===true &&
+    record.inlineProof===true && record.proof==null && record.proofEnd==null &&
+    Array.isArray(record.readingEntry?.argument) && record.readingEntry.argument.length>0;
   let statement = '';
   let proof = '';
-  if (record?.index != null) {
+  if (reviewed) {
+    const current=(reviewed.chapter==='036' ? renderReviewedTag24Reading : reviewed.chapter==='035' ? renderReviewedTag23Reading : renderReviewedTagReading)(reviewed,row.id,readingEntryParagraphs);
+    const label=record.readingLabel ?? record.kind.charAt(0).toUpperCase()+record.kind.slice(1);
+    const currentStatement=row.id==='NAG-900461' ? linkFoundationsBibliographyKeys(current.statement,['CLD25']) : current.statement;
+    statement='<div class="book-standard-statement"><p><strong>'+escape(label)+'.</strong></p>'+currentStatement+'</div>';
+    if (current.inlineArgument) statement+='<h2 id="foundations-exact-proof">Current argument</h2>'+current.argument;
+    else proof=current.argument;
+  } else if (record?.index != null) {
     // The statement and adjacent proof come from the same English source block as the chapter.
     // Remove their self-links because this page is already the Tag permalink.
-    statement=linkStatementContext(suppressTags(chapter.blocks[record.index], [row.id, ...suppressed]),
-      `${chapter.key}:${record.index}`);
+    const blocks=record.manuscriptExcerpt ? [record.manuscriptExcerpt] : chapter.blocks.slice(record.index,(record.statementEnd ?? record.index)+1);
+    statement=linkStatementContext(suppressTags(blocks.map((block,offset)=>
+      record.bodyRegistration ? linkBodyStatementLiterature(block,chapter.key+':'+(record.index+offset),record,originalSourceChapter,row.id) : block
+    ).join(''), [row.id, ...suppressed]),`${chapter.key}:${record.index}`);
+    if (record.bodyRegistration && chapter.route===chapterTenRoute) statement=updateDivisorContext(statement);
     if (row.id===boundaryArgumentTag && currentEdition || reading?.appendixPrintedStatements.has(row.id)) {
       statement=restoreSourceStatementNumber(statement,`${chapter.key}:${record.index}`,reading?.statementNumbers);
     }
@@ -831,11 +1317,31 @@ function tagPage(row, {record, chapter, fixed, gap, scopes, archivedProof, histo
     else if (record.proof != null) {
       proof=manuscriptArgument(chapter,record.proof,record.proofEnd,reading?.proofCitations);
       if (row.id===signedMeasureTag) proof=linkFoundationsProofInputs(proof,signedMeasureInputLinks);
+      if (record.bodyRegistration && chapter.route===chapterTenRoute) {
+        proof=updateDivisorContext(proof);
+        if (row.id==='NAG-900509') proof=proof
+          .replace('finite cutoff lemma',link(tagRoute('NAG-900508'),'finite cutoff lemma'))
+          .replace('finite localization lemma NAG-900508 supplies',
+            'finite localization lemma '+link(tagRoute('NAG-900508'),'NAG-900508')+' supplies');
+      }
     }
     if (textArgument?.kind==='example') {
       statement=statement.replace('<div class="example">','<div class="example" id="foundations-exact-proof">');
     }
     if (record.companion) proof += `<p class="book-note">${link(record.companion,'Read the companion argument')}</p>`;
+    if (textArgument?.kind==='argument' && proof) {
+      proof='<div class="book-source-argument" data-source-owner="'+escape(row.id)+'">'+proof+'</div>';
+    }
+    if (record.readingEntry) {
+      const entry=record.readingEntry;
+      const synopsis=standardReadingStatement(record.kind,row.title,entry,false,record.readingLabel);
+      const argument=entry.argument
+        ? '<h2'+(record.inlineExampleArgument || currentEditedBodyArgument ? ' id="foundations-exact-proof"' : '')+'>'+
+          (record.inlineExampleArgument ? 'Argument in the example' : currentEditedBodyArgument ? 'Current argument' : 'Argument')+'</h2>'+
+          readingEntryParagraphs(entry.argument,entry.tagReferences,row.id===signedMeasureTag ? signedMeasureInputLinks : undefined) : '';
+      statement=synopsis+(record.inlineProof ? argument : '')+'<h2>Manuscript source</h2>'+statement;
+      if (proof && argument) proof=argument+'<h3>Manuscript proof</h3>'+proof;
+    }
   } else if (historical) {
     statement = '<h2>Historical statement</h2>' + historical.html;
   } else {
@@ -851,7 +1357,7 @@ function tagPage(row, {record, chapter, fixed, gap, scopes, archivedProof, histo
     ${proofEvidence ? `<ul>${proofEvidence}</ul>` : `<p>${link(finding.href,'Read the source passage')}</p>`}` : '';
   const hasContext = Boolean(kinds || evidence || gap || policy);
   const statusDetails = hasContext ? `<aside class="tag-closure" id="closure"><h2>Proof notes</h2>${kinds}
-    ${row.status === 'pending' ? `<p>${record?.proof != null ? 'A manuscript argument is available for review.' : 'The location or full scope of the argument remains to be verified.'}</p>` : ''}${evidence}${gapNote}${sourcePolicyNotice(policy)}</aside>` : '<span id="closure"></span>';
+    ${row.status === 'pending' ? `<p>${currentEditedBodyArgument ? 'A current argument is available for review.' : record?.proof != null || record?.inlineProof ? 'A manuscript argument is available for review.' : 'The location or full scope of the argument remains to be verified.'}</p>` : ''}${evidence}${gapNote}${sourcePolicyNotice(policy)}</aside>` : '<span id="closure"></span>';
   const selected = scopes?.length ? `<details class="tag-scopes"><summary>Selected scopes (${scopes.length})</summary><ul>${scopes.map(scope=> {
     const fragment=scope.href.split('#')[1];
     return `<li id="${escape(fragment)}">${link(archive+'#'+fragment,scope.label)}</li>`;
@@ -860,13 +1366,14 @@ function tagPage(row, {record, chapter, fixed, gap, scopes, archivedProof, histo
   const fixedText = currentEdition ? fixedTextLabels.get(row.id) : undefined;
   const fallbackAnchor=textArgument ? '' : ' id="foundations-exact-proof"';
   const sourceProof = archivedProof && record?.proof == null && !includesProof ? `<p class="book-note"${fallbackAnchor}>${link(archive+'#foundations-exact-proof',fixedText ? 'Selected '+fixedText.toLowerCase()+' in the fixed edition' : 'Selected proof in the fixed edition')}</p>` : '';
-  const statementId = includesProof ? 'foundations-exact-proof' : 'tag-statement';
-  const contextIndex=manuscript || currentEdition ? record?.index ?? (fixedText && record?.excerpt) : null;
+  const statementId = includesProof && !record?.inlineExampleArgument && !currentEditedBodyArgument ? 'foundations-exact-proof' : 'tag-statement';
+  const contextIndex=reviewed || record?.bodyRegistration ? null : manuscript || currentEdition ? record?.index ?? (fixedText && record?.excerpt) : null;
   const contextBefore=statementContext(chapter,contextIndex,'before');
   const beforeStatement=textArgument?.kind==='passage'
     ? contextBefore.replace('<h2>','<h2 id="foundations-exact-proof">') : contextBefore;
   const afterStatement=statementContext(chapter,contextIndex,'after');
-  const proofLabel = fixedText ?? (row.status === 'closed' ? 'Proof' : 'Argument in the manuscript');
+  const proofLabel = reviewed ? 'Current argument' : record?.inlineExampleArgument ? 'Argument in the example' : currentEditedBodyArgument ? 'Current argument' :
+    fixedText ?? (row.status === 'closed' ? 'Proof' : 'Argument in the manuscript');
   const hasArgument = record?.proof != null || includesProof || sourceProof;
   const selectedInput = currentEdition && selectedProofInputs.get(row.id);
   const fixedProof = record?.inheritedArgument && archivedProof ? link(archive+'#foundations-exact-proof','Selected proof in the fixed edition') : '';
@@ -874,7 +1381,13 @@ function tagPage(row, {record, chapter, fixed, gap, scopes, archivedProof, histo
   const statementPDF = statementReader ? printed(statementReader,'Statement in the English PDF (p. '+statementReader.page+')') : '';
   const scopeContext = currentEdition && splitModelStatements.has(chapter?.key+':'+record?.index)
     ? link(chapter.route+'#'+splitModelContextId,'Split nodal model assumptions') : '';
-  const citationSources = [proofLocation ? link(proofLocation,'Proof in chapter') : '', manuscript ? '' : link(archive,'Fixed-edition record')].filter(Boolean).join(' · ');
+  const citationSources = [proofLocation ? link(proofLocation,'Proof in chapter') : '',
+    record?.containingProofHref ? link(record.containingProofHref,'Complete containing proof in chapter') : '',
+    sourceArgumentHref ? link(sourceArgumentHref,'Source argument in chapter') : '',
+    manuscript ? '' : link(archive,'Fixed-edition record')].filter(Boolean).join(' · ');
+  const parentSource=record?.sourceParent ? '<p>Source passage: '+link(tagRoute(record.sourceParent),'Tag '+record.sourceParent)+'.</p>' : '';
+  const childSources=sourceChildren.length ? '<h3>Further statements from this passage</h3><ul>'+sourceChildren.map(child=>
+    '<li>'+link(tagRoute(child.id),child.id+' · '+child.title)+'</li>').join('')+'</ul>' : '';
   return shell(row.link,row.id+' · '+title,`${trail}<header class="page-intro tag-header"><div class="tag-heading-meta">
     <p class="tag-permalink">${escape(row.id)}</p><p class="tag-status" data-closure="${row.status}">${guide.statusLink(row.status,shortStatus[row.status])}</p></div>
     <h1>${escape(title)}</h1><nav class="tag-actions page-actions" aria-label="Tag links">
@@ -884,7 +1397,7 @@ function tagPage(row, {record, chapter, fixed, gap, scopes, archivedProof, histo
     ${statusDetails}${proof ? `<section class="tag-argument" id="foundations-exact-proof" aria-label="${proofLabel}"><h2>${proofLabel}</h2>${proofInput}${proof}</section>` : ''}</article>
     ${sourceProof}${selected}
     <section id="citation" class="tag-citation"><h2>Citation</h2><p>Non-Archimedean Geometry Foundations, ${link(row.link,'Tag '+row.id)}${record?.number ? ', '+escape(record.number) : ''}.</p>
-    ${citationSources ? `<p>${citationSources}</p>` : ''}</section>`,'','tag-page');
+    ${citationSources ? `<p>${citationSources}</p>` : ''}${parentSource}${childSources}</section>`,'','tag-page');
 }
 
 function bindProofs(native, chapter, linkedTags, tagLocations) {
@@ -898,13 +1411,14 @@ function bindProofs(native, chapter, linkedTags, tagLocations) {
     const localAnchor = sectionHeading?.id===divisorSectionId
       ? /^<h5 id="([^"]+)">Proof\.<\/h5>/.exec(chapter.blocks[range.index])?.[1] : null;
     const reader=divisorProofReaders.get(localAnchor);
-    const originalTags=tags.filter(row=>!tagLocations[row.id]?.inheritedArgument);
-    const primary=originalTags[0] ?? tags[0];
+    const priorTags=tags.filter(row=>!tagLocations[row.id]?.bodyRegistration);
+    const originalTags=priorTags.filter(row=>!tagLocations[row.id]?.inheritedArgument);
+    const primary=originalTags[0] ?? priorTags[0];
     const title=primary?.title ?? reader?.title ?? (range.title && range.title!=='Proof.' ? range.title.replace(/\.$/,'') : 'Proof in '+(section?.title ?? chapter.title));
     const tag='P-'+key.toUpperCase();
     const route=proofTagsRoute+tag.toLowerCase()+'/';
     const tagLinks=proofTagLinks(tags);
-    proofs.set(range.index,{...range,tag,route,href:chapter.route+'#'+anchor,anchor,title,reader,tagLinks,tags,originalTags,section});
+    proofs.set(range.index,{...range,tag,route,href:chapter.route+'#'+anchor,anchor,title,reader,tagLinks,tags,originalTags,priorTags,section});
   }
   return proofs;
 }
@@ -947,13 +1461,17 @@ function addNumberedSearchKeywords(registry, destinations) {
 
 function bindPrintedStatementReaders(registry, destinations, bindings, data) {
   const readers=bindings.statementReaders ?? {};
+  const customDestinations=new Map([
+    ['NAG-900492','fthreeHStrictVal.hstrict.valuation'],
+    ['NAG-900493','fthreeHStrictGerm.hstrict.germ'],
+  ]);
   const occupants=new Map();
   for (const {href} of Object.values(registry.tagLocations)) {
     occupants.set(href,(occupants.get(href) ?? 0)+1);
   }
   for (const [id,{destination,page}] of Object.entries(readers)) {
     const location=registry.tagLocations[id];
-    if (!registry.tags.has(id) || !numberedStatement.test(destination) || !location || destinations[destination]!==location.href ||
+    if (!registry.tags.has(id) || (!numberedStatement.test(destination) && customDestinations.get(id)!==destination) || !location || destinations[destination]!==location.href ||
         occupants.get(location.href)!==1 || !Number.isInteger(page) || page<1 || page>data.reader.pages ||
         data.records[id] || data.inheritedReaders[id]) {
       throw Error('Unbound printed statement reader '+id);
@@ -998,16 +1516,19 @@ function bindNativeTextArguments(native, registry, readers, bindings) {
   for (const {id,chapter:key,start,end,kind,reader,sourceSha256} of bindings.textArguments ?? []) {
     const location=registry.tagLocations[id];
     const chapter=native.byKey.get(key);
-    const active=readers[id];
+    const active=readers[id] ?? bindings.statementReaders?.[id];
     const context=statementContexts.get(key+':'+location?.excerpt);
     const example=kind==='example' && location?.index===start && end===start &&
       chapter?.blocks[start]?.startsWith('<div class="example">');
     const passage=kind==='passage' && location?.index==null && location?.excerpt===start+1 && end===start+2 &&
       context?.before.includes(start) && context?.after.includes(end) && chapter?.blocks[start]?.startsWith('<h5');
+    const argument=kind==='argument' && id==='NAG-900054' && key==='016' &&
+      location?.index===57 && start===58 && end===91 && location.proof===start && location.proofEnd===end &&
+      chapter?.proofs.some(proof=>proof.index===start && proof.end===end) && registry.tags.get(id)?.status==='pending';
     const source=chapter?.blocks.slice(start,end+1).join('');
-    if ((!example && !passage) || !source || createHash('sha256').update(source).digest('hex')!==sourceSha256 ||
-        location.key!==key || location.proof!=null || fixedTextLabels.get(id)?.toLowerCase()!==kind ||
-        registry.tags.get(id)?.status!=='closed' || active?.destination!==reader.destination || active.page!==reader.page ||
+    if ((!example && !passage && !argument) || !source || createHash('sha256').update(source).digest('hex')!==sourceSha256 ||
+        location.key!==key || (!argument && (location.proof!=null || fixedTextLabels.get(id)?.toLowerCase()!==kind || registry.tags.get(id)?.status!=='closed')) ||
+        active?.destination!==reader.destination || active.page!==reader.page ||
         texts.has(id)) {
       throw Error('Unbound native example or passage '+id);
     }
@@ -1089,7 +1610,7 @@ export function createFoundationsNative(release, dependencies) {
   }
   const {tags, destinations} = readingLocations;
   const updated = release.update ? restorePrintedSectionLevels(
-    restoreChapterEightBoundaryArgument(release.native),release.activeReadingLocators) : release.native;
+    restoreChapterEightBoundaryArgument(release.native,release.activeReadingLocators),release.activeReadingLocators) : release.native;
   const native = {...updated,tags};
   const coverage = foundationsCoverage({...release, native}, dependencies.policyByBlock);
   const registry = registerFoundationsTags(release,coverage,dependencies,native);
@@ -1104,6 +1625,28 @@ export function createFoundationsNative(release, dependencies) {
   }
   const reading = createFoundationsReadingUpdate(release.update,release,registry);
   if (reading) {
+    for (const {id,chapter,statement,proof} of release.bodyTagRegistrations?.items ?? []) {
+      for (let index=statement[0]; index<=(proof?.[1] ?? statement[1]); index++) {
+        const key=chapter+':'+index;
+        if (reading.replacements.has(key) || reading.superseded.has(key)) {
+          throw Error('Body Tag '+id+' is hidden by an active source replacement at '+key);
+        }
+      }
+    }
+    for (const {id,chapter,block} of release.bodyTagRegistrations?.existingReadingEntries ?? []) {
+      const key=chapter+':'+block;
+      const replacement=reading.replacements.get(key);
+      const boundSealed=registry.tagLocations[id]?.sealedReadingBinding;
+      if (reading.superseded.has(key) || (replacement && (!boundSealed || replacement.id!==id))) {
+        throw Error('Existing Tag reading entry '+id+' is hidden by an active source replacement at '+key);
+      }
+    }
+    for (const {chapter,block,sealedProofBinding} of release.bodyTagRegistrations?.reuses ?? []) {
+      const current=reading.superseded.get(chapter+':'+block);
+      if (current && sealedProofBinding?.owner!==current.id) {
+        throw Error('Repeated source occurrence needs its current sealed proof binding '+chapter+':'+block);
+      }
+    }
     reading.recoveredReaders=readingLocations.recoveredReaders;
     Object.assign(reading,bindActiveReadingLocators(native,release.update.data.reader,release.activeReadingLocators,destinations));
     for (const [href,number] of earlierSectionNumbers) {
@@ -1138,16 +1681,30 @@ export function createFoundationsNative(release, dependencies) {
     }
     reading.introductions=bindChapterIntroductions(release.chapterIntroductions,native,registry,reading.update.data.scopeRecords);
   }
+  const displayChapters = reading ? bindActiveProseEdits(release.activeProseEdits,native,reading,registry) : native.byKey;
+  if (reading) bindChapterNineteenRemarkCaptions(displayChapters,native,release);
+  if (reading) {
+    reading.sectionDisplayTitles=activeProseSectionTitles(native,displayChapters);
+    reading.reviewedChapter=bindReviewedChapterProjection(release.reviewedChapterProjection,native,registry,reading,release.activeProseEdits);
+    reading.reviewedChapter23=bindReviewedChapter23Projection(release.reviewedChapter23Projection,native,registry,reading,release.activeProseEdits,release.bodyTagRegistrations.items);
+    reading.reviewedChapter24=bindReviewedChapter24Projection(release.reviewedChapter24Projection,native,registry,reading,release.activeProseEdits);
+    reading.reviewedChapters=new Map([reading.reviewedChapter,reading.reviewedChapter23,reading.reviewedChapter24].filter(Boolean).map(projection=>[projection.chapter,projection]));
+    for (const projection of reading.reviewedChapters.values())
+      for (const [key,title] of projection.sectionTitles) reading.sectionDisplayTitles.set(key,title);
+  }
+  const inlineArguments=reading ? bindInlineSourceArguments(native,registry) : {byBlock:new Map(),byTag:new Map()};
   const rows = [...registry.tags.values()];
   const redirects = new Map();
   const fixed = project + 'editions/' + release.current.edition + '/';
   const pdf = release.update?.readerPath ?? release.meta.reader.path;
-  const pages = new Map([[nativeReaderRoute,bookContents(native,nativeReaderRoute,coverage,pdf,reading)],
-    [contentsRoute,bookContents(native,contentsRoute,coverage,pdf,reading)],
-    [coverageRoute,coveragePage(coverage,release.update?.fixed ?? fixed,Boolean(reading))],[guideRoute,guide.page],[searchRoute,searchPage()]]);
+  const pages = new FoundationsPageRegistry()
+    .defer(nativeReaderRoute,()=>bookContents(native,nativeReaderRoute,coverage,pdf,reading))
+    .defer(contentsRoute,()=>bookContents(native,contentsRoute,coverage,pdf,reading))
+    .defer(coverageRoute,()=>coveragePage(coverage,release.update?.fixed ?? fixed,Boolean(reading)))
+    .set(guideRoute,guide.page).defer(searchRoute,searchPage);
   for (const chapter of coverage.chapters.values()) {
-    pages.set(chapterCoverageRoute(chapter),chapterCoveragePage(chapter,Boolean(reading)));
-    if (!chapter.native) pages.set(chapter.route,supplementPage(chapter,release.contents.get(chapter.route.slice(1)+'index.html').toString('utf8'),reading));
+    pages.defer(chapterCoverageRoute(chapter),()=>chapterCoveragePage(chapter,Boolean(reading)));
+    if (!chapter.native) pages.defer(chapter.route,()=>supplementPage(chapter,release.contents.get(chapter.route.slice(1)+'index.html').toString('utf8'),reading));
   }
   const scopes = new Map();
   for (const node of Object.values(release.graph.nodes)) {
@@ -1170,7 +1727,7 @@ export function createFoundationsNative(release, dependencies) {
   const oldProofs=new Set(Object.values(native.tags).filter(record=>record.proof!=null).map(record=>`${record.key}:${record.proof}`));
   for (const chapter of native.chapters.values()) {
     const proofs=bindProofs(native,chapter,linkedProofs.get(chapter.key) ?? new Map(),registry.tagLocations);
-    pages.set(chapter.route,chapterPage(chapter,native.catalogue,proofs,dependencies,coverage,readingLocations,registry,reading));
+    pages.defer(chapter.route,()=>chapterPage(displayChapters.get(chapter.key),native.catalogue,proofs,dependencies,coverage,readingLocations,registry,reading,inlineArguments));
     for (const proof of proofs.values()) {
       if (proof.tags.length) {
         for (const tag of proof.tags) locations.set(tag.id,proof.href);
@@ -1178,7 +1735,7 @@ export function createFoundationsNative(release, dependencies) {
       const key=`${chapter.key}:${proof.index}`;
       if(!oldProofs.has(key) || priorProofTags.has(key) || readingLocations.restoredProofs.has(key)) {
         // A restored reading of the same argument must preserve the manuscript proof's older shortcut.
-        const candidates=proof.tags.length===1 ? proof.tags : proof.originalTags;
+        const candidates=proof.priorTags.length===1 ? proof.priorTags : proof.originalTags;
         const tag=candidates.length===1 ? candidates[0] : null;
         const destination=tag ? tag.link+'#foundations-exact-proof' : proof.href;
         let retained=Boolean(tag);
@@ -1190,6 +1747,11 @@ export function createFoundationsNative(release, dependencies) {
       }
     }
   }
+  const pageLocations=reading ? bindActivePageLocations(native,release.update.data.reader,release.activeReadingLocators,{
+    tagLocations:registry.tagLocations,proofLocations:locations,replacements:reading.replacements,superseded:reading.superseded,
+    reviewedChapter23:reading.reviewedChapter23,
+  }) : {readerPages:{...native.pages},pageLocationInfo:{},pageAnchorsByBlock:new Map()};
+  if (reading) reading.pageAnchorsByBlock=pageLocations.pageAnchorsByBlock;
   for (const result of dependencies.results.values()) {
     const id = registry.byBlock.get(`${result.chapter.key}:${result.index}`);
     if (!id) throw Error('A former result page does not resolve to a Tag: '+result.id);
@@ -1203,33 +1765,57 @@ export function createFoundationsNative(release, dependencies) {
     redirects.set(result.route,foundationsBookmark(tagRoute(id),retained));
     row.keywords = [...new Set([...row.keywords, result.id])];
   }
+  const sourceChildren=new Map();
+  for (const row of rows) {
+    const parent=registry.tagLocations[row.id]?.sourceParent;
+    if (parent) {
+      if (!sourceChildren.has(parent)) sourceChildren.set(parent,[]);
+      sourceChildren.get(parent).push(row);
+    }
+  }
   for (const row of rows) {
     const record = registry.tagLocations[row.id];
     const archivedProof = release.contents.get(row.link.slice(1)+'index.html')?.includes('id="foundations-exact-proof"');
     const key = `${record?.key}:${record?.index}`;
     const policy = row.finding ? null : (dependencies.byId.get(row.id)?.policy ?? dependencies.policyByBlock.get(key));
-    pages.set(row.link,tagPage(row,{record,chapter:native.byKey.get(record?.key),fixed,gap:coverage.gaps.get(row.id),
-      scopes:scopes.get(row.id),archivedProof,historical:release.historicalStatements?.[row.id],proofLocation:locations.get(row.id),
+    pages.defer(row.link,()=>tagPage(row,{record,chapter:displayChapters.get(record?.key),originalSourceChapter:native.byKey.get(record?.key),fixed,gap:coverage.gaps.get(row.id),
+      scopes:scopes.get(row.id),archivedProof,historical:release.historicalStatements?.[row.id],proofLocation:locations.get(row.id) ?? record?.argumentHref,
+      sourceArgumentHref:inlineArguments.byTag.get(row.id)?.href,
       policy,suppressed:readingLocations.suppressed.get(key),manuscript:registry.records.get(row.id),guide,currentEdition:Boolean(reading),
-      reading,statementReader:reading?.statementReaders[row.id]}));
+      reading,statementReader:reading?.statementReaders[row.id] ?? record?.reader,sourceChildren:sourceChildren.get(row.id)}));
   }
   const remarkNumbers = foundationsRemarkNumbers(native.destinations);
+  if (reading) reading.remarkNumbers=remarkNumbers;
   const referenceLabels = foundationsReferenceLabels(native);
-  const chapterTenPages = new Set([chapterTenRoute]);
+  const repairChapterSeventeenRemarkCaptions=bindChapterSeventeenRemarkCaptionRepair(release,native,registry);
+  const completeReadingPages = new Set(completeReadingRoutes);
   for (const row of rows) {
     const manuscript=registry.records.get(row.id);
-    if (manuscript?.chapter.route!==chapterTenRoute) continue;
-    chapterTenPages.add(row.link);
-    const statement=manuscript.chapter.blocks[manuscript.index];
+    if (reading && manuscript?.bodyRegistration && manuscript.chapter.key==='037') {
+      // Appendix A includes corrections of false source assertions. Index the
+      // active statement that the reader sees, preserving the frozen citation.
+      const location=registry.tagLocations[row.id];
+      const activeChapter=displayChapters.get(location.key);
+      const activeStatement=activeChapter.blocks.slice(location.index,(location.statementEnd ?? location.index)+1).join('');
+      const edited=editFoundationsReadingHtml(activeStatement,remarkNumbers,referenceLabels);
+      row.body=readingSearchWithFormulas(edited).slice(0,480);
+    }
+    if (!completeReadingRoutes.has(manuscript?.chapter.route)) continue;
+    completeReadingPages.add(row.link);
+    const location=registry.tagLocations[row.id];
+    const statement=manuscript.chapter.blocks.slice(manuscript.index,(location.statementEnd ?? manuscript.index)+1).join('');
     const edited=editFoundationsReadingHtml(statement,remarkNumbers,referenceLabels);
-    const excerpt=readingText(restoreFoundationsNumberedLinks(edited,referenceLabels)).slice(0,280);
-    const context=readingText(statementContext(manuscript.chapter,manuscript.index,'before'));
-    row.body=[excerpt,context].filter(Boolean).join(' ');
+    const searchText=manuscript.chapter.route===chapterElevenRoute ? readingSearchWithFormulas : readingText;
+    const excerpt=searchText(restoreFoundationsNumberedLinks(edited,referenceLabels)).slice(0,280);
+    const context=manuscript.bodyRegistration ? '' : searchText(statementContext(manuscript.chapter,manuscript.index,'before'));
+    const authoredSynopsis=location.readingEntry?.statement.join(' ');
+    const synopsis=manuscript.chapter.route===chapterElevenRoute && authoredSynopsis ? readingSourceLinkLabels(authoredSynopsis) : authoredSynopsis;
+    row.body=[synopsis,excerpt,context].filter(Boolean).join(' ');
   }
-  const mathCache = new Map();
-  for (const [route, page] of pages) {
+  pages.transform((page,route)=>{
     let edited = editFoundationsReadingHtml(page, remarkNumbers, referenceLabels);
-    if (chapterTenPages.has(route)) {
+    edited=repairChapterSeventeenRemarkCaptions(edited,route);
+    if (completeReadingPages.has(route)) {
       edited=linkChapterTenBibliography(restoreFoundationsNumberedLinks(edited,referenceLabels));
     }
     if (reading) {
@@ -1237,7 +1823,15 @@ export function createFoundationsNative(release, dependencies) {
       const chapter=location ? native.byKey.get(location.key)?.route : route;
       edited=restoreEquationCaptions(edited,reading.equationCaptions.get(chapter),reading.update.readerPath);
     }
-    pages.set(route, typesetReadingMath(edited, mathCache, route));
-  }
-  return {pages,tags:registry.tagLocations,destinations,rows,redirects,reading,coverage};
+    // A cache must not keep formula substrings or expanded HTML from prior pages alive.
+    return typesetReadingMath(edited, new Map(), route);
+  });
+  const sealedReadings=new Map(Object.entries(registry.tagLocations)
+    .filter(([,location])=>location.sealedReadingBinding)
+    .map(([id,location])=>[id,()=>typesetReadingMath(
+      sealedReadingProjection(location,registry.tags.get(id).title,false),new Map(),tagRoute(id))]));
+  return {pages,tags:registry.tagLocations,destinations,rows,redirects,reading,coverage,sealedReadings,
+    appendixISupplementTagReadings:appendixISupplementTagReadings(reading,readingEntryParagraphs),
+    readerPages:pageLocations.readerPages,pageLocationInfo:pageLocations.pageLocationInfo,
+    bodyReuses:registry.reuses.byTag};
 }

@@ -25,7 +25,11 @@ const rewrites=output.trim().split('\n').filter(Boolean).filter(line=>{
 if(rewrites.length)throw Error('Published history is append-only. Add a new edition. A privacy-removal exception requires a separate authorised procedure:\n'+rewrites.join('\n'));
 const tagPath='content/foundations/manuscript-tags.json';
 if (output.split('\n').some(row=>row.endsWith('\t'+tagPath) && !row.startsWith('A\t'))) {
-  const readRegistry = revision => JSON.parse(execFileSync('git',['show',`${revision}:${tagPath}`],{encoding:'utf8'}));
+  const readRegistry = revision => {
+    const blob=`${revision}:${tagPath}`;
+    const bytes=Number(execFileSync('git',['cat-file','-s',blob],{encoding:'utf8'}));
+    return JSON.parse(execFileSync('git',['cat-file','blob',blob],{encoding:'utf8',maxBuffer:bytes+1}));
+  };
   const before=readRegistry(base);
   const after=readRegistry('HEAD');
   if (before.sourcePdfSha256!==after.sourcePdfSha256 || Object.entries(before.entries).some(([id,entry])=>

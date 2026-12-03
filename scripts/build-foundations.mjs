@@ -7,7 +7,8 @@ import {foundationsBookRoute, retiredFoundationsRoutes} from './build-foundation
 import {createFoundationsNative, loadFoundationsNative, loadHistoricalStatements} from './build-foundations-native.mjs';
 import {bindReviewedProofs, createProofDependencies} from './build-foundations-dependencies.mjs';
 import {restoreFoundationsPdfCaptions} from './foundations-reading-editor.mjs';
-import {searchRoute} from './foundations-layout.mjs';
+import {link, searchRoute} from './foundations-layout.mjs';
+import {tagRoute} from './foundations-tag-register.mjs';
 
 const edition = 'sealed-1097';
 const editionManifest = 'ca3238c1f7a5f15f97bc2d976133e07796c0a0839796731772af0f86109a0b2d';
@@ -172,7 +173,12 @@ export async function loadFoundationsRelease(root) {
   if (requested?.revision > 1) {
     loaded.update = await loadFoundationsUpdate(dir,requested,loaded);
     loaded.activeReadingLocators=JSON.parse(await regular(path.join(dir,'active-reading-locators-1174.json')));
+    loaded.bodyTagRegistrations=JSON.parse(await regular(path.join(dir,'body-tag-registrations.json')));
+    loaded.activeProseEdits=JSON.parse(await regular(path.join(dir,'active-prose-edits.json')));
     loaded.chapterIntroductions=JSON.parse(await regular(path.join(dir,'chapter-introductions.json')));
+    loaded.reviewedChapterProjection=JSON.parse(await regular(path.join(dir,'reviewed-chapter-22.json')));
+    loaded.reviewedChapter23Projection=JSON.parse(await regular(path.join(dir,'reviewed-chapter-23.json')));
+    loaded.reviewedChapter24Projection=JSON.parse(await regular(path.join(dir,'reviewed-chapter-24.json')));
   }
   return loaded;
 }
@@ -185,7 +191,7 @@ function fixedPath(route) {
   return '/'+prefix+(route.startsWith(publicHome) ? route.slice(publicHome.length) : route.slice(1));
 }
 
-function render(html, url, origin, fixed) {
+export function renderFoundationsPage(html, url, origin, fixed) {
   const rendered = html
     .replace(/(<link rel="canonical" href=")(\/[^"]*)"/g,(_,tag,route)=>
       tag+origin+(fixed ? fixed.get(route) : route)+'"')
@@ -197,26 +203,69 @@ function render(html, url, origin, fixed) {
   return fixed ? rendered : rendered.replace(/\baction="(\/(?!\/)[^"]*)"/g,(_,route)=>`action="${url(route)}"`);
 }
 
-export async function buildFoundationsRelease({release, output, url, origin, base}) {
-  if (!release) return {rows:[],routes:[],indexableRoutes:[]};
-  const {contents,current}=release;
+export function prepareFoundationsRelease(release) {
+  const {current}=release;
   const native=current ? createFoundationsNative(release,createProofDependencies(release)) : null;
   const projection=release.update && native ? buildFoundationsUpdate(release.update,native,release) : null;
-  for (const [route,page] of projection?.active ?? []) native.pages.set(route,page);
+  for (const route of projection?.active.keys() ?? []) native.pages.defer(route,projection.active.getRenderer(route));
+  // A bound independent reading accompanies the exact current sealed record;
+  // it never replaces its statement, proof, status or fixed-edition page.
+  for (const [id,renderReading] of native?.sealedReadings ?? []) {
+    const route=tagRoute(id),original=native.pages.getRenderer(route);
+    native.pages.defer(route,()=>{
+      const page=original?.(),marker='<section id="tag-statement">';
+      requireFact(page && page.split(marker).length===2 && page.includes('id="foundations-exact-proof"'),
+        'missing exact sealed source statement or proof for '+id);
+      const reading='<section class="tag-independent-reading"><h2>Standalone reading</h2>'+renderReading()+
+        '<p class="book-note">'+link('#tag-statement','Statement in seal 1174')+' · '+
+        link('#foundations-exact-proof','Complete proof in seal 1174')+'</p></section>';
+      return page.replace(marker,reading+marker);
+    });
+  }
+  for (const [id,context] of native?.appendixISupplementTagReadings ?? []) {
+    const route=tagRoute(id),original=native.pages.getRenderer(route);
+    native.pages.defer(route,()=>{
+      const page=original?.();
+      const closing='</main>';
+      requireFact(page && page.split(closing).length===2, 'missing active Appendix I Tag reading '+id);
+      return page.replace(closing,'<section aria-label="Appendix I source passages">'+context+'</section>'+closing);
+    });
+  }
+  // Add reverse links only after choosing the active Tag page, including seal 1174 overlays.
+  for (const [id, occurrences] of native?.bodyReuses ?? []) {
+    const route=tagRoute(id);
+    const original=native.pages.getRenderer(route);
+    const citation=/<section id="citation"[^>]*>[\s\S]*?<\/section>/;
+    const links=occurrences.map(({href,label,proofHref})=>'<li>'+link(href,label)+
+      (proofHref ? ' · '+link(proofHref,'Complete containing proof') : '')+'</li>').join('');
+    native.pages.defer(route,()=>{
+      const page=original?.();
+      requireFact(page && citation.test(page), 'missing active citation section for '+id);
+      return page.replace(citation, section=>
+        section.replace('</section>','<h3>Other occurrences</h3><ul>'+links+'</ul></section>'));
+    });
+  }
   if (projection) {
-    for (const [route,page] of native.pages) {
+    native.pages.transform((page,route)=>{
       const tag=route.startsWith('/r/') && idPattern.test(route.slice(3,-1));
-      if (!tag && !route.startsWith(publicHome+'chapters/')) continue;
-      native.pages.set(route,restoreFoundationsPdfCaptions(page,release.update.readerPath,native.destinations));
-    }
+      return tag || route.startsWith(publicHome+'chapters/')
+        ? restoreFoundationsPdfCaptions(page,release.update.readerPath,native.destinations) : page;
+    });
   }
   const retired=native ? retiredFoundationsRoutes(release,projection?.proofBookmarks) : new Map();
   for (const [route,page] of native?.redirects ?? []) retired.set(route,page);
+  return {native,projection,retired};
+}
+
+export async function buildFoundationsRelease({release, output, url, origin, base}) {
+  if (!release) return {rows:[],routes:[],indexableRoutes:[]};
+  const {contents,current}=release;
+  const {native,projection,retired}=prepareFoundationsRelease(release);
   const pages=path.join(output,'projects','foundations');
   const allowedExisting=new Set(['index.html','acknowledgements/index.html','versions/0/index.html']);
   requireFact((await inventory(pages)).every(n=>allowedExisting.has(n)),'unexpected Foundations output collision');
-  const html = [...contents].filter(([name])=>name.endsWith('/index.html'));
-  const fixed = new Map(html.map(([name])=>[stablePath(name),fixedPath(stablePath(name))]));
+  const html = [...contents.keys()].filter(name=>name.endsWith('/index.html'));
+  const fixed = new Map(html.map(name=>[stablePath(name),fixedPath(stablePath(name))]));
 
   async function emit(name, bytes) {
     const dest=path.join(output,name);
@@ -233,24 +282,27 @@ export async function buildFoundationsRelease({release, output, url, origin, bas
     const route=stablePath(name);
     const text=bytes.toString('utf8');
     requireFact(text.includes('rel="canonical" href="'+route+'"'),'wrong canonical in frozen input '+name);
-    await emit(fixed.get(route).slice(1)+'index.html',render(text,url,origin,fixed));
+    await emit(fixed.get(route).slice(1)+'index.html',renderFoundationsPage(text,url,origin,fixed));
     if(native && route!==publicHome) {
       const activeText = native.pages.get(route) ?? retired.get(route);
       requireFact(activeText, 'missing current reading page for '+route);
-      await emit(name,render(activeText,url,origin,null));
+      await emit(name,renderFoundationsPage(activeText,url,origin,null));
     }
   }
   if (native) {
-    for (const [route,page] of [...native.pages,...retired]) {
-      if (!fixed.has(route)) await emit(route.slice(1)+'index.html',render(page,url,origin,null));
+    // Do not materialize every rendered page before the first asynchronous write.
+    for (const collection of [native.pages,retired]) {
+      for (const route of collection.keys()) {
+        if (!fixed.has(route)) await emit(route.slice(1)+'index.html',renderFoundationsPage(collection.get(route),url,origin,null));
+      }
     }
     const rewrite = entries => Object.fromEntries(Object.entries(entries).map(([key,href])=>[key,url(href)]));
     const tagURLs = Object.fromEntries(Object.entries(native.tags).map(([id,record])=>[id,record.href]));
     await emit(foundationsBookRoute.slice(1)+'tags.json',JSON.stringify({tags:rewrite(tagURLs),
-      destinations:rewrite(native.destinations),pages:rewrite(release.native.pages ?? {})}));
+      destinations:rewrite(native.destinations),pages:rewrite(native.readerPages),pageLocationInfo:native.pageLocationInfo}));
   }
   for (const [route,page] of projection?.frozen ?? []) {
-    await emit(route.slice(1)+'index.html',render(page,url,origin,null).replace('</head>',
+    await emit(route.slice(1)+'index.html',renderFoundationsPage(page,url,origin,null).replace('</head>',
       '<meta name="robots" content="noindex,follow"></head>'));
   }
   if (projection) {
