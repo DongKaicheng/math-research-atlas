@@ -1,0 +1,312 @@
+\chapter{Characteristic intersection lines and their metrics}
+\label{sec:intersection-lines}
+
+The arithmetic Chern character takes values in classes. For metric
+Riemann--Roch we also need an actual line and the particular algebraic
+maps between such lines. We construct its metric from Deligne pairings
+and projective bundles. The construction precedes every comparison with
+a determinant of cohomology.
+
+\section{Rational lines and finite characteristic expressions}
+
+A rational line on a scheme is an object of the rationalized Picard
+category. A finite collection of its objects and arrows can be represented,
+after one positive tensor power, by ordinary invertible sheaves and their
+isomorphisms. Two such representations agree if they agree after a further
+common power. This convention also rationalizes automorphisms; a root of
+unity becomes the identity. A metrized rational line has a norm on every
+analytic fibre, with logarithms divided by the representing exponent.
+We write \(\mathbf1(a)\) for the trivial line with its specified section
+\(1\) of norm \(e^{-a}\). At finite places a constant correction frame
+used below has norm one.
+
+Fix a projective faithfully flat family \(h:\YY\to\mathcal B\), of pure
+relative dimension \(n\), between the supplied arithmetic models.
+Assume its complex fibres form smooth families. An \emph{admitted
+characteristic expression} is a finite rational polynomial in the Chern
+classes of a finite list of actual model bundles, with their metrics and
+their occurrences recorded. An occurrence of rank \(r\) has variables
+\(c_1,\ldots,c_r\). A bounded complex is represented by its actual
+terms, differential, cohomological signs and specified derived markings;
+its characteristic expressions are formed from these terms. Tensor,
+dual, exterior and orthogonal-sum metrics are the induced ones whenever
+these operations occur.
+
+Before evaluating a power series we fix the largest weight needed in
+the finite diagram under consideration. Characters, Todd classes and
+inverses with invertible constant term then mean finite polynomials.
+A repeated bundle may occur in distinct positions of an expression;
+an operation on one position holds the other positions fixed. An
+isomorphism between two expressions is supplied by a specified
+characteristic comparison, and not by equality of their Chow classes.
+
+\begin{proposition}[Finite closure of the coefficient recipes]
+\label[proposition]{met:recipe-closure}
+Admitted finite recipes are closed under rational linear combinations,
+products, and finite-weight inverses of series with nonzero rational
+constant term. They admit actual tensor, dual, direct-sum and exterior
+bundle operations, pullback to the supplied models in an eligible
+diagram, and the composition transport
+\[
+                 P\longmapsto\Td(B_g)g^*P
+\]
+for a specified bounded tangent presentation \(B_g\).
+Every fixed finite diagram of these constructions and comparisons
+uses finitely many actual occurrences, one finite weight bound, and
+one common tensor denominator for its rational lines and arrows.
+\end{proposition}
+
+\begin{proof}
+Each stated operation on locally free sheaves is again locally free
+of finite rank. Its induced metrics are smooth at infinity and model
+metrics at finite places. Pullback preserves the local splittings of
+an exact sequence of vector bundles. A bounded exact vector complex
+has locally free cycles, by descending induction from its last term,
+so its exactness also survives these pullbacks.
+
+A sum or product joins finite occurrence lists. Write a series with
+nonzero constant term as \(a(1+z)\), with \(z\) of positive weight.
+Its inverse through weight \(N\) is the finite expression
+\(a^{-1}\sum_{j=0}^{N}(-z)^j\). This applies termwise to the
+specified tangent complex and its Todd and inverse Todd expressions.
+At each endpoint the Chern variables are those of its actual ranks;
+the full word of rank and structural maps is retained when a
+comparison uses intermediate formal expressions.
+
+A finite collection of auxiliary projective spaces, flag spaces and
+complete parameter families introduces only finitely many further
+dimensions and occurrences. Choose the weight bound on this whole
+construction before restricting to its endpoints. The finite full
+polynomial labels in \Cref{met:section} then remain within that
+bound. Finally there are finitely many given rational arrows and
+exponents; a common multiple of their representing tensor powers
+realizes all of them integrally. This last assertion concerns arrows
+already supplied by the algebraic construction, and chooses no
+placewise roots. It gives no uniform denominator for an unbounded
+family of ranks or diagrams.
+\end{proof}
+
+The algebraic intersection functor and its original structural maps
+are the intersection-bundle construction of \cite{EF24}, in its
+rational Picard category. We recall the explicit presentation that
+determines the metric. For a rank-\(r\) bundle \(V\), let
+\(p:\PP_q(V)\to\YY\) be its space of one-dimensional quotients and
+let \(\xi=c_1(\OO(1))\). Introduce raw Segre variables
+\(s_j^\tau(V)\), whose geometric meaning is
+\(p_*\xi^{r-1+j}\), and define the raw Chern variables by
+\begin{equation}
+ \left(1+\sum_{i\geq1}c_i^\tau(V)t^i\right)
+ \left(1+\sum_{j\geq1}(-1)^j s_j^\tau(V)t^j\right)=1.
+ \label{met:inverse-segre}
+\end{equation}
+Only the admitted Chern variables of an endpoint are used.
+
+Expand an admitted expression \(R\) of weight \(n+1\) by
+\eqref{met:inverse-segre}. For every Segre factor take a separate
+projective bundle, even if the same bundle appears in another factor.
+Their fibre product over \(\YY\) is an actual projective family over
+\(\mathcal B\). A factor \(s_j^\tau(V)\) contributes
+\(r-1+j\) tautological line slots. Together with the ordinary line
+slots, the number of slots is one more than the relative dimension
+of that family. Take the ordinary Deligne pairing of these slots and
+then the prescribed rational tensor product over the finite expansion.
+Denote the resulting rational line by \(\Lambda_h(R)\).
+The original association, symmetry, multilinearity and inverse-Segre
+maps identify this presentation with the algebraic intersection line.
+
+The quotient metric on each \(\OO(1)\), and the usual Deligne metric
+on every line pairing, define the norm on \(\Lambda_h(R)\) at infinity.
+The whole construction on the arithmetic model defines its finite
+model norms. In particular the metric is already determined before
+any Riemann--Roch arrow is considered.
+
+\section{The closed rank correction}
+
+We give a finite specification of the correction; no unknown constants
+are part of its definition. Set
+\[
+ C(t)=1+c_1t+\cdots+c_rt^r,\qquad s(t)=C(-t)^{-1},\qquad
+ \theta_0=r,\quad
+ \theta_j=j[t^j]\log s(t)\quad(j>0).
+\]
+All these expressions are truncated at the required weight.
+For \(b,c\geq0\) set
+\[
+ s_c^{\,b}=\frac1{r+c}
+       \sum_{q=b}^{b+c}[t^{b+c-q}]s(t)\,\theta_q.
+\]
+Thus \(s_c^{\,0}=[t^c]s(t)\). For integers \(0\leq A\leq B\) put
+\[
+ \mathcal H_A^B=\sum_{i=1}^A H_i
+               \frac{\binom Ai}{\binom Bi},\qquad
+ H_i=\sum_{j=1}^i\frac1j,
+\]
+with \(\mathcal H_0^B=0\). Define
+\begin{equation}
+ \begin{split}
+ S_{m+1}&=-\!\sum_{\substack{a+b+c=m\\a+b\leq r-1}}
+       \mathcal H_{r-1-a-b}^{r-1+c}(-1)^ac_a s_c^{\,b},\\
+ \mathcal R_r(t)&=t\,s(t)\sum_{m\geq0}S_{m+1}t^m,\\
+ q_{r,i-1}&=[t^i]\bigl(C(t)^2\mathcal R_r(-t)\bigr),\qquad
+ \mathcal D_r=\sum_{i=1}^r q_{r,i-1}\frac{\partial}{\partial c_i}.
+ \end{split}
+ \label{met:rank-correction}
+\end{equation}
+Here \(c_0=1\); the first sum is empty when appropriate. This is
+Mourougane's finite Euler-sequence formula, expressed in the Chern
+variables of the quotient convention \cite[\S7.2, Theorem~3;
+\S8.1, Theorem~4]{Mourougane}. Its role is to compare the raw
+inverse-Segre construction with the Gillet--Soul\'e Chern classes.
+The top Euler secondary form itself need not be closed. The
+polynomials obtained after the indicated fibre integrations are
+closed characteristic forms.
+
+The derivation \(\mathcal D_r\) lowers weight by one. For example,
+\begin{equation}
+ \mathcal D_1=0,\qquad
+ \mathcal D_rc_1=\kappa_r,\qquad
+ \mathcal D_rc_2=\frac{r-1}{r}\kappa_rc_1,
+ \qquad \kappa_r=\sum_{j=1}^{r-1}H_j.
+ \label{met:first-corrections}
+\end{equation}
+In rank three the next coefficient is
+\(\mathcal D_3c_3=(19c_2-3c_1^2)/12\).
+For several occurrences, \(\mathcal D\) is the sum of their
+derivations. In a bounded expression it acts before the
+cohomological signs are combined. Rank zero contributes no variables.
+
+\begin{definition}[Corrected intersection metric]
+\label[definition]{met:corrected-line}
+For an admitted expression \(R\) of weight \(n+1\), put
+\begin{equation}
+ I_h(R)=\Lambda_h(R)\otimes\mathbf1(-\gamma_h(R)/2),\qquad
+ \gamma_h(R)=\int_{Y_b}(\mathcal D R)(c(\overline{\mathbf V})).
+ \label{met:corrected-formula}
+\end{equation}
+The correction frame has norm \(e^{\gamma_h(R)/2}\) at infinity.
+Its algebraic section is the specified section \(1\).
+\end{definition}
+
+The integrand in \eqref{met:corrected-formula} is a closed form of
+weight \(n\). Its fibre integral is a locally constant function;
+Chern--Weil theory identifies it with the rational algebraic fibre
+degree. On a connected base it is a single rational number. Thus
+\(\gamma_h(R)\) depends on the algebraic occurrences and their ranks,
+and is independent of the chosen smooth metrics.
+
+\begin{proposition}[Arithmetic class and curvature]
+\label[proposition]{met:corrected-class}
+For the supplied regular models and a family \(h\) as above,
+\begin{equation}
+ [I_h(R)]=h_*R(\widehat c^{\,\mathrm{GS}})
+       \quad\text{in }\widehat\Pic(\mathcal B)_\QQ.
+ \label{met:class-identity}
+\end{equation}
+On every smooth complex projective family, with algebraic bundle
+occurrences and arbitrary smooth Hermitian metrics,
+\begin{equation}
+ c_1(I_h(R))=[h_*R(c(\overline{\mathbf V}))]_{(1,1)}.
+ \label{met:curvature-identity}
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+Write \(\widehat S^\tau(t)=1+\sum_{j>0}
+\widehat s_j^\tau t^j\) for the raw arithmetic Segre series.
+The Euler-sequence calculation used in
+\eqref{met:rank-correction} gives
+\[
+ \widehat S^\tau(-t)=
+ \widehat C^{\,\mathrm{GS}}(t)^{-1}
+       -a_{\mathrm{GS}}(\mathcal R_r(-t)).
+\]
+Its correction terms are represented by closed forms. The arithmetic
+product formula therefore makes a product of two such correction
+terms zero. Inverting the finite series yields exactly
+\[
+ \widehat c_i^\tau-
+ \widehat c_i^{\,\mathrm{GS}}
+   =a_{\mathrm{GS}}(q_{r,i-1}(c(\overline V))).
+\]
+Expand \(R\) in its separate occurrences. Only terms containing one
+correction survive, and their sum is
+\[
+ R(\widehat c^\tau)-R(\widehat c^{\,\mathrm{GS}})
+       =a_{\mathrm{GS}}((\mathcal D R)(c(\overline{\mathbf V}))).
+\]
+The arithmetic first Chern class of an ordinary Deligne pairing is
+the pushforward of the product of its argument classes. Applying
+this to the actual projective factors in the construction of
+\(\Lambda_h(R)\), and using the projection formula, identifies
+its class with \(h_*R(\widehat c^\tau)\).
+The last displayed correction pushes to
+\(a_{\mathrm{GS}}(\gamma_h(R))\), represented by
+\(\mathbf1(\gamma_h(R)/2)\). The frame in
+\eqref{met:corrected-formula} cancels it and proves
+\eqref{met:class-identity}.
+
+The differential-form Segre identity is
+\(C(-t)\sum_{j\geq0}p_*\xi^{r-1+j}t^j=1\).
+It follows either by the fibrewise Chern--Weil calculation or by
+\cite[Proposition~6]{Mourougane}. The Deligne curvature formula
+on the same auxiliary products now gives
+\eqref{met:curvature-identity}. The correction frame has zero
+curvature because its degree is locally constant.
+\end{proof}
+
+Only the closed correction just used has square zero in the
+arithmetic ring. A general secondary form has the product
+\(a(u)a(v)=a(uDv)\), which is needed for changes of metrics,
+Whitney sequences and tangent presentations in \Cref{met:section}.
+
+\section{Model arrows and their finite norms}
+
+\begin{lemma}[Finite model isometry]
+\label[lemma]{met:finite-isometry}
+An isomorphism of rational model lines, equipped with their model
+norms, is an isometry at every finite place. Consequently this
+holds for an evaluated original characteristic or Riemann--Roch
+arrow whenever its source, target, coefficients, tangent markings
+and complete derived output are defined on the whole supplied
+model, and its two outer pairing families are flat and pure.
+\end{lemma}
+
+\begin{proof}
+Represent the finite diagram after one common tensor power by
+invertible model sheaves and their isomorphisms. In a local model
+trivialization an isomorphism is multiplication by a unit \(u\).
+At an analytic point with centre in this model open, both \(u\)
+and \(u^{-1}\) have absolute value at most one. Thus \(|u|=1\).
+The model domains cover the proper analytic generic fibre.
+Dividing logarithms by the common exponent proves the rational
+assertion. For the Riemann--Roch arrow, the existence over the
+entire model is supplied by \cite[Theorem~7.8]{EF25}, with the
+given lci tangent object and the complete derived identification.
+\end{proof}
+
+A generic-fibre comparison does not suffice here: it can multiply
+the model lattice by a nonunit. This is why the whole perfect
+output, including vertical cohomology, is part of the data.
+
+\section{Scalar evaluation of secondary classes}
+
+For a smooth projective family \(h:Y\to B\), an admitted coefficient
+\(P\), and a full GS secondary class \(b\) for which the following
+product is defined, put
+\begin{equation}
+ e_{h,P}(b)=\frac12\{h_*(b\,\omega(P))\}_{(0,0)}.
+ \label{met:scalar-evaluation}
+\end{equation}
+The subscript selects the scalar component after the pushforward;
+the required component of the integrand has bidegree \((n,n)\).
+This is an actual function. A preceding \(\partial\)- or
+\(\bar\partial\)-boundary pushes to a form of bidegree
+\((-1,0)\) or \((0,-1)\), and hence to zero. The same assertion
+holds for a current pushforward when its wavefront set gives a
+smooth result. In these coordinates an arrow \(A:L\to M\) obeys
+\[
+ 2D\log\|A\|=c_1(L)-c_1(M),
+ \qquad D=\frac{i}{2\pi}\partial\bar\partial.
+\]
+The factor in \eqref{met:scalar-evaluation} will be kept throughout
+the norm formulas.

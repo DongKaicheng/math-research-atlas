@@ -1,10 +1,21 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {compactAvbStaticHTML} from '../scripts/deliver-avb-edition.mjs';
+import {compactAvbStaticHTML,compactAvbMath} from '../scripts/deliver-avb-edition.mjs';
+import katex from 'katex';
 
 const P='/projects/adelic-riemann-roch';
 const decode=s=>s.replaceAll('&quot;','"').replaceAll('&#39;',"'").replaceAll('&lt;','<').replaceAll('&gt;','>').replaceAll('&amp;','&');
 const anchorURLs=html=>[...html.matchAll(/<a\b[^>]*\bhref="([^"]*)"/g)].map(m=>decode(m[1]));
+
+test('Accessible display mathematics remains display mathematics after transport compaction',()=>{
+ const tex='[E]+[F]=[E\\oplus F]';
+ const rendered=katex.renderToString(tex,{displayMode:true,throwOnError:true});
+ const accessible=rendered.replace('<span class="katex-display">','<span class="katex-display" tabindex="0" role="region" aria-label="Mathematical formula; scroll horizontally if needed">');
+ const compact=compactAvbMath(accessible);
+ assert.equal(compact,'<span class="avb-math display" data-display="true" tabindex="0" role="region" aria-label="Mathematical formula; scroll horizontally if needed">'+tex+'</span>');
+ assert.equal(compactAvbMath(rendered),'<span class="avb-math display" data-display="true">'+tex+'</span>');
+ assert.equal(compactAvbMath(katex.renderToString(tex)), '<span class="avb-math" data-display="false">'+tex+'</span>');
+});
 
 test('Static AVB href compaction preserves complete destinations even when the reader arrives with a query',()=>{
  for(const base of ['', '/math-research-atlas']){

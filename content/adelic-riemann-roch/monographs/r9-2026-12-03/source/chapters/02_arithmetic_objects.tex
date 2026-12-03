@@ -1,0 +1,313 @@
+\chapter{Arithmetic classes and secondary forms}
+\label[chapter]{arith:objects}
+
+We construct the arithmetic rings on a fixed model, retaining their
+secondary classes. Their definition precedes the study of norms on
+Riemann--Roch comparison maps. Let \(\XX\) be a regular integral
+projective flat \(\mathcal O_K\)-scheme with smooth geometrically integral
+generic fibre of dimension \(n\). Write
+\[
+ X_\infty=\coprod_{\sigma:K\hookrightarrow\CC}X_\sigma(\CC).
+\]
+The involution \(F_\infty\) combines complex conjugation on the factors
+with conjugation of the embeddings. All metrics are smooth and invariant
+under this involution. Finite-place metrics will be those of the supplied
+model. The algebraic model, rather than its generic fibre alone, is the
+argument of the arithmetic groups below.
+
+\section{The secondary quotient and its normalization}
+
+Let \(\mathcal A^{p,p}_{\RR}(X_\infty)\) denote the real diagonal forms
+satisfying \(F_\infty^*\alpha=(-1)^p\alpha\). Put
+\begin{equation}
+ D=dd^c_{\mathrm{GS}}=\frac{i}{2\pi}\partial\bar\partial,
+ \qquad
+ \widetilde{\mathcal A}^{p-1,p-1}(X_\infty)
+ =\frac{\mathcal A^{p-1,p-1}_{\RR}(X_\infty)}
+ {\operatorname{im}\partial+\operatorname{im}\bar\partial}.
+ \label{arith:eq:secondary-space}
+\end{equation}
+The denominator means the real conjugation-compatible part of the indicated
+sum in diagonal bidegree. Forms of negative bidegree are zero. The secondary
+space of characteristic weight \(p\) is this quotient, and the total
+secondary space is
+\[
+ \widetilde{\mathcal A}(X_\infty)
+   =\bigoplus_{p=1}^{n+1}
+             \widetilde{\mathcal A}^{p-1,p-1}(X_\infty).
+\]
+The operator \(D\) is well defined on the quotient. Its top component is
+zero for dimensional reasons; the top secondary component itself is
+retained.
+
+Our normalization is fixed by a metrized trivial line. If
+\(\mathbf1(t)\) is the model line \(\OO_\XX\), with finite norm one and
+\(\|1\|_\sigma=e^{-t_\sigma}\), then
+\begin{equation}
+ \widehat c_1(\mathbf1(t))=a_{\mathrm{GS}}(2t).
+ \label{arith:eq:scalar-normalization}
+\end{equation}
+Here \(a_{\mathrm{GS}}\) is the secondary class map introduced with
+\eqref{arith:eq:secondary-laws}. A constant Green function \(g\) gives the
+ordinary norm \(e^{-g/2}\). We use ordinary logarithmic norms for line
+comparisons and GS coordinates for secondary classes in every weight.
+The weight-dependent conversion from Deligne coordinates is given in
+\Cref{norm:dictionary}.
+
+The product of secondary classes comes from the following identity for
+diagonal smooth forms \(\eta\) and \(\theta\):
+\begin{equation}
+ \eta D\theta-(D\eta)\theta
+  =\frac{i}{2\pi}\bigl(
+       \partial(\eta\bar\partial\theta)
+        +\bar\partial(\partial\eta\,\theta)\bigr).
+ \label{arith:eq:commutator}
+\end{equation}
+Indeed, expansion of the two derivatives cancels the two mixed terms.
+The identity remains valid for a smooth form acting on a current.
+Consequently
+\begin{equation}
+ [\eta]\circ[\theta]=[\eta D\theta]
+ \label{arith:eq:secondary-multiplication}
+\end{equation}
+is well defined on the smooth secondary quotient, commutative, and
+associative. For well-definedness, the change of the first entry by a
+\(\partial+\bar\partial\)-boundary is multiplied by the separately closed
+form \(D\theta\), while a change of the second entry leaves \(D\theta\)
+unchanged. Commutativity is \eqref{arith:eq:commutator}; associativity is
+\((\eta D\theta)D\nu=\eta D(\theta D\nu)\).
+A \(D\)-closed secondary class annihilates this secondary algebra. The
+entire secondary algebra is not square-zero.
+
+\section{Arithmetic cycles and the smooth arithmetic ring}
+
+An arithmetic cycle of codimension \(p\) is a pair \((Z,g)\), where
+\(Z\) is a codimension-\(p\) algebraic cycle on \(\XX\) and \(g\) is a
+real Green current of bidegree \((p-1,p-1)\), modulo the preceding
+boundaries, such that
+\[
+ \omega(Z,g)=\delta_{Z_\infty}+Dg
+\]
+is a smooth form. The word smooth refers to this curvature; a Green
+current for a nonzero cycle is generally singular along the cycle.
+The usual principal relation attached to a rational function \(u\) on a
+codimension-\((p-1)\) integral subscheme has algebraic part
+\(\operatorname{div}(u)\) and Green part \(-\log|u|^2\), pushed to
+\(X_\infty\). Poincar\'e--Lelong makes its curvature zero. Dividing by
+these relations gives \(\widehat{\CH}^{p}(\XX)\); throughout we tensor
+its abelian-group structure with \(\QQ\).
+
+We use the classical arithmetic intersection product. On representatives
+for which the displayed current products are defined, it has Green part
+\[
+ g_Z* g_W=g_Z\,\delta_{W_\infty}+\omega(Z,g_Z)\,g_W.
+\]
+The moving and Green-current construction gives the product on arithmetic
+classes. Its independence of representatives, its pullback on regular
+arithmetic varieties, and the arithmetic characteristic classes are the
+standard Gillet--Soul\'e foundations, equivalently the smooth coefficient
+case of \cite[\S\S2--4]{BFLarr}. We denote the resulting graded ring by
+\[
+ C(\XX)=\bigoplus_{p=0}^{n+1}\widehat{\CH}^{p}(\XX)_\QQ.
+\]
+It has the forgetful homomorphism \(\zeta\) to the ordinary Chow ring and
+the curvature homomorphism \(R\) to closed smooth forms. For a smooth
+secondary form put
+\(a_{\mathrm{GS}}(\eta)=[(0,\eta)]\). Directly from the Green product,
+\begin{equation}
+ R(a_{\mathrm{GS}}\eta)=D\eta,\qquad
+ x\,a_{\mathrm{GS}}(\eta)=a_{\mathrm{GS}}(R(x)\eta),\qquad
+ a_{\mathrm{GS}}(\eta)a_{\mathrm{GS}}(\theta)
+       =a_{\mathrm{GS}}(\eta D\theta).
+ \label{arith:eq:secondary-laws}
+\end{equation}
+These formulas use the full secondary quotient, including its closed
+part. They do not multiply two arbitrary currents: each multiplication
+in the formulas is by a smooth form.
+
+Since \(\XX\) is integral, \(C^0(\XX)=\QQ\). The positive-weight ideal
+\(C^{>0}(\XX)\) is nilpotent, with its \((n+2)\)-nd power zero.
+Accordingly, an element \(1+j\), with \(j\) of positive weight, has the
+finite inverse
+\begin{equation}
+ (1+j)^{-1}=\sum_{k=0}^{n+1}(-j)^k.
+ \label{arith:eq:nilpotent-inverse}
+\end{equation}
+This elementary observation will apply to the image of the unit under an
+arithmetic direct image.
+
+\section{Hermitian bundles, complexes, and arithmetic \texorpdfstring{\(K\)}{K}-theory}
+
+A Hermitian model bundle \(\overline E\) consists of a vector bundle on
+\(\XX\) and the smooth metrics just specified on its complex fibres.
+The finite metric is read from the same vector bundle. For an exact
+sequence
+\[
+ \varepsilon:\quad0\longrightarrow\overline E_1
+       \longrightarrow\overline E\longrightarrow\overline E_2
+       \longrightarrow0,
+\]
+let \(\widetilde{\ch}(\varepsilon)\) be the normalized Bott--Chern
+character with the convention
+\begin{equation}
+ D\widetilde{\ch}(\varepsilon)
+     =\ch(\overline E_1)+\ch(\overline E_2)-\ch(\overline E).
+ \label{arith:eq:bc-sign}
+\end{equation}
+It vanishes on an orthogonally split sequence and is the full class
+specified by the Bott--Chern construction; the differential equation alone
+does not define it.
+
+The arithmetic group \(A(\XX)=\widehat K_0(\XX)_\QQ\) is generated by
+Hermitian model bundles and smooth secondary labels, subject to additivity
+of the labels and the relations
+\begin{equation}
+ [\overline E_1]+[\overline E_2]
+   =[\overline E]+a_{\mathrm{GS}}
+                     (\widetilde{\ch}(\varepsilon)).
+ \label{arith:eq:k-relation}
+\end{equation}
+We use the same notation \(a_{\mathrm{GS}}\) here and in the Chow ring;
+the arithmetic Chern character below identifies them. For pairs this ring
+product is
+\begin{align}
+ ([\overline E]+a_{\mathrm{GS}}\eta)
+ ([\overline F]+a_{\mathrm{GS}}\theta)
+  ={}&[\overline E\otimes\overline F]\notag\\
+  &+a_{\mathrm{GS}}\bigl(
+      \ch(\overline E)\theta+
+      \ch(\overline F)\eta+\eta D\theta\bigr).
+ \label{arith:eq:k-product}
+\end{align}
+The Bott--Chern tensor formula makes the exact-sequence relations
+compatible with this product. The last summand is necessary: its
+differential is the product of the two changes of curvature. The curvature
+of the pair is \(\ch(\overline E)+D\eta\), and
+\eqref{arith:eq:k-product} makes curvature multiplicative.
+
+A complete model-perfect object means an actual bounded vector-bundle
+complex \(E^\bullet\), its differential, and its marking to the specified
+perfect object. Its Hermitian structure consists of a smooth metric on
+every term. Set
+\[
+ [\overline E^\bullet]=\sum_j(-1)^j[\overline E^j],\qquad
+ \ch(\overline E^\bullet)=\sum_j(-1)^j\ch(\overline E^j).
+\]
+If two such objects are compared by a specified derived isomorphism
+\(q:E^\bullet\simeq F^\bullet\), a common bounded roof and its Hermitian
+cones give the full secondary class \(b(q)\) with
+\begin{equation}
+ [\overline F^\bullet]-[\overline E^\bullet]
+        =a_{\mathrm{GS}}(b(q)),\qquad
+ Db(q)=\ch(\overline F^\bullet)-\ch(\overline E^\bullet).
+ \label{arith:eq:marked-comparison}
+\end{equation}
+Here the first equality requires an isomorphism on the complete model.
+The marked Hermitian derived construction makes its full class independent
+of the roof and supplies the exact cocycle and triangle laws. A generic
+isomorphism between different model complexes can have a supported
+algebraic cone and does not satisfy the displayed first equality with a
+purely Archimedean label.
+
+The characteristic map is the rational ring isomorphism
+\begin{equation}
+ \widehat\ch:A(\XX)\xrightarrow{\sim}C(\XX),\qquad
+ \widehat\ch([\overline E]+a_{\mathrm{GS}}\eta)
+        =\widehat\ch(\overline E)+a_{\mathrm{GS}}\eta.
+ \label{arith:eq:chern-isomorphism}
+\end{equation}
+This is the arithmetic Chern-character theorem in the smooth case;
+\cite[\S3.1, p.~531]{BFLarr} also gives the corresponding formulation
+for coefficient complexes. It supplies the characteristic-weight grading
+on \(A(\XX)\). In particular, its positive-weight ideal has the same
+nilpotence as that of \(C(\XX)\). Forgetting the metrics and secondary
+labels gives the exact sequence
+\begin{equation}
+ K_1(\XX)_\QQ\xrightarrow{\mathrm{reg}}
+ \widetilde{\mathcal A}(X_\infty)
+ \xrightarrow{a_{\mathrm{GS}}} A(\XX)
+ \longrightarrow K_0(\XX)_\QQ\longrightarrow0.
+ \label{arith:eq:regulator-sequence}
+\end{equation}
+Thus a secondary label can vanish because of the regulator as well as
+because of a \(\partial+\bar\partial\)-boundary. We retain that quotient
+when taking degrees or proving nonvanishing.
+
+\section{Characteristic classes and actual presentations}
+
+For a Hermitian bundle \(\overline E\), write its Chern polynomial as
+\(\widehat c_t(\overline E)=1+\sum_{j=1}^{\rk E}
+\widehat c_j(\overline E)t^j\). Symmetric polynomials in formal Chern
+roots define its characteristic classes. In particular
+\[
+ \widehat\ch(\overline E)=\sum_i e^{\widehat x_i},\qquad
+ \widehat\Td(\overline E)
+       =\prod_i\frac{\widehat x_i}{1-e^{-\widehat x_i}}.
+\]
+These are finite expressions after characteristic-weight truncation on
+\(\XX\). For a marked Hermitian perfect object the characteristic classes
+use the alternating presentation, with the full comparison law under a
+change of presentation. For example, for the cone composition of tangent
+structures,
+\[
+ \widehat\Td(T_{gf})=
+            \widehat\Td(T_f)\,f^*\widehat\Td(T_g).
+\]
+For a separately chosen metric on \(T_{gf}\), the full Todd
+Bott--Chern comparison, rather than this literal identity, is inserted.
+This convention matters even when the unmetrized tangent classes agree.
+
+The grading also supplies Adams operations
+\[
+ \psi^k(\xi_p)=k^p\xi_p,\qquad
+        \xi_p\in C^p(\XX),\quad k\geq1.
+\]
+They are commuting ring endomorphisms and satisfy
+\(\psi^k\psi^\ell=\psi^{k\ell}\). Rational Newton formulas define
+\(\lambda^j\) by
+\[
+ \lambda_t(x)=\exp\left(
+       \sum_{k\geq1}\frac{(-1)^{k-1}}{k}\psi^k(x)t^k\right).
+\]
+Each coefficient uses finitely many operations. Through the arithmetic
+Chern character this is the usual rational special lambda structure;
+for an actual Hermitian bundle its exterior powers carry their induced
+metrics.
+
+These operations act on classes. A line-valued characteristic recipe
+also retains each actual vector-bundle occurrence, its rank and metric,
+and every specified comparison with its secondary label. Repeated
+occurrences of isomorphic bundles remain separate occurrences.
+An equality in \(A(\XX)\) or \(C(\XX)\) alone therefore supplies
+neither a morphism of complexes nor a chosen isomorphism of intersection
+lines.
+
+\section{Arithmetic Picard classes and all-place metrics}
+
+The degree-one arithmetic Chow group is the rational arithmetic Picard
+group. A nonzero rational section \(s\) of a Hermitian model line gives
+\[
+ \widehat c_1(\overline L)
+       =[(\operatorname{div}(s),-\log\|s\|^2)].
+\]
+Changing the section adds precisely a principal relation. Thus this is the
+class of the line with its finite model norms and its smooth metrics at
+infinity. Over \(\operatorname{Spec}\mathcal O_K\), the normalized degree is
+\begin{equation}
+ \widehat\deg_K(Z,g)=\frac1{[K:\QQ]}
+ \left(\sum_{\mathfrak p}n_{\mathfrak p}\log\#k(\mathfrak p)
+        +\frac12\sum_{\sigma:K\hookrightarrow\CC}g_\sigma\right).
+ \label{arith:eq:degree}
+\end{equation}
+The product formula makes it zero on principal relations.
+For \(K=\QQ\), this gives
+\(\widehat\deg_\QQ a_{\mathrm{GS}}(c)=c/2\).
+
+An equality of two arithmetic Picard classes is an equality of isometry
+classes after rationalization. It does not calibrate an already specified
+algebraic map between their representatives. For example, multiplication
+by the unit \(1+\sqrt2\) on the unit line over
+\(\operatorname{Spec}\mathcal O_{\QQ(\sqrt2)}\) preserves all finite
+model norms, but has different nonzero logarithmic norms at the two real
+embeddings. It changes neither endpoint. This is why the class theorem and
+the norm of the original Riemann--Roch arrow require separate arguments.

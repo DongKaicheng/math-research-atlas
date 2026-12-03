@@ -1,0 +1,676 @@
+\chapter{Actual forms and closed secondary coefficients}
+\label[chapter]{closed:section}
+
+The smooth theory of \Cref{arith:objects} uses a ring of arithmetic
+classes. To extend its secondary coefficients, we seek an algebra
+containing both actual-form classes and all admitted closed classes
+inside one fixed recipient. Such an algebra can be constructed when
+every entry has an actual-form representative after a closed class is
+removed: only actual forms then need to act on currents.
+We prove this construction from explicit differential data, identify
+its classical smooth instance, and state the additional analytic
+hypotheses for a finite-place realization.
+
+\section{A fixed differential recipient}
+
+Fix one graded complex of rational vector spaces
+\begin{equation}
+ C_2\xrightarrow{\partial_2}C_1\xrightarrow{D}C_0,
+ \qquad D\partial_2=0,
+ \qquad S=C_1/\partial_2C_2.
+ \label{closed:eq:ambient}
+\end{equation}
+The quotient is by the actual image, without taking its closure. A
+secondary entry of weight \(p\) has bidegree \((p-1,p-1)\).
+The two primitive slots in weight \(p\) have bidegrees
+\((p-2,p-1)\) and \((p-1,p-2)\); a negative bidegree is zero.
+All allowed weights, including the last closed weight, are retained.
+
+We assume that these spaces are realized as specified subspaces of
+actual current tuples (and pairs of such tuples in the preceding
+degree), with first-order operators \(d',d''\) and actual
+differential-form actions. The operators satisfy
+\((d')^2=(d'')^2=0\) and \(d'd''+d''d'=0\), with the usual
+graded Leibniz rule on a form acting on a current. The boundary is
+\(\partial_2(U,V)=d'U+d''V\). Locally
+\(D=\kappa d'd''\), where \(\kappa\) is the fixed normalization:
+\(\kappa=i/(2\pi)\) at a complex place and \(\kappa=1\) in the
+finite-place convention. In a tuple of local spaces these conventions
+are applied componentwise, within the same global complex.
+
+Let \(\mathscr F\subset C_1\) be a specified space of actual diagonal
+forms, and let \(P\) be a unital algebra of separately \(d'\)- and
+\(d''\)-closed actual primary forms. Its form-to-current realization
+is injective. We impose the following checkable admission conditions.
+
+\begin{enumerate}
+\item \(D\mathscr F\subset P\). Multiplication by an element of
+\(P\) preserves \(\mathscr F\), all three spaces in
+\eqref{closed:eq:ambient}, and their boundary maps. These actions
+are the specified actual form actions and are associative.
+\item For \(\beta\in\mathscr F\) and an admitted current
+representative \(G\in C_1\), all terms in
+\begin{equation}
+ \beta DG-(D\beta)G
+  =d'\bigl(\kappa\beta d''G\bigr)
+       +d''\bigl(\kappa(d'\beta)G\bigr)
+ \label{closed:eq:commutator}
+\end{equation}
+are defined as form--current actions, and the displayed pair of
+primitives belongs to the original \(C_2\).
+\end{enumerate}
+
+The second condition is an admission condition on the primitives,
+not an additional identity imposed in a quotient. The identity itself
+follows by expanding the two first-order derivatives: their mixed
+terms cancel. When an ambient complex is a reference-relative global
+tuple, its verification must be global. For example, if actual finite
+support tuples are included in every relevant degree and
+\(\beta\) has finite finite-place support, both mixed primitives have
+that same finite support, even if \(G\) contains a geometric reference
+tuple. This explains the finite-support hypothesis used later.
+
+Set
+\begin{equation}
+ F=\operatorname{im}(\mathscr F\longrightarrow S),\qquad
+ Z=\ker(D:S\longrightarrow C_0),\qquad B=F+Z\subset S.
+ \label{closed:eq:FZ}
+\end{equation}
+In particular, \(F\) is the image in the full ambient quotient:
+an ambient boundary between two actual forms need not have a primitive
+in \(\mathscr F\). The inclusion \(B\subset S\) is literal.
+
+\begin{lemma}[Intrinsic membership criterion]
+\label[lemma]{closed:membership-criterion}
+One has
+\begin{equation}
+ B=D^{-1}(DF)\quad\hbox{inside }S.
+ \label{closed:eq:criterion}
+\end{equation}
+The curvature \(Db\) of \(b\in B\) has a unique actual-form
+representative in the realized primary space. The criterion requires
+an actual-form primitive: it does not assert that every actual-form
+curvature belongs to \(DF\).
+\end{lemma}
+
+\begin{proof}
+If \(b=f+z\), then \(Db=Df\). Conversely, if \(Db=Df\) for some
+\(f\in F\), then \(b-f\in Z\). The form-to-current injection
+identifies the actual form representing \(Df\) independently of its
+chosen form representative. This proves both assertions.
+\end{proof}
+
+\section{The secondary algebra and its closed annihilator}
+
+\begin{lemma}[An admitted mixed primitive]
+\label[lemma]{closed:mixed-primitive}
+For \(z\in Z\) and \(\beta\in\mathscr F\), the current
+\(zD\beta\) represents zero in \(S\). Explicitly, for an admitted
+representative of \(z\),
+\begin{equation}
+ zD\beta
+ =-d'\bigl(\kappa\beta d''z\bigr)
+       -d''\bigl(\kappa(d'\beta)z\bigr).
+ \label{closed:eq:closed-annihilator-primitive}
+\end{equation}
+Only \(Dz=0\) is required; neither \(d'z=0\) nor \(d''z=0\)
+is assumed separately.
+\end{lemma}
+
+\begin{proof}
+Apply \eqref{closed:eq:commutator} to \(G=z\). Its first term is
+zero because \(Dz=0\). The two primitives are in the same
+\(C_2\) by the admission hypothesis. Thus this is a boundary in
+the actual global image, rather than a separate placewise relation.
+\end{proof}
+
+\begin{theorem}[Actual-form plus closed-secondary multiplication]
+\label[theorem]{closed:secondary-algebra}
+The formula
+\begin{equation}
+ u\circ v=[uDv],\qquad u,v\in B,
+ \label{closed:eq:secondary-product}
+\end{equation}
+defines a commutative associative graded nonunital algebra on
+\(B\). It is the actual product of a current representative with
+the intrinsic actual form \(Dv\), before taking a class. It satisfies
+\begin{equation}
+ D(u\circ v)=Du\,Dv,\qquad
+ Z\circ B=0,\qquad B\circ B\subset F.
+ \label{closed:eq:secondary-properties}
+\end{equation}
+The given action of \(P\) preserves \(B\), commutes with \(D\),
+and obeys
+\((\alpha u)\circ v=\alpha(u\circ v)=u\circ(\alpha v)\).
+\end{theorem}
+
+\begin{proof}
+By \Cref{closed:membership-criterion}, \(Dv\) is an actual
+separately closed form. If a representative of \(u\) changes by
+\(d'U+d''V\), multiplication by \(Dv\) changes its product by
+\(d'(U Dv)+d''(V Dv)\), an admitted boundary. A change of the
+representative of \(v\) does not change \(Dv\). The actual-form
+injection removes any ambiguity in its form presentation. This proves
+that \eqref{closed:eq:secondary-product} is well defined.
+
+Write \(u=[\beta]+z\) and \(v=[\gamma]+w\), with actual forms
+\(\beta,\gamma\) and closed classes \(z,w\). The preceding lemma
+gives the useful calculation
+\begin{equation}
+ u\circ v=[\beta D\gamma].
+ \label{closed:eq:form-reduction}
+\end{equation}
+The right side belongs to \(F\), and
+\eqref{closed:eq:commutator} gives
+\([\beta D\gamma]=[\gamma D\beta]\). Thus the product is
+commutative and \(Z\) annihilates it. Its definition was intrinsic;
+\eqref{closed:eq:form-reduction} is not a choice-dependent definition.
+
+Closed form actions commute with \(D\), so on actual representatives
+\[
+ D(uDv)=DuDv,\qquad
+ (uDv)Dw=u(DvDw)=uD(vDw).
+\]
+All factors to the right of the first current are actual separately
+closed forms. These equalities prove the curvature identity and
+associativity. An element of \(P\) sends \(F\) to \(F\) and
+\(Z\) to \(Z\); the same identities prove the module assertions.
+\end{proof}
+
+The theorem identifies a closed annihilator. It does not assert that
+every element annihilating \(B\) is closed, which would require an
+additional nondegeneracy hypothesis on available tests. Nor is the
+whole secondary algebra square zero: \([\beta D\gamma]\) can be
+nonzero, as in \Cref{arith:nonmultiplicative}.
+
+\section{Gluing to an existing arithmetic ring}
+
+We now specify all arithmetic input. Let \(A_0\) be a unital
+commutative rational arithmetic ring, with curvature
+\(R_0:A_0\to P\), and let \(N\subset F\subset S\) be a specified
+subspace. Suppose there are maps giving an exact sequence
+\begin{equation}
+ \mathcal K_1\xrightarrow{\rho}N
+ \xrightarrow{a_0}A_0\xrightarrow{\zeta_0}\mathcal K_0
+ \longrightarrow0,
+ \label{closed:eq:old-exact}
+\end{equation}
+where \(\mathcal K_0\) is a ring, \(\zeta_0\) is a ring map,
+and \(\rho\) is one specified global regulator. The curvature is
+a ring map and satisfies
+\begin{equation}
+ R_0(a_0n)=Dn,\qquad
+ x a_0(n)=a_0(R_0(x)n).
+ \label{closed:eq:old-compatibility}
+\end{equation}
+Here the action of \(R_0(A_0)\) preserves \(N\). In particular
+\(\operatorname{im}\rho\subset F\cap Z\). The inclusion of
+\(N\) in \(S\), and the existence of actual-form representatives
+for \(N\), are hypotheses that must be verified in an application;
+they do not follow from an equality of curvature forms.
+
+The fixed full additive recipient is
+\begin{equation}
+ M=(A_0\oplus S)\big/
+       \{(a_0n,-n):n\in N\}.
+ \label{closed:eq:full-recipient}
+\end{equation}
+No product on all of \(M\) is assumed. Define
+\begin{equation}
+ A_F=(A_0\oplus F)/(a_0n,-n),\qquad
+ A_B=(A_0\oplus B)/(a_0n,-n).
+ \label{closed:eq:enlarged-rings}
+\end{equation}
+
+\begin{theorem}[Faithful arithmetic coefficient extension]
+\label[theorem]{closed:arithmetic-extension}
+The product
+\begin{equation}
+ [(x,u)]\,[(y,v)]
+   =[(xy,R_0(x)v+R_0(y)u+uDv)]
+ \label{closed:eq:arithmetic-product}
+\end{equation}
+makes \(A_B\) a unital commutative ring and \(A_F\) a unital
+subring. The maps
+\begin{equation}
+ A_0\hookrightarrow A_F\hookrightarrow A_B\hookrightarrow M
+ \label{closed:eq:faithfulness}
+\end{equation}
+are injective as additive maps, and the first two are ring maps.
+The last assertion is an inclusion in an additive recipient, without
+a claim that \(M\) is a ring. The maps
+\[
+ a(b)=[(0,b)],\qquad
+ \zeta[(x,u)]=\zeta_0(x),\qquad
+ R[(x,u)]=R_0(x)+Du
+\]
+give ring homomorphisms \(\zeta\) and \(R\), the latter with
+range \(R_0(A_0)+DF\), and the exact sequence
+\begin{equation}
+ \mathcal K_1\xrightarrow{\rho}B\xrightarrow{a}A_B
+ \xrightarrow{\zeta}\mathcal K_0\longrightarrow0.
+ \label{closed:eq:full-exact}
+\end{equation}
+Thus \(\ker a=\operatorname{im}\rho\) is the original global
+regulator image.
+\end{theorem}
+
+\begin{proof}
+Before taking the quotient, commutativity and associativity follow
+from \Cref{closed:secondary-algebra}, the primary module law and the
+multiplicativity of \(R_0\). In a triple product the terms with
+three secondary factors are \(uDvDw\) in both associations;
+the terms with fewer secondary factors agree by the same laws.
+The unit is \((1,0)\).
+
+The bridge subgroup is an ideal. Multiplication of a bridge by
+\((x,u)\) gives
+\[
+ (a_0n,-n)(x,u)
+  =\bigl(a_0(R_0(x)n),\,Dn\,u-R_0(x)n-nDu\bigr)
+  =\bigl(a_0(R_0(x)n),-R_0(x)n\bigr).
+\]
+For the second equality use \eqref{closed:eq:commutator} with an
+actual-form representative of \(n\) and a representative of \(u\).
+Its primitive lies in the unchanged ambient boundary group. This
+also explains why actual-form representability of \(N\) is required.
+
+If a pair in \(A_0\oplus B\) becomes zero in \(M\), it equals
+\((a_0n,-n)\) for one \(n\in N\); a finite sum of bridges is the
+bridge of its sum. Since \(B\subset S\) is a literal inclusion,
+the same equality already holds in \(A_0\oplus B\). This proves
+\(A_B\hookrightarrow M\). The same argument gives
+\(A_F\hookrightarrow A_B\). A pair \((x,0)\) can be a bridge
+only when \(n=0\) in \(S\), hence in \(N\), so \(x=0\).
+This proves the first injection without assuming that \(a_0\) is
+injective.
+
+The formulas for \(\zeta\) and \(R\) vanish on bridges. Expanding
+\((R_0(x)+Du)(R_0(y)+Dv)\) verifies multiplicativity of \(R\).
+Its stated range is closed under products, since
+\[
+ R_0(x)D\beta=D(R_0(x)\beta),\qquad
+ D\beta D\gamma=D(\beta D\gamma),
+\]
+with the displayed primitives in \(\mathscr F\).
+
+Surjectivity of \(\zeta\) follows from
+\eqref{closed:eq:old-exact}. If \(\zeta_0(x)=0\), write
+\(x=a_0n\); then \([(x,u)]=a(n+u)\). Finally \(a(b)=0\)
+means that \((0,b)=(a_0n,-n)\), so \(b=-n\) and
+\(a_0n=0\). The old exact sequence identifies these elements with
+\(\operatorname{im}\rho\). This proves
+\eqref{closed:eq:full-exact}.
+\end{proof}
+
+Faithfulness in \eqref{closed:eq:faithfulness} does not mean that
+the secondary map \(a\), or curvature, is injective. For example,
+one must not replace the last kernel by independent regulator images
+at each place. Already \(\mathbb Q^2/\mathbb Q(1,1)\) is nonzero,
+whereas quotienting each coordinate by its projected image kills
+both coordinates. The same linear-algebra distinction is why the
+single global map in \eqref{closed:eq:full-exact} is retained.
+
+The additional closed classes are measured by an additive quotient.
+Quotienting by the closed secondary ideal gives a different ring
+quotient.
+
+\begin{proposition}[The exact closed part]
+\label[proposition]{closed:closed-extension}
+There is an exact sequence of additive groups
+\begin{equation}
+ 0\longrightarrow A_F\longrightarrow A_B
+   \longrightarrow Z/(F\cap Z)\longrightarrow0.
+ \label{closed:eq:additive-extension}
+\end{equation}
+Its last term has no additional regulator quotient, because
+\(\operatorname{im}\rho\subset F\cap Z\). The canonical closed
+ideal is
+\begin{equation}
+ J=a(Z)=\ker R\cap\ker\zeta
+       \simeq Z/\operatorname{im}\rho,
+ \qquad J\,a(B)=0.
+ \label{closed:eq:closed-ideal}
+\end{equation}
+In particular \(J^2=0\). The corresponding exact sequence of rings
+is
+\begin{equation}
+ 0\longrightarrow J\longrightarrow A_B
+    \longrightarrow A_F/a(F\cap Z)\longrightarrow0.
+ \label{closed:eq:ring-extension}
+\end{equation}
+No canonical splitting of either sequence is asserted.
+\end{proposition}
+
+\begin{proof}
+Write \(u=f+z\) and send \([(x,u)]\) to the class of \(z\)
+modulo \(F\cap Z\). A second decomposition changes \(z\) by
+that intersection; a bridge changes only the \(F\)-part. Its
+kernel is precisely \(A_F\), proving
+\eqref{closed:eq:additive-extension}.
+
+Exactness of \eqref{closed:eq:full-exact} gives
+\(a(Z)\simeq Z/\operatorname{im}\rho\). Multiplication by a
+general class sends \(a(z)\) to \(a(R_0(x)z)\), which is still
+closed. The secondary part contributes zero by
+\Cref{closed:mixed-primitive}; hence \(J\) is the asserted ideal.
+If \(R\xi=0=\zeta\xi\), exactness first writes \(\xi=a(b)\),
+and then \(Db=0\), proving the equality with the two kernels.
+
+Every element modulo \(J\) is represented by an element of
+\(A_F\). If \([(x,f)]\in A_F\) belongs to \(J\), its
+forgetful class is zero, so \(x=a_0n\) and it equals \(a(n+f)\).
+Equality with \(a(z)\), \(z\in Z\), means
+\(n+f-z\in\operatorname{im}\rho\subset F\cap Z\). Thus
+\(n+f\in F\cap Z\). The kernel of \(A_F\to A_B/J\) is
+therefore \(a(F\cap Z)\), proving
+\eqref{closed:eq:ring-extension}.
+\end{proof}
+
+Sequence \eqref{closed:eq:additive-extension} is not a sequence of
+rings: its unital subring \(A_F\) need not be an ideal. The new
+quotient cannot be treated as an independently adjoined square-zero
+summand without a compatible splitting.
+
+\section{Finite characteristic operations and pullback}
+
+An admitted pullback between two sets of the preceding data means a
+map of their fixed complexes, an actual-form pullback preserving
+\(\mathscr F\), and compatible maps of \(A_0,N,\mathcal K_1,
+\mathcal K_0\), including the single regulator. It must commute with
+the displayed form actions and full bridges.
+
+\begin{corollary}[Functoriality and finite operations]
+\label[corollary]{closed:finite-calculus}
+An admitted pullback induces a ring map on \(A_B\). Suppose, in
+addition, that all ambient spaces and the old ring have a common
+finite nonnegative weight grading, that all actions and products
+add weights, and that all differentials, maps and bridge relations
+are homogeneous in these weights. Then the new ring has the same
+grading. Its positive-weight ideal is nilpotent, and
+every inverse with invertible weight-zero part is a finite geometric
+series in that ideal.
+
+If an independently supplied graded ring isomorphism from the
+old ring to its characteristic-cycle presentation uses the same
+\(S,N,\rho\) and bridges, it extends uniquely by the identity on
+secondary entries to a ring isomorphism onto the corresponding
+injected characteristic-cycle subring. Under this grading, weight scaling
+\(\psi^k|_{A_B^{(p)}}=k^p\) gives the rational Adams operations,
+and
+\[
+ \lambda_t(\xi)=\exp\!\left(
+   \sum_{k\ge1}\frac{(-1)^{k-1}}k\psi^k(\xi)t^k\right)
+\]
+gives their rational special lambda structure.
+\end{corollary}
+
+\begin{proof}
+Pullback commutes with \(uDv\) on actual representatives and with
+all bridges, so it preserves \eqref{closed:eq:arithmetic-product}.
+The product adds weights. If the largest weight is \(N_0\), a
+product of \(N_0+1\) positive-weight factors is zero; the finite
+inverse formula follows.
+
+For the characteristic comparison, apply the given old comparison
+to the first coordinate and the identity to the second. It respects
+the same bridges. Its inverse is obtained in the same way, and
+\eqref{closed:eq:arithmetic-product} proves multiplicativity. This
+uses the independently supplied cycle presentation; it does not
+define an arbitrary ambient cycle group by a new multiplication.
+Weight scaling preserves all three kinds of product term and their
+bridges. The commuting ring-endomorphism identities for the
+\(\psi^k\), followed by the rational Newton identities, give the
+lambda identities. Each coefficient in \(t\) uses only finitely
+many operations. No vector bundle representing a newly admitted
+closed-current class is constructed by this algebraic formula.
+\end{proof}
+
+\section{The classical compact smooth instance}
+
+Take a supplied regular projective arithmetic model \(\XX\), and
+write \(X_\infty\) for its finite collection of compact smooth
+complex fibres, with conjugation. Let \(C_1\) consist of all real
+diagonal distributional currents in weights \(1,\ldots,n+1\),
+and let \(C_2\) consist of all preceding current pairs. Let
+\(\mathscr F\) consist of smooth forms, and let \(P\) consist of
+smooth separately closed primary forms. Wedge multiplication by a
+smooth form is the usual transpose action on currents. Leibniz and
+\eqref{closed:eq:commutator} hold distributionally, and every
+displayed primitive is admitted. Thus the analytic conditions imposed
+above hold.
+
+\begin{proposition}[Exact specialization to the smooth core]
+\label[proposition]{closed:classical-instance}
+The smooth secondary quotient embeds in \(S\), with image \(F\),
+and \(Z\subset F\). Consequently \(B=F\). For
+\[
+ A_0=\widehat K_0(\XX)_{\mathbb Q},\quad
+ N=\widetilde{\mathcal A}(X_\infty),\quad
+ \mathcal K_i=K_i(\XX)_{\mathbb Q},
+\]
+the extension \(A_B\) is canonically the ordinary smooth arithmetic
+ring already constructed in \secRef{arith:objects}. The regulator
+is that of the supplied model, not a silently substituted regulator
+of its generic fibre.
+\end{proposition}
+
+\begin{proof}
+Use the smooth/current comparison for Aeppli cohomology,
+\cite[\S4.d]{Schweitzer}:
+\[
+ \frac{\ker D\cap\mathcal A^{p-1,p-1}}
+      {\partial\mathcal A^{p-2,p-1}
+        +\bar\partial\mathcal A^{p-1,p-2}}
+ \xrightarrow{\sim}
+ \frac{\ker D\cap\mathcal D^{p-1,p-1}}
+      {\partial\mathcal D^{p-2,p-1}
+        +\bar\partial\mathcal D^{p-1,p-2}}.
+\]
+A smooth form that is a current boundary is \(D\)-closed, so
+injectivity supplies a smooth boundary. Surjectivity supplies a
+smooth representative for every element of \(Z\). Taking the
+real and conjugation-invariant parts preserves these assertions.
+Thus \(N=F=B\). Now \([(x,u)]\mapsto x+a_0(u)\) identifies
+\(A_B\) with \(A_0\), using the exact sequence and product of
+\secRef{arith:objects}.
+\end{proof}
+
+Closed distributional classes on these compact complex fibres already
+have smooth representatives in the actual secondary quotient.
+Consequently this instance gives the same smooth GS ring. A strict
+enlargement in a global finite-place recipient requires a separate
+analytic realization; it does not follow from the abstract algebra.
+
+\section{A precise proper-image membership criterion}
+
+The next statement concerns membership in the coefficient domain, not
+multiplicativity of a proper-image map. Let a supplied proper map
+\(f:X\to Y\) have actual pushforwards on the chosen complexes,
+commuting with \(\partial_2\) and \(D\), with their usual degree
+shift. Only the currents and witnesses named below need belong to
+that admitted pushforward scope.
+
+\begin{theorem}[Absorbing a closed residual]
+\label[theorem]{closed:proper-membership}
+Suppose a complete supported input \(C\), its complete marked
+output \(H\), and its actual tangent coefficient \(\Theta_f\)
+have full secondary realizations satisfying
+\begin{equation}
+ \mathfrak R_f(C)=t_Y(H)-f_*(t_X(C)\Theta_f).
+ \label{closed:eq:supported-correction}
+\end{equation}
+Assume that all products and pushes in this identity are admitted,
+and that:
+\begin{enumerate}
+\item \(t_Y(H)\in F_Y\), as a full class;
+\item there is an actual form \(\Psi\in\mathscr F_X\) such that
+\(D[\Psi]=D(t_X(C)\Theta_f)\);
+\item the actual current push \(f_*\Psi\) has an actual-form
+representative in \(\mathscr F_Y\).
+\end{enumerate}
+Then
+\begin{equation}
+ \mathfrak R_f(C)\in B_Y=F_Y+Z_Y.
+ \label{closed:eq:proper-membership}
+\end{equation}
+No actual-form representative for the closed residual
+\(t_X(C)\Theta_f-[\Psi]\) or its proper push is required.
+\end{theorem}
+
+\begin{proof}
+Put \(z=t_X(C)\Theta_f-[\Psi]\). The stated equality of
+curvatures implies \(Dz=0\), while the retained full identity
+gives
+\[
+ \mathfrak R_f(C)=t_Y(H)-[f_*\Psi]-f_*z.
+\]
+The first two terms lie in \(F_Y\). The admitted chain map gives
+\(D(f_*z)=f_*Dz=0\), so the final term lies in \(Z_Y\).
+All equalities are in the same full recipient. In particular the
+argument keeps the highest closed term and the constant of the
+original supported realization.
+\end{proof}
+
+\begin{corollary}[Finite-dominant trace input]
+\label[corollary]{closed:finite-dominant}
+Suppose, at finitely many finite places, that \(f\) is finite and
+dominant, and that the primitive in
+\Cref{closed:proper-membership} has a specified finite presentation
+\begin{equation}
+ \Psi=\sum_\lambda\frac{b_\lambda}{d_\lambda}
+             \operatorname{Tr}^{\mathscr M}_{q_\lambda}
+                        (\omega_\lambda).
+ \label{closed:eq:trace-primitive}
+\end{equation}
+Here \(b_\lambda\in\mathbb Q\), and
+\(q_\lambda:T_\lambda\to X\) is finite flat of positive
+degree \(d_\lambda\); the source form \(\omega_\lambda\) belongs
+to the specified scalar-curvature trace module \(\mathscr M\).
+Assume the actual-form trace theorem for both \(q_\lambda\) and
+\(fq_\lambda\), with outputs respectively in the specified
+admitted spaces \(\mathscr F_X\) and \(\mathscr F_Y\), and with
+equality on every original actual test:
+\[
+ \langle\operatorname{Tr}^{\mathscr M}_q\omega,\eta\rangle
+       =\langle\omega,q^*\eta\rangle.
+\]
+Then condition (3) of \Cref{closed:proper-membership} holds for
+this finite-support tuple. Together with conditions (1)--(2) and
+the full supported identity it proves
+\eqref{closed:eq:proper-membership} at those places. A global
+statement additionally requires the specified Archimedean entries
+to have smooth representatives.
+\end{corollary}
+
+\begin{proof}
+On every actual test, transitivity of pullback gives
+\[
+ f_*\operatorname{Tr}^{\mathscr M}_{q_\lambda}\omega_\lambda
+   =\operatorname{Tr}^{\mathscr M}_{fq_\lambda}\omega_\lambda.
+\]
+The latter belongs to \(\mathscr F_Y\) by the stated trace theorem. Apply
+that theorem to the original \(\omega_\lambda\); it is unnecessary
+to assert that its intermediate trace belongs again to
+\(\mathscr M\). Summing with the unchanged coefficients
+\(b_\lambda/d_\lambda\) proves the condition. There is no new
+factor \(1/\deg f\). Finite support and the admitted local
+witnesses place the result in the same global complex.
+\end{proof}
+
+The full output condition is separate from its curvature condition.
+The following finite criterion states exactly what is needed from a
+supported realization.
+
+\begin{lemma}[Full cycle realization of the output]
+\label[lemma]{closed:supported-output}
+Let the generic complex \(H^\bullet\) be bounded, acyclic and locally
+free. Suppose its cycle bundles have supplied admitted restriction
+and transported quotient norms, and that the full anomaly of each
+actual cycle sequence
+\(\Sigma_i:0\to Z^i\to H^i\to Z^{i+1}\to0\) belongs to \(N_Y\).
+Use the sign
+\(D\mathfrak c(\Sigma_i)=\operatorname{ch}(Z^i)
++\operatorname{ch}(Z^{i+1})-\operatorname{ch}(H^i)\).
+If the specified supported realization is the full formula
+\[
+ t_Y(H)=-\sum_i(-1)^i\mathfrak c(\Sigma_i),
+\]
+then \(t_Y(H)\in N_Y\subset F_Y\), including its closed component.
+\end{lemma}
+
+\begin{proof}
+The cycles are locally free by descending induction from the last
+nonzero term, using local splitting of a surjection onto an already
+locally free cycle. The displayed formula is a finite sum in the
+specified subgroup \(N_Y\), proving membership. Its differential is
+\(\operatorname{ch}(H^\bullet)\), since the cycle terms cancel;
+the full formula, rather than this differential alone, retains its
+closed component and constant.
+\end{proof}
+
+For a supported-model application, cycle-norm admission and the full
+displayed formula must be supplied as separate analytic and model
+inputs, together with the actual-form representative theorem for
+\(N_Y\). Neither input follows just from the fact that
+\(Dt_Y(H)\) is an actual form. The word ``complete'' in
+\eqref{closed:eq:supported-correction} retains the model differential,
+the actual derived output marking, and its vertical contribution.
+
+\section{Ramified pushforward and analytic hypotheses}
+
+Finite dominance by itself is not a theorem that every proper push
+of an actual form is again an actual form. Even over \(\mathbb C\),
+consider \(f:\mathbb P^1\to\mathbb P^1\), \(w=z^2\), and a
+smooth global function \(\varphi\) supported in a small coordinate
+disc and equal to \(|z|^2\) near zero. On a smaller punctured
+target disc the actual current push is
+\[
+ f_*\varphi(w)=\varphi(\sqrt w)+\varphi(-\sqrt w)=2|w|.
+\]
+The same equality holds as locally integrable currents across zero.
+This function is not smooth there. In secondary weight one there
+are no preceding boundaries, and the closed distributional classes
+on \(\mathbb P^1\) are constants. Hence \([f_*\varphi]\notin
+F+Z\). This map is ramified and is outside the smooth inner-map
+core. It exhibits exactly why an actual trace theorem for the
+specified primitive is required in the finite-dominant corollary.
+For a finite \'etale complex map, in contrast, pushforward is locally
+a finite sum over smooth inverse branches, so smooth forms remain
+smooth.
+
+For a reference-relative non-Archimedean instance, the following
+analytic inputs are required:
+
+\begin{enumerate}
+\item one specified reference-relative ambient complex with all
+finite-support actual current tuples, its actual boundary image,
+and one global regulator and supported comparison relations;
+\item injective actual-form realization, the actual first-order
+current-module calculus on all tests, and preservation of the
+ambient reference and variation spaces by formal primary actions;
+\item the full actual-form representative theorem for formal metric
+anomalies, including their highest closed component, giving
+\(N\subset F\);
+\item for the supported application, the full correction identity,
+the complete output realization in \(N\), the geometric primitive
+with its retained finite-trace presentation, and the original
+scalar-curvature trace theorem on the composite finite map.
+\end{enumerate}
+
+Once these inputs are supplied, the proofs above give the
+multiplication, faithful inclusions, regulator kernel and membership
+conclusions. They do not establish the analytic inputs themselves;
+in particular, the classical compact instance supplies no such
+finite-place realization.
+
+Finally, a controlled continuous primary current need not be an
+actual form. For such a current \(Dq\), neither the product
+\(zDq\) with an arbitrary closed current nor convergence of the
+mixed primitives in \eqref{closed:eq:commutator} is supplied by
+this construction. Declaring all such products zero algebraically
+would not prove that they are products of the original currents.
+Similarly, a general proper push need not satisfy condition (3) of
+\Cref{closed:proper-membership}. The full additive recipient
+\(M\) therefore remains distinct from its faithful coefficient
+subring \(A_B\).

@@ -1,0 +1,334 @@
+\chapter{Deligne coordinates and GS coordinates}
+\label[chapter]{norm:dictionary}
+
+This appendix gives the full normalization used for the arithmetic
+classes and the homogeneous torsion. It applies in every characteristic
+weight, including the highest closed secondary component. Conversion
+of forms depends on the weight; conversion of current functionals
+also depends on the dimension of the ambient manifold. Put
+\(\tau=2\pi i\). Subscripts \(\mathrm D\) refer to the Deligne
+conventions of \cite[\S2]{BFLtorsion}; subscripts \(\mathrm{GS}\)
+refer to the real forms used in this book. The algebraic cycles,
+Hermitian objects and derived markings are unchanged.
+
+\section{The two form degrees and normalized currents}
+
+For a complex manifold \(X\) of dimension \(n\), the relevant
+Deligne pieces are
+\[
+ \mathcal D^{2p}(X,p)
+  =\mathcal A^{p,p}(X)\cap\tau^p\mathcal A^{2p}_{\RR}(X),
+ \qquad
+ \mathcal D^{2p-1}(X,p)
+  =\mathcal A^{p-1,p-1}(X)\cap
+                      \tau^{p-1}\mathcal A^{2p-2}_{\RR}(X).
+\]
+Their coordinate maps are
+\begin{equation}
+ \Phi^{\mathrm{ev}}_p(\omega)=\tau^{-p}\omega,
+ \qquad
+ \Phi^{\mathrm{sec}}_p(\eta)=2\tau^{1-p}\eta.
+ \label{norm:form-map}
+\end{equation}
+The second map is used on the full secondary quotient. In particular,
+the weight-one map is multiplication by two, whereas the higher maps
+also remove their respective Tate factors.
+
+Write \([\eta]_{\mathrm{ord}}\) for the ordinary current associated
+to a locally integrable form. The BFL current is
+\([\eta]_{\mathrm D}=\tau^{-n}[\eta]_{\mathrm{ord}}\).
+Consequently the maps on actual current functionals are
+\begin{equation}
+ \Phi^{\mathrm{ev,cur}}_{X,p}(T)=\tau^{n-p}T,
+ \qquad
+ \Phi^{\mathrm{sec,cur}}_{X,p}(T)=2\tau^{n+1-p}T.
+ \label{norm:current-map}
+\end{equation}
+The dimension factor in \eqref{norm:current-map} comes from the
+normalized form-to-current embedding. For a codimension-\(p\) cycle,
+\[
+ \delta_{Z,\mathrm D}
+   =\tau^{-(n-p)}\delta_{Z,\mathrm{ord}},
+ \qquad
+ \Phi^{\mathrm{ev,cur}}_{X,p}(\delta_{Z,\mathrm D})
+   =\delta_{Z,\mathrm{ord}}.
+\]
+Under the arithmetic real involution the two maps give respectively
+\(F_\infty^*\omega_{\mathrm{GS}}=(-1)^p\omega_{\mathrm{GS}}\)
+and
+\(F_\infty^*\eta_{\mathrm{GS}}=(-1)^{p-1}\eta_{\mathrm{GS}}\),
+as in \secRef{arith:objects}.
+
+\begin{proposition}[Compatibility of the normalization]
+\label[proposition]{norm:operations}
+The maps \eqref{norm:form-map} and \eqref{norm:current-map}
+intertwine the secondary differential, the entire boundary quotient,
+primary products, products of a secondary class with a smooth primary
+form, and the arithmetic quadratic secondary product. They commute
+with proper pushforward in the specified current recipients, and with
+smooth fibre integration whenever the latter is defined. They also
+commute with admitted pullback and finite characteristic operations.
+\end{proposition}
+
+\begin{proof}
+The two differentials are
+\[
+ d_{\mathcal D}=-2\partial\bar\partial,
+ \qquad D=-\tau^{-1}\partial\bar\partial.
+\]
+Thus, in weight \(p\),
+\begin{equation}
+ D\Phi^{\mathrm{sec}}_p(\eta)
+  =\tau^{-p}d_{\mathcal D}\eta
+  =\Phi^{\mathrm{ev}}_p(d_{\mathcal D}\eta).
+ \label{norm:differential}
+\end{equation}
+The preceding Deligne boundary image in this odd degree is the full
+\(\partial+\bar\partial\) image. The nonzero scalar in
+\eqref{norm:form-map} sends it onto the corresponding GS boundary
+image. Hence the map is an isomorphism of the full quotients and of
+their closed subspaces. It retains the top secondary component even
+when its differential vanishes for dimensional reasons.
+
+If \(\alpha\) is primary of weight \(p\), \(\omega\) is primary
+of weight \(q\), and \(\eta\) is secondary of weight \(p\), then
+\[
+ \Phi^{\mathrm{ev}}_{p+q}(\alpha\omega)
+    =\Phi^{\mathrm{ev}}_p(\alpha)
+       \Phi^{\mathrm{ev}}_q(\omega),\qquad
+ \Phi^{\mathrm{sec}}_{p+q}(\eta\omega)
+    =\Phi^{\mathrm{sec}}_p(\eta)
+       \Phi^{\mathrm{ev}}_q(\omega).
+\]
+For two secondary entries, the BFL pair product has quadratic term
+\((d_{\mathcal D}\eta)\theta\). Its image is
+\((D\eta_{\mathrm{GS}})\theta_{\mathrm{GS}}\), which equals
+\(\eta_{\mathrm{GS}}D\theta_{\mathrm{GS}}\) in the full quotient
+by \eqref{arith:eq:commutator}. These calculations also apply to a
+smooth form acting on a current. They assert no product of arbitrary
+currents.
+
+If \(f\) has relative complex dimension \(d\), its BFL pushforward
+on smooth forms is \(\tau^{-d}\int_{X/Y}\). The even and odd
+identities are therefore
+\begin{align*}
+ \tau^{-(p-d)}\tau^{-d}\int_{X/Y}\omega
+     &=\int_{X/Y}\tau^{-p}\omega,\\
+ 2\tau^{1-(p-d)}\tau^{-d}\int_{X/Y}\eta
+     &=\int_{X/Y}2\tau^{1-p}\eta.
+\end{align*}
+For current pushforward, the exponents on source and target in
+\eqref{norm:current-map} agree, since
+\((n-d)-(p-d)=n-p\). The same holds with the additional odd
+exponent one. Thus the statement holds directly on every test.
+Pullback is immediate on forms. For a transverse map
+\(b:X'\to X\), the normalized current pullback has factor
+\(\tau^{n-\dim X'}\) on ordinary current functionals, as follows
+from the form embeddings; this cancels the dimension change in
+\eqref{norm:current-map}. Thus the assertion remains valid in the
+prescribed transverse current diagrams. Finally, multiplication adds weights, so
+the product identities apply to all finite polynomials and finite
+weight inverses.
+\end{proof}
+
+In particular, if \(\eta\) has secondary weight \(p\), the Todd
+component of weight \(j\) is converted after pushforward in weight
+\(p+j-d\). Summing the preceding identities gives
+\begin{equation}
+ \Phi^{\mathrm{sec}}f_{*,\mathrm D}
+       (\eta\Td_{\mathrm D}(T_f))
+  =f_{*,\mathrm{GS}}
+       (\Phi^{\mathrm{sec}}\eta\,\Td_{\mathrm{GS}}(T_f)).
+ \label{norm:todd-pushforward}
+\end{equation}
+There is no extra dimension or scalar factor in this inhomogeneous
+Todd-weighted formula.
+
+\section{Arithmetic classes and positive secondary pairs}
+
+The BFL primary characteristic form of weight \(p\) is converted
+by \(\Phi^{\mathrm{ev}}_p\). Indeed, for the Chern connection
+curvature \(\Omega\), the BFL and GS characteristic forms evaluate
+the same homogeneous polynomial at \(-\Omega\) and
+\(-\tau^{-1}\Omega\), respectively. This applies to \(c_p\),
+\(\ch_p\), \(\Td_p\), and to their finite expressions on
+bounded complexes. Full Bott--Chern classes are converted by
+\(\Phi^{\mathrm{sec}}\), retaining their construction and
+normalization rather than choosing primitives of their differentials.
+
+For the smooth-coefficient arithmetic groups, the actual comparison
+with GS arithmetic cycles is
+\begin{equation}
+ \Psi_p[Z,(\omega,\widetilde g)]
+    =[Z,2\tau^{n-p+1}[g]_{\mathrm D}].
+ \label{norm:arithmetic-comparison}
+\end{equation}
+This is \cite[Theorem~3.33]{BKKACC}; it is a ring isomorphism
+compatible with pullback. Its compatibility with smooth-at-infinity
+pushforward is \cite[Remark~3.34]{BKKACC}, and compatibility with
+the GS characteristic classes is
+\cite[Theorem~5.1(vi)]{BKKACC}. The formula fixes the algebraic
+cycle and converts only its analytic coordinate. Its factor agrees
+with \eqref{norm:current-map}.
+
+There are two signs to distinguish in the source notation.
+\cite[p.~520]{BFLarr} prints
+\[
+ a_C(\eta)=((0,0),-\eta).
+\]
+The positive coefficient pair is instead
+\(a_{\mathrm D}^+(\eta)=((0,0),\eta)=-a_C(\eta)\), and
+\begin{equation}
+ \Psi(a_{\mathrm D}^+(\eta))
+      =a_{\mathrm{GS}}(\Phi^{\mathrm{sec}}\eta).
+ \label{norm:positive-pair}
+\end{equation}
+Arithmetic \(K\)-theory in
+\cite[Definition~3.1 and equation~(3.2)]{BFLarr} uses the positive
+pair \([0,\eta]\), of curvature \(+d_{\mathcal D}\eta\).
+The positive operation \(a_{\mathrm{GS}}\) in this book is its
+transport. A negative label in that pair is not changed to a positive
+label by the printed convention for \(a_C\).
+
+With positive injections, the regulator is transported in this same
+coefficient space as \(\rho_{\mathrm{GS}}
+=\Phi^{\mathrm{sec}}\rho_{\mathrm D}\). This changes neither
+the single global quotient nor its boundary image. Replacing a named
+injection by its negative requires the corresponding sign convention
+for its named regulator; it does not introduce a new regulator.
+
+\section{The full torsion and the transfer}
+
+Let \(m=\dim_{\CC}Y\). If
+\(T^h_{\mathrm D,f,p}(E,H;\rho)\) is the full BFL torsion
+component as a normalized current, the meaning of GS coordinates in
+\secRef{arith:direct-images} is
+\begin{equation}
+ \mathcal T^h_{f,p}(E,H;\rho)
+    =2\tau^{m+1-p}T^h_{\mathrm D,f,p}(E,H;\rho).
+ \label{norm:full-torsion}
+\end{equation}
+For its smooth representative \(t^h_{\mathrm D,f,p}\), this is
+\(\mathcal T^h_{f,p}=2\tau^{1-p}t^h_{\mathrm D,f,p}\).
+Formula \eqref{norm:full-torsion} defines all components, including
+their closed parts. It keeps the original marking, metrics and
+Hermitian tangent structure.
+
+\begin{proposition}[Normalized full transfer]
+\label[proposition]{norm:full-transfer}
+The conversion of the independent BFL positive pair direct image is
+exactly
+\[
+ F_f([E]+a_{\mathrm{GS}}\eta)
+  =[H]+a_{\mathrm{GS}}
+       \left(f_*(\eta\Td(T_f))-\mathcal T_f^h(E,H)\right).
+\]
+It has curvature \(f_*((\ch(E)+D\eta)\Td(T_f))\).
+The full output, input, triangle, projection, composition and
+transverse base-change identities transport with the signs used in
+\secRef{arith:direct-images}. The homogeneous class GRR transports
+to \Cref{arith:class-grr}.
+\end{proposition}
+
+\begin{proof}
+Apply \Cref{norm:operations} to the actual definition
+\cite[Definition~5.4]{BFLarr}. It gives the displayed negative
+torsion label and the equation
+\[
+ D\mathcal T_f^h=\ch(H)-f_*(\ch(E)\Td(T_f)).
+\]
+Taking curvature of the pair cancels \(\ch(H)\), yielding the
+asserted formula. The pair product is respected by the quadratic
+calculation in \Cref{norm:operations}; thus this is the conversion
+of the full arithmetic transfer, not merely its curvature.
+
+For the concatenated marked Hermitian tangent structure,
+transitivity becomes
+\[
+ \mathcal T_{gf}^h(E,J)=\mathcal T_g^h(H,J)
+        +g_*(\mathcal T_f^h(E,H)\Td(T_g)),
+\]
+by \eqref{norm:todd-pushforward}. An independently chosen endpoint
+tangent structure retains the full correction
+\eqref{arith:eq:orientation-anomaly}. For an output comparison
+\(q:H\to H'\), the source notation
+\(-\widetilde\ch_{\mathrm D}(H',H)\) is the full oriented label
+with differential \(\ch_{\mathrm D}(H')-\ch_{\mathrm D}(H)\).
+It converts to \(+b(q)\). The other identities follow termwise
+from \cite[Definition~7.1 and Propositions~7.4, 7.6]{BFLtorsion}
+using the same mixed products and pushforwards. Finally apply
+\eqref{norm:arithmetic-comparison} to
+\cite[Corollary~6.4]{BFLarr}. Its genus term is zero, and
+characteristic classes and both direct images commute with \(\Psi\).
+\end{proof}
+
+\section{The class \texorpdfstring{\(1_1\)}{1 subscript 1} and ordinary metric logarithms}
+
+The element \(1_1\) in
+\cite[equations~(3.12), (7.15)]{BFLtorsion} is represented by the
+constant \(1\) in
+\(H^1_{\mathcal D}(\Spec\CC,\RR(1))\). It is not the
+weight-zero primary unit. For a closed primary form
+\(\alpha_{\mathrm D,k}\) of weight \(k\),
+\begin{equation}
+ \Phi^{\mathrm{sec}}_{k+1}(\alpha_{\mathrm D,k}1_1)
+       =2\tau^{-k}\alpha_{\mathrm D,k}
+       =2\alpha_{\mathrm{GS},k}.
+ \label{norm:one-one}
+\end{equation}
+Here the last form is regarded as secondary of weight \(k+1\).
+Write \(\operatorname{sec}(\alpha)\) for this one-weight shift
+of a closed primary form. The full genus comparison is therefore
+\begin{equation}
+ \mathcal T_f^S-\mathcal T_f^h
+   =-2\operatorname{sec}\!\left(
+       f_*(\ch(E)\Td(T_f)S(T_f))\right).
+ \label{norm:genus}
+\end{equation}
+This follows directly from \eqref{norm:one-one},
+\Cref{norm:operations}, and the minus sign in BFL's (7.15).
+Its scalar component gives
+\(\tfrac12(\mathcal T_f^S-\mathcal T_f^h)^{(0,0)}=-J_S(E;f)\),
+as used in \Cref{det:genus}. For the Bismut--K\"ohler theory,
+\(S=-R/2\); \eqref{norm:genus} has the positive \(R\)-term
+for torsion and the negative \(R\)-term for the direct image.
+This also agrees with the explicit form conversion in
+\cite[\S8]{BFLtorsion}.
+
+The metric line \(\mathbf1(a)\) has ordinary norm \(e^{-a}\),
+BFL Green function \(a\), and GS Green function \(2a\).
+Thus \(\widehat c_1(\mathbf1(a))=a_{\mathrm{GS}}(2a)\), and
+the negative determinant label \(-\mathcal T_1\) changes its
+ordinary norm by \(\exp(\mathcal T_1/2)\). A higher-weight
+check, for a smooth function \(a\), is
+\[
+ \widehat\ch(\mathbf1(a))-1
+  =a_{\mathrm{GS}}\!\left(
+       2a\sum_{k\ge1}\frac{(2Da)^{k-1}}{k!}\right).
+\]
+Indeed the weight-\(k\) BFL term is
+\(a(d_{\mathcal D}a)^{k-1}/k!\), and
+\(d_{\mathcal D}a=2\tau Da\). Applying
+\eqref{norm:form-map} gives the displayed finite expression.
+
+Finally let \(h\) have relative dimension \(e\), and let a
+secondary component of weight \(p\) be tested against a primary
+coefficient of weight \(j\). It contributes to a scalar exactly
+when \(p+j=e+1\). For that component,
+\begin{equation}
+ \frac12\int_{Y/B}
+    (2\tau^{1-p}b_{\mathrm D,p})
+        (\tau^{-j}\omega_{\mathrm D,j})
+   =\tau^{-e}\int_{Y/B}b_{\mathrm D,p}\omega_{\mathrm D,j}.
+ \label{norm:evaluation}
+\end{equation}
+Thus \(e_{h,P}\) is exactly the scalar obtained after BFL's
+normalized pushforward of the corresponding full class. This
+identity verifies the half in evaluated logarithmic norms even for
+high secondary weights. The inverse-Segre forms used earlier are
+already in GS coordinates, so their correction remains
+\(\mathbf1(-\gamma_h(R)/2)\).
+
+These coordinate identities preserve all previously stated domains.
+They neither multiply arbitrary currents nor promote an arithmetic
+class identity to a statement about the norm of a specified arrow.

@@ -1,0 +1,782 @@
+\chapter{Arithmetic models and projective towers}
+\label[chapter]{geo:models}
+
+Fix a number field \(K\), with ring of integers \(\OO_K\). We work on a
+specified arithmetic model. This makes the finite norms and the integral
+comparison maps part of the data, while leaving room for arbitrary smooth
+Hermitian metrics at the infinite places.
+
+The two-tower condition will give smoothness, perfect direct images,
+and the original structure-sheaf unit. We then construct witnesses
+for ordinary and symplectic flags and examine the restrictions that
+the same condition imposes on fibres, Brauer classes, and curves.
+
+\section{Arithmetic models and tower witnesses}
+
+\begin{definition}[Arithmetic model]
+\label[definition]{geo:model}
+An arithmetic model over \(K\) is a regular integral scheme \(\XX\),
+projective and flat over \(\Spec\OO_K\), whose generic fibre
+\(X=\XX_K\) is smooth and geometrically integral over \(K\).
+A model vector bundle means a finite locally free \(\OO_\XX\)-module.
+A subbundle is a locally free subsheaf with locally free quotient.
+\end{definition}
+
+The models are given; no existence or resolution theorem for models is
+implicit in this definition. We use
+\[
+ \PP_{\mathrm{lin}}(V)=\operatorname{Proj}_{\XX}
+                  \operatorname{Sym}(V^\vee).
+\]
+It parametrizes sublines with locally free quotient and carries the
+tautological subline \(\OO(-1)\subset p^*V\). Thus the quotient convention
+is \(\PP_{\mathrm{quo}}(V)=\PP_{\mathrm{lin}}(V^\vee)\).
+All constructions below retain their universal bundles and maps.
+
+\begin{definition}[Two projective towers]
+\label[definition]{geo:two-tower}
+A projective-bundle tower is a finite sequence of actual morphisms
+\[
+ \ZZ=\ZZ_r\longrightarrow\ZZ_{r-1}\longrightarrow\cdots
+       \longrightarrow\ZZ_0=\XX,
+ \qquad \ZZ_i=\PP_{\mathrm{lin}}(V_i),
+\]
+with specified identifications and positive-rank bundles \(V_i\) on the
+preceding scheme. Empty towers and rank-one stages are allowed.
+Let \(\DK\) be the class of projective model morphisms
+\(f:\XX\to\YY\) for which there is a diagram
+\[
+ \ZZ\xrightarrow{u}\XX\xrightarrow{f}\YY,
+ \qquad v=fu,
+\]
+in which \(u\) and \(v\) are projective-bundle towers. Such a diagram,
+including the two presentations and their equality as model maps, is a
+\emph{tower witness}. The morphism belongs to \(\DK\) when a witness
+exists; its choice is auxiliary.
+\end{definition}
+
+The definition is algebraic. In particular it contains no condition on a
+Riemann--Roch class or on the norm of a comparison map.
+
+\begin{proposition}
+\label[proposition]{geo:smooth}
+Every map in \(\DK\) is smooth, projective and surjective on the
+arithmetic models, with geometrically integral fibres and constant relative
+dimension. If \(d_u\) and \(d_v\) are the sums of the stage dimensions of
+a witness, then \(\dim(f)=d_v-d_u\).
+\end{proposition}
+
+\begin{proof}
+Both towers are smooth and surjective. Smoothness descends along a smooth
+surjective morphism on the source, so \(u\) and \(v=fu\) make \(f\)
+smooth \cite[Tag 02KM]{Stacks}. Its surjectivity follows from that of
+\(v\). Over any geometric point of \(\YY\), the fibre of \(v\) is an
+integral projective-bundle tower over a field and maps surjectively to the
+fibre of \(f\). The latter is therefore irreducible, and smoothness makes
+it reduced. Finally the exact sequence
+\[
+ 0\longrightarrow u^*\Omega_{\XX/\YY}
+  \longrightarrow\Omega_{\ZZ/\YY}
+  \longrightarrow\Omega_{\ZZ/\XX}\longrightarrow0
+\]
+gives the asserted constant rank.
+\end{proof}
+
+\begin{theorem}[Geometric closure]
+\label[theorem]{geo:closure}
+The class \(\DK\) contains identities and is closed under composition.
+For any model morphism \(a:\YY'\to\YY\), with \(\YY'\) another
+arithmetic model, the fibre product \(\XX'=\XX\times_\YY\YY'\) is an
+arithmetic model and the pullback of a map \(f\in\DK\) again belongs
+to \(\DK\). The horizontal map \(a\) need not be flat.
+\end{theorem}
+
+\begin{proof}
+Projectivization commutes with arbitrary base change, with the pulled
+defining bundle, and hence so does a tower. Suppose \(v=fu\) and
+\(b=ga\) are witnesses for \(f:\XX\to\YY\) and
+\(g:\YY\to\SSS\), where \(u:\ZZ\to\XX\) and
+\(a:\mathcal W\to\YY\). Put \(\mathcal T=\ZZ\times_\YY\mathcal W\).
+Its projection to \(\ZZ\) is a pulled tower of \(a\), and its projection
+to \(\mathcal W\) is a pulled tower of \(v\). Consequently
+\[
+ \mathcal T\longrightarrow\ZZ\xrightarrow{u}\XX,
+ \qquad
+ \mathcal T\longrightarrow\mathcal W\xrightarrow{b}\SSS
+\]
+are towers, and the second composite is \(gf\) followed by the first.
+Their intermediate schemes are projective bundles over arithmetic models.
+They remain regular and integral, projective and flat over \(\OO_K\),
+with smooth geometrically integral generic fibres. This proves composition;
+the identity has the empty witness.
+
+For the stated base change, \(f'\) is smooth and projective with
+geometrically integral fibres, by \Cref{geo:smooth}. Its source is regular
+because \(\YY'\) is regular. It is integral as well: the finitely many
+irreducible components of a regular noetherian scheme are disjoint open
+subsets, and smoothness makes the image of each nonempty component open.
+Every such image contains the generic point of the integral base.
+Two components would therefore contradict integrality of the generic
+fibre of \(f'\). Flatness and projectivity over \(\OO_K\) follow by
+composition. After extension of the generic field to \(\overline K\),
+the same argument over the smooth integral \(Y'_{\overline K}\) proves
+geometric integrality of the generic fibre. The base changes of \(u\)
+and \(v\) now provide the required witness.
+\end{proof}
+
+In particular all relative fibre powers of \(f\in\DK\) remain in
+this model category. Each projection that deletes a factor is a base
+change of \(f\). The construction does not require a regularity claim
+for the product of two arbitrary arithmetic models. Associativity of
+the actual fibre products supplies the usual comparisons between finite
+parenthesizations of composite witnesses.
+
+\section{Complete derived images}
+
+Write \(\Perf(\XX)\) for the category of perfect complexes: objects
+locally represented by bounded complexes of finite locally free sheaves.
+A complete output presentation for \(E\in\Perf(\XX)\) under \(f\)
+is a bounded model vector complex \(H\), together with a specified
+isomorphism \(Rf_*E\simeq H\) in the derived category. The marking,
+the differential and every cohomological degree are retained.
+
+\begin{theorem}[Perfect images and the original unit]
+\label[theorem]{geo:perfect-unit}
+For \(f\in\DK\), the functor \(Rf_*\) sends perfect complexes to
+perfect complexes. For every Cartesian square in \Cref{geo:closure},
+the original comparison
+\[
+ La^*Rf_*E\longrightarrow Rf'_*Lb^*E
+\]
+is an isomorphism. All perfect objects on the models have bounded model
+vector representatives; a finite list of derived maps and equalities may
+be represented by bounded vector roofs and homotopies after refinement.
+
+The adjunction unit
+\[
+ \eta_f:\OO_\YY\longrightarrow Rf_*\OO_\XX
+\]
+is an isomorphism. More generally, for every \(B\in\Perf(\YY)\),
+the original unit \(B\to Rf_*Lf^*B\) is an isomorphism. Hence
+\(Lf^*\) is fully faithful on perfect complexes, including all shifts.
+\end{theorem}
+
+\begin{proof}
+The map \(f\) is proper, flat and of finite presentation. Apply the
+perfect proper-image theorem to \(E\) and to the bounded base-flat
+complex \(\OO_\XX[0]\), whose support is proper over \(\YY\)
+\cite[Tag 0A1H]{Stacks}. This gives both perfection and arbitrary derived
+base change. Projectivity gives an ample line and the resolution property.
+The bounded representative, roof and homotopy assertions follow from
+\cite[Tags 0F8F--0F8H]{Stacks}; finitely many refinements can be taken
+successively.
+
+For a projective bundle \(p\), the structure-sheaf cohomology calculation
+gives \(p_*\OO=\OO\) through pullback of functions and
+\(R^{>0}p_*\OO=0\) \cite[Tag 01XX]{Stacks}. A rank-one stage is an
+isomorphism. Composition therefore makes the original units of both
+towers \(u,v\) invertible. Under derived Fubini,
+\[
+ \eta_v=(Rf_*\eta_u)\circ\eta_f.
+\]
+It follows that \(\eta_f\) itself is invertible. The perfect projection
+formula identifies the unit of \(B\) with \(1_B\otimes^L\eta_f\).
+Adjunction then yields
+\[
+ \Hom_\XX(Lf^*B,Lf^*C[i])
+  =\Hom_\YY(B,Rf_*Lf^*C[i])
+  =\Hom_\YY(B,C[i]).
+\]
+\end{proof}
+
+The witness proves a property of a map already defined by adjunction.
+Thus the unit is independent of that witness and preserves its original
+coefficient one. Its compatibility with base change, composition and
+the perfect projection formula is the corresponding compatibility of
+the adjunction maps. On structure sheaves it is always induced by
+\(1\mapsto1\). Every field-valued fibre consequently satisfies
+\[
+ R\Gamma(X_y,\OO_{X_y})=k(y)[0].
+\]
+This algebraic identity will coexist with the analytic correction in the
+arithmetic image of the metrized unit.
+
+\begin{lemma}[Fibrewise trivial bundle reconstruction]
+\label[lemma]{geo:fibre-reconstruction}
+Let \(p:T\to S\) be proper, flat and finitely presented, with locally
+noetherian source and target. Suppose each geometric fibre has
+\(R\Gamma(\OO)=k[0]\). If a rank-\(r\) bundle \(V\) is trivial on
+every geometric fibre, then \(W=p_*V\) is a rank-\(r\) vector bundle,
+\(Rp_*V=W[0]\), and the original evaluation
+\(p^*W\to V\) is an isomorphism. These constructions commute with
+arbitrary base change.
+\end{lemma}
+
+\begin{proof}
+The perfect proper-image theorem shows that \(Rp_*V\) is perfect and
+that its geometric derived fibres are \(k^r[0]\). Locally represent it
+by a finite free complex over a local ring. A unit entry in a differential
+splits off a contractible two-term summand; the equation \(d^2=0\)
+removes the adjacent maps into that summand. Repeating leaves a complex
+whose differential entries lie in the maximal ideal. Its residue-field
+differential is zero. Concentration of its derived fibre in degree zero
+therefore forces all remaining terms except degree zero to vanish, and
+the remaining rank is \(r\). The finitely many basis changes spread to
+a neighbourhood. This proves that \(H^0(Rp_*V)=p_*V\) is locally free
+and every other cohomology sheaf vanishes.
+
+Base change identifies the counit on a geometric fibre with evaluation
+of a trivial bundle on a space with \(H^0(\OO)=k\). That evaluation is
+invertible. A same-rank bundle map invertible at every geometric point
+is an isomorphism. The original derived comparison, now in degree zero,
+gives the asserted ordinary base change.
+\end{proof}
+
+\section{Model norms and Hermitian data}
+\label[section]{geo:metrics}
+
+At a finite place \(v\), absolute values extend the usual absolute value
+on \(\QQ_p\). For an analytic point \(x\in X_{K_v}^{\mathrm{an}}\),
+properness extends \(\Spec\mathcal H(x)\to X_{K_v}\) to the valuation
+ring \(\mathcal H(x)^\circ\). Pulling a model vector bundle to that ring
+gives a free lattice. The associated norm is the maximum norm in a
+lattice basis. A change of basis and its inverse have integral entries,
+so this norm is independent of the basis. These are the model norms.
+For a line, a local model generator has norm one on its reduction domain.
+
+A Hermitian model bundle \(\overline V\) consists of \(V\), these finite
+norms, and smooth Hermitian metrics on the complex bundles \(V_\sigma\)
+for every embedding \(\sigma:K\hookrightarrow\CC\), compatible with
+complex conjugation. Model morphisms pull these data back. A model
+isomorphism preserves the finite norms; it is an all-place isometry when
+it also preserves the Hermitian metrics. Tensor, dual, determinant and
+exterior metrics are the induced ones. In particular exterior powers of
+an orthonormal frame are orthonormal, without an extra factorial.
+
+A bounded Hermitian model complex retains its term metrics and its actual
+differential. For a morphism in \(\DK\), one also specifies smooth
+Hermitian relative tangent data and complete output presentations. A
+composite tangent sequence keeps its original maps; a change from the
+induced tangent structure to another metric carries its full
+Bott--Chern comparison. Geometric base change in \Cref{geo:closure}
+applies to perfect complexes and to actual smooth bundle metrics.
+Pullback of secondary currents will always use the analytic hypotheses
+of the relevant construction.
+
+\section{Ordinary and symplectic flag bundles}
+\label[section]{geo:flags}
+
+The tower condition includes many maps that are not single projective
+bundles. We give explicit witnesses, since these witnesses are also used
+to transport the metric comparison later.
+
+\subsection{Ordinary flags}
+
+\begin{proposition}
+\label[proposition]{geo:ordinary-flags}
+For an actual model bundle \(V\), every Grassmann or partial-flag
+projection of \(V\) lies in \(\DK\). The same holds for their finite
+composites and for the relative products admitted by
+\Cref{geo:closure}.
+\end{proposition}
+
+\begin{proof}
+The complete flag bundle is a projective tower: choose a line in \(V\),
+then one in the universal quotient, and continue. Over a partial flag,
+let \(Q_1,\ldots,Q_s\) be the universal successive block quotients.
+A complete refinement is exactly an ordinary complete flag in each
+\(Q_i\). Construct these flag bundles one after another, pulling the
+next defining bundles to the preceding space. Their relative product is
+therefore another projective tower. Its composite with the partial-flag
+projection is the original complete tower over the base. The required
+equality holds on the universal flags and hence on the represented
+functors. Closure gives the remaining assertions.
+\end{proof}
+
+\subsection{Alternating forms and symplectic flags}
+
+\begin{lemma}[Residual alternating form]
+\label[lemma]{geo:residual-form}
+On any scheme, let \(V\) be a rank-\(2n\) bundle with a perfect
+alternating pairing \(b:V\otimes V\to L\), where \(L\) is invertible.
+For an isotropic rank-\(r\) subbundle \(U\subset V\), put
+\[
+ U^\perp=\ker(V\longrightarrow U^\vee\otimes L),\qquad
+ R_U=U^\perp/U.
+\]
+Then \(R_U\) is a rank-\(2n-2r\) vector bundle with a perfect
+alternating induced pairing. The constructions commute with arbitrary
+base change. Every line subbundle is isotropic.
+\end{lemma}
+
+\begin{proof}
+The map to \(U^\vee\otimes L\) is surjective because the original
+pairing is perfect and \(U\subset V\) is locally split. Its kernel is
+locally free. Isotropy gives the locally split exact sequence
+\[
+ 0\longrightarrow R_U\longrightarrow V/U
+   \longrightarrow U^\vee\otimes L\longrightarrow0.
+\]
+To check perfectness, trivialize \(L\) locally, choose a basis \(e_i\)
+of \(U\), and choose \(f_j\) with \(b(e_i,f_j)=\delta_{ij}\).
+Writing \(a_{ij}=b(f_i,f_j)\), replace
+\(f_i\) by \(f_i'=f_i+\sum_jc_{ji}e_j\). The new pairing is
+\[
+ b(f_i',f_j')=a_{ij}+c_{ji}-c_{ij}.
+\]
+For \(i<j\), set \(c_{ji}=-a_{ij}\), \(c_{ij}=0\), and use zero
+diagonal entries. Alternation makes every new entry zero. Thus the
+\(e_i,f_i'\) span a perfect hyperbolic subbundle \(H\), with an
+orthogonal splitting \(V=H\oplus H^\perp\), and
+\(R_U\simeq H^\perp\) with its perfect form. No division by two has
+occurred. The locally split kernel and quotient sequences commute with
+every base change. A local generator \(e\) of a line satisfies
+\(b(ae,ce)=acb(e,e)=0\), proving the last assertion.
+\end{proof}
+
+\begin{theorem}[Symplectic partial flags]
+\label[theorem]{geo:symplectic-flags}
+Let \(b:V\otimes V\to L\) be a perfect alternating pairing on a
+rank-\(2n\) model bundle, with values in an arbitrary model line.
+For \(1\le r_1<\cdots<r_k\le n\), the isotropic partial-flag
+scheme \(F_{\mathbf r}\) is an arithmetic model and its projection
+belongs to \(\DK\), in every residue characteristic. Put
+\(r_0=0\) and \(a_i=r_i-r_{i-1}\). Its relative dimension is
+\[
+ n^2-(n-r_k)^2-\sum_{i=1}^k\frac{a_i(a_i-1)}2.
+\]
+\end{theorem}
+
+\begin{proof}
+The full symplectic flag is constructed by choosing a line in \(V\)
+and then lines in the successive residual bundles of
+\Cref{geo:residual-form}. Its tower ranks are
+\(2n,2n-2,\ldots,2\), so it is smooth, projective and surjective of
+dimension \(n^2\) over the base. Inverse images of the residual lines
+are isotropic subbundles of \(V\): their quotients have filtrations with
+locally free quotients and are therefore locally free. Conversely an
+isotropic full flag determines these successive residual lines. These
+constructions are inverse on all test schemes.
+
+Define \(F_{\mathbf r}\) first as the zero scheme of
+\(\Lambda^2 U_{r_k}\to L\) on the ordinary partial-flag scheme.
+This supplies a closed projective scheme and universal subbundles without
+assuming smoothness. On this scheme set
+\[
+ Q_i=U_{r_i}/U_{r_{i-1}},\qquad R=U_{r_k}^\perp/U_{r_k}.
+\]
+The full refinement functor is
+\[
+ \left(\prod_{i=1}^k\operatorname{Fl}(Q_i)\right)
+    \times_{F_{\mathbf r}}\operatorname{SpFl}(R).
+\]
+Flags in the ordinary blocks fill the missing terms below \(U_{r_k}\);
+the residual symplectic flag fills the terms above it. Taking inverse
+images and quotients gives mutually inverse constructions, with locally
+free quotients throughout, on arbitrary test schemes. The forgetful
+map from the full symplectic flag is consequently a projective tower,
+with ordinary block ranks \(a_i,a_i-1,\ldots,2\) and residual ranks
+\(2(n-r_k),2(n-r_k)-2,\ldots,2\). Rank-zero residual data contribute
+an empty flag, not a projectivization.
+
+Both the full tower over the base and this forgetful tower are already
+constructed. Smoothness descends along the latter, making
+\(F_{\mathbf r}\) smooth over the original regular model. It is
+regular, and it is integral because the integral full tower maps onto
+it. The same argument on geometric fibres proves their integrality.
+Flatness and projectivity over \(\OO_K\), and smooth geometric
+integrality of the generic fibre, follow. We have thus established its
+model membership before using the two-tower definition. The dimension
+is the difference of the dimensions of the two actual towers.
+\end{proof}
+
+For a single rank \(r\), the dimension is
+\(r(2n-r)-r(r-1)/2\); the Lagrangian case has dimension
+\(n(n+1)/2\). Perfection of the alternating form is required on the
+whole model. The characteristic-two argument uses alternation, not
+merely symmetry: the identity matrix on \(\mathbb F_2^2\) is a perfect
+symmetric form but its first coordinate line is not isotropic.
+Nor does the argument apply to a quadratic form merely because its
+polarization is alternating. Over \(\mathbb F_2\), the form
+\(q(x,y)=xy\) has a perfect alternating polarization, but the line
+spanned by \((1,1)\) is not quadratic-isotropic. The first step of
+the tower must parametrize every line, as the alternating case does.
+
+\section{Fibre invariants and geometric restrictions}
+\label[section]{geo:fibres}
+
+Let \(k\) be any field, and let a smooth projective geometrically
+integral \(k\)-variety \(X\) have a two-tower witness
+\(Z\xrightarrow{u}X\to\Spec k\). Write \(r_\alpha\) and
+\(s_\beta\) for the stage ranks of \(u\) and \(v\), respectively,
+and put \(d=\dim X\). These are the fibres, over any field-valued
+point, of the model maps considered above.
+
+\subsection{Rational points, Chow motives, and cohomology}
+
+\begin{theorem}
+\label[theorem]{geo:fibre-invariants}
+The variety \(X\) is stably \(k\)-rational and has a \(k\)-point.
+For every extension \(F/k\), the degree map
+\(\CH_0(X_F)\to\mathbb Z\) is an isomorphism. In the category of
+integral Chow motives there are uniquely determined integers
+\(m_i\ge0\), with \(m_0=m_d=1\), such that
+\[
+ h(X)\simeq\bigoplus_{i=0}^{d}(\mathbb L^{\otimes i})^{\oplus m_i}.
+\]
+Here \(\mathbb L\) is the Lefschetz motive. The decomposition need
+not be canonical. It gives
+\(\CH^i(X)\simeq\mathbb Z^{m_i}\), and the actual extension map
+\(\CH^i(X)\to\CH^i(X_F)\) is an isomorphism.
+For \(\ell\ne\operatorname{char}k\), geometric étale cohomology has
+\[
+ H^{2i+1}_{\mathrm{et}}(X_{\bar k},\mathbb Z_\ell)=0,
+ \qquad
+ H^{2i}_{\mathrm{et}}(X_{\bar k},\mathbb Z_\ell)
+       \simeq\mathbb Z_\ell(-i)^{m_i}
+\]
+with its Galois action.
+\end{theorem}
+
+\begin{proof}
+At the generic point of an integral base, the function field of a
+rank-\(r\) projective bundle is a purely transcendental extension of
+degree \(r-1\). The two towers therefore give
+\[
+ k(X)(t_1,\ldots,t_{d_u})
+          \simeq k(z_1,\ldots,z_{d_v}).
+\]
+A rational point is obtained separately: lift the point of \(\Spec k\)
+at each stage of \(v\) by choosing a line in the nonzero fibre vector
+space, and then map the resulting point to \(X\). This works after
+every extension, including finite and inseparable ones.
+
+For a rank-\(r\) projective bundle \(p:P\to B\), with
+\(\xi=c_1(\OO(1))\), the integral Chow formula and its pushforward
+normalization imply
+\[
+ p_*:\CH_0(P)\xrightarrow{\sim}\CH_0(B),\qquad
+ \alpha\longmapsto\xi^{r-1}\cap p^*\alpha
+ \quad\hbox{for its inverse}
+\]
+\cite[Tags 02TW--02TX]{Stacks}. All other dimensional summands are
+negative and vanish. Apply this along both towers over \(F\). Since
+\(v_*=(X_F\to\Spec F)_*u_*\), the degree map is an isomorphism.
+
+The same Chow formula gives the integral correspondence isomorphism
+\[
+ h(P)\simeq\bigoplus_{j=0}^{r-1}h(B)\otimes\mathbb L^{\otimes j}.
+\]
+Indeed its components are pullback followed by powers of \(\xi\);
+on a product with any smooth projective test variety and in any
+codimension, their action is the integral Chow formula. These are all
+Hom tests from generators of the idempotent-complete category of Chow
+motives and their twists. Bijectivity of all these Hom maps gives an
+inverse correspondence. Explicitly, for a candidate map \(a:M\to N\),
+surjectivity of \(\Hom(N,a)\) gives \(b\) with \(ab=1\), and
+injectivity of \(\Hom(M,a)\) then gives \(ba=1\). This proves the
+integral statement directly; the rational-coefficient formulation in
+\cite[Tag 0FGQ]{Stacks} uses the same correspondence mechanism.
+
+The tower \(v\) makes \(h(Z)\) a finite sum of nonnegative powers of
+\(\mathbb L\), while \(u\) makes \(h(X)\) a direct summand of
+\(h(Z)\). Distinct Tate powers have no morphisms between them, and the
+endomorphism ring of a finite Tate sum is a product of integer matrix
+rings. Each idempotent has free image and kernel over \(\mathbb Z\),
+so bases put it in diagonal form with entries zero and one. Its image is
+again a finite Tate sum. The multiplicities are the ranks of
+\(\CH^i(X)\); dimension, geometric integrality and the zero-cycle
+calculation give their range and endpoints. Base-changing the actual
+correspondences proves the Chow assertion, since extension acts as the
+identity on each \(\CH^i(\mathbb L^{\otimes i})=\mathbb Z\).
+
+For completeness, the cohomological statement follows directly from the
+projective-bundle decomposition with coefficients
+\(\Lambda=\mathbb Z/\ell^a\):
+\[
+ \bigoplus_{j=0}^{r-1}\Lambda_B(-j)[-2j]
+       \xrightarrow{\sim}Rp_*\Lambda_P.
+\]
+Hyperplane powers define the map; proper base change and the cohomology
+of projective space make it an isomorphism on all geometric stalks
+\cite[Example 16.3, Theorems 17.7 and 23.2]{MilneEtale}.
+The decompositions commute with coefficient reduction and are defined
+over \(k\). Along \(v\) they give free even Tate cohomology, and along
+\(u\) the cohomology of \(X\) is a degree-preserving direct summand.
+Passing to \(\mathbb Z_\ell\) preserves the finite direct-sum
+description. In an even degree the ambient Galois action is a scalar
+Tate twist, so its free direct summand has the same twist. Its rank is
+\(m_i\), since the Chow ranks and the even cohomology ranks obey the
+same two tower product formulas. This also proves odd vanishing.
+\end{proof}
+
+\subsection{The tower-rank polynomial and its obstructions}
+
+\begin{proposition}[Tower-rank identity]
+\label[proposition]{geo:rank-polynomial}
+Set \([r]_t=1+t+\cdots+t^{r-1}\) and
+\(P_X(t)=\sum_i m_it^i\). Then
+\[
+ P_X(t)\prod_\alpha[r_\alpha]_t=\prod_\beta[s_\beta]_t.
+\]
+The polynomial \(P_X\) is palindromic of degree \(d\), every complex
+root is a nontrivial root of unity, and
+\[
+ \sum_i m_i=\frac{\prod_\beta s_\beta}{\prod_\alpha r_\alpha}.
+\]
+\end{proposition}
+
+\begin{proof}
+The projective-bundle formula multiplies the Chow-rank polynomial by
+\([r]_t\). Compute it on \(Z\) using the two towers. The root condition
+follows because \(P_X\) is a polynomial factor of the right-hand
+product. Reversing the identity and cancelling the nonzero \(u\)-factor
+proves palindromicity. Evaluation at one gives the last formula.
+\end{proof}
+
+Thus a surface in this class has Picard rank at most two: its polynomial
+is \(1+\rho t+t^2\), whose roots for \(\rho>2\) are negative real
+reciprocals of distinct moduli. Projectivity gives \(\rho\ge1\).
+The obstruction is stronger than stable rationality or a Tate motive.
+
+\begin{example}
+\label[example]{geo:blowup-obstruction}
+The blowup of \(\PP^2_k\) at two distinct \(k\)-points is rational,
+universally \(\CH_0\)-trivial and integrally Tate, but has no tower
+witness. Its motive is
+\(\mathbf1\oplus\mathbb L^{\oplus3}\oplus\mathbb L^{\otimes2}\).
+Here is the integral calculation. If \(B=\operatorname{Bl}_pS\) for a
+smooth surface and a rational point, then for every smooth projective
+test variety \(T\), with exceptional \(j:E_T=\PP^1\times T\to B\times T\)
+and \(a:E_T\to T\), the map
+\[
+ (\alpha,\beta)\longmapsto\pi_T^*\alpha+j_*a^*\beta:
+ \CH^c(S\times T)\oplus\CH^{c-1}(T)
+       \longrightarrow\CH^c(B\times T)
+\]
+is an isomorphism. Pushforward recovers \(\alpha\); the exceptional
+normal line is \(\OO(-1)\), so restricting the second term and pushing
+to \(T\) recovers \(-\beta\). This proves injectivity. Localization
+reduces surjectivity to classes \(j_*\eta\). Writing
+\(\eta=a^*\beta+\xi a^*\gamma\), the excess formula gives
+\(j_*(\xi a^*\gamma)=\pi_T^*i_*\gamma\), where \(i\) is the centre
+\cite[Tag 0FVA]{Stacks}; the conormal kernel has first Chern class
+\(-\xi\), hence its dual gives the positive sign. This proves
+surjectivity. The correspondence argument above yields
+\(h(B)=h(S)\oplus\mathbb L\) integrally, with the same formula after
+every field extension. Applying it twice gives the displayed motive and
+degree-compatible zero-cycle isomorphism. Its polynomial
+\(1+3t+t^2\) violates \Cref{geo:rank-polynomial}.
+\end{example}
+
+For comparison,
+\[
+ P_{\Gr(2,4)}(t)=1+t+2t^2+t^3+t^4,\qquad
+ P_{\operatorname{LG}(n,2n)}(t)=\prod_{i=1}^n(1+t^i).
+\]
+The first formula follows from the complete-flag ranks \(4,3,2\)
+and refinement ranks \(2,2\). For the second, the full symplectic
+ranks \(2n,2n-2,\ldots,2\) and ordinary Lagrangian refinement ranks
+\(n,n-1,\ldots,2\) give
+\(P(t)\prod_i[i]_t=\prod_i[2i]_t\), and
+\([2i]_t=[i]_t(1+t^i)\). Both \(\Gr(2,4)\) and
+\(\operatorname{LG}(3,6)\) are consequently beyond single projective
+towers over a field: the coefficient of \(t\) in a tower polynomial
+counts its nontrivial stages. A coefficient one would leave a single
+stage, whose projective-space polynomial disagrees in the middle degree.
+
+Positive-genus curves are excluded by their nonzero \(H^1(\OO)\).
+A positive-dimensional abelian variety is excluded by its nonzero
+prime-to-characteristic \(H^1_{\mathrm{et}}\)
+\cite[Chapter I, Theorem 12.1]{MilneAbelian}. A smooth anisotropic quadric
+is excluded by the rational-point consequence. These consequences are
+fibrewise. A nonsplit Severi--Brauer variety is excluded for the same
+reason: a rational point in the degree-\(r\) case would give a
+dimension-\(r\) right ideal \(I\) in its central simple algebra
+\(A\). Right multiplication would identify
+\(A^{\mathrm{op}}\) with \(\operatorname{End}_k(I)\), since the
+unital map is injective by simplicity and both dimensions are \(r^2\).
+This would split \(A\). In particular a model map in \(\DK\) has a rational section
+over the generic point of its base, but the argument does not produce
+a global regular section.
+
+\section{Azumaya obstructions and relative curves}
+\label[section]{geo:brauer}
+
+An Azumaya algebra of degree \(r\) is an algebra étale locally
+isomorphic to \(M_r(\OO)\). It is split when it is isomorphic, as an
+algebra, to \(\operatorname{End}(W)\) for a rank-\(r\) vector bundle.
+We use the Azumaya Brauer group defined by stable equivalence with
+endomorphism algebras \cite[Tag 0A2J]{Stacks}.
+
+\subsection{Splitting detected by projective towers}
+
+\begin{lemma}
+\label[lemma]{geo:projective-brauer}
+Let \(S\) be connected and noetherian, and let \(p:P=\PP_{\mathrm{lin}}(E)
+\to S\) be a positive-rank projective bundle. If \(p^*A\) has an
+actual splitting \(\alpha:p^*A\simeq\operatorname{End}(V)\), then
+\(A\) splits on \(S\). The splitting can be chosen so that its
+pullback is the original \(\alpha\), after tensoring \(V\) by a
+power of \(\OO_P(1)\) and transporting by the original evaluation.
+\end{lemma}
+
+\begin{proof}
+Rank one is immediate. Write \(\rk E=d+1\ge2\) and \(\deg A=r\).
+On a geometric fibre, matrix idempotents of \(A_{\bar s}\) decompose
+\(V_{\bar s}\) into \(r\) isomorphic rank-one summands. The Picard
+group of projective space is generated by \(\OO(1)\)
+\cite[Tag 0BXJ]{Stacks}, so
+\(V_{\bar s}\simeq\OO(m_{\bar s})^{\oplus r}\).
+For each fixed integer \(t\), the perfect complex \(Rp_*V(t)\)
+has a constant Euler rank on the connected base. Hence
+\[
+ \chi(V_{\bar s}(t))=r\binom{t+m_{\bar s}+d}{d}
+\]
+is independent of \(\bar s\). The values at \(0,\ldots,d\)
+determine this polynomial. Its coefficient of \(t^{d-1}\) is
+\(r(m_{\bar s}+(d+1)/2)/(d-1)!\), so all \(m_{\bar s}\) equal
+one integer \(m\). This calculation concerns rational polynomials of
+integer Euler characteristics; it requires no division on the base.
+
+The bundle \(V(-m)\) is trivial on every geometric fibre.
+\Cref{geo:fibre-reconstruction} gives a bundle
+\(W=p_*V(-m)\) and its evaluation isomorphism \(p^*W\simeq V(-m)\).
+Tensoring by a line preserves the endomorphism algebra. The transported
+\(\alpha\) is thus an isomorphism
+\(p^*A\simeq p^*\operatorname{End}(W)\). Since \(p_*\OO=\OO\),
+pullback is fully faithful on actual bundle Hom groups. The map and its
+inverse descend. Faithfulness applied to the multiplication and unit
+identities proves that the descended map is an algebra isomorphism.
+\end{proof}
+
+\begin{theorem}
+\label[theorem]{geo:brauer-injection}
+For every \(f:\XX\to\YY\) in \(\DK\), splitting of an Azumaya
+algebra is detected by pullback, and
+\[
+ f^*:\operatorname{Br}_{\mathrm{Az}}(\YY)
+          \longrightarrow\operatorname{Br}_{\mathrm{Az}}(\XX)
+\]
+is injective.
+\end{theorem}
+
+\begin{proof}
+A splitting of \(f^*A\) pulls through \(u\) to a splitting of
+\(v^*A\). Descend it through each stage of the tower \(v\) using
+\Cref{geo:projective-brauer}. For injectivity, stable triviality is
+enough to obtain an actual splitting. Indeed if
+\(A\otimes\operatorname{End}(P)\simeq\operatorname{End}(Q)\),
+then
+\(W=\mathcal Hom_{\operatorname{End}(P)}(P,Q)\) is locally free,
+and matrix units give \(P\otimes W\simeq Q\). The centralizer of
+the \(\operatorname{End}(P)\)-action is \(\operatorname{End}(W)\).
+The commuting \(A\)-action therefore identifies
+\(A\simeq\operatorname{End}(W)\). Apply splitting detection to a
+class in the kernel.
+\end{proof}
+
+\subsection{Brauer--Severi families}
+
+\begin{lemma}
+\label[lemma]{geo:severi-brauer}
+A Brauer--Severi family \(P\to S\), meaning an étale-local form of
+\(\PP^{r-1}_S\), has an associated degree-\(r\) Azumaya algebra
+\(A\). It identifies with the scheme of rank-\(r\) right-ideal
+subbundles of \(A\). Its tautological ideal \(I\) gives
+\[
+ A^{\mathrm{op}}|_P\simeq\operatorname{End}(I),\qquad
+ A|_P\simeq\operatorname{End}(I^\vee).
+\]
+If \(A=\operatorname{End}(W)\), then
+\(P\simeq\PP_{\mathrm{lin}}(W)\).
+\end{lemma}
+
+\begin{proof}
+We describe the descent, including the original algebra maps. For an
+automorphism \(h\) of a projective-space bundle, the line
+\(h^*\OO(1)\otimes\OO(-1)\) is trivial on every geometric fibre.
+By \Cref{geo:fibre-reconstruction} it is pulled from a base line.
+Locally trivializing that line gives an invertible map on linear
+sections. Dualizing gives the matrix on the coordinate bundle \(W\)
+that induces \(h\) in the convention \(\PP_{\mathrm{lin}}(W)\).
+This dualization reverses the pullback order on sections, so composition
+of projective maps has the usual matrix order. Two lifts differ by a base unit because
+\(p_*\OO=\OO\); conjugation of the matrix algebra is therefore
+independent of the lift. The transition maps of an étale trivialization
+of \(P\) consequently descend the matrix algebra, its multiplication
+and its unit by fpqc descent \cite[Tags 023T and 05B2]{Stacks}.
+
+In split coordinates, a subline \(M\subset W\) gives the right ideal
+\(\operatorname{Hom}(W,M)=M\otimes W^\vee\subset\operatorname{End}(W)\).
+Conversely, matrix units recover a line from a rank-\(r\) right-ideal
+subbundle, with locally free quotient. These inverse constructions
+commute with change of basis, so they glue to the claimed identification.
+Right multiplication on the tautological ideal yields the opposite
+algebra map. Locally it is the isomorphism
+\(\operatorname{End}(W)^{\mathrm{op}}\simeq\operatorname{End}(W^\vee)\);
+duality gives the other displayed map. For \(r=1\) all constructions
+reduce to the identity.
+\end{proof}
+
+\begin{corollary}
+\label[corollary]{geo:severi-brauer-membership}
+A Brauer--Severi family between arithmetic models belongs to \(\DK\)
+if and only if it is a projective bundle of an actual model vector bundle.
+\end{corollary}
+
+\begin{proof}
+Its associated Azumaya algebra splits after pullback to the family.
+\Cref{geo:brauer-injection} makes it split on the base, and
+\Cref{geo:severi-brauer} gives the actual projectivization. Conversely a
+projective bundle is its own tower witness, with the other tower empty.
+\end{proof}
+
+\subsection{Relative curves}
+
+\begin{theorem}[Relative curves]
+\label[theorem]{geo:curves}
+Every relative-dimension-one map \(f:\XX\to\YY\) in \(\DK\) is
+isomorphic over the original model \(\YY\) to
+\(\PP_{\mathrm{lin}}(V)\to\YY\) for a rank-two model bundle \(V\).
+\end{theorem}
+
+\begin{proof}
+By \Cref{geo:smooth,geo:perfect-unit}, every geometric fibre is a smooth
+projective genus-zero curve. A smooth surjective map has a section
+étale locally on the base \cite[Tag 055U]{Stacks}. On such a
+neighbourhood \(S\), the section is a relative effective Cartier divisor
+\(D\) \cite[Tag 0B9D]{Stacks}. The line \(L=\OO(D)\) has fibre degree
+one. Its geometric fibres have two sections, no higher cohomology,
+and complete linear system \(\PP^1\)
+\cite[Tags 0C6T--0C6U]{Stacks}.
+Perfect base change and the local minimal-complex argument in
+\Cref{geo:fibre-reconstruction} give a rank-two bundle
+\(E=f_{S*}L\). Evaluation is surjective by its fibrewise surjectivity,
+and hence gives
+\(\varphi:X_S\to\PP_{\mathrm{quo}}(E)\), an isomorphism on every
+geometric fibre.
+
+To pass from fibres to the family, \(\varphi\) is proper with finite
+fibres, hence finite \cite[Tag 02LS]{Stacks}. At a target point, let
+\(A\to B\) be its map to the finite inverse-image algebra, and let
+\(s\) be the base point. Tensoring with \(\kappa(s)\) is an
+isomorphism, as one checks after a geometric field extension. The finite
+cokernel vanishes by Nakayama. The kernel is finite, and \(B\) is flat
+over \(\OO_{S,s}\), so tensoring the resulting short exact sequence
+with \(\kappa(s)\) also kills the kernel. Nakayama proves \(A=B\).
+Thus \(\varphi\) is an actual isomorphism. Trivializing \(E\)
+Zariski locally proves that \(f\) is a Brauer--Severi family.
+\Cref{geo:severi-brauer-membership} supplies a rank-two bundle on
+\(\YY\) itself.
+\end{proof}
+
+The projectivizing bundle is not singled out canonically: tensoring it
+by a base line preserves its projectivization. The theorem supplies an
+algebraic model isomorphism. A previously specified Hermitian metric may
+be transported through it, but an identification with a separately chosen
+Fubini--Study metric requires its own metric comparison. Even in relative
+dimension one the family need not be a product. Over
+\(\PP^1_{\OO_K}\), the bundle \(\PP_{\mathrm{lin}}(\OO\oplus\OO(n))\)
+for \(n>0\) has a section with normal degree \(-n\); every section of
+the product over \(\PP^1_K\) has normal degree \(2\deg(g)\ge0\).

@@ -1,0 +1,349 @@
+\chapter{Reconstruction, normalized traces, and class descent}
+\label[chapter]{arith:transfers}
+
+The direct image on the two-tower domain is determined by its
+projective-bundle stages. Its image of the unit provides an explicit left
+inverse to pullback. The resulting descent is a statement about the full
+arithmetic rings as modules; the correction that splits pullback does not
+make the transfer multiplicative.
+
+\section{Reconstruction from projective towers}
+
+Let \(\mathscr T_K\) be the class of finite projective-bundle towers.
+For a tower \(p\), write \(T_p=F_p\), with its supplied Hermitian tangent
+structure, and put \(e_p=T_p(1)\). The tower transfers satisfy composition,
+projection, and base change, and \(e_p\) is invertible by
+\cref{arith:functoriality,arith:unit-image}.
+Every diagram below is equipped with compatible pulled and concatenated
+tangent structures. On a relative product the two relative tangent
+summands carry the orthogonal sum of the pulled structures. Their block
+permutation is an isometry. Independently chosen endpoint structures are
+transported by \eqref{arith:eq:orientation-anomaly}.
+
+\begin{theorem}[Determination by tower transfers]
+\label[theorem]{arith:transfer-reconstruction}
+Let \(f:\XX\to\YY\) belong to \(\mathscr D_K\), with a witness
+\(u:\ZZ\to\XX\) such that both \(u\) and \(v=fu\) are towers. Then
+\begin{equation}
+ F_f(x)=T_v\bigl(u^*(e_u^{-1}x)\bigr).
+ \label{arith:eq:reconstruction}
+\end{equation}
+The right side is independent of the witness. More intrinsically, tower
+transfers with the preceding composition, projection, base-change, and
+unit properties admit at most one extension to \(\mathscr D_K\) that
+commutes with composition with towers, and the displayed formula gives
+that extension.
+\end{theorem}
+
+\begin{proof}
+We first prove witness independence using only tower operations. For two
+witnesses \(u_i:\ZZ_i\to\XX\), form
+\[
+ W=\ZZ_1\times_\XX\ZZ_2,\qquad r_i:W\to\ZZ_i,\qquad
+ w=u_1r_1=u_2r_2,\quad z=fw.
+\]
+The projections \(r_i\), as well as \(w\) and \(z\), are towers.
+The relative product is a supplied regular model because it is a tower
+over either \(\ZZ_i\). If \(e_i=e_{u_i}\), tower base change gives
+\(e_{r_1}=u_1^*e_2\) and \(e_{r_2}=u_2^*e_1\). Therefore
+\(e_w=T_{u_1}(e_{r_1})=e_1e_2\), by projection. Now
+\begin{align*}
+ T_z w^*((e_1e_2)^{-1}x)
+ &=T_{fu_1}T_{r_1}r_1^*u_1^*((e_1e_2)^{-1}x)\\
+ &=T_{fu_1}\bigl(e_{r_1}u_1^*((e_1e_2)^{-1}x)\bigr)\\
+ &=T_{fu_1}u_1^*(e_1^{-1}x).
+\end{align*}
+Interchanging the two factors proves equality of the original expressions.
+The common product tangent structure described above makes these
+identities valid for the complete arithmetic operations, including their
+secondary terms.
+
+For the already constructed \(F_f\), composition and projection give
+\[
+ T_vu^*(e_u^{-1}x)
+   =F_fT_u u^*(e_u^{-1}x)=F_f(x).
+\]
+This proves \eqref{arith:eq:reconstruction}. The same argument proves
+uniqueness: if \(S_f\) is another extension with
+\(S_fT_u=T_v\), then
+\(S_f(x)=S_fT_u u^*(e_u^{-1}x)\), which is the displayed formula.
+\end{proof}
+
+The construction itself also recovers the functoriality of a general
+transfer from that of the towers. We give the composition argument because
+it identifies precisely where the unit factor occurs. For
+\(f:\XX\to\YY\) and \(g:\YY\to\SSS\), take witnesses
+\(u:\ZZ\to\XX\), \(v=fu\), and
+\(a:W\to\YY\), \(b=ga\). On
+\(V=\ZZ\times_\YY W\), let \(s:V\to\ZZ\) and \(t:V\to W\)
+be the projections. A witness for \(gf\) is \(w=us\), with
+\(z=bt\). Base change and projection give
+\[
+ e_s=v^*e_a,\qquad e_w=T_u(e_s)=e_u f^*e_a.
+\]
+Using the same Cartesian square once more,
+\begin{align*}
+ F_gF_f(x)
+ &=T_b\bigl(a^*e_a^{-1}\,a^*T_vu^*(e_u^{-1}x)\bigr)\\
+ &=T_bT_t\bigl(t^*a^*e_a^{-1}\,w^*(e_u^{-1}x)\bigr)\\
+ &=T_z w^*((e_u f^*e_a)^{-1}x)=F_{gf}(x).
+\end{align*}
+Every \(T\) occurring in this calculation is a tower transfer.
+
+\begin{corollary}[Base change and relative products]
+\label[corollary]{arith:transfer-base-change}
+The reconstructed maps satisfy full base change on the admitted Cartesian
+squares. If \(f:\XX\to\YY\), \(g:\ZZ\to\YY\) belong to
+\(\mathscr D_K\), and \(p:W\to\XX\), \(q:W\to\ZZ\) are the
+projections from \(W=\XX\times_\YY\ZZ\), then for \(t=fp=gq\),
+\begin{equation}
+ F_t(p^*x\,q^*z)=F_f(x)F_g(z).
+ \label{arith:eq:relative-product}
+\end{equation}
+\end{corollary}
+
+\begin{proof}
+Pull a tower witness through the given Cartesian square. The pulled
+witness is again a tower witness, its unit is the pullback of \(e_u\),
+and tower base change identifies the two expressions
+\eqref{arith:eq:reconstruction}. This proves general base change from
+tower base change. For the relative product, composition followed by
+projection gives
+\[
+ F_t(p^*x\,q^*z)=F_f\bigl(xF_p(q^*z)\bigr)
+ =F_f\bigl(xf^*F_g(z)\bigr)=F_f(x)F_g(z).
+\]
+The middle equality is the base-change identity just proved.
+\end{proof}
+
+\section{Normalized transfer and its composition law}
+
+\begin{proposition}[Module retraction]
+\label[proposition]{arith:normalised-transfer}
+For \(f\in\mathscr D_K\), define
+\(N_f=e_f^{-1}F_f\). It is an \(A(\YY)\)-linear map with
+\begin{equation}
+ N_f f^*=\mathrm{id}.
+ \label{arith:eq:retraction}
+\end{equation}
+For composable \(f,g\), its exact composition law is
+\begin{equation}
+ e_{gf}=e_gN_g(e_f),\qquad
+ N_{gf}(x)=N_g(e_f)^{-1}N_g\bigl(e_f N_f(x)\bigr).
+ \label{arith:eq:normalised-composition}
+\end{equation}
+In particular \(f^*\) is injective.
+\end{proposition}
+
+\begin{proof}
+The projection formula gives linearity and
+\(F_f(f^*y)=e_fy\), proving the retraction. Composition applied to the
+unit gives \(e_{gf}=F_g(e_f)=e_gN_g(e_f)\). The first and last terms are
+units, so \(N_g(e_f)\) is a unit. Substituting
+\(F_f=e_fN_f\) and \(F_g=e_gN_g\) into
+\(N_{gf}=e_{gf}^{-1}F_gF_f\) yields the second formula. The factor
+\(e_f\) is an element of \(A(\YY)\); projection through \(g\) would
+require it to come from \(A(\SSS)\). Keeping it inside \(N_g\) is
+therefore essential.
+\end{proof}
+
+\section{An explicit \v Cech contraction}
+
+Fix \(f:\XX\to\YY\) in \(\mathscr D_K\). Write
+\(\XX^{[m]}\) for the \(m\)-fold relative product over \(\YY\), with
+\(\XX^{[0]}=\YY\). These are supplied regular models, and all
+coordinate-deletion maps are in \(\mathscr D_K\). Set
+\[
+ C^{-1}=A(\YY),\qquad C^n=A(\XX^{[n+1]})\quad(n\geq0),
+\]
+and define
+\[
+ \delta^{-1}=f^*,\qquad
+ \delta^n=\sum_{i=0}^{n+1}(-1)^i d_i^*,
+\]
+where \(d_i:\XX^{[n+2]}\to\XX^{[n+1]}\) forgets coordinate \(i\).
+The ordinary identities of coordinate deletion imply \(\delta^2=0\).
+Let \(q_n:\XX^{[n+1]}\to\XX^{[n]}\) forget the first coordinate,
+with \(q_0=f\), and let \(\pi_n:\XX^{[n]}\to\YY\) be structural.
+Give each \(q_n\) its pulled tangent structure. Base change gives
+\(e_{q_n}=\pi_n^*e_f\).
+
+\begin{theorem}[Split class descent]
+\label[theorem]{arith:cech-contraction}
+The \(A(\YY)\)-linear maps
+\begin{equation}
+ h^n=(\pi_n^*e_f)^{-1}F_{q_n}:C^n\longrightarrow C^{n-1}
+ \label{arith:eq:cech-homotopy}
+\end{equation}
+satisfy
+\begin{equation}
+ h^0\delta^{-1}=\mathrm{id},\qquad
+ h^{n+1}\delta^n+\delta^{n-1}h^n=\mathrm{id}\quad(n\geq0).
+ \label{arith:eq:cech-contraction}
+\end{equation}
+Consequently the augmented \v Cech complex is split exact as a complex of
+\(A(\YY)\)-modules. In degree zero there is the ring equalizer
+\[
+ A(\YY)\xrightarrow{f^*}A(\XX)
+ \ \substack{\xrightarrow{p_1^*}\\[-2pt]\xrightarrow[p_2^*]{}}\
+ A(\XX\times_\YY\XX).
+\]
+A class satisfying \(p_1^*x=p_2^*x\) descends uniquely to \(N_f(x)\).
+\end{theorem}
+
+\begin{proof}
+Projection gives \(h^0f^*=\mathrm{id}\) and
+\(h^{n+1}d_0^*=\mathrm{id}\). For \(i\geq1\), the square obtained by
+forgetting the first and the \(i\)-th coordinates is Cartesian. Both
+vertical maps carry pulled copies of the same structure on \(f\).
+Base change therefore gives
+\[
+ h^{n+1}d_i^*=d_{i-1}^*h^n.
+\]
+The unit factors agree because both are pullbacks of the single element
+\(e_f\) on \(\YY\). Hence
+\[
+ h^{n+1}\delta^n
+ =\mathrm{id}+\sum_{i=1}^{n+1}(-1)^i d_{i-1}^*h^n
+ =\mathrm{id}-\delta^{n-1}h^n.
+\]
+This proves the contraction. In degree zero it says
+\(x-f^*N_f(x)=h^1(d_0^*x-d_1^*x)\), with the face maps indexed
+as in the definition of \(\delta^0\). It proves existence and uniqueness
+of the descended class. The equalizer is a ring equalizer because its
+arrows are ring homomorphisms, although the contracting maps need not be.
+\end{proof}
+
+The transfer contains the Todd class and mixes characteristic weights.
+Accordingly, the contraction is formulated on the full arithmetic group.
+It does not identify the ring on a geometric fibre product with a tensor
+product of arithmetic rings. Passing through \(\widehat\ch\) gives the
+same formulas on \(C(\XX)\), with \(F_f\) replaced by
+\(G_f=P_f(\,\cdot\,\tau_f)\) and \(e_f\) by \(G_f(1)\).
+
+\section{A projective-line obstruction to multiplicativity}
+
+There is a concrete reason to formulate this descent by modules. Let
+\(f:\PP^1_\ZZZ\to\operatorname{Spec}\ZZZ\), put the standard
+Fubini--Study metric on \(L=\OO(1)\), and orient \(f\) by its actual
+Euler-quotient tangent metric. On the chart \(z=z_1/z_0\),
+\[
+ \omega=c_1(\overline L)
+      =\frac{i}{2\pi}\frac{dz\wedge d\bar z}{(1+|z|^2)^2},
+ \qquad\int_{\PP^1(\CC)}\omega=1,\qquad c_1(T_f)=2\omega.
+\]
+For a smooth real conjugation-invariant function \(\varphi\), set
+\(u_\varphi=a_{\mathrm{GS}}(\varphi)\in C^1(\PP^1_\ZZZ)\).
+In the Chow coordinates put \(G_f=P_f(\,\cdot\,\tau_f)\),
+\(t_f=G_f(1)\), and \(N_f=t_f^{-1}G_f\). This is the same normalized
+transfer under the Chern isomorphism.
+
+\begin{proposition}[Mean and Dirichlet formulas]
+\label[proposition]{arith:nonmultiplicative}
+For such \(\varphi,\psi\),
+\begin{align}
+ N_f(u_\varphi)&=a_{\mathrm{GS}}\left(\int\varphi\omega\right),\notag\\
+ N_f(u_\varphi u_\psi)&=
+                  a_{\mathrm{GS}}\left(\int\varphi D\psi\right),\notag\\
+ N_f(u_\varphi)N_f(u_\psi)&=0.
+ \label{arith:eq:dirichlet-transfer}
+\end{align}
+The multiplicativity defect has degree
+\begin{equation}
+ \widehat\deg_\QQ\bigl(
+ N_f(u_\varphi u_\psi)-N_f(u_\varphi)N_f(u_\psi)\bigr)
+       =\frac12\int\varphi D\psi.
+ \label{arith:eq:dirichlet-degree}
+\end{equation}
+This form is symmetric on functions modulo constants and is negative
+definite on the nonzero mean-zero functions. In particular \(N_f\) is
+not a ring homomorphism, and \(\ker N_f\) is not an ideal.
+\end{proposition}
+
+\begin{proof}
+The Todd form of \(T_f\) is \(1+\omega\) in the available form degrees.
+The form underlying \(u_\varphi\) has degree zero, so its unweighted
+pushforward along a curve is zero. Multiplying by \(\omega\) and using
+\eqref{arith:eq:secondary-laws} gives the first expression before
+normalization. The product \(u_\varphi u_\psi\) is already the top
+secondary class \(a_{\mathrm{GS}}(\varphi D\psi)\); only the constant
+Todd component contributes. Both resulting classes on the arithmetic
+base have weight one. Multiplication by \(t_f^{-1}=1-j_f\) fixes them,
+since all products of two positive-weight base classes vanish. This also
+proves the third equation.
+
+The degree formula follows from \eqref{arith:eq:degree}. Stokes gives
+\(\int\varphi D\psi=\int\psi D\varphi\) and
+\(\int D\psi=0\). For a real function,
+\[
+ \int\varphi D\varphi
+   =-\frac{i}{2\pi}\int\partial\varphi\wedge\bar\partial\varphi.
+\]
+The right side is strictly negative unless \(\varphi\) is constant.
+If \(\varphi\) has mean zero and is nonzero, the first equation gives
+\(N_f(u_\varphi)=0\), whereas the degree of \(N_f(u_\varphi^2)\) is
+strictly negative. The nonzero degree is well defined on the arithmetic
+quotient, so no regulator relation can remove this obstruction.
+\end{proof}
+
+For an exact value take
+\[
+ h([z_0:z_1])=
+       \frac{|z_0|^2-|z_1|^2}{|z_0|^2+|z_1|^2}.
+\]
+With \(s=|z|^2\), one has \(h=(1-s)/(1+s)\) and
+\(Dh=-2h\omega\). The radial measure is
+\(ds/(1+s)^2\); the substitution \(t=(1-s)/(1+s)\) turns it into
+\(dt/2\) on \([-1,1]\). Thus
+\[
+ \int h\omega=0,\qquad \int h^2\omega=\frac13,
+ \qquad
+ N_f(u_h^2)=a_{\mathrm{GS}}(-2/3),\qquad
+ \widehat\deg_\QQ N_f(u_h^2)=-\frac13.
+\]
+No numerical torsion constant is required in this calculation.
+
+\begin{proposition}[Infinite secondary directions]
+\label[proposition]{arith:infinite-secondary}
+Let \(x=\widehat c_1(\overline L)\), and let
+\(B=f^*C(\operatorname{Spec}\ZZZ)[x]\) be the subring generated by the
+base and this fixed metrized tautological class. There is an injective
+\(\QQ\)-linear map
+\begin{equation}
+ C^\infty(\PP^1(\CC),\RR)^{\mathrm{conj}}/\RR
+     \longrightarrow C(\PP^1_\ZZZ)/B,
+       \qquad \varphi\longmapsto u_\varphi\bmod B,
+ \label{arith:eq:infinite-directions}
+\end{equation}
+where the right-hand quotient is additive. The full smooth arithmetic ring
+is neither a finitely generated module nor a finitely generated algebra
+over the arithmetic base ring. Its normalized-transfer kernel contains
+an injective copy of the smooth mean-zero functions.
+\end{proposition}
+
+\begin{proof}
+A constant secondary function comes from the base, so the map is defined.
+If \(u_\varphi\in B\), its weight-one curvature is \(q\omega\) for
+some \(q\in\QQ\), since every weight-one base class has zero
+Archimedean curvature. Hence \(D\varphi=q\omega\). Integration gives
+\(q=0\), and a harmonic real function on the compact connected curve is
+constant. This proves injectivity.
+
+More generally, suppose finitely many classes generated the full ring as
+a base module or as a base algebra. Taking weight-one curvature in a
+polynomial expression puts it in the rational span of the finitely many
+weight-one curvatures of those generators. All weight-zero components are
+rational scalars; base weight-one components have curvature zero. But the
+forms \(D\varphi\), modulo constant \(\varphi\), span an
+infinite-dimensional space by the same harmonic-kernel argument. This is
+a contradiction. Finally, \eqref{arith:eq:dirichlet-transfer} maps all
+mean-zero functions to the kernel. A class \(u_\varphi=0\) has
+\(D\varphi=0\), so a mean-zero such function is zero. This proves the
+last assertion.
+\end{proof}
+
+The ordinary algebraic projective-bundle formula remains available for
+model \(K_0\) and Chow groups. The additional smooth secondary functions
+explain why it cannot be used as a finite-generation theorem for the full
+arithmetic ring. In later metric proofs, algebraic generators are used only
+after the complete analytic anomaly has been separated.

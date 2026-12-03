@@ -1,0 +1,659 @@
+\chapter{Determinant polynomials and their coefficient lines}
+\label{det:section}
+
+The determinant of a perfect complex varies polynomially under
+integral powers of a model line.  We realize this polynomial by
+independently metrized coefficient lines and prove that the specified
+Newton and monomial comparisons are isometries.  The construction
+retains the lower characteristic terms and their torsion constants.
+
+We work in either of two domains. In the first, \(K\) is any number
+field and \(f:\XX\to\YY\) belongs to \(\DK\). In the second,
+\(K=\QQ\) or \(K\) is imaginary quadratic, and \(f\) is a supplied
+projective faithfully flat morphism of pure relative dimension \(d\)
+between regular arithmetic models, whose generic map is smooth.
+In this second case the model morphism need not be smooth.
+Choose a bounded vector presentation \(B_f\) of its actual tangent
+complex, with a marked Hermitian structure. We establish the calibration
+separately in these two domains; the polynomial arguments then apply to
+both.
+
+Let \(E\) be a displayed bounded Hermitian model-vector complex of
+alternating rank \(r\), and put \(D=d+1\). All twists and differences
+retain their actual differentials and complete integral direct images.
+The notation
+\[
+ \lam_f(E)=\det Rf_*E
+\]
+includes the independently defined homogeneous metric. In a complete
+marked output \(H\simeq Rf_*E\), its ordinary norm is
+\begin{equation}
+ \|\cdot\|_{\lambda^h}
+  =\|\cdot\|_{\det H}
+        \exp\!\left(\frac12(\mathcal T_f^h(E,H))^{(0,0)}\right).
+ \label{det:metric}
+\end{equation}
+The output anomaly makes this independent of the reference output
+metric, as in \cref{arith:independence}. Its finite-place lattice is
+the complete model determinant.
+
+\section{A second calibration over fields of unit rank zero}
+\label{det:flat-subsection}
+
+\begin{lemma}[An arithmetic Picard identity and a prescribed map]
+\label[lemma]{det:unit-lemma}
+Suppose \(\YY\) is a supplied regular integral projective flat
+\(\OO_K\)-model with projective geometrically integral generic fibre.
+Let two metrized rational model lines have the same arithmetic Picard
+class, and let a specified rational model-line isomorphism between them
+be given. If \(K\) has one Archimedean place, the specified map is an
+all-place isometry.
+\end{lemma}
+
+\begin{proof}
+After one common positive tensor power, the arithmetic Picard identity
+is represented by an isometry, and the specified map is an actual
+model-line isomorphism. Their ratio is a global unit on \(\YY\).
+Restriction embeds \(H^0(\YY,\OO_\YY)\) into
+\(H^0(Y,\OO_Y)=K\). Properness makes this ring finite over \(\OO_K\),
+and integral closedness then gives \(H^0(\YY,\OO_\YY)=\OO_K\).
+Thus the ratio is \(a\in\OO_K^\times\). It has absolute value one at
+every finite place, and the product formula forces absolute value one
+at the sole Archimedean place. A positive tensor power multiplies the
+logarithmic norm by a nonzero integer, so the original rational map is
+also isometric.
+\end{proof}
+
+\begin{proposition}[The determinant calibration]
+\label[proposition]{det:calibration}
+In either of the two stated domains, the original determinant
+Riemann--Roch map is an all-place rational isometry
+\begin{equation}
+ \rho_f(E):\lam_f(E)\longrightarrow
+              I_f([\ch(E)\Td(B_f)]_D).
+ \label{det:rr}
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+For \(f\in\DK\), use \cref{cal:main} with outer identity and coefficient
+\(1\), and the original first-Chern/determinant normalization of
+\cref{met:first-chern}.
+
+For the second domain, a projective factorization embeds the regular
+source into a regular projective space over the regular target.
+The resulting closed immersion is regular, so \(f\) is lci and its
+tangent complex is perfect. Proper images have bounded coherent
+cohomology on the regular target and hence bounded vector presentations.
+The homogeneous arithmetic Riemann--Roch theorem
+\cref{arith:class-grr} gives
+\[
+ \widehat c_1(\lam_f(E))
+        =f_*[\hch(E)\hTd(B_f)]_D,
+\]
+including the full analytic torsion and finite integral determinant.
+By \cref{met:corrected-class}, this is also the arithmetic Picard
+class of the target in \eqref{det:rr}.
+The original algebraic arrow exists over the whole flat pure model
+by \cite[Theorem 7.9]{EF25}. Applying \cref{det:unit-lemma} to that
+specific map proves its isometry. Both endpoint metrics were fixed
+before this comparison.
+\end{proof}
+
+\section{The top finite difference}
+
+The top finite difference is a Deligne pairing, and all higher
+differences have a specified trivialization.  These statements will
+give the coefficient lines and their polynomial identities.
+
+For actual model lines \(L_1,\ldots,L_q\), let
+\[
+ U_q(E;\boldsymbol L)
+     =E\otimes\prod_{i=1}^q(L_i-\OO_\XX).
+\]
+Here a line difference means its ordered two-term
+zero-differential complex; the product is the literal tensor
+complex with its shifted direct-sum terms.
+
+\begin{theorem}[Isometric polarization]
+\label[theorem]{det:polarization}
+The original determinant DRR map followed by the original
+tensor, unit, line-character, and truncation maps gives
+\[
+ \lam_f\bigl(U_D(E;\boldsymbol L)\bigr)
+ \xrightarrow{\sim}
+ \langle\overline L_1,\ldots,\overline L_D\rangle_f^{\,r}
+\]
+as an all-place rational isometry. For \(q>D\), the same
+specified word gives an isometric trivialization
+\[
+ \lam_f\bigl(U_q(E;\boldsymbol L)\bigr)
+ \xrightarrow{\sim}\mathbf1.
+\]
+These assertions also hold after an arbitrary further line
+twist of \(E\).
+\end{theorem}
+
+\begin{proof}
+Apply \cref{det:calibration}. The original structural word of \cref{met:full-structural} identifies its target with
+the corrected evaluation of
+\[
+ \left[\ch(E)\Td(T_f)
+          \prod_{i=1}^q(e^{x_i}-1)\right]_D,
+       \qquad x_i=c_1(L_i).
+\]
+Every map in this word is isometric by the full structural
+calibration, with the actual Todd coefficient retained.
+For \(q=D\), the selected polynomial is
+\(r x_1\cdots x_D\); for \(q>D\) it is zero.
+The degree-zero character is the discrete rank coefficient
+of the original distribution construction
+\cite[Corollary 5.21]{EF24}. It does not introduce an extra
+metrized higher-rank trivialization.
+
+The original aggregate rank-correction frame is zero in
+these degrees. Indeed, the universal rank derivation lowers
+weight by one. On each original separated vector occurrence
+the correction in selected weight \(D\) is a polynomial of
+line-twist degree at most \(D-1\); its \(q\)-fold alternating
+difference vanishes for \(q\geq D\). Equivalently, after the
+calibrated structural comparison the derivative has negative
+remaining degree beside the \(q\) line factors. This argument
+keeps the original occurrence labels; it does not assume
+that rank derivation commutes with a line twist.
+The final line pairing or unit has its actual induced metric.
+This proves the stated maps. The algebraic word is the one in
+\cite[(8.14)--(8.15)]{EF25}. For the unit-metrized \(E=\OO\),
+\cite[Proposition 8.6]{EF25} identifies it with the original Ducrot
+comparison; for other \(E\), the displayed word specifies its
+coefficient-twisted extension.
+\end{proof}
+
+\section{Newton and monomial coefficients}
+\label[section]{det:coefficients-subsection}
+
+Fix a model line \(L\), and define independently
+\[
+ A_m=\lam_f(E\otimes L^m),\qquad
+ M_j=\lam_f\bigl(E\otimes(L-\OO)^j\bigr)
+       \quad(0\leq j\leq D).
+\]
+
+\begin{theorem}[The complete line polynomial]
+\label[theorem]{det:newton}
+For every integer \(m\), including negative integers, there is
+a specified all-place rational isometry
+\begin{equation}
+ A_m\xrightarrow{\sim}
+             \bigotimes_{j=0}^D M_j^{\binom mj}.
+ \label{det:newton-one}
+\end{equation}
+For several model lines \(L_1,\ldots,L_s\), define
+\[
+ M_\beta=\lam_f\left(E\otimes
+                  \prod_i(L_i-\OO)^{\beta_i}\right),
+ \qquad |\beta|\leq D.
+\]
+Then
+\begin{equation}
+ \lam_f(E\otimes\boldsymbol L^{\boldsymbol m})
+ \xrightarrow{\sim}
+ \bigotimes_{|\beta|\leq D}
+       M_\beta^{\prod_i\binom{m_i}{\beta_i}}
+       \qquad(\boldsymbol m\in\ZZZ^s).
+ \label{det:newton-formula}
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+The original split determinant maps identify a forward
+difference in \(m_i\) with multiplication by the literal
+complex \(L_i-\OO\). Every mixed difference of total order
+\(D+1\) has the specified unit isometry of
+\Cref{det:polarization}. The finite Newton identity therefore
+constructs \eqref{det:newton-one} and
+\eqref{det:newton-formula} from those actual determinant maps.
+For negative integers, the same recurrence is solved
+backwards; the generalized binomial coefficients are
+integers, and negative exponents mean dual lines with dual
+metrics. Only finitely many isometries are used for each
+specified integer tuple. Alternative finite paths are already all-place isometries with the
+same endpoints. Their ratio is an element of \(K^\times\otimes\QQ\)
+with absolute value one at every place, since the generic base is
+proper and geometrically integral. After a power it is an integral
+unit all of whose conjugates have absolute value one, hence a root
+of unity and trivial in the rational Picard category. This proves
+coherence of the finite comparisons. A common tensor power
+represents each fixed finite diagram integrally.
+\end{proof}
+
+The monomial coefficients admit a direct characteristic
+description. Put \(x_i=c_1(L_i)\), and for
+\(\alpha\in\mathbf N^s\), \( |\alpha|\leq D\), define
+\begin{equation}
+ N_\alpha=
+ I_f\left([\ch(E)\Td(B_f)x^\alpha]_D\right)^{1/\alpha!},
+ \qquad \alpha!=\prod_i\alpha_i!.
+ \label{det:monomial-lines}
+\end{equation}
+These are independently metrized corrected characteristic
+lines. They are defined before the comparison with \(A_m\).
+
+\begin{theorem}[Every characteristic coefficient]
+\label[theorem]{det:monomial}
+The original DRR and line-character word gives
+\begin{equation}
+ \lam_f(E\otimes\boldsymbol L^{\boldsymbol m})
+ \xrightarrow{\sim}
+ \bigotimes_{|\alpha|\leq D}
+                  N_\alpha^{\boldsymbol m^\alpha}.
+ \label{det:monomial-formula}
+\end{equation}
+If \(S(a,b)\) and \(s(a,b)\) denote the second-kind and
+signed first-kind Stirling numbers, the Newton and monomial
+lines are related by specified isometries
+\begin{align}
+ M_\beta&\xrightarrow{\sim}
+ \bigotimes_{\substack{\alpha\geq\beta\\|\alpha|\leq D}}
+ N_\alpha^{\prod_i\beta_i!S(\alpha_i,\beta_i)},\label{det:stirling}\\
+ N_\alpha&\xrightarrow{\sim}
+ \bigotimes_{\substack{\beta\geq\alpha\\|\beta|\leq D}}
+ M_\beta^{\prod_i\frac{s(\beta_i,\alpha_i)}{\beta_i!}}.
+ \label{det:inverse-stirling}
+\end{align}
+\end{theorem}
+
+\begin{proof}
+The original isometric tensor and line-character maps replace
+the twisted character by
+\(\ch(E)\exp(\sum_i m_i x_i)\), in the evaluated
+distribution category. Extracting weight \(D\) gives the
+finite polynomial
+\[
+ \sum_{|\alpha|\leq D}
+ \frac{\boldsymbol m^\alpha}{\alpha!}
+        [\ch(E)\Td(B_f)x^\alpha]_D.
+\]
+The original additive and distributive maps preserve the
+pairing factors and their correction frames. Their target
+metric is therefore exactly \eqref{det:monomial-lines}.
+The induced dual and evaluation maps justify negative
+powers. No ring functor on unevaluated virtual bundles is
+required.
+
+Taking the \(\beta\)-fold finite difference at zero produces
+the actual determinant line \(M_\beta\). On a monomial
+its exponent is \(\prod_i\beta_i!S(\alpha_i,\beta_i)\),
+which proves \eqref{det:stirling}. The inverse finite
+triangular matrix is the one in
+\eqref{det:inverse-stirling}, by the defining identities
+\[
+ z^a=\sum_bS(a,b)(z)_b,\qquad
+ (z)_a=\sum_b s(a,b)z^b.
+\]
+Every intermediate multiindex remains in the finite
+total-degree set. Applying this rational inverse matrix to
+the isometries constructs the inverse arrows; it does not
+choose scalar roots. Substitution into \eqref{det:newton-formula} recovers
+\eqref{det:monomial-formula}; the same all-place ratio argument
+gives their finite rational-arrow coherence.
+\end{proof}
+
+All lower correction constants remain visible. For
+\(C=\ch(E)\Td(B_f)\), the correction of \(N_\alpha\) is
+\begin{equation}
+ \Gamma_\alpha=\frac1{\alpha!}
+       \deg_f\bigl([\mathcal D C]_{d-|\alpha|}x^\alpha\bigr).
+ \label{det:coefficient-correction}
+\end{equation}
+Only the top range \( |\alpha|=D\) forces zero.
+If the original twisted occurrence has correction
+\(\Gamma_{\mathrm{twist}}(\boldsymbol m)\), the raw
+structural word has logarithmic norm
+\begin{equation}
+ \frac12\left(
+    \Gamma_{\mathrm{twist}}(\boldsymbol m)
+     -\sum_\alpha\boldsymbol m^\alpha\Gamma_\alpha
+          \right).
+ \label{det:raw-correction}
+\end{equation}
+The prescribed frames make its corrected norm one. This
+accounts for the possible redistribution of rank corrections.
+
+\section{The penultimate coefficient}
+
+The top coefficient remembers only the rank of the input.  The next
+coefficient also records its determinant and the determinant of the
+relative tangent complex.
+
+Let \(\overline\omega_f\) have the determinant metric coupled
+to the displayed tangent presentation:
+\(\det\overline B_f\simeq\overline\omega_f^{-1}\).
+
+\begin{theorem}
+\label[theorem]{det:penultimate}
+For \(d\) model lines, the original finite word gives
+\begin{equation}
+ \lam_f\bigl(U_d(E;\boldsymbol L)\bigr)^2
+ \xrightarrow{\sim}
+ \left\langle
+  (\det\overline E)^2\otimes\overline\omega_f^{-r}
+             \otimes(\overline L_1\otimes\cdots
+                              \otimes\overline L_d)^r,\,
+  \overline L_1,\ldots,\overline L_d
+ \right\rangle_f .
+ \label{det:penultimate-formula}
+\end{equation}
+No subcanonical or self-duality assumption on \(E\) is needed.
+\end{theorem}
+
+\begin{proof}
+Set \(P=x_1\cdots x_d\). The selected characteristic
+polynomial after the original structural word is
+\[
+ P\left(\ch_1(E)+\frac r2\ch_1(B_f)
+                      +\frac r2\sum_i x_i\right).
+\]
+The original coefficientwise corrected first-Chern map
+identifies \(I_f(\ch_1(V)P)\) isometrically with
+\(\langle\det\overline V,\overline L_1,\ldots,
+\overline L_d\rangle_f\); this is \cref{met:first-chern}, whose proof retains the pointwise
+determinant normalization, the Deligne projection recursion and
+the full correction frame.
+Apply it to \(E\) and \(B_f\), use the literal line
+pairings for the other terms, square, and use Deligne
+multilinearity. The coupled dualizing identification gives
+\eqref{det:penultimate-formula}.
+
+For an explicit check of the constant, write
+\(\kappa_s=\sum_{j=1}^{s-1}\mathsf H_j\), where
+\(\mathsf H_j=\sum_{a=1}^j1/a\), with
+\(\kappa_0=\kappa_1=0\), and let \(\kappa(V)\) be its
+alternating sum on the displayed vector terms. The expanded
+word has correction
+\[
+ \Gamma_{\rm exp}
+     =\left(\kappa(E)+\frac r2\kappa(B_f)\right)\deg_f(P).
+\]
+If \(\Gamma_{\rm orig}\) is the correction of the
+original separated word, the two raw maps just used have
+logarithmic norms
+\((\Gamma_{\rm orig}-\Gamma_{\rm exp})/2\) and
+\(\Gamma_{\rm exp}/2\). Their sum is the entire source
+correction. In particular the penultimate correction
+has not been set equal to zero. 
+\end{proof}
+
+For repeated \(L\), the two highest Newton lines are thus
+\[
+ M_D\simeq\langle\overline L,\ldots,\overline L\rangle_f^r,
+ \qquad
+ M_d^2\simeq
+ \langle(\det\overline E)^2\otimes
+       \overline\omega_f^{-r}\otimes\overline L^{rd},
+                    \overline L,\ldots,\overline L\rangle_f.
+\]
+
+\section{Arithmetic degrees and Serre symmetry}
+
+For the structure map to \(\Spec\OO_K\), use arithmetic degree
+divided by \([K:\QQ]\). Then
+\begin{equation}
+ H(\boldsymbol m)=
+  \hdeg_K\lam_f(E\otimes\boldsymbol L^{\boldsymbol m})
+   =\sum_{|\alpha|\leq D}
+      \frac{\boldsymbol m^\alpha}{\alpha!}
+       \hdeg_K\!\left[
+        \hch(E)\hTd(B_f)
+             \prod_i\widehat c_1(\overline L_i)^{\alpha_i}
+                \right]_D .
+ \label{det:degree-polynomial}
+\end{equation}
+The corrected model-class identity gives the coefficient
+identification. This numerical polynomial is also a direct
+consequence of homogeneous arithmetic GRR. The
+additional content above is the independently metrized
+coefficient lines and their specified maps.
+For one line, the leading terms are
+\begin{equation}
+ H(m)=\frac{r\,\overline L^{d+1}}{(d+1)!}m^{d+1}
+ +\frac{(\det\overline E-\frac r2\overline\omega_f)
+                       \cdot\overline L^d}{d!}m^d
+ +\text{terms of lower degree}.
+ \label{det:highest-degree}
+\end{equation}
+No positivity of \(L\) is required. This is a determinant
+degree, not a count of small sections.
+
+\begin{proposition}[Reflection with the actual metric duality data]
+\label[proposition]{det:serre-reflection}
+Suppose that \(E\) is a vector bundle and that an actual
+isometric model map
+\[
+ \tau:E^\vee\otimes\omega_f\xrightarrow{\sim}E\otimes L^a
+\]
+is supplied, with the coupled dualizing metric. The identification
+\(f^!\OO_Y\simeq\omega_f[d]\) is the actual integral Grothendieck
+duality marking, with the projective trace followed by the
+regular-immersion Koszul trace in a projective factorization. At
+infinity use the homogeneous Hermitian dualizing structure for the
+same marked tangent presentation.
+The original Serre trace and its homogeneous metric
+compatibility give
+\begin{equation}
+ A_{a-m}\simeq A_m^{(-1)^D}.
+ \label{det:reflection-formula}
+\end{equation}
+Indeed, the shifted relative dual is
+\((E\otimes L^m)^\vee\otimes\omega_f[d]\);
+its determinant is the dual of \(A_m\), whereas
+\(\tau\) identifies it with \(A_{a-m}^{(-1)^d}\).
+This proves the sign in \eqref{det:reflection-formula}.
+
+Taking finite differences of this actual isometry yields
+\begin{equation}
+ \bigotimes_{j=k}^D
+         M_j^{\binom{a-k}{j-k}}
+       \simeq M_k^{(-1)^{D-k}},
+       \qquad 0\leq k\leq D.
+ \label{det:reflection-coefficients}
+\end{equation}
+The elementary identity used here is
+\[
+ \binom{a-m}{j}
+  =\sum_{k=0}^j(-1)^k
+       \binom{a-k}{j-k}\binom mk.
+ \]
+Thus \(M_d^2\simeq M_D^{d-a}\), and the centered degree
+polynomial has parity
+\[
+ H(a-z)=(-1)^D H(z),\qquad
+ H(t+a/2)\text{ contains only powers of parity }D.
+\]
+The finite-place trace is an isomorphism of complete integral
+dualizing outputs. At infinity, the homogeneous theory is
+self-dual and \cite[Theorems 9.12 and 10.9, Corollary 10.11]{BFLtorsion} supplies its full
+Hermitian trace comparison. Thus every map used in the reflection
+is the original isometric trace, the supplied \(\tau\), or an
+induced determinant constraint.
+The weaker actual isometric determinant relation
+\((\det\overline E)^2\simeq\overline\omega_f^r\otimes
+\overline L^{-ar}\) already implies \(M_d^2\simeq M_D^{d-a}\)
+by \cref{det:penultimate}; the full reflection uses the vector
+identification \(\tau\).
+\end{proposition}
+
+\section{Metric variation and continuous endpoint norms}
+\label{det:limits-subsection}
+
+The smooth theory gives a useful variation statement without any
+completion. For a top difference \(U_D\), changing the source
+coefficient metric or the marked tangent metric leaves its
+independent determinant metric unchanged. If one line metric is
+changed by \(\|\cdot\|'=e^{-\varphi}\|\cdot\|\), while the other
+line metrics stay fixed, then at an Archimedean place
+\begin{equation}
+ \log\frac{\|\cdot\|_{\lambda(U_D)}'}
+                 {\|\cdot\|_{\lambda(U_D)}}
+       =-r\int_{X_y(\CC)}\varphi
+                   \prod_{i\ne j}c_1(\overline L_i).
+ \label{det:top-variation}
+\end{equation}
+For \(q>D\), all these changes preserve the specified cube
+trivialization. One can see this from \cref{det:polarization} and
+the Deligne norm recursion, or directly from the full anomaly:
+source and tangent anomalies begin in secondary weight one, and
+the \(q\) line differences contribute at least weight \(q\).
+The remaining target scalar has no nonzero exact primitive. For
+one varying line at \(q=D\), the only surviving term is precisely
+the integrand in \eqref{det:top-variation}.
+
+The same formulas pass to a limit once the norms of the source and
+target lines and the scalar evaluations of their full comparison
+classes converge.  The following elementary principle makes this
+condition precise.
+
+\begin{proposition}[Passage of a fixed finite diagram to a limit]
+\label[proposition]{det:limits}
+Fix a finite diagram of the original algebraic arrows used in the
+preceding determinant results. Suppose an approximation supplies, at
+each place, convergent norms on every endpoint line and convergent
+scalar evaluations of every full comparison label occurring in that
+diagram. Assume the finite model identifications and the underlying
+algebraic arrows are fixed, and the limits define the supplied adelic
+endpoint objects. Then every isometry and every equality of prescribed
+norms in the diagram passes to these endpoints. In particular the
+polarization, Newton, monomial, Stirling, and penultimate coefficient
+comparisons pass to the limit under these hypotheses. Reflection also
+passes when the same actual dualizing marking and source map \(\tau\)
+remain isometric in the limiting data.
+\end{proposition}
+
+\begin{proof}
+Evaluate each fixed algebraic arrow in nonzero local frames. Its
+logarithmic norm is the difference of the two endpoint logarithmic
+norms, together with the finitely many specified frame parameters.
+Every term converges by assumption, so an identically zero logarithmic
+norm has zero limit. Finite tensor products, duals and rational powers
+commute with these limits after one common denominator is cleared.
+Every path equality is an equality of the fixed algebraic arrows,
+so it remains the same equality. The full-label hypothesis retains
+the constants of a nonzero comparison edge, as well as its differential.
+\end{proof}
+
+For example, if the Newton coefficient logarithms have errors bounded
+by \(C_{\beta,v}\epsilon_v\) at a place \(v\), the fixed twist
+\(\boldsymbol m\) satisfies the explicit estimate
+\begin{equation}
+ \left\|\log\frac{\|\cdot\|'}{\|\cdot\|}\right\|_{\infty,v}
+  \leq\epsilon_v\sum_{|\beta|\leq D}
+       \left|\prod_i\binom{m_i}{\beta_i}\right|C_{\beta,v}.
+ \label{det:limit-bound}
+\end{equation}
+Thus weighted summability is preserved whenever the finite displayed
+coefficient bounds have that property.  This estimate concerns each
+fixed twist.  The remaining condition for applying
+\Cref{det:limits} is the independent convergence of the norms and
+comparison classes in its statement.  \Cref{sec:controlled-limits}
+constructs such line norms under positive model control, and
+\Cref{sec:polynomial-completion} proves a uniform growth estimate
+over all integral twists from a finite grid of convergent norms.
+
+\section{Changing the additive genus}
+\label{det:genus-subsection}
+
+For this section, a chosen projective model morphism with smooth
+generic map, complete outputs and a marked Hermitian tangent structure
+suffices; its original Riemann--Roch arrow need not have been calibrated.
+Compare torsion theories on exactly the same source, tangent, output
+and marking. Let the real additive genus \(S\) parametrize
+\(\lambda^S\), with homogeneous theory corresponding to \(S=0\).
+Set
+\begin{equation}
+ J_S(E;f)=\deg_f[\ch(E)\Td(T_f)S(T_f)]_d.
+ \label{det:genus-scalar}
+\end{equation}
+This is ordinary geometric fibre degree. It is independent of smooth
+metric choices and has the same value at every embedding.
+
+\begin{proposition}[The full framed genus comparison]
+\label[proposition]{det:genus}
+The literal identity on the determinant gives an all-place isometry
+\begin{equation}
+ \overline\lambda_f^{\,S}(E)
+  \longrightarrow \lam_f(E)\otimes\pi_Y^*\mathbf1_K(J_S(E;f)),
+ \qquad s\longmapsto s\otimes1.
+ \label{det:genus-frame}
+\end{equation}
+If \(S(T_f)\) has no ordinary component below weight \(\nu\), the
+identity metric comparison on \(U_q(E;\boldsymbol L)\) is an isometry
+whenever \(q+\nu>d\). For a structure map,
+\begin{equation}
+ \begin{split}
+ H_S(\boldsymbol m)-H_h(\boldsymbol m)
+  =\sum_{|\alpha|\leq d-\nu}
+     \frac{\boldsymbol m^\alpha}{\alpha!}
+     \deg_f\left(x^\alpha
+        [\ch(E)\Td(T_f)S(T_f)]_{d-|\alpha|}\right).
+ \end{split}
+ \label{det:genus-polynomial}
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+The classification identity
+\cite[Theorem 7.14, equation (7.15), and Remark 8.3]{BFLtorsion} gives, in the
+ordinary logarithmic norm obtained from our GS coordinates,
+\[
+ \frac12(\mathcal T_f^S-\mathcal T_f^h)^{(0,0)}
+              =-J_S(E;f).
+\]
+Divide the independent norms \eqref{det:metric}. Their ratio is
+\(e^{-J_S(E;f)}\), the norm of the specified frame in
+\eqref{det:genus-frame}; their finite model determinants are identical.
+The integral is the degree of closed characteristic classes, so it is
+constant on the connected base and independent of the auxiliary
+metrics.
+
+For \(U_q\), the character has least weight \(q\), and multiplication
+by \(S(T_f)\) gives least weight \(q+\nu\). If that exceeds \(d\),
+\eqref{det:genus-scalar} is zero. Finally expand
+\(e^{\sum_i m_i x_i}\) in \eqref{det:genus-scalar}; only the finitely
+many displayed weights survive, proving
+\eqref{det:genus-polynomial}.
+\end{proof}
+
+In a calibrated determinant domain, every monomial coefficient has the
+corresponding explicit metric change
+\[
+ N_\alpha^S=N_\alpha^h\otimes\pi_Y^*\mathbf1_K(j_{S,\alpha}),\qquad
+ j_{S,\alpha}=\frac1{\alpha!}\deg_f
+    \left(x^\alpha[\ch(E)\Td(T_f)S(T_f)]_{d-|\alpha|}\right).
+\]
+The original monomial comparison remains isometric with these extra
+frames: their tensor product is precisely the single frame in
+\eqref{det:genus-frame}. The Newton frames are their finite Stirling
+transform. These constants are separate from the occurrence
+corrections \eqref{det:coefficient-correction}.
+
+For matched K\"ahler data, the Bismut--K\"ohler theory corresponds to
+\(S=-R/2\) \cite[Theorem 8.8]{BFLtorsion}, where
+\[
+ R(x)=\sum_{\substack{j\geq1\\j\ \mathrm{odd}}}
+       \bigl(2\zeta'(-j)+\mathsf H_j\zeta(-j)\bigr)\frac{x^j}{j!}.
+\]
+There is no constant term. Hence the coefficients of \(m^{d+1}\)
+and \(m^d\) are unchanged, and the metrics of every \(q\)-fold
+difference agree for \(q\geq d\).
+For \(d\geq1\), writing \(R_1=2\zeta'(-1)-1/12\), the possible
+leading change is
+\[
+ [m^{d-1}](H_{\mathrm{BK}}-H_h)
+   =-\frac{rR_1}{2(d-1)!}
+               \deg_f(c_1(L)^{d-1}c_1(T_f)).
+\]
+For a general additive genus with a nonzero constant term,
+\eqref{det:genus-polynomial} permits a change in the \(m^d\)
+coefficient. The homogeneous normalization and the classical K\"ahler
+normalization therefore have explicit, controlled differences in their
+lower terms.

@@ -15,6 +15,8 @@ import {renderAvbGuidePage,avbGuideRoutes} from '../lib/avb-guide-pages.mjs';
 import {renderAvbConceptPage,avbConceptRoutes} from '../lib/avb-concept-pages.mjs';
 import {loadAdelicRiemannRochCollaboration} from '../lib/adelic-riemann-roch-collaboration.mjs';
 import {createAdelicRiemannRochCollaborationLinks} from '../assets/adelic-riemann-roch-collaboration-links.mjs';
+import {loadAvbMonograph} from '../lib/avb-monograph.mjs';
+import {renderAvbR9Page,avbR9Routes} from '../lib/avb-r9-pages.mjs';
 
 const HERE=path.dirname(fileURLToPath(import.meta.url));
 const PROJECT='adelic-riemann-roch',P='/projects/'+PROJECT;
@@ -203,6 +205,7 @@ export async function verifyAvbRelease(root=path.resolve(HERE,'..'),{output='dis
  const records=await readJSON(path.join(release,'records.json')),sources=await readJSON(path.join(release,'sources.json')),manuscripts=await readJSON(path.join(release,'manuscripts.json'));
  const {sourceMap,original}=verifyAvbInventory(records,sources,manuscripts,manifest);
  const presentation=await loadAvbPresentation(root,manifest);
+ const book=presentation.data.readerEdition?await loadAvbMonograph(root):null;
   const conceptRoutes=avbConceptRoutes(presentation.data);
  let collaborationLinks;
  const counters={edition,baselineSnapshot:BASELINE,draft:manifest.draft,mode:'frozen-source-only',frozenFiles:0,canonicalSources:0,laterManuscripts:0,proofAnchors:0,statementAnchors:0,localLinks:0,fragmentLinks:0,downloadLinks:0,transportRoutes:0,packedFiles:0,packedChunks:0,sourceBytes:0,mathematicalProofCertification:false};
@@ -272,6 +275,11 @@ export async function verifyAvbRelease(root=path.resolve(HERE,'..'),{output='dis
   assert.equal(receipt.publicManifestSHA256,manifestHash);assert.equal(config.publicManifestSHA256,manifestHash);assert.equal(config.projectPath,P);assert.equal(config.fixedPath,F);
   assert.deepEqual(config.presentation,presentation.metadata,'Current presentation configuration differs from reviewed content');
   assert.deepEqual(receipt.presentation,presentation.metadata,'Current presentation receipt differs');
+  if(book){
+   const expectedReader={edition:book.manifest.edition,manifestSHA256:book.pointer.manifestSHA256,routes:avbR9Routes};
+   assert.deepEqual(config.readerEdition,expectedReader,'Current R9 reader configuration differs');
+   assert.deepEqual(receipt.readerEdition,expectedReader,'Current R9 reader receipt differs');
+  }
   assert.deepEqual(decodeAvbPresentationAsset(await readFile(path.join(built,'assets',presentation.metadata.path)),presentation.metadata),presentation.bytes,'Current presentation content changed');
   assert.equal(await readFile(path.join(built,'avb.js'),'utf8'),avbReaderBootstrap(),'AVB bootstrap no longer imports its exact requested edition');
   assert.deepEqual(receipt.collaboration,config.collaboration,'Collaboration navigation receipt differs');
@@ -296,6 +304,16 @@ export async function verifyAvbRelease(root=path.resolve(HERE,'..'),{output='dis
    assert.ok(!seen.has(row.path),'Duplicate transport route');seen.add(row.path);
    const current=!row.path.startsWith(F+'/'),prefix=current?P:F,suffix=row.path.slice(prefix.length),r=routeMap.get(suffix);
    const body=await readFile(path.join(built,routeFile(row.path)));assert.equal(body.length,row.bytes);assert.equal(sha256(body),row.transportSHA256,'AVB transport changed: '+row.path);
+   if(current&&book&&avbR9Routes.includes(suffix)){
+    assert.equal(row.mode,'r9-reading-page');assert.equal(row.monographManifestSHA256,book.pointer.manifestSHA256);
+    const sourceRoute=routeMap.has(suffix)?suffix:'/',source=routeMap.get(sourceRoute);
+    assert.equal(row.sourceSHA256,source.sha256,'R9 shell source changed');
+    const original=await readFile(path.join(frozen,routeFile(sourceRoute)),'utf8');
+    const legacy=projectAvbHTML(original,{...config,current:true,presentation:presentation.data,sourceSHA256:source.sha256,logicRenderer:renderAvbLogic,collaborationLinks});
+    const options={route:suffix,base:config.base,origin:config.origin,links:book.links,monographEdition:book.manifest.edition,...(suffix==='/'?{legacyOverviewHTML:legacy}:suffix==='/results/'?{legacyResultsHTML:legacy}:{})};
+    assert.equal(body.toString('utf8'),compactAvbStaticHTML(renderAvbR9Page(legacy,options),config.origin+row.path),'R9 page differs from its exact reading sources');
+    total+=body.length;counters.transportRoutes++;continue;
+   }
    const featured=current&&(presentation.data.featuredResults||[]).find(result=>suffix==='/theorems/'+result.slug+'/');
    if(featured){
     assert.equal(row.mode,'presentation-page');assert.equal(row.presentationSHA256,presentation.metadata.sha256);
@@ -329,7 +347,7 @@ export async function verifyAvbRelease(root=path.resolve(HERE,'..'),{output='dis
    }
    total+=body.length;counters.transportRoutes++;
   }
-  const expected=[...manifest.routes.flatMap(r=>[P+r.route,F+r.route]),...[...avbFeaturedRoutes(presentation.data),...avbGuideRoutes(presentation.data),...conceptRoutes].map(r=>P+r)];assert.deepEqual([...seen].sort(),expected.sort(),'Missing current or fixed AVB route');
+  const expected=[...manifest.routes.flatMap(r=>[P+r.route,F+r.route]),...[...avbFeaturedRoutes(presentation.data),...avbGuideRoutes(presentation.data),...conceptRoutes,...(book?avbR9Routes.filter(route=>!routeMap.has(route)):[])].map(r=>P+r)];assert.deepEqual([...seen].sort(),expected.sort(),'Missing current or fixed AVB route');
   assert.equal(receipt.routeCount,inventory.length);assert.equal(receipt.bytes,total);
   for(const prefix of [P,F])verifyAvbReaderWrapper(await readFile(path.join(built,routeFile(prefix+'/download/')),'utf8'),{base:config.base,edition});
   for(const f of manifest.files.filter(f=>f.path.startsWith('figures/')&&f.path.endsWith('.svg')))assert.equal(sha256(await readFile(path.join(built,F.slice(1),f.path))),f.sha256,'Local AVB figure changed');
@@ -341,6 +359,16 @@ export async function verifyAvbRelease(root=path.resolve(HERE,'..'),{output='dis
   }
   for(const r of manifest.routes)assert.ok(await exists(path.join(built,routeFile(P+r.route))),'Missing current AVB page');
   counters.mode='full-tree';
+ }
+ if(book){
+  for(const item of book.manifest.files){
+   const delivered=await readFile(path.join(built,book.manifest.fixedPath.slice(1),item.publicPath));
+   assert.equal(delivered.length,item.bytes,'R9 delivered length differs: '+item.publicPath);
+   assert.equal(sha256(delivered),item.sha256,'R9 delivered bytes differ: '+item.publicPath);
+  }
+  assert.deepEqual(await readFile(path.join(built,book.manifest.fixedPath.slice(1),'manifest.json')),book.manifestBytes,'R9 public manifest differs');
+  for(const asset of ['avb-r9-navigation.mjs','avb-r9.css'])assert.equal(sha256(await readFile(path.join(built,'assets',asset))),sha256(await readFile(path.join(root,'assets',asset))),'R9 navigation asset differs');
+  counters.monographEdition=book.manifest.edition;counters.monographPages=book.manifest.routes.length;
  }
  if(verifyLinks){
   const cachedGlobal=new Map(),deliveredTargets=new Set(),currentAnchorCache=new Map();
@@ -368,6 +396,11 @@ export async function verifyAvbRelease(root=path.resolve(HERE,'..'),{output='dis
    const fragment=decodeURIComponent(u.hash.slice(1));
    if(pathname.startsWith(P+'/')){
     const fixed=pathname.startsWith(F+'/'),relative=pathname.slice((fixed?F:P).length);
+    if(book&&(pathname.startsWith(book.manifest.fixedPath+'/')||!fixed&&avbR9Routes.includes(relative))){
+     const target=path.join(built,routeFile(pathname));await assertDelivered(target,'Missing R9 reading target: '+href);
+     if(fragment)assert.ok(anchors(await readFile(target,'utf8')).has(fragment),'Broken R9 reading fragment: '+from+' -> '+href);
+     counters.localLinks++;return;
+    }
     if(relative==='/download/'){
      const all=u.searchParams.getAll('file');assert.equal(all.length,1,'Ambiguous AVB download query');const key=all[0];assert.ok(safeRelative(key),'Unsafe AVB download query');assert.ok(web?.files[key],'Download not in verified AVB web index: '+key);counters.downloadLinks++;return;
     }
@@ -403,9 +436,13 @@ export async function verifyAvbRelease(root=path.resolve(HERE,'..'),{output='dis
    if(config)for(const current of [false,true])for(const href of new Set(links(projectAvbHTML(raw,{...config,logicRenderer:renderAvbLogic,current,presentation:current?presentation.data:undefined,sourceSHA256:r.sha256,collaborationLinks:current?collaborationLinks:undefined}))))await checkLink(href,(current?P:F)+r.route,true);
    else for(const href of new Set(links(await readFile(path.join(built,routeFile(P+r.route)),'utf8'))))await checkLink(href,P+r.route,true);
   }
-  for(const route of [...avbFeaturedRoutes(presentation.data),...avbGuideRoutes(presentation.data),...conceptRoutes]){
+  for(const route of [...avbFeaturedRoutes(presentation.data),...avbGuideRoutes(presentation.data),...conceptRoutes,...(book?avbR9Routes:[])]){
    const html=await readFile(path.join(built,routeFile(P+route)),'utf8');
    for(const href of new Set(links(html)))await checkLink(href,P+route,true);
+  }
+  if(book)for(const item of book.manifest.routes){
+   const html=await readFile(path.join(built,routeFile(item.route)),'utf8');
+   for(const href of new Set(links(html)))await checkLink(href,item.route,true);
   }
  }
  // The existing atlas is close to the Pages capacity boundary. Report the

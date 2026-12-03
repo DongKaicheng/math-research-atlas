@@ -1,0 +1,151 @@
+<h1 id="reconstruction-normalized-traces-and-class-descent">Reconstruction, normalized traces, and class descent</h1>
+<p><span id="arith:transfers"></span></p>
+<p>The direct image on the two-tower domain is determined by its projective-bundle stages. Its image of the unit provides an explicit left inverse to pullback. The resulting descent is a statement about the full arithmetic rings as modules; the correction that splits pullback does not make the transfer multiplicative.</p>
+<h2 id="reconstruction-from-projective-towers">Reconstruction from projective towers</h2>
+<p>Let <span class="avb-math" data-display="false">\mathscr T_K</span> be the class of finite projective-bundle towers. For a tower <span class="avb-math" data-display="false">p</span>, write <span class="avb-math" data-display="false">T_p=F_p</span>, with its supplied Hermitian tangent structure, and put <span class="avb-math" data-display="false">e_p=T_p(1)</span>. The tower transfers satisfy composition, projection, and base change, and <span class="avb-math" data-display="false">e_p</span> is invertible by <a href="/projects/adelic-riemann-roch/monograph/editions/r9-2026-12-03/chapters/03_direct_images/#arith:functoriality">Theorem 4.3</a>, <a href="/projects/adelic-riemann-roch/monograph/editions/r9-2026-12-03/chapters/03_direct_images/#arith:unit-image">Proposition 4.5</a>. Every diagram below is equipped with compatible pulled and concatenated tangent structures. On a relative product the two relative tangent summands carry the orthogonal sum of the pulled structures. Their block permutation is an isometry. Independently chosen endpoint structures are transported by <a class="math-reference" href="/projects/adelic-riemann-roch/monograph/editions/r9-2026-12-03/chapters/03_direct_images/#arith:eq:orientation-anomaly">(4.10)</a>.</p>
+<div class="theorem">
+<p><strong>Theorem 8.1</strong> (Determination by tower transfers).  <em><span id="arith:transfer-reconstruction"></span> Let <span class="avb-math" data-display="false">f:\mathcal X\to\mathcal Y</span> belong to <span class="avb-math" data-display="false">\mathscr D_K</span>, with a witness <span class="avb-math" data-display="false">u:\mathcal Z\to\mathcal X</span> such that both <span class="avb-math" data-display="false">u</span> and <span class="avb-math" data-display="false">v=fu</span> are towers. Then <span id="arith:eq:reconstruction"></span><span class="avb-math display" data-display="true" data-numbered-tex="
+ F_f(x)=T_v\bigl(u^*(e_u^{-1}x)\bigr).
+ \tag{8.1}">
+ F_f(x)=T_v\bigl(u^*(e_u^{-1}x)\bigr).
+ </span> The right side is independent of the witness. More intrinsically, tower transfers with the preceding composition, projection, base-change, and unit properties admit at most one extension to <span class="avb-math" data-display="false">\mathscr D_K</span> that commutes with composition with towers, and the displayed formula gives that extension.</em></p>
+</div>
+<div class="proof">
+<p><em>Proof.</em> We first prove witness independence using only tower operations. For two witnesses <span class="avb-math" data-display="false">u_i:\mathcal Z_i\to\mathcal X</span>, form <span class="avb-math display" data-display="true">
+ W=\mathcal Z_1\times_\mathcal X\mathcal Z_2,\qquad r_i:W\to\mathcal Z_i,\qquad
+ w=u_1r_1=u_2r_2,\quad z=fw.</span> The projections <span class="avb-math" data-display="false">r_i</span>, as well as <span class="avb-math" data-display="false">w</span> and <span class="avb-math" data-display="false">z</span>, are towers. The relative product is a supplied regular model because it is a tower over either <span class="avb-math" data-display="false">\mathcal Z_i</span>. If <span class="avb-math" data-display="false">e_i=e_{u_i}</span>, tower base change gives <span class="avb-math" data-display="false">e_{r_1}=u_1^*e_2</span> and <span class="avb-math" data-display="false">e_{r_2}=u_2^*e_1</span>. Therefore <span class="avb-math" data-display="false">e_w=T_{u_1}(e_{r_1})=e_1e_2</span>, by projection. Now <span class="avb-math display" data-display="true">\begin{aligned}
+
+ T_z w^*((e_1e_2)^{-1}x)
+ &amp;=T_{fu_1}T_{r_1}r_1^*u_1^*((e_1e_2)^{-1}x)\\
+ &amp;=T_{fu_1}\bigl(e_{r_1}u_1^*((e_1e_2)^{-1}x)\bigr)\\
+ &amp;=T_{fu_1}u_1^*(e_1^{-1}x).
+\end{aligned}</span> Interchanging the two factors proves equality of the original expressions. The common product tangent structure described above makes these identities valid for the complete arithmetic operations, including their secondary terms.</p>
+<p>For the already constructed <span class="avb-math" data-display="false">F_f</span>, composition and projection give <span class="avb-math display" data-display="true">
+ T_vu^*(e_u^{-1}x)
+   =F_fT_u u^*(e_u^{-1}x)=F_f(x).</span> This proves <a class="math-reference" href="/projects/adelic-riemann-roch/monograph/editions/r9-2026-12-03/chapters/06_transfer_algebra/#arith:eq:reconstruction">(8.1)</a>. The same argument proves uniqueness: if <span class="avb-math" data-display="false">S_f</span> is another extension with <span class="avb-math" data-display="false">S_fT_u=T_v</span>, then <span class="avb-math" data-display="false">S_f(x)=S_fT_u u^*(e_u^{-1}x)</span>, which is the displayed formula. ◻</p>
+</div>
+<p>The construction itself also recovers the functoriality of a general transfer from that of the towers. We give the composition argument because it identifies precisely where the unit factor occurs. For <span class="avb-math" data-display="false">f:\mathcal X\to\mathcal Y</span> and <span class="avb-math" data-display="false">g:\mathcal Y\to\mathcal S</span>, take witnesses <span class="avb-math" data-display="false">u:\mathcal Z\to\mathcal X</span>, <span class="avb-math" data-display="false">v=fu</span>, and <span class="avb-math" data-display="false">a:W\to\mathcal Y</span>, <span class="avb-math" data-display="false">b=ga</span>. On <span class="avb-math" data-display="false">V=\mathcal Z\times_\mathcal YW</span>, let <span class="avb-math" data-display="false">s:V\to\mathcal Z</span> and <span class="avb-math" data-display="false">t:V\to W</span> be the projections. A witness for <span class="avb-math" data-display="false">gf</span> is <span class="avb-math" data-display="false">w=us</span>, with <span class="avb-math" data-display="false">z=bt</span>. Base change and projection give <span class="avb-math display" data-display="true">
+ e_s=v^*e_a,\qquad e_w=T_u(e_s)=e_u f^*e_a.</span> Using the same Cartesian square once more, <span class="avb-math display" data-display="true">\begin{aligned}
+
+ F_gF_f(x)
+ &amp;=T_b\bigl(a^*e_a^{-1}\,a^*T_vu^*(e_u^{-1}x)\bigr)\\
+ &amp;=T_bT_t\bigl(t^*a^*e_a^{-1}\,w^*(e_u^{-1}x)\bigr)\\
+ &amp;=T_z w^*((e_u f^*e_a)^{-1}x)=F_{gf}(x).
+\end{aligned}</span> Every <span class="avb-math" data-display="false">T</span> occurring in this calculation is a tower transfer.</p>
+<div class="corollary">
+<p><strong>Corollary 8.2</strong> (Base change and relative products).  <em><span id="arith:transfer-base-change"></span> The reconstructed maps satisfy full base change on the admitted Cartesian squares. If <span class="avb-math" data-display="false">f:\mathcal X\to\mathcal Y</span>, <span class="avb-math" data-display="false">g:\mathcal Z\to\mathcal Y</span> belong to <span class="avb-math" data-display="false">\mathscr D_K</span>, and <span class="avb-math" data-display="false">p:W\to\mathcal X</span>, <span class="avb-math" data-display="false">q:W\to\mathcal Z</span> are the projections from <span class="avb-math" data-display="false">W=\mathcal X\times_\mathcal Y\mathcal Z</span>, then for <span class="avb-math" data-display="false">t=fp=gq</span>, <span id="arith:eq:relative-product"></span><span class="avb-math display" data-display="true" data-numbered-tex="
+ F_t(p^*x\,q^*z)=F_f(x)F_g(z).
+ \tag{8.2}">
+ F_t(p^*x\,q^*z)=F_f(x)F_g(z).
+ </span></em></p>
+</div>
+<div class="proof">
+<p><em>Proof.</em> Pull a tower witness through the given Cartesian square. The pulled witness is again a tower witness, its unit is the pullback of <span class="avb-math" data-display="false">e_u</span>, and tower base change identifies the two expressions <a class="math-reference" href="/projects/adelic-riemann-roch/monograph/editions/r9-2026-12-03/chapters/06_transfer_algebra/#arith:eq:reconstruction">(8.1)</a>. This proves general base change from tower base change. For the relative product, composition followed by projection gives <span class="avb-math display" data-display="true">
+ F_t(p^*x\,q^*z)=F_f\bigl(xF_p(q^*z)\bigr)
+ =F_f\bigl(xf^*F_g(z)\bigr)=F_f(x)F_g(z).</span> The middle equality is the base-change identity just proved. ◻</p>
+</div>
+<h2 id="normalized-transfer-and-its-composition-law">Normalized transfer and its composition law</h2>
+<div class="proposition">
+<p><strong>Proposition 8.3</strong> (Module retraction).  <em><span id="arith:normalised-transfer"></span> For <span class="avb-math" data-display="false">f\in\mathscr D_K</span>, define <span class="avb-math" data-display="false">N_f=e_f^{-1}F_f</span>. It is an <span class="avb-math" data-display="false">A(\mathcal Y)</span>-linear map with <span id="arith:eq:retraction"></span><span class="avb-math display" data-display="true" data-numbered-tex="
+ N_f f^*=\mathrm{id}.
+ \tag{8.3}">
+ N_f f^*=\mathrm{id}.
+ </span> For composable <span class="avb-math" data-display="false">f,g</span>, its exact composition law is <span id="arith:eq:normalised-composition"></span><span class="avb-math display" data-display="true" data-numbered-tex="
+ e_{gf}=e_gN_g(e_f),\qquad
+ N_{gf}(x)=N_g(e_f)^{-1}N_g\bigl(e_f N_f(x)\bigr).
+ \tag{8.4}">
+ e_{gf}=e_gN_g(e_f),\qquad
+ N_{gf}(x)=N_g(e_f)^{-1}N_g\bigl(e_f N_f(x)\bigr).
+ </span> In particular <span class="avb-math" data-display="false">f^*</span> is injective.</em></p>
+</div>
+<div class="proof">
+<p><em>Proof.</em> The projection formula gives linearity and <span class="avb-math" data-display="false">F_f(f^*y)=e_fy</span>, proving the retraction. Composition applied to the unit gives <span class="avb-math" data-display="false">e_{gf}=F_g(e_f)=e_gN_g(e_f)</span>. The first and last terms are units, so <span class="avb-math" data-display="false">N_g(e_f)</span> is a unit. Substituting <span class="avb-math" data-display="false">F_f=e_fN_f</span> and <span class="avb-math" data-display="false">F_g=e_gN_g</span> into <span class="avb-math" data-display="false">N_{gf}=e_{gf}^{-1}F_gF_f</span> yields the second formula. The factor <span class="avb-math" data-display="false">e_f</span> is an element of <span class="avb-math" data-display="false">A(\mathcal Y)</span>; projection through <span class="avb-math" data-display="false">g</span> would require it to come from <span class="avb-math" data-display="false">A(\mathcal S)</span>. Keeping it inside <span class="avb-math" data-display="false">N_g</span> is therefore essential. ◻</p>
+</div>
+<h2 id="an-explicit-čech-contraction">An explicit Čech contraction</h2>
+<p>Fix <span class="avb-math" data-display="false">f:\mathcal X\to\mathcal Y</span> in <span class="avb-math" data-display="false">\mathscr D_K</span>. Write <span class="avb-math" data-display="false">\mathcal X^{[m]}</span> for the <span class="avb-math" data-display="false">m</span>-fold relative product over <span class="avb-math" data-display="false">\mathcal Y</span>, with <span class="avb-math" data-display="false">\mathcal X^{[0]}=\mathcal Y</span>. These are supplied regular models, and all coordinate-deletion maps are in <span class="avb-math" data-display="false">\mathscr D_K</span>. Set <span class="avb-math display" data-display="true">
+ C^{-1}=A(\mathcal Y),\qquad C^n=A(\mathcal X^{[n+1]})\quad(n\geq0),</span> and define <span class="avb-math display" data-display="true">
+ \delta^{-1}=f^*,\qquad
+ \delta^n=\sum_{i=0}^{n+1}(-1)^i d_i^*,</span> where <span class="avb-math" data-display="false">d_i:\mathcal X^{[n+2]}\to\mathcal X^{[n+1]}</span> forgets coordinate <span class="avb-math" data-display="false">i</span>. The ordinary identities of coordinate deletion imply <span class="avb-math" data-display="false">\delta^2=0</span>. Let <span class="avb-math" data-display="false">q_n:\mathcal X^{[n+1]}\to\mathcal X^{[n]}</span> forget the first coordinate, with <span class="avb-math" data-display="false">q_0=f</span>, and let <span class="avb-math" data-display="false">\pi_n:\mathcal X^{[n]}\to\mathcal Y</span> be structural. Give each <span class="avb-math" data-display="false">q_n</span> its pulled tangent structure. Base change gives <span class="avb-math" data-display="false">e_{q_n}=\pi_n^*e_f</span>.</p>
+<div class="theorem">
+<p><strong>Theorem 8.4</strong> (Split class descent).  <em><span id="arith:cech-contraction"></span> The <span class="avb-math" data-display="false">A(\mathcal Y)</span>-linear maps <span id="arith:eq:cech-homotopy"></span><span class="avb-math display" data-display="true" data-numbered-tex="
+ h^n=(\pi_n^*e_f)^{-1}F_{q_n}:C^n\longrightarrow C^{n-1}
+ \tag{8.5}">
+ h^n=(\pi_n^*e_f)^{-1}F_{q_n}:C^n\longrightarrow C^{n-1}
+ </span> satisfy <span id="arith:eq:cech-contraction"></span><span class="avb-math display" data-display="true" data-numbered-tex="
+ h^0\delta^{-1}=\mathrm{id},\qquad
+ h^{n+1}\delta^n+\delta^{n-1}h^n=\mathrm{id}\quad(n\geq0).
+ \tag{8.6}">
+ h^0\delta^{-1}=\mathrm{id},\qquad
+ h^{n+1}\delta^n+\delta^{n-1}h^n=\mathrm{id}\quad(n\geq0).
+ </span> Consequently the augmented Čech complex is split exact as a complex of <span class="avb-math" data-display="false">A(\mathcal Y)</span>-modules. In degree zero there is the ring equalizer <span class="avb-math display" data-display="true">
+ A(\mathcal Y)\xrightarrow{f^*}A(\mathcal X)
+ \ \substack{\xrightarrow{p_1^*}\\[-2pt]\xrightarrow[p_2^*]{}}\
+ A(\mathcal X\times_\mathcal Y\mathcal X).</span> A class satisfying <span class="avb-math" data-display="false">p_1^*x=p_2^*x</span> descends uniquely to <span class="avb-math" data-display="false">N_f(x)</span>.</em></p>
+</div>
+<div class="proof">
+<p><em>Proof.</em> Projection gives <span class="avb-math" data-display="false">h^0f^*=\mathrm{id}</span> and <span class="avb-math" data-display="false">h^{n+1}d_0^*=\mathrm{id}</span>. For <span class="avb-math" data-display="false">i\geq1</span>, the square obtained by forgetting the first and the <span class="avb-math" data-display="false">i</span>-th coordinates is Cartesian. Both vertical maps carry pulled copies of the same structure on <span class="avb-math" data-display="false">f</span>. Base change therefore gives <span class="avb-math display" data-display="true">
+ h^{n+1}d_i^*=d_{i-1}^*h^n.</span> The unit factors agree because both are pullbacks of the single element <span class="avb-math" data-display="false">e_f</span> on <span class="avb-math" data-display="false">\mathcal Y</span>. Hence <span class="avb-math display" data-display="true">
+ h^{n+1}\delta^n
+ =\mathrm{id}+\sum_{i=1}^{n+1}(-1)^i d_{i-1}^*h^n
+ =\mathrm{id}-\delta^{n-1}h^n.</span> This proves the contraction. In degree zero it says <span class="avb-math" data-display="false">x-f^*N_f(x)=h^1(d_0^*x-d_1^*x)</span>, with the face maps indexed as in the definition of <span class="avb-math" data-display="false">\delta^0</span>. It proves existence and uniqueness of the descended class. The equalizer is a ring equalizer because its arrows are ring homomorphisms, although the contracting maps need not be. ◻</p>
+</div>
+<p>The transfer contains the Todd class and mixes characteristic weights. Accordingly, the contraction is formulated on the full arithmetic group. It does not identify the ring on a geometric fibre product with a tensor product of arithmetic rings. Passing through <span class="avb-math" data-display="false">\widehat\operatorname{ch}</span> gives the same formulas on <span class="avb-math" data-display="false">C(\mathcal X)</span>, with <span class="avb-math" data-display="false">F_f</span> replaced by <span class="avb-math" data-display="false">G_f=P_f(\,\cdot\,\tau_f)</span> and <span class="avb-math" data-display="false">e_f</span> by <span class="avb-math" data-display="false">G_f(1)</span>.</p>
+<h2 id="a-projective-line-obstruction-to-multiplicativity">A projective-line obstruction to multiplicativity</h2>
+<p>There is a concrete reason to formulate this descent by modules. Let <span class="avb-math" data-display="false">f:\mathbf P^1_\mathbf Z\to\operatorname{Spec}\mathbf Z</span>, put the standard Fubini–Study metric on <span class="avb-math" data-display="false">L=\mathcal O(1)</span>, and orient <span class="avb-math" data-display="false">f</span> by its actual Euler-quotient tangent metric. On the chart <span class="avb-math" data-display="false">z=z_1/z_0</span>, <span class="avb-math display" data-display="true">
+ \omega=c_1(\overline L)
+      =\frac{i}{2\pi}\frac{dz\wedge d\bar z}{(1+|z|^2)^2},
+ \qquad\int_{\mathbf P^1(\mathbf C)}\omega=1,\qquad c_1(T_f)=2\omega.</span> For a smooth real conjugation-invariant function <span class="avb-math" data-display="false">\varphi</span>, set <span class="avb-math" data-display="false">u_\varphi=a_{\mathrm{GS}}(\varphi)\in C^1(\mathbf P^1_\mathbf Z)</span>. In the Chow coordinates put <span class="avb-math" data-display="false">G_f=P_f(\,\cdot\,\tau_f)</span>, <span class="avb-math" data-display="false">t_f=G_f(1)</span>, and <span class="avb-math" data-display="false">N_f=t_f^{-1}G_f</span>. This is the same normalized transfer under the Chern isomorphism.</p>
+<div class="proposition">
+<p><strong>Proposition 8.5</strong> (Mean and Dirichlet formulas).  <em><span id="arith:nonmultiplicative"></span> For such <span class="avb-math" data-display="false">\varphi,\psi</span>, <span id="arith:eq:dirichlet-transfer"></span><span class="avb-math display" data-display="true" data-numbered-tex="\begin{align*}
+
+ N_f(u_\varphi)&amp;=a_{\mathrm{GS}}\left(\int\varphi\omega\right),\notag\\
+ N_f(u_\varphi u_\psi)&amp;=
+                  a_{\mathrm{GS}}\left(\int\varphi D\psi\right),\notag\\
+ N_f(u_\varphi)N_f(u_\psi)&amp;=0.
+ \tag{8.7}
+\end{align*}">\begin{aligned}
+
+ N_f(u_\varphi)&amp;=a_{\mathrm{GS}}\left(\int\varphi\omega\right),\notag\\
+ N_f(u_\varphi u_\psi)&amp;=
+                  a_{\mathrm{GS}}\left(\int\varphi D\psi\right),\notag\\
+ N_f(u_\varphi)N_f(u_\psi)&amp;=0.
+ 
+\end{aligned}</span> The multiplicativity defect has degree <span id="arith:eq:dirichlet-degree"></span><span class="avb-math display" data-display="true" data-numbered-tex="
+ \widehat\deg_\mathbf Q\bigl(
+ N_f(u_\varphi u_\psi)-N_f(u_\varphi)N_f(u_\psi)\bigr)
+       =\frac12\int\varphi D\psi.
+ \tag{8.8}">
+ \widehat\deg_\mathbf Q\bigl(
+ N_f(u_\varphi u_\psi)-N_f(u_\varphi)N_f(u_\psi)\bigr)
+       =\frac12\int\varphi D\psi.
+ </span> This form is symmetric on functions modulo constants and is negative definite on the nonzero mean-zero functions. In particular <span class="avb-math" data-display="false">N_f</span> is not a ring homomorphism, and <span class="avb-math" data-display="false">\ker N_f</span> is not an ideal.</em></p>
+</div>
+<div class="proof">
+<p><em>Proof.</em> The Todd form of <span class="avb-math" data-display="false">T_f</span> is <span class="avb-math" data-display="false">1+\omega</span> in the available form degrees. The form underlying <span class="avb-math" data-display="false">u_\varphi</span> has degree zero, so its unweighted pushforward along a curve is zero. Multiplying by <span class="avb-math" data-display="false">\omega</span> and using <a class="math-reference" href="/projects/adelic-riemann-roch/monograph/editions/r9-2026-12-03/chapters/02_arithmetic_objects/#arith:eq:secondary-laws">(3.5)</a> gives the first expression before normalization. The product <span class="avb-math" data-display="false">u_\varphi u_\psi</span> is already the top secondary class <span class="avb-math" data-display="false">a_{\mathrm{GS}}(\varphi D\psi)</span>; only the constant Todd component contributes. Both resulting classes on the arithmetic base have weight one. Multiplication by <span class="avb-math" data-display="false">t_f^{-1}=1-j_f</span> fixes them, since all products of two positive-weight base classes vanish. This also proves the third equation.</p>
+<p>The degree formula follows from <a class="math-reference" href="/projects/adelic-riemann-roch/monograph/editions/r9-2026-12-03/chapters/02_arithmetic_objects/#arith:eq:degree">(3.13)</a>. Stokes gives <span class="avb-math" data-display="false">\int\varphi D\psi=\int\psi D\varphi</span> and <span class="avb-math" data-display="false">\int D\psi=0</span>. For a real function, <span class="avb-math display" data-display="true">
+ \int\varphi D\varphi
+   =-\frac{i}{2\pi}\int\partial\varphi\wedge\bar\partial\varphi.</span> The right side is strictly negative unless <span class="avb-math" data-display="false">\varphi</span> is constant. If <span class="avb-math" data-display="false">\varphi</span> has mean zero and is nonzero, the first equation gives <span class="avb-math" data-display="false">N_f(u_\varphi)=0</span>, whereas the degree of <span class="avb-math" data-display="false">N_f(u_\varphi^2)</span> is strictly negative. The nonzero degree is well defined on the arithmetic quotient, so no regulator relation can remove this obstruction. ◻</p>
+</div>
+<p>For an exact value take <span class="avb-math display" data-display="true">
+ h([z_0:z_1])=
+       \frac{|z_0|^2-|z_1|^2}{|z_0|^2+|z_1|^2}.</span> With <span class="avb-math" data-display="false">s=|z|^2</span>, one has <span class="avb-math" data-display="false">h=(1-s)/(1+s)</span> and <span class="avb-math" data-display="false">Dh=-2h\omega</span>. The radial measure is <span class="avb-math" data-display="false">ds/(1+s)^2</span>; the substitution <span class="avb-math" data-display="false">t=(1-s)/(1+s)</span> turns it into <span class="avb-math" data-display="false">dt/2</span> on <span class="avb-math" data-display="false">[-1,1]</span>. Thus <span class="avb-math display" data-display="true">
+ \int h\omega=0,\qquad \int h^2\omega=\frac13,
+ \qquad
+ N_f(u_h^2)=a_{\mathrm{GS}}(-2/3),\qquad
+ \widehat\deg_\mathbf QN_f(u_h^2)=-\frac13.</span> No numerical torsion constant is required in this calculation.</p>
+<div class="proposition">
+<p><strong>Proposition 8.6</strong> (Infinite secondary directions).  <em><span id="arith:infinite-secondary"></span> Let <span class="avb-math" data-display="false">x=\widehat c_1(\overline L)</span>, and let <span class="avb-math" data-display="false">B=f^*C(\operatorname{Spec}\mathbf Z)[x]</span> be the subring generated by the base and this fixed metrized tautological class. There is an injective <span class="avb-math" data-display="false">\mathbf Q</span>-linear map <span id="arith:eq:infinite-directions"></span><span class="avb-math display" data-display="true" data-numbered-tex="
+ C^\infty(\mathbf P^1(\mathbf C),\mathbf R)^{\mathrm{conj}}/\mathbf R
+     \longrightarrow C(\mathbf P^1_\mathbf Z)/B,
+       \qquad \varphi\longmapsto u_\varphi\bmod B,
+ \tag{8.9}">
+ C^\infty(\mathbf P^1(\mathbf C),\mathbf R)^{\mathrm{conj}}/\mathbf R
+     \longrightarrow C(\mathbf P^1_\mathbf Z)/B,
+       \qquad \varphi\longmapsto u_\varphi\bmod B,
+ </span> where the right-hand quotient is additive. The full smooth arithmetic ring is neither a finitely generated module nor a finitely generated algebra over the arithmetic base ring. Its normalized-transfer kernel contains an injective copy of the smooth mean-zero functions.</em></p>
+</div>
+<div class="proof">
+<p><em>Proof.</em> A constant secondary function comes from the base, so the map is defined. If <span class="avb-math" data-display="false">u_\varphi\in B</span>, its weight-one curvature is <span class="avb-math" data-display="false">q\omega</span> for some <span class="avb-math" data-display="false">q\in\mathbf Q</span>, since every weight-one base class has zero Archimedean curvature. Hence <span class="avb-math" data-display="false">D\varphi=q\omega</span>. Integration gives <span class="avb-math" data-display="false">q=0</span>, and a harmonic real function on the compact connected curve is constant. This proves injectivity.</p>
+<p>More generally, suppose finitely many classes generated the full ring as a base module or as a base algebra. Taking weight-one curvature in a polynomial expression puts it in the rational span of the finitely many weight-one curvatures of those generators. All weight-zero components are rational scalars; base weight-one components have curvature zero. But the forms <span class="avb-math" data-display="false">D\varphi</span>, modulo constant <span class="avb-math" data-display="false">\varphi</span>, span an infinite-dimensional space by the same harmonic-kernel argument. This is a contradiction. Finally, <a class="math-reference" href="/projects/adelic-riemann-roch/monograph/editions/r9-2026-12-03/chapters/06_transfer_algebra/#arith:eq:dirichlet-transfer">(8.7)</a> maps all mean-zero functions to the kernel. A class <span class="avb-math" data-display="false">u_\varphi=0</span> has <span class="avb-math" data-display="false">D\varphi=0</span>, so a mean-zero such function is zero. This proves the last assertion. ◻</p>
+</div>
+<p>The ordinary algebraic projective-bundle formula remains available for model <span class="avb-math" data-display="false">K_0</span> and Chow groups. The additional smooth secondary functions explain why it cannot be used as a finite-generation theorem for the full arithmetic ring. In later metric proofs, algebraic generators are used only after the complete analytic anomaly has been separated.</p>

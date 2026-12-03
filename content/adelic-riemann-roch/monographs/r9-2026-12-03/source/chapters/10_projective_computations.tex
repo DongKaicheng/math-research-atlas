@@ -1,0 +1,785 @@
+\chapter{Explicit determinant metrics on projective space}
+\label{pn:section}
+
+For standard integral projective space, the determinant coefficients
+can all be calculated explicitly.  The calculation has two distinct
+corrections: the full secondary class of the Hermitian Euler sequence,
+and the rank correction in the intersection metric.  Their difference
+is already visible on the projective plane.
+
+Let
+\[
+ f_n:\PP_{\rm lin}(\ZZZ^{n+1})\longrightarrow\Spec\ZZZ,
+ \qquad \overline L=\overline{\OO}(1),\qquad
+ \omega=c_1(\overline L),\qquad \int_{\PP^n(\CC)}\omega^n=1.
+\]
+The ordered basis of \(\ZZZ^{n+1}\) is orthonormal and \(L\) has the
+induced Fubini--Study metric. Every finite metric is the displayed
+model metric. The orientation is the actual quotient tangent bundle
+\(\overline T_n\) in the Hermitian Euler sequence
+\begin{equation}
+ \tau_n:\quad 0\longrightarrow\overline\OO
+ \xrightarrow{(X_0,\ldots,X_n)}
+ \overline L^{\perp(n+1)}\longrightarrow\overline T_n
+ \longrightarrow0.
+ \label{pn:euler}
+\end{equation}
+The first map has norm one, since \(\sum_i\|X_i\|^2=1\).
+Its determinant therefore gives the actual integral isometry
+\(\det\overline T_n\simeq\overline L^{n+1}\).
+For all \(m\in\ZZZ\), the metric on \(L^m\) is the induced tensor
+or dual metric and its determinant is formed from the complete
+integral derived image.  Throughout this calculation the tangent
+orientation is the quotient bundle in \eqref{pn:euler}.  The
+comparison with the two-term Hermitian Euler complex is given after
+\Cref{pn:determinant}, including its secondary correction.
+
+Write
+\[
+ \mathsf H_j=\sum_{a=1}^j\frac1a,\quad \mathsf H_0=0,
+ \qquad h_n=\frac12\sum_{j=1}^n\mathsf H_j,
+ \qquad t(x)=\frac{x}{1-e^{-x}}.
+\]
+All series below are formal rational power series, truncated at the
+finite order indicated by the coefficient being calculated.
+
+We first compute the full Euler class and hence the framed determinant
+isometry.  A Bernoulli series then gives the degree polynomial in
+every dimension.  The rank correction is calculated separately in
+\Cref{pn:rank-subsection}; explicit low-dimensional coefficients and
+the positive plane twists follow.
+
+\section{The full Euler secondary class}
+\label{pn:secondary-subsection}
+
+Put \(d=n+1\), \(b_{n,1}=0\), and, for \(2\leq k\leq d\), set
+\begin{equation}
+ b_{n,k}=\sum_{j=2}^k
+             \binom{n+1-j}{k-j}\mathsf H_{j-1}.
+ \label{pn:b-coefficients}
+\end{equation}
+Let \(\Phi_d(c_1,\ldots,c_d)\) be the universal Todd polynomial
+through weight \(d\), where \(c_j\) has weight \(j\). Define
+\begin{equation}
+ S_n(x)=\sum_{k=2}^{d}b_{n,k}x^{k-1}
+       \frac{\partial\Phi_d}{\partial c_k}
+       \left(\binom d1x,\binom d2x^2,\ldots,x^d\right),
+       \qquad \text{modulo }x^{n+1}.
+ \label{pn:secondary-polynomial}
+\end{equation}
+For \(n=0\), this sum is zero.
+
+\begin{lemma}[Euler secondary forms, with their closed terms]
+\label[lemma]{pn:euler-secondary}
+In the GS normalization, the full secondary classes of
+\eqref{pn:euler} are
+\begin{equation}
+ \widetilde c_1(\tau_n)=0,\qquad
+ \widetilde c_k(\tau_n)=-b_{n,k}\omega^{k-1},\qquad
+ \widetilde{\Td}(\tau_n)=-S_n(\omega).
+ \label{pn:full-secondary}
+\end{equation}
+If \(\widehat x=\widehat c_1(\overline L)\), then
+\begin{equation}
+ \widehat c_k(\overline T_n)
+   =\binom dk\widehat x^k
+        -\aGS(b_{n,k}\omega^{k-1})\quad(1\leq k\leq d).
+ \label{pn:chern-classes}
+\end{equation}
+At \(k=d\) the left side is zero, and hence
+\begin{equation}
+ \widehat x^{n+1}=\aGS(2h_n\omega^n).
+ \label{pn:top-relation}
+\end{equation}
+For \(n=0\), this says \(\widehat x=0\).
+\end{lemma}
+
+\begin{proof}
+Untwist the Euler sequence by \(L\). For
+\[
+ 0\longrightarrow\overline{\OO}(-1)
+ \longrightarrow\overline{\OO}^{\,d}
+ \longrightarrow\overline T_n(-1)\longrightarrow0,
+\]
+the flat defining-bundle case of
+\cite[Theorem 2 and \S6.2]{Mourougane} gives the full normalized
+classes
+\(\widetilde c_j=-\mathsf H_{j-1}\omega^{j-1}\) for \(j\geq2\),
+and \(\widetilde c_1=0\). This formula specifies the closed terms,
+which the differential equation alone would not determine.
+
+For an exact Hermitian sequence of middle rank \(d\), tensoring
+by a Hermitian line with first Chern form \(l\) transforms its
+normalized transgression by
+\[
+ \widetilde c_k(\tau\otimes L)
+   =\sum_{j=1}^k\binom{d-j}{k-j}
+                          l^{k-j}\widetilde c_j(\tau).
+\]
+Indeed, apply the universal tensor-by-line identity to the
+connection family defining the transgression: the invariant
+polynomial identity holds at each parameter and commutes with its
+integration. The normalization on orthogonally split sequences is
+preserved, so the equality includes the full normalized class.
+With \(l=\omega\), it gives \eqref{pn:b-coefficients} and the first
+two formulas of \eqref{pn:full-secondary}. The rank used here is
+\(d\), the middle rank of the Euler sequence.
+
+Every displayed Chern secondary form is closed, and the two endpoint
+primary Chern forms agree in all degrees present on \(\PP^n(\CC)\).
+The full product rule for secondary characteristic classes consequently
+reduces, for a polynomial \(F\), to
+\[
+ \widetilde F(\tau_n)=
+   \sum_k \frac{\partial F}{\partial c_k}
+       \left(\binom d1\omega,\ldots,\omega^d\right)
+                 \widetilde c_k(\tau_n).
+\]
+One proves this on monomials by successively applying the secondary
+product rule; all terms containing the differential of a displayed
+secondary form vanish. This is a property of this closed family of
+classes, not of the full secondary ideal. It proves the Todd formula
+in \eqref{pn:full-secondary}.
+
+Arithmetic Whitney has the convention
+\[
+ \widehat c(\overline L^{\perp d})
+ -\widehat c(\overline\OO)\widehat c(\overline T_n)
+       =-\aGS(\widetilde c(\tau_n));
+\]
+compare \cite[(8.1)]{Mourougane}. This yields
+\eqref{pn:chern-classes}. Since \(T_n\) has actual rank \(n\), its
+\((n+1)\)-st Chern class vanishes. Also
+\(b_{n,n+1}=\sum_{j=1}^n\mathsf H_j=2h_n\), proving
+\eqref{pn:top-relation}. The universal computation temporarily uses
+rank \(d\) for the actual middle bundle; it does not assign a
+higher-Chern metric to the rank-\(n\) tangent bundle.
+\end{proof}
+
+\section{The specified determinant isometry}
+
+Let
+\[
+ P_n=\langle\overline L,\ldots,\overline L\rangle_{f_n},
+ \qquad \xi_n=\langle X_0,\ldots,X_n\rangle.
+\]
+The \(n+1\) coordinates have empty common zero locus, so \(\xi_n\)
+is an integral unit frame. Its norm is
+\begin{equation}
+ \log\|\xi_n\|=-h_n,
+ \qquad \widehat\deg_{\QQ}P_n=h_n.
+ \label{pn:pairing-height}
+\end{equation}
+To see this directly, the squared norm of a coordinate on
+\(\PP^j(\CC)\), with measure \(\omega^j\), has density
+\(j(1-t)^{j-1}\,dt\) on \([0,1]\). Differentiating the beta integral
+at its first exponent gives
+\[
+ \frac12\int_0^1\log(t)j(1-t)^{j-1}\,dt=-\frac12\mathsf H_j.
+\]
+The Deligne norm recursion restricts successively to the coordinate
+hyperplanes, so these contributions sum to \(-h_n\). This also agrees
+with \eqref{pn:top-relation} and the GS scalar degree convention.
+
+Define
+\begin{equation}
+ A_n(m)=[x^{n+1}]e^{mx}t(x)^{n+1},\qquad
+ Q_n(m)=[x^n]e^{mx}S_n(x).
+ \label{pn:AQ}
+\end{equation}
+The letter \(Q_n\) here denotes a scalar Euler polynomial, not an
+auxiliary coefficient recipe. Put
+\(R_{n,m}=[\ch(\overline L^m)\Td(\overline T_n)]_{n+1}\), retaining
+its actual rank-one source and rank-\(n\) tangent occurrences.
+
+\begin{theorem}[The projective determinant with its Euler frame]
+\label[theorem]{pn:determinant}
+For every \(n\geq0\) and \(m\in\ZZZ\), the original determinant
+Riemann--Roch map followed by the original inverse Euler--Todd,
+unit, orthogonal splitting, line-character and multilinearity maps,
+with the literal indicated frame, is an all-place rational isometry
+\begin{equation}
+ \lam_{f_n}(L^m)\xrightarrow{\rho_{n,m}}I_{f_n}(R_{n,m})
+ \xrightarrow{\psi_{n,m}\otimes1}
+ P_n^{A_n(m)}\otimes\mathbf1(-Q_n(m)/2).
+ \label{pn:framed-isometry}
+\end{equation}
+Consequently
+\begin{equation}
+ H_n^h(m):=\widehat\deg_{\QQ}\lam_{f_n}(L^m)
+              =h_nA_n(m)-\frac12Q_n(m).
+ \label{pn:degree}
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+The first arrow is isometric by \cref{det:calibration}. We compute the
+norm of the specified second word, rather than choosing a scalar to
+make it isometric. By \cref{met:full-structural,met:compound-word},
+its only nonzero full secondary contribution is the inverse
+Euler--Todd comparison, whose logarithmic norm is
+\[
+ \frac12\int_{\PP^n(\CC)} e^{m\omega}
+           \widetilde{\Td}(\tau_n)=-\frac12Q_n(m).
+\]
+The frame of \(\mathbf1(-Q_n(m)/2)\) has norm \(e^{Q_n(m)/2}\)
+and cancels this contribution. All the displayed algebraic maps are
+maps of the original integral models after clearing a finite rational
+power, hence preserve finite norms.
+
+There is also a direct check of the constant using arithmetic classes.
+In \eqref{pn:chern-classes}, the secondary factors are closed and
+\(\aGS(\eta)\aGS(\theta)=\aGS(\eta\ddc\theta)=0\) for these
+particular factors. Substitution into the universal Todd polynomial
+is therefore exactly its first Taylor variation, giving
+\begin{equation}
+ [e^{m\widehat x}\widehat{\Td}(\overline T_n)]_{n+1}
+  =A_n(m)\widehat x^{n+1}
+                         -\aGS(Q_n(m)\omega^n).
+ \label{pn:class}
+\end{equation}
+The corrected-intersection class and homogeneous arithmetic
+Riemann--Roch identify this with both determinant endpoints. The GS
+scalar degree is one half, so the second term has degree
+\(-Q_n(m)/2\). Over \(\Spec\ZZZ\), any two integral model-line
+isomorphisms differ by \(\pm1\); hence this class calculation also
+calibrates the particular framed map by \cref{det:unit-lemma}.
+Finally use \eqref{pn:pairing-height} to obtain \eqref{pn:degree}.
+
+For negative \(m\), all steps use the prescribed dual metric on the
+input line and its complete derived image. No concentration of
+cohomology in degree zero was used.
+\end{proof}
+
+If the orientation is instead the marked Hermitian Euler complex,
+its arithmetic Todd class is \(\widehat{\Td}(L)^{n+1}\). Its degree
+polynomial is \(h_nA_n\); the difference from the genuine quotient
+orientation is \(Q_n/2\). Agreement of the determinant tangent metrics
+in \eqref{pn:euler} does not remove this full orientation contribution.
+
+\section{A single Bernoulli series}
+\label{pn:bernoulli-subsection}
+
+Let the Bernoulli numbers be defined by
+\(x/(e^x-1)=\sum_{k\geq0}B_kx^k/k!\). Put
+\begin{equation}
+ E_d(x)=\left(\frac{x}{2\sinh(x/2)}\right)^d,\qquad
+ L_{
+m B}(x)=\sum_{k\geq1}
+       \frac{B_{2k}}{(2k-1)(2k)!}x^{2k-1}
+       =\frac{x}{12}-\frac{x^3}{2160}
+                         +\frac{x^5}{151200}+\cdots.
+ \label{pn:universal-series}
+\end{equation}
+Here \(E_d\) is even and \(L_{
+m B}\) is odd. The notation
+\(L_{\rm B}\) separates this scalar series from the model line \(L\).
+
+\begin{theorem}[Universal Euler factor]
+\label[theorem]{pn:bernoulli}
+With \(d=n+1\) and \(z=m+d/2\), one has
+\begin{align}
+ A_n(m)&=[x^d]e^{zx}E_d(x),\label{pn:bernoulli-A}\\
+ Q_n(m)&=[x^n]e^{zx}E_d(x)L_{\rm B}(x),\label{pn:bernoulli-Q}\\
+ H_n^h(m)&=[x^d]e^{zx}E_d(x)
+                           \left(h_n-\frac{xL_{\rm B}(x)}2\right).
+ \label{pn:bernoulli-H}
+\end{align}
+Only the displayed finite coefficient is used in each identity.
+\end{theorem}
+
+\begin{proof}
+The identity \(t(x)=e^{x/2}x/(2\sinh(x/2))\) proves
+\eqref{pn:bernoulli-A}. To compute the directional derivative in
+\eqref{pn:secondary-polynomial}, introduce a bookkeeping variable
+\(u\) and set
+\[
+ C(u)=(1+xu)^d,\qquad
+ B(u)=\sum_{k=2}^d b_{n,k}x^{k-1}u^k.
+\]
+The finite sum \eqref{pn:b-coefficients} gives
+\[
+ \frac{B(u)}{C(u)}
+  =x^{-1}\sum_{j=2}^d\mathsf H_{j-1}
+        \left(\frac{xu}{1+xu}\right)^j
+  =u\log(1+xu)\pmod{u^{d+1}},
+\]
+where the final equality follows from
+\(\sum_{j\geq2}\mathsf H_{j-1}y^j=-y\log(1-y)/(1-y)\).
+The factor \(x^{-1}\) is harmless: its numerator is divisible by
+\(x^2\), so this is a formal polynomial identity to the stated order.
+
+For power sums \(p_j\),
+\(\log C(u)=\sum_{j\geq1}(-1)^{j-1}p_ju^j/j\).
+Differentiate in the actual finite direction
+\(\delta c_k=b_{n,k}x^{k-1}\). The previous equality yields
+\[
+ \delta p_1=0,\qquad
+ \delta p_j=-\frac{j}{j-1}x^{j-1}\quad(2\leq j\leq d).
+\]
+No formula for \(j>d\) is being asserted or needed. Now
+\[
+ \log\Td=\frac{p_1}{2}
+             -\sum_{k\geq1}\frac{B_{2k}}{2k(2k)!}p_{2k}.
+\]
+Its directional derivative, through the orders used here, is
+\(L_{\rm B}(x)\). Since \(\Td\) at \(c_j=\binom djx^j\) is
+\(t(x)^d\), this proves
+\[
+ S_n(x)=t(x)^dL_{\rm B}(x)\pmod{x^{n+1}}.
+\]
+Substitution into \eqref{pn:AQ} proves
+\eqref{pn:bernoulli-Q}, and \eqref{pn:degree} gives
+\eqref{pn:bernoulli-H}. The variation \(\delta\) in this argument is
+a finite polynomial direction for the Euler transgression. It is not
+the rank-correction derivation of the intersection construction.
+\end{proof}
+
+\begin{corollary}[Centered parity and lower coefficients]
+\label[corollary]{pn:centered}
+The centered determinant polynomial has parity \(n+1\):
+\begin{equation}
+ H_n^h(-m-n-1)=(-1)^{n+1}H_n^h(m).
+ \label{pn:parity}
+\end{equation}
+The same sign holds for \(Q_n\), while its degree is at most \(n-1\).
+For \(n\geq1\), with \(z=m+(n+1)/2\),
+\begin{equation}
+ H_n^h(m)=\frac{h_n}{(n+1)!}z^{n+1}
+ -\frac{(n+1)h_n+1}{24(n-1)!}z^{n-1}
+       +R_n(z),\qquad \deg R_n\leq n-3,
+ \label{pn:centered-two}
+\end{equation}
+where \(R_n\) has the same parity and is zero for \(n=1,2\).
+For \(n\geq3\), its next term is
+\begin{equation}
+ R_n(z)=
+ \frac{3d(5d+2)h_n+30d+4}{17280(n-3)!}z^{n-3}
+       +\widetilde R_n(z),\qquad
+ \deg\widetilde R_n\leq n-5,
+ \label{pn:centered-three}
+\end{equation}
+with \(\widetilde R_n=0\) for \(n=3,4\).
+\end{corollary}
+
+\begin{proof}
+The factor multiplying \(e^{zx}\) in \eqref{pn:bernoulli-H} is even.
+Only powers of \(z\) congruent to \(d\) modulo two can contribute to
+\([x^d]\). Likewise \(E_dL_{\rm B}\) is odd, giving the assertion
+for \(Q_n\). Its leading term is
+\(m^{n-1}/(12(n-1)!)\) for \(n\geq1\).
+For the coefficients use
+\[
+ E_d(x)=1-\frac d{24}x^2
+            +\frac{d(5d+2)}{5760}x^4+O(x^6),\qquad
+ h_n-\frac{xL_{\rm B}(x)}2
+        =h_n-\frac{x^2}{24}+\frac{x^4}{4320}+O(x^6).
+\]
+Multiplication and coefficient extraction give exactly the stated
+terms and remainder bounds.
+\end{proof}
+
+Equation \eqref{pn:parity} is an identity of the calculated scalar
+polynomial. An isometry between individual determinant lines under
+reflection requires the actual dualizing data of the determinant
+reflection theorem; polynomial parity alone supplies no such map.
+
+\section{Dimension recurrence and a finite algorithm}
+\label{pn:recurrence-subsection}
+
+\begin{proposition}[Backward difference in the twist]
+\label[proposition]{pn:recurrence}
+For \(\Delta_-F(m)=F(m)-F(m-1)\) and \(n\geq1\),
+\begin{align}
+ \Delta_-A_n&=A_{n-1},&\Delta_-Q_n&=Q_{n-1},\label{pn:AQ-recurrence}\\
+ \Delta_-H_n^h&=H_{n-1}^h+
+                         \frac{\mathsf H_n}{2}A_{n-1}.
+ \label{pn:H-recurrence}
+\end{align}
+The initial values are \(A_0(m)=m+1/2\) and \(Q_0=H_0^h=0\).
+\end{proposition}
+
+\begin{proof}
+Multiplying either coefficient formula by \(1-e^{-x}\) and using
+\((1-e^{-x})t(x)=x\) lowers its coefficient order and the exponent
+of \(t\) by one. This proves \eqref{pn:AQ-recurrence}.
+Since \(h_n-h_{n-1}=\mathsf H_n/2\), formula
+\eqref{pn:degree} then proves \eqref{pn:H-recurrence}.
+\end{proof}
+
+The recurrence determines the polynomials up to an additive constant
+in each dimension. The full coefficient formula
+\eqref{pn:bernoulli-H} fixes those constants. The scalar recurrence
+also does not identify a hyperplane restriction arrow with any
+particular determinant comparison.
+
+For a computation using only rational operations, the following finite
+algorithm is equivalent to the universal series. Put
+\(C_j=\binom dj\), \(B_j=b_{n,j}\), and take all indices at most
+\(d\). Newton's identities and their derivative give
+\begin{align*}
+ p_k&=\sum_{j=1}^{k-1}(-1)^{j-1}C_jp_{k-j}
+                           +(-1)^{k-1}kC_k,\\
+ \dot p_k&=\sum_{j=1}^{k-1}(-1)^{j-1}
+                   (B_jp_{k-j}+C_j\dot p_{k-j})
+                           +(-1)^{k-1}kB_k.
+\end{align*}
+The first sequence records the coefficient of \(x^k\); the second
+records that of \(x^{k-1}\) in its Euler variation. Set
+\[
+ \ell_1=p_1/2,\quad \dot\ell_1=\dot p_1/2,\qquad
+ \ell_{2a}=-\frac{B_{2a}^{\rm Ber}p_{2a}}{2a(2a)!},\quad
+ \dot\ell_{2a}=-\frac{B_{2a}^{\rm Ber}\dot p_{2a}}{2a(2a)!},
+\]
+and set the other odd \(\ell_j,\dot\ell_j\) to zero.
+Here \(B_{2a}^{\rm Ber}\) denotes the Bernoulli number, to distinguish
+it from the Euler-direction coefficients \(B_j\).
+Starting with \(t_0=1,\dot t_0=0\), compute
+\begin{align*}
+ t_k&=\frac1k\sum_{j=1}^k j\ell_jt_{k-j},\\
+ \dot t_k&=\frac1k\sum_{j=1}^k j
+                     (\dot\ell_jt_{k-j}+\ell_j\dot t_{k-j}).
+\end{align*}
+These are obtained by differentiating the exponential series and its
+Euler variation. Finally,
+\[
+ A_n(m)=\sum_{j=0}^{d}t_j\frac{m^{d-j}}{(d-j)!},\qquad
+ Q_n(m)=\sum_{j=1}^{d}\dot t_j\frac{m^{d-j}}{(d-j)!}.
+\]
+Every loop stops at \(d\); the formulas give an exact finite
+algorithm for all dimensions, without a table of analytic torsion
+constants.
+
+\section{The original rank correction}
+\label{pn:rank-subsection}
+
+The correction \(Q_n/2\) records the full Euler comparison. The
+correction already built into \(I_{f_n}(R_{n,m})\) is different.
+Let \(\mathcal D_n\) denote the rank derivation on the genuine
+rank-\(n\) tangent occurrence. Apply it before substituting curvature
+values and after imposing the actual rank truncation
+\(c_j=0\) for \(j>n\). If \(\Phi^{(n)}_{\leq n+1}\) is the Todd
+polynomial with that truncation, put
+\begin{equation}
+ \gamma_n(m)=[x^n]e^{mx}
+       (\mathcal D_n\Phi^{(n)}_{\leq n+1})
+          \left(\binom{n+1}{1}x,\ldots,
+                         \binom{n+1}{n}x^n\right).
+ \label{pn:gamma}
+\end{equation}
+The rank-one source occurrence has zero rank derivation. The literal
+correction frame and the degree of the original inverse-Segre line are
+therefore
+\begin{equation}
+ I_{f_n}(R_{n,m})=\Lambda_{f_n}(R_{n,m})
+                         \otimes\mathbf1(-\gamma_n(m)/2),
+ \qquad
+ \widehat\deg_{\QQ}\Lambda_{f_n}(R_{n,m})
+                       =H_n^h(m)+\frac12\gamma_n(m).
+ \label{pn:raw-line}
+\end{equation}
+For \(n=0,1\), \(\gamma_n=0\). For \(n\geq2\), the linear Todd
+term gives
+\[
+ [m^n]\gamma_n(m)=\frac{\kappa_n}{2n!},\qquad
+ \kappa_n=\sum_{j=1}^{n-1}\mathsf H_j.
+\]
+Thus \(\gamma_n\) has degree \(n\), while \(Q_n\) has degree at most
+\(n-1\). In particular the centered parity proved for \(H_n^h\)
+and \(Q_n\) does not assert the corresponding parity for the raw
+rank-correction polynomial.
+
+For the plane, the displayed rank-two recipe is
+\[
+ R_{2,m}=\frac{m^3x^3}{6}+\frac{m^2x^2c_1}{4}
+       +\frac{mx(c_1^2+c_2)}{12}+\frac{c_1c_2}{24}.
+\]
+Using \(\mathcal D_2c_1=1\) and
+\(\mathcal D_2c_2=c_1/2\), followed by \(c_1=3x,c_2=3x^2\), gives
+\begin{equation}
+ \gamma_2(m)=\frac{m^2}{4}+\frac{5m}{8}+\frac5{16}.
+ \label{pn:plane-gamma}
+\end{equation}
+This quadratic correction cannot be substituted for the linear
+Euler contribution in \eqref{pn:degree}.
+In particular, the plane's raw inverse-Segre degree is
+\[
+ \widehat\deg_{\QQ}\Lambda_{f_2}(R_{2,m})
+   =\frac{5m^3}{24}+\frac{17m^2}{16}
+                   +\frac{73m}{48}+\frac9{16}.
+\]
+
+\section{The line, plane, and three-dimensional space}
+\label{pn:small-dimensions}
+
+The preceding formulas give
+\[
+ \begin{array}{c|c|c|c}
+ n&h_n&A_n(m)&Q_n(m)\\\hline
+ 0&0&m+\tfrac12&0\\[2pt]
+ 1&\tfrac12&\tfrac{m^2}{2}+m+\tfrac5{12}&\tfrac1{12}\\[2pt]
+ 2&\tfrac54&\tfrac{m^3}{6}+\tfrac{3m^2}{4}+m+\tfrac38
+                   &\tfrac m{12}+\tfrac18
+ \end{array}
+\]
+and hence
+\begin{align}
+ H_1^h(m)&=\frac{m^2}{4}+\frac m2+\frac16
+                         =\frac{(m+1)^2}{4}-\frac1{12},
+                         \label{pn:line-degree}\\
+ H_2^h(m)&=\frac{5m^3}{24}+\frac{15m^2}{16}
+                         +\frac{29m}{24}+\frac{13}{32}
+            =\frac5{24}\left(m+\frac32\right)^3
+                        -\frac{19}{96}\left(m+\frac32\right),
+                         \label{pn:plane-degree}\\
+ H_3^h(m)&=\frac{13m^4}{144}+\frac{13m^3}{18}
+                   +\frac{283m^2}{144}+\frac{25m}{12}+\frac{163}{240}
+            =\frac{13}{144}(m+2)^4-\frac{29}{144}(m+2)^2
+                                            +\frac{29}{720}.
+                         \label{pn:three-degree}
+\end{align}
+For the last line, \(h_3=13/6\) and
+\(Q_3(m)=m^2/24+m/6+329/2160\).
+
+For the projective plane the full secondary forms are
+\[
+ \widetilde c_1=0,\quad \widetilde c_2=-\omega,
+ \quad\widetilde c_3=-\frac52\omega^2,
+ \qquad
+ \widetilde{\Td}(\tau_2)=-\frac\omega{12}-\frac{\omega^2}{8}.
+\]
+Thus the actual original inverse Euler--Todd word has logarithmic
+norm \(-m/24-1/16\). Its literal correcting frame is
+\(\mathbf1(-m/24-1/16)\), as is also seen in
+\eqref{pn:framed-isometry}. Both the linear term and the constant
+are fixed by the full Euler class.
+
+The plane also makes the coefficient objects explicit. Write
+\(P=P_2\). Applying the same original Euler word to each monomial
+recipe, and its literal alternating determinant word to each Newton
+coefficient, gives the following isometries:
+\[
+\begin{array}{c|c|c}
+j&N_j&M_j\\\hline
+0&P^{3/8}\otimes\mathbf1(-1/16)
+      &P^{3/8}\otimes\mathbf1(-1/16)\\[2pt]
+1&P\otimes\mathbf1(-1/24)
+      &P^{23/12}\otimes\mathbf1(-1/24)\\[2pt]
+2&P^{3/4}&P^{5/2}\\[2pt]
+3&P^{1/6}&P
+\end{array}
+\]
+These are maps of the independently defined lines in
+\cref{det:monomial,det:newton}. The monomial degrees are
+\(13/32,29/24,15/16,5/24\), and the Newton degrees are
+\(13/32,113/48,25/8,5/4\). For the original separated Newton
+recipes the aggregate correction numbers are
+\[
+ \gamma(M_0)=\frac5{16},\quad \gamma(M_1)=\frac78,
+ \quad\gamma(M_2)=\frac12,\quad\gamma(M_3)=0.
+\]
+To verify every row with its map, take the coefficient in
+\eqref{pn:class}, or the corresponding finite alternating tensor
+product of \eqref{pn:framed-isometry}. On exponents and frame
+parameters this is the forward difference at zero. Applying the same
+operation to \eqref{pn:plane-gamma} gives the displayed correction
+numbers. In particular the second difference has a nonzero original
+correction even though its final corrected expression is a pure line
+pairing.
+
+For the plane's unit output at \(m=0\) and zero complete outputs at
+\(m=-1,-2\), the reference determinant frame has norm one. Thus
+\[
+\begin{array}{c|c|c}
+m&H_2^h(m)&\tfrac12(\mathcal T_{f_2}^h)^{(0,0)}\\\hline
+0&13/32&-13/32\\
+-1&-7/96&7/96\\
+-2&7/96&-7/96
+\end{array}
+\]
+by \eqref{det:metric}. In particular
+\(e_{f_2}=1+\aGS(13/16)\). The output change to the actual
+\(L^2\) metric will be checked in \cref{pn:l2}. On matched
+Bismut--K\"ohler data, only the weight-one part of the odd
+\(R\)-genus contributes, and \cref{det:genus} gives
+\[
+ H_2^{\mathrm{BK}}(m)-H_2^h(m)
+   =-\frac{3R_1}{2}\left(m+\frac32\right),
+ \qquad R_1=2\zeta'(-1)-\frac1{12}.
+\]
+The quadratic and cubic coefficients, and the second and third
+determinant difference metrics, therefore agree in the two theories.
+
+There is a shorter independent computation in dimension one.
+On the chart \([1:z]\), the quotient metric gives
+\[
+ \|\partial_z\|=(1+|z|^2)^{-1}=\|X_0^2\|.
+\]
+Wedge with the ordered basis identifies \(\overline T_1\) with
+\(\overline L^2\) by an actual integral isometry; the other chart
+has the same transition sign as the tangent frame. Both occurrences
+in the characteristic recipe now have rank one. The direct
+line-character word consequently yields the original isometry
+\begin{equation}
+ \lam_{f_1}(L^m)\longrightarrow
+ P_1^{\,m^2/2+m+1/3},\qquad m\in\ZZZ.
+ \label{pn:line-direct}
+\end{equation}
+Indeed \([e^{mx}\Td(2x)]_2=(m^2/2+m+1/3)x^2\), and no rank
+correction occurs. Formula \eqref{pn:pairing-height} gives its degree
+\eqref{pn:line-degree}. This direct word and the Euler word have
+different exponents: the latter uses \(m^2/2+m+5/12\) and the
+frame \(\mathbf1(-1/24)\). Their full norms agree only after this
+frame is retained.
+
+For \(m=0\), use the unit reference output with its actual adjunction
+marking; for \(m=-1\), use the zero complete output and its canonical
+determinant frame. The integral cohomology assertions follow from
+\cite[Tag 01XT]{Stacks}. If
+\(t_f^h=\frac12(\mathcal T_f^h)^{(0,0)}\) denotes the ordinary
+logarithmic correction, then \eqref{det:metric} and
+\eqref{pn:line-degree} give
+\begin{equation}
+ t_{f_1}^h(\OO)=-\frac16,\qquad
+ t_{f_1}^h(\OO(-1))=\frac1{12}.
+ \label{pn:line-torsion}
+\end{equation}
+The GS scalar representatives are twice these values. In particular,
+the acyclic input \(\OO(-1)\) has homogeneous determinant frame
+of norm \(e^{1/12}\); its algebraic unit determinant does not have
+the unit metric. The same computation gives the arithmetic image of
+the unit
+\[
+ e_{f_1}=1+\aGS(1/3).
+\]
+Its positive-weight term has nonzero arithmetic degree \(1/6\).
+The three Newton lines of \eqref{det:newton-one} are, with their
+specified metrics,
+\[
+ M_0=P_1^{1/3},\qquad M_1=P_1^{3/2},\qquad M_2=P_1.
+\]
+The corresponding monomial lines are
+\(N_0=P_1^{1/3}\), \(N_1=P_1\), and \(N_2=P_1^{1/2}\).
+For \(m\geq0\), the ordered monomial cohomology basis defines an
+integral determinant frame. For \(m\leq-2\), use the dual ordered
+basis under the integral Serre trace and the actual identification
+\(\omega_{f_1}\simeq L^{-2}\), in cohomological degree one; for
+\(m=-1\), use the canonical frame of the zero output. Each resulting
+frame \(q_m\), determined up to sign, satisfies
+\(\|q_m\|_h=\exp(-H_1^h(m))\). This follows from
+\eqref{pn:line-direct} and the fact that integral model-line frames
+over \(\ZZZ\) differ only by sign.
+
+For matched K\"ahler data, \cref{det:genus} gives
+\(J_{-R/2}=-R_1\) in dimension one, where
+\(R_1=2\zeta'(-1)-1/12\). Hence
+\begin{equation}
+ H_1^{\mathrm{BK}}(m)=\frac{m^2}{4}+\frac m2
+                                   +\frac14-2\zeta'(-1).
+ \label{pn:line-BK}
+\end{equation}
+With the same two reference outputs as in \eqref{pn:line-torsion},
+the ordinary scalar corrections are
+\[
+ t_{f_1}^{\mathrm{BK}}(\OO)=2\zeta'(-1)-\frac14,
+ \qquad
+ t_{f_1}^{\mathrm{BK}}(\OO(-1))=2\zeta'(-1).
+\]
+This is a comparison on the same tangent, source, output, and
+marking. It does not identify algebraic comparisons from other
+metric determinant constructions whose underlying maps have not
+been compared.
+
+\section{Positive plane twists with the actual \texorpdfstring{\(L^2\)}{L2} output}
+\label{pn:l2-subsection}
+
+For \(m\geq0\), the complete derived image of \(L^m\) on the
+projective plane is the free module
+\[
+ V_m=\bigoplus_{a+b+c=m}\ZZZ X_0^aX_1^bX_2^c
+\]
+in degree zero, with its actual cohomology marking; again use
+\cite[Tag 01XT]{Stacks}. Equip it with the \(L^2\) metric formed
+using the volume \(\omega^2/2!\), which has total volume \(1/2\).
+In particular the constant section at \(m=0\) has norm \(1/\sqrt2\).
+This fixes the output normalization before computing its torsion.
+
+\begin{proposition}[The plane Gram determinant and scalar torsion]
+\label[proposition]{pn:l2}
+The monomials are orthogonal and
+\begin{equation}
+ \|X_0^aX_1^bX_2^c\|_{L^2}^2
+                       =\frac{a!b!c!}{(m+2)!}.
+ \label{pn:monomial-norm}
+\end{equation}
+Let \(N_m=\binom{m+2}{2}\), and let \(\epsilon_m\) be their ordered
+integral determinant frame. Then
+\begin{equation}
+ \log\|\epsilon_m\|_{\det L^2}
+  =\frac32\sum_{a=0}^m(m-a+1)\log(a!)
+                       -\frac{N_m}{2}\log((m+2)!).
+ \label{pn:gram-determinant}
+\end{equation}
+For this marked output the ordinary homogeneous torsion correction is
+\begin{equation}
+ t^h_{L^2}(m)
+  =-H_2^h(m)+\frac{N_m}{2}\log((m+2)!)
+                -\frac32\sum_{a=0}^m(m-a+1)\log(a!).
+ \label{pn:l2-torsion}
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+The diagonal unitary torus acts isometrically and distinct monomials
+have distinct characters; this proves orthogonality. On the affine
+chart \([1:z_1:z_2]\), write \(r_i=|z_i|^2\). Integration over the
+two angular variables transforms the measure into
+\[
+ \frac{dr_1\,dr_2}{(1+r_1+r_2)^3}.
+\]
+Set \(t_0=(1+r_1+r_2)^{-1}\), \(t_i=r_it_0\). The measure becomes
+\(dt_1dt_2\) on the triangle
+\(t_1,t_2\geq0\), \(t_1+t_2\leq1\). The squared pointwise norm
+of the monomial is \(t_0^at_1^bt_2^c\), so the elementary simplex
+beta integral is \(a!b!c!/(m+2)!\). This proves
+\eqref{pn:monomial-norm}, including the volume normalization.
+
+Taking the product of these diagonal entries and then one half of
+its logarithm gives the determinant norm. A fixed exponent \(a\)
+occurs in each of the three coordinates \(m-a+1\) times; symmetry
+therefore gives \eqref{pn:gram-determinant}. The homogeneous metric
+has degree \(H_2^h(m)\), so its norm on the same integral frame has
+logarithm \(-H_2^h(m)\). Subtracting the reference logarithm in
+\eqref{det:metric} proves \eqref{pn:l2-torsion}.
+\end{proof}
+
+For example,
+\[
+ \begin{split}
+ t^h_{L^2}(0)&=\tfrac12\log2-\tfrac{13}{32},\\
+ t^h_{L^2}(1)&=\tfrac32\log6-\tfrac{265}{96},\\
+ t^h_{L^2}(2)&=\tfrac32\log288-\tfrac{791}{96}.
+ \end{split}
+\]
+The determinant polynomial \eqref{pn:plane-degree} holds for every
+integer twist. The reference \(L^2\) formula just proved is stated
+for \(m\geq0\), where this degree-zero output and its Gram matrix
+are the actual complete output. Extending it to negative twists
+would require the corresponding complete cohomological output and
+its specified metric; the polynomial alone does not supply that
+reference metric.
+
+\begin{remark}[Numerical source normalization]
+The derivation uses full Euler classes and homogeneous arithmetic
+Riemann--Roch, not a table of torsion values. There is a local
+discrepancy in the computational appendix of \cite{BFLarr}: the
+coefficient definition on printed page 557 gives
+\(\alpha_{1,0}=[x^2]t(x)^2=5/12\), whereas the next page's displayed
+formula assigns \(\alpha_{1,0}=1\). These two displayed formulas
+cannot both hold. The preceding, untabulated secondary formula gives
+\(\beta_{1,m}=-1/12\), and
+\(\frac12(\alpha_{1,m}+\beta_{1,m})\) agrees with
+\eqref{pn:line-degree}. This observation is confined to those
+specific formulas; it makes no claim to replace the general analytic
+theory or to identify an independently chosen determinant map.
+\end{remark}

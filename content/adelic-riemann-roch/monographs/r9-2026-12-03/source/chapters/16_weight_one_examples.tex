@@ -1,0 +1,670 @@
+\chapter{Lattices and determinant comparisons at the arithmetic point}
+\label[chapter]{point:section}
+
+At \(\mathcal X=\operatorname{Spec}\mathbf Z\), with generic fibre
+\(X=\operatorname{Spec}\QQ\), the full weight-one comparison
+can be constructed from fractional lattices and determinant maps.
+All local classes below are actual numbers and all finite norms come
+from lattices. After a common tensor power, every global relation
+comes from one rational scalar.
+
+We keep the conventions of \Cref{arith:objects,norm:dictionary}:
+\[
+ |p|_p=p^{-1},\qquad
+ g_\infty(s)=-\log\|s\|_\infty^2,\qquad
+ \|\mathbf1(t)\|_\infty=e^{-t}.
+\]
+Thus \(g_\infty=2t\) for the specified section of \(\mathbf1(t)\).
+At a finite place the potential is \(-\log\|s\|_p\), without this
+factor two. The classical arithmetic-divisor convention and the
+degree formula at this point are also those of
+\cite[\S3.4.3 and \S4.3.8(v)]{GS90Point}.
+
+\section{Fractional lattices and their marked coordinates}
+
+A metrized model line consists of a one-dimensional \(\QQ\)-space
+\(\ell\), a rank-one \(\mathbf Z\)-lattice \(L\subset\ell\), and a
+positive norm on \(\ell_\RR\). Its finite norm is the lattice norm
+with unit ball \(L\otimes\mathbf Z_p\). Isomorphisms preserve the
+lattice and the infinite norm. Tensor products use tensor lattices
+and product norms.
+
+Choose a nonzero rational section \(s\in\ell\), and write
+\[
+ L=a\mathbf Zs,\qquad a\in\QQ^\times,\qquad
+ b=-\log\|s\|_\infty.
+\]
+Replacing \(a\) by \(-a\) changes none of the following data. If
+\(n_p=\operatorname{ord}_p(s;L)\) is the coefficient of the divisor
+of \(s\) as a rational section of \(L\), then
+\begin{equation}
+ n_p=-\operatorname{ord}_p(a),\qquad
+ \|s\|_p=p^{-n_p},\qquad
+ u_p(s)=-\log\|s\|_p=n_p\log p,\qquad
+ g_\infty(s)=2b.
+ \label{point:eq:lattice-coordinates}
+\end{equation}
+Indeed, \(as\) is a lattice generator, so
+\(\|s\|_p=|a|_p^{-1}\); relative to that generator the section
+\(s\) has coefficient \(a^{-1}\). Only finitely many \(n_p\) are
+nonzero. Conversely, a finite integer tuple \((n_p)\) and a real
+number \(g\) give the actual line
+\begin{equation}
+ L=\left(\prod_p p^{-n_p}\right)\mathbf Zs,\qquad
+ \|s\|_\infty=e^{-g/2}.
+ \label{point:eq:coordinate-realization}
+\end{equation}
+
+For rational tensor lines the same construction is made after one
+common positive power. If \(n_p\in\QQ\), choose \(N\) with
+\(Nn_p\in\mathbf Z\), construct the line with coordinates
+\((Nn_p,Ng)\), and take its formal \(N\)-th tensor root in the
+rational Picard category. Comparing two choices uses a common
+multiple. No local root of a rational scalar is chosen.
+
+Define the \(\QQ\)-vector space
+\begin{equation}
+ S_{\mathrm{pt}}
+   =\left(\bigoplus_{p\ {\rm prime}}\QQ\log p\right)
+       \oplus\RR_{\mathrm{GS}},
+ \qquad
+ \ell(u,g)=\sum_p u_p+\frac{g}{2}.
+ \label{point:eq:secondary-space}
+\end{equation}
+The direct sum has finite support. At each analytic point an actual
+function and its current are both the same real number, evaluated on
+a real test by multiplication. The admitted finite subspace is
+\(\QQ\log p\). There are no preceding negative-bidegree forms and
+no positive-bidegree curvature forms; hence the boundary image and
+\(D\) are zero. In particular, these closed constants have not been
+divided out.
+
+\begin{theorem}[The single global relation and the Arakelov line]
+\label[theorem]{point:quotient}
+Let \(G=\QQ^\times\otimes_{\mathbf Z}\QQ\), written additively
+when used as a vector space. The homomorphism
+\begin{equation}
+ \rho(q)=
+   \bigl((-\log|q|_p)_p,\,-2\log|q|_\infty\bigr)
+   =\bigl((\operatorname{ord}_p(q)\log p)_p,\,
+                     -2\log|q|\bigr)
+ \label{point:eq:regulator}
+\end{equation}
+extends \(\QQ\)-linearly to \(G\). It is injective, and
+\begin{equation}
+ 0\longrightarrow G\xrightarrow{\rho}S_{\mathrm{pt}}
+   \xrightarrow{\ell}\RR\longrightarrow0
+ \label{point:eq:exact}
+\end{equation}
+is split exact, with section \(t\mapsto(0,2t)\). There are canonical
+isomorphisms
+\begin{equation}
+ S_{\mathrm{pt}}/\rho(G)
+   \ \simeq\
+ \widehat{\operatorname{Pic}}(\operatorname{Spec}\mathbf Z)_\QQ
+   \ \simeq\
+ \widehat{\operatorname{CH}}^1(\operatorname{Spec}\mathbf Z)_\QQ
+   \ \xrightarrow{\ \widehat{\deg}\ }\RR.
+ \label{point:eq:picard}
+\end{equation}
+Under these maps, \((u,g)\) has degree
+\(\sum_pu_p+g/2\), and \((0,2t)\) is the actual model line
+\(\mathbf1(t)\).
+\end{theorem}
+
+\begin{proof}
+Unique factorization gives
+\(\QQ^\times=\{\pm1\}\times\bigoplus_p p^{\mathbf Z}\);
+after rationalization its valuation map is an isomorphism
+\(G\simeq\bigoplus_p\QQ\). The finite coordinates of \(\rho\)
+are therefore injective. The elementary product formula
+\(\log|q|=\sum_p\operatorname{ord}_p(q)\log p\) gives
+\(\ell\rho=0\).
+
+More explicitly, for \(u_p=n_p\log p\), let
+\(\gamma=\sum_p n_p[p]\in G\), where \([p]\) denotes the
+rationalized multiplicative generator. Then
+\begin{equation}
+ (u,g)-\rho(\gamma)
+   =\left(0,g+2\sum_pu_p\right)
+   =(0,2\ell(u,g)).
+ \label{point:eq:direct-sum}
+\end{equation}
+Thus
+\[
+ S_{\mathrm{pt}}
+    =\rho(G)\oplus\{(0,2t):t\in\RR\},
+\]
+which proves exactness and the asserted splitting.
+
+The line of \eqref{point:eq:coordinate-realization} realizes every
+integer finite tuple. Changing its rational section to \(qs\)
+changes the coordinates by precisely \(\rho(q)\). Conversely,
+if two coordinate tuples differ by \(\rho(q)\), the map sending
+the second chosen section to \(q\) times the first identifies the
+two lattices and their norms. This proves the line classification
+before rationalization; the kernel of the integral scalar map is
+\(\{\pm1\}\), whose elements are actual isometries. Clearing one
+denominator proves the stated rational classification.
+
+The arithmetic divisor associated to \(s\) is
+\[
+ \left(\sum_p n_p[p],-\log\|s\|_\infty^2\right).
+\]
+Its principal relations are exactly the same \(\rho(q)\), after
+the finite divisor coefficient \(n_p\) is written as the potential
+\(n_p\log p\). Thus the line and arithmetic-divisor presentations
+are identified directly. Their degree is the displayed map \(\ell\).
+For \(L=a\mathbf Zs\), it can also be read without any quotient:
+\begin{equation}
+ \widehat{\deg}\overline L
+ =-\log|a|-\log\|s\|_\infty
+ =-\log\|as\|_\infty.
+ \label{point:eq:lattice-degree}
+\end{equation}
+The last expression is independent of the sign of the lattice
+generator. Sending \(1\) to that generator identifies
+\(\mathbf1(\widehat{\deg}\overline L)\) with \(\overline L\).
+This is an actual isometry. The same argument after a common
+power treats rational lines.
+\end{proof}
+
+Write \(a_{\mathrm{pt}}\) for the quotient map in
+\eqref{point:eq:picard}. The infinity-only restriction is exactly
+\(a_{\mathrm{GS}}\): \(a_{\mathrm{pt}}(0,g)=a_{\mathrm{GS}}(g)\).
+The finite-only restriction is injective. In fact,
+\begin{equation}
+ a_{\mathrm{pt}}\bigl((n_p\log p)_p,0\bigr)=0
+ \quad\Longrightarrow\quad
+ \sum_p n_p\log p=0
+ \quad\Longrightarrow\quad n_p=0\ \hbox{for all }p.
+ \label{point:eq:finite-injective}
+\end{equation}
+For the last implication clear denominators and use unique
+factorization. Quotienting separately by local principal relations
+would instead kill these nonzero classes and is therefore a different
+construction.
+
+\section{Complete determinant comparisons}
+
+Let \(E^\bullet\) be a bounded complex of finite free
+\(\mathbf Z\)-modules, with an actual positive Hermitian metric on
+each complexified term. We use its complete determinant lattice
+\[
+ \det E^\bullet
+   =\bigotimes_i(\det E^i)^{(-1)^i}
+\]
+with the tensor determinant metrics. An exponent \(-1\) means the
+dual line. Every differential and cohomological degree is retained.
+For a generic derived isomorphism
+\(q:E^\bullet_\QQ\simeq F^\bullet_\QQ\), its determinant
+\(\det q:\det E_\QQ\to\det F_\QQ\) is the original determinant
+comparison. At every finite place it is measured in the determinant
+lattice norms, and at infinity in the Hermitian determinant norm.
+
+Here the determinant comparison has an elementary construction. For
+a complex of rational vector spaces, the exact sequences for its
+boundaries, cycles and cohomology identify its determinant with the
+alternating determinant of its cohomology: the boundary determinants
+cancel in adjacent degrees. On an exact sequence the determinant map
+is obtained by wedging a basis of the subspace with arbitrary lifts
+of a quotient basis; changing the lifts adds a triangular matrix of
+determinant one. This gives the canonical map of
+\cite[Tag 0FJB]{Stacks}. Applying the cohomology maps of \(q\)
+therefore defines \(\det q\), independently of a chain representative
+or a roof. It respects composition and the usual graded signs.
+For a two-term complex in degrees \(-1,0\), its canonical acyclic
+section is the determinant of its differential, as in
+\cite[Tag 0FJI]{Stacks}. The bounded field calculation just described
+supplies the cases used here beyond that two-term statement.
+
+Every such generic derived isomorphism can also be represented by a
+rational chain map: split the rational cycles and boundaries to produce
+one from its cohomology maps. Clearing the finitely many denominators
+by a positive integer \(N\) gives the actual model roof with arrows
+\(N\operatorname{id}_E:E\to E\) and \(Nq:E\to F\), both generically
+quasi-isomorphic. Thus the roof description requires no missing
+extension of a generic map to an integral isomorphism.
+
+\begin{definition}[The full weight-one comparison]
+\label[definition]{point:comparison}
+For such a \(q\), put
+\begin{equation}
+ \beta_{\mathrm{pt}}(q)
+  =\left(
+       \left(-\log\|\det q\|_p\right)_p,\,
+                  -2\log\|\det q\|_\infty
+    \right)\in S_{\mathrm{pt}}.
+ \label{point:eq:beta}
+\end{equation}
+The norm is the norm of a map between determinant lines. It is not
+the operator norm of a map between higher-rank vector spaces.
+\end{definition}
+
+To see finite support, choose generators \(e_E,e_F\) of the two
+determinant lattices and write \(\det q(e_E)=c e_F\),
+\(c\in\QQ^\times\). The finite entries of
+\eqref{point:eq:beta} are \(\operatorname{ord}_p(c)\log p\).
+At infinity the norm ratio is
+\(|c|\|e_F\|_\infty/\|e_E\|_\infty\). In these integral
+determinant frames the full tuple is therefore
+\[
+ \beta_{\mathrm{pt}}(q)
+   =\rho(c)+
+       \bigl(0,g_\infty(e_F)-g_\infty(e_E)\bigr).
+\]
+Passing to the single global quotient gives
+\begin{equation}
+ \widehat c_1(\det\overline F)
+    -\widehat c_1(\det\overline E)
+       =a_{\mathrm{pt}}(\beta_{\mathrm{pt}}(q)).
+ \label{point:eq:comparison-class}
+\end{equation}
+
+Multiplicativity of the norm of a line map gives the full identities
+\begin{equation}
+ \beta_{\mathrm{pt}}(q_2q_1)
+   =\beta_{\mathrm{pt}}(q_2)+\beta_{\mathrm{pt}}(q_1),\qquad
+ \beta_{\mathrm{pt}}(1)=0,\qquad
+ \beta_{\mathrm{pt}}(q^{-1})=-\beta_{\mathrm{pt}}(q).
+ \label{point:eq:cocycle}
+\end{equation}
+On a supplied roof \(E\leftarrow H\to F\), the expression is the
+right-arrow label minus the left-arrow label, with the actual maps.
+Auxiliary determinant metrics cancel. Homotopic maps induce the
+same cohomology map, so give the same determinant and label.
+
+For a short exact sequence, use the inverse of its wedge determinant
+map, \(\delta:\det B\to\det A\otimes\det C\), and denote its label by
+\(c(\epsilon)=\beta_{\mathrm{pt}}(\delta)\).
+The determinant maps in a compatible comparison square give
+\begin{equation}
+ \beta(q_B)-\beta(q_A)-\beta(q_C)
+       =c(\epsilon_0)-c(\epsilon_1).
+ \label{point:eq:triangle}
+\end{equation}
+This follows by taking logarithmic norms in the actual determinant
+square. At finite places a model-exact sequence has \(c=0\);
+its determinant map identifies the determinant lattices. With
+induced restriction and quotient metrics the infinite component
+is zero as well. Arbitrary infinite metrics retain that component.
+
+If \(W^\bullet\) is another complete model complex, equip the total
+tensor complex with the termwise tensor metrics and with orthogonal
+sum metrics at infinity and maximum sum metrics at finite places.
+Then
+\begin{equation}
+ \beta_{\mathrm{pt}}(q\otimes^{\mathbf L}W)
+       =\chi(W)\,\beta_{\mathrm{pt}}(q),\qquad
+ \chi(W)=\sum_i(-1)^i\operatorname{rank}W^i.
+ \label{point:eq:tensor}
+\end{equation}
+For vector spaces this is the determinant identity
+\(\det(A\otimes 1_r)=(\det A)^r\), with the product determinant
+metrics. Expanding the finitely many terms of the total complexes
+gives the signed bounded-complex formula; the factors involving
+\(\det W\) cancel because \(q\) preserves Euler rank. Direct sums
+add labels and a shift by \(j\) multiplies them by \((-1)^j\).
+These prove the point's coefficient and full-comparison laws by
+finite determinant algebra.
+
+\begin{proposition}[The cone section and the finite torsion lengths]
+\label[proposition]{point:cone}
+Let \(C^\bullet\) be a bounded finite free \(\mathbf Z\)-complex
+which becomes acyclic over \(\QQ\). Its canonical acyclic section
+\(s_C\in\det C_\QQ\) satisfies
+\begin{equation}
+ -\log\|s_C\|_p
+  =\left(\sum_i(-1)^i
+       \operatorname{length}_{\mathbf Z_p}
+                 H^i(C\otimes\mathbf Z_p)\right)\log p.
+ \label{point:eq:length}
+\end{equation}
+At infinity its GS component is
+\(-2\log\|s_C\|_\infty\). For the signed cone convention
+\[
+ (\operatorname{Cone}q)^i=F^i\oplus E^{i+1},\qquad
+ d(y,x)=(d_Fy+qx,-d_Ex),
+\]
+the canonical section is \(\det q\) under the original determinant
+identification. Its complete weight-one label is therefore
+\eqref{point:eq:beta}.
+\end{proposition}
+
+\begin{proof}
+Over a field, choose bases \(b^i\) of the boundaries and lifts of
+\(b^{i+1}\) in degree \(i\). The alternating tensor of the wedges
+\((b^i,\widetilde b^{i+1})\) is \(s_C\). Rescaling a boundary
+basis contributes opposite factors in adjacent degrees; changing
+a lift is unipotent. Thus the section is independent of those
+choices, with the fixed graded determinant signs.
+
+Over \(\mathbf Z_p\), Smith reduction splits a bounded generically
+acyclic complex into elementary two-term pieces
+\[
+ \mathbf Z_p\xrightarrow{\,a\,}\mathbf Z_p
+\]
+in consecutive degrees \(i,i+1\), with \(a\ne0\).
+To check that this reduction respects the complex, diagonalize one
+nonzero differential. The preceding differential has zero
+components in its nonzero source directions, and the following
+differential vanishes on its nonzero target directions, by the
+complex identities and torsion-freeness. These pieces split off;
+continue with the remaining finite complex. Generic acyclicity
+leaves no unpaired zero-differential free summand.
+
+Such a piece has cohomology \(\mathbf Z_p/(a)\) in degree \(i+1\),
+and its acyclic section has coefficient \(a^{(-1)^{i+1}}\)
+in the determinant lattice generator. Its negative logarithmic
+norm is
+\((-1)^{i+1}\operatorname{ord}_p(a)\log p\).
+Multiplication over the pieces gives \eqref{point:eq:length}.
+All basis changes are integral unimodular and preserve determinant
+lattice norms. The formula therefore holds for the original complex.
+
+Finally, split the rational cycles and boundaries in \(E,F\).
+For a quasi-isomorphism their acyclic boundary factors cancel in
+the signed cone, leaving the determinant of the cohomology map.
+This is precisely the preceding construction of \(\det q\).
+The remaining graded permutation signs have norm one, and are
+the original determinant signs rather than adjustable scalars.
+The statement for a derived roof follows by subtraction of the
+two actual cone labels.
+\end{proof}
+
+In particular, a model quasi-isomorphism has an acyclic model cone
+and hence zero finite comparison at every prime. It need not have
+zero infinite comparison. For a bounded integral complex that is
+only generically acyclic, zero finite label says only that the
+alternating torsion length is zero at that prime; it does not say
+that each cohomology group is zero. A nonintegral generic roof uses
+the difference of the labels of its two actual integral cones.
+
+\section{Three explicit comparisons}
+
+\begin{example}[A rational scalar and its two different classes]
+\label[example]{point:prime}
+Take the standard metrized model line and the generic map \(q=p\).
+Its signed cone is
+\[
+ \mathbf Z\xrightarrow{\,p\,}\mathbf Z
+ \quad\hbox{in degrees }-1,0,
+\]
+with \(H^0=\mathbf Z/p\mathbf Z\). It is generically acyclic but
+is not model-acyclic. The original map has norm \(p^{-1}\) at \(p\),
+norm \(p\) at infinity, and norm one at every other prime. Hence
+\begin{equation}
+ \beta_{\mathrm{pt}}(p)
+    =\bigl((\log p)\,\mathbf e_p,-2\log p\bigr)
+    =\rho(p)\ne0,\qquad
+ a_{\mathrm{pt}}(\beta_{\mathrm{pt}}(p))=0.
+ \label{point:eq:prime-global}
+\end{equation}
+Here \(\mathbf e_p\) denotes the coordinate supported at \(p\).
+The zero global arithmetic class does not make this specified
+arrow isometric.
+
+There is a different object obtained by retaining only the finite
+entry:
+\begin{equation}
+ a_{\mathrm{pt}}\bigl((\log p)\mathbf e_p,0\bigr)
+   =a_{\mathrm{GS}}(2\log p)
+   =\widehat c_1(\mathbf1(\log p)),\qquad
+ \widehat{\deg}=\log p\ne0.
+ \label{point:eq:prime-finite}
+\end{equation}
+It is realized by \(L=p^{-1}\mathbf Zs\), with
+\(\|s\|_\infty=1\). Its generator \(p^{-1}s\) has infinite norm
+\(p^{-1}\). The actual isometry to \(\mathbf1(\log p)\) sends
+\(s\) to \(p\) times its standard generator. Thus the full
+regulator tuple in \eqref{point:eq:prime-global} and the finite-only
+class in \eqref{point:eq:prime-finite} must not be identified.
+\end{example}
+
+\begin{example}[A nonintegral unipotent comparison]
+\label[example]{point:unipotent}
+On the standard rank-two lattice, with its maximum finite norms
+and Euclidean infinite norm, take
+\[
+ U=\begin{pmatrix}1&p^{-1}\\0&1\end{pmatrix}.
+\]
+This is not a model morphism \(\mathbf Z^2\to\mathbf Z^2\).
+It has the actual model roof
+\[
+ \mathbf Z^2\xleftarrow{\ pI\ }\mathbf Z^2
+       \xrightarrow{\ pU\ }\mathbf Z^2,\qquad
+ pU=\begin{pmatrix}p&1\\0&p\end{pmatrix}.
+\]
+Both arrows are generically invertible and both determinants are
+\(p^2\). Their full determinant labels cancel, so
+\(\beta_{\mathrm{pt}}(U)=0\) at every place.
+Nevertheless \(Ue_2=e_2+p^{-1}e_1\) has finite norm \(p\) at
+the prime \(p\), whereas \(e_2\) has norm one. Thus zero
+weight-one comparison detects a determinant isometry, and does
+not detect a vector-norm isometry. It also shows directly that
+being an isomorphism of the complete models in \(D(\mathbf Z)\)
+is sufficient, and is not necessary, for zero finite comparison.
+\end{example}
+
+\begin{example}[An integral quasi-isomorphism and its infinite metric]
+\label[example]{point:integral}
+For any integral quasi-isomorphism of bounded model complexes,
+\Cref{point:cone} gives zero at every finite place. For the identity
+map on \(\mathbf Z\), put norm one on its source and norm \(e^{-t}\)
+on its target at infinity. Then
+\[
+ \beta_{\mathrm{pt}}(1)=(0,2t),\qquad
+ a_{\mathrm{pt}}(\beta_{\mathrm{pt}}(1))
+     =\widehat c_1(\mathbf1(t)),\qquad
+ \widehat{\deg}=t.
+\]
+The notation here is the identity between these two differently
+metrized objects; it is not the identity of one fixed metrized
+object in \eqref{point:eq:cocycle}. Its integral algebraic marking
+does not discard its infinite anomaly.
+\end{example}
+
+For lines, \(\beta_{\mathrm{pt}}(q)=0\) is exactly the condition
+that the specified rational map be an all-place isometry.
+An equality of arithmetic classes asserts instead that
+\(\beta_{\mathrm{pt}}(q)\in\rho(G)\), after a common rational
+power. A supplied model line isomorphism is already finite-isometric;
+in this case equality of the two arithmetic degrees forces its
+remaining infinite norm to be one. This is the elementary
+arithmetic-point instance of the fixed-arrow distinction.
+
+\section{The arithmetic algebra of the point and its classical presentation}
+
+\begin{theorem}[An actual elementary weight-one comparison model]
+\label[theorem]{point:elementary-model}
+The following objects and operations are constructed by the preceding
+finite lattice and determinant formulas:
+\begin{enumerate}[label=(\roman*)]
+\item The local full comparison span is
+\[
+ B_{\mathbf Z_p}^1=\QQ\log p.
+\]
+It has actual representatives, zero boundary image, and zero
+curvature. Its finite-support global sum is the first summand of
+\(S_{\mathrm{pt}}\). Every element of \(S_{\mathrm{pt}}\) is
+realized, after one common tensor power, by an actual comparison
+between metrized model lines.
+\item The rank and weight-one arithmetic algebra is
+\begin{equation}
+ A_{\mathrm{pt}}
+   =\QQ\oplus\bigl(S_{\mathrm{pt}}/\rho(G)\bigr),\qquad
+ (r,x)(s,y)=(rs,ry+sx).
+ \label{point:eq:ring}
+\end{equation}
+Its secondary product is zero, and its one global regulator kernel
+is exactly \(\rho(G)\). It is canonically the classical smooth
+\(\widehat K_0(\operatorname{Spec}\mathbf Z)_\QQ\), with character
+\((r,x)\mapsto r+\widehat c_1(x)\).
+\item The complete determinant comparison, roof, cocycle, shift,
+direct-sum, tensor and exact-diagram identities hold with the
+original maps and all weight-one constants. Integral
+quasi-isomorphisms have zero finite comparison.
+\item The classical reference map into this point algebra is an
+isomorphism. Finite comparisons add explicit representatives but
+no additional isometry classes beyond the classical Arakelov line.
+\end{enumerate}
+This realizes the interfaces just listed at a point and in weight one.
+It is not an instance of the positive-dimensional parameter, relative
+correction, or higher-weight realization hypotheses of
+\Cref{cmp:section}.
+\end{theorem}
+
+\begin{proof}
+A local determinant of a generic comparison between complete
+\(\mathbf Z_p\)-lattices has integral valuation, so its label is in
+\(\mathbf Z\log p\). The scalar comparison \(p\) realizes
+\(\log p\); taking rational spans proves (i). For the global
+realization, clear all denominators and write
+\(u_p=n_p\log p\), \(q=\prod_p p^{n_p}\in\QQ_{>0}\).
+The map \(q\) from the standard model line to
+\(\mathbf1(t)\), where
+\[
+ t=\frac{g}{2}+\log q=\ell(u,g),
+\]
+has finite labels \(u_p\) and infinite label
+\(-2\log q+2t=g\). The common tensor-power construction gives
+the rational case. In particular these are actual full labels,
+not chosen solutions of their vacuous curvature equation.
+
+All secondaries are closed and there are no weight-two components
+on this point, so their product \(uDv\) is zero. Rank acts by
+ordinary multiplication. The quotient and its entire kernel were
+proved in \Cref{point:quotient}; this gives \eqref{point:eq:ring}.
+
+For completeness, identify this with the classical Hermitian
+arithmetic presentation directly. For a Hermitian free lattice \(E\)
+of rank \(r\), put
+\[
+ d(E)=-\log\|e_1\wedge\cdots\wedge e_r\|_\infty
+\]
+for an integral basis. An integral change of basis has determinant
+\(\pm1\), so \(d(E)\) is well defined. Its value is the degree
+of the determinant line. The weight-one class of an exact Hermitian
+sequence is \(-2\log\|\delta\|_\infty\); therefore
+\[
+ d(A)+d(C)-d(B)
+       =\tfrac12 c(\epsilon)_\infty.
+\]
+Consequently
+\[
+ [\overline E]+a_{\mathrm{GS}}(g)
+       \longmapsto (r,d(E)+g/2)
+\]
+respects exactly the arithmetic relations of \Cref{arith:objects}.
+It is surjective. To prove injectivity, choose an integral basis and
+filter by its successive saturated spans. Equip each quotient with
+the induced Hermitian quotient metric. All determinant maps of
+these sequences are isometries, so their weight-one sequence labels
+are zero. Each rank-one quotient is an integral copy of
+\(\mathbf1(t_i)\). Its difference from the unit is
+\(a_{\mathrm{GS}}(2t_i)\), by the identity on the underlying model
+line. Hence
+\[
+ [\overline E]=r[\mathbf1(0)]+a_{\mathrm{GS}}(2d(E)).
+\]
+This proves injectivity and the asserted presentation.
+The determinant tensor formula gives
+\(d(E\otimes F)=\operatorname{rank}(F)d(E)
++\operatorname{rank}(E)d(F)\), with the tensor metrics.
+It gives precisely the multiplication in \eqref{point:eq:ring};
+the arithmetic Chern character has only its rank and determinant
+components here.
+
+Part (iii) is the determinant construction, its finite norm
+calculation, and \Cref{point:cone}. For (iv), in degree coordinates
+the classical reference map is
+\[
+ \Phi(r,t)=\bigl(r,a_{\mathrm{pt}}(0,2t)\bigr).
+\]
+The explicit direct sum \eqref{point:eq:direct-sum} proves it is
+an isomorphism. This proof is special to the arithmetic point;
+it supplies no injectivity assertion for the general
+\(\Phi_{\mathcal X}\) of \Cref{cmp:section}.
+\end{proof}
+
+There are two different \(K_1\) descriptions here. The classical
+model presentation has \(K_1(\mathbf Z)=\{\pm1\}\), whose
+Archimedean regulator is zero; thus its pure smooth secondary
+\(\RR_{\mathrm{GS}}\) injects. The rational-point presentation
+has \(K_1(\QQ)=\QQ^\times\) and the full diagonal map
+\eqref{point:eq:regulator}. The elementary determinant description
+of these \(K_1\) groups follows from Gaussian elimination over
+\(\QQ\) and Euclidean row reduction over \(\mathbf Z\):
+determinant-one stable matrices are generated by elementary
+matrices. The two presentations agree through the explicitly
+constructed finite divisor coordinates; the two regulator domains
+have not been identified with one another.
+
+Only the identity proper map is needed for this point comparison
+model. Its tangent object is zero, its Todd factor is one, and all
+its class and comparison maps are identities. No proper relative
+correction for a positive-dimensional map has entered this
+construction.
+
+\section{Compatibility with a finite extension of the field}
+
+\begin{proposition}[Copied norms and normalized degree]
+\label[proposition]{point:field-extension}
+Let \(K/\QQ\) be finite of degree \(m\), and pull a metrized
+rational line from \(\operatorname{Spec}\mathbf Z\) to
+\(\operatorname{Spec}\mathcal O_K\). At \(w\mid p\), choose the
+extension-compatible absolute value, so
+\(|p|_w=p^{-1}\). If its ramification and residue degrees are
+\(e_w,f_w\), the actual local potential of the pulled rational
+section is unchanged:
+\[
+ u_w=u_p.
+\]
+Every embedding \(\sigma:K\hookrightarrow\CC\) has the same
+pulled GS value \(g_\sigma=g_\infty\). The normalized degree of
+the pulled line is its original degree. The same assertions hold
+for rational tensor powers and for the actual determinant
+comparisons above.
+\end{proposition}
+
+\begin{proof}
+For the section \(s\) of \(L=a\mathbf Zs\), the pulled lattice is
+\(a\mathcal O_Ks\), and its divisor coefficient at \(w\) is
+\(n_w=e_wn_p\). If \(\varpi_w\) is a local uniformizer, then
+\[
+ c_w=-\log|\varpi_w|_w=\frac{\log p}{e_w}.
+\]
+Thus its norm potential is \(n_wc_w=n_p\log p=u_p\).
+This also follows directly by using the same lattice frame \(as\).
+The infinite norm of that frame is copied at every embedding,
+without a factor \(m\) in any individual norm.
+
+The finite contribution to normalized degree in potential coordinates
+has weight
+\[
+ \frac{\log Nw}{m c_w}=\frac{e_wf_w}{m}.
+\]
+The identity \(\sum_{w\mid p}e_wf_w=m\) follows, for example, by
+computing the \(\mathbf F_p\)-dimension of
+\(\mathcal O_K/p\mathcal O_K\), using its local filtrations.
+It follows that
+\[
+ \frac1m\left(
+   \sum_w n_w\log Nw
+       +\frac12\sum_{\sigma:K\hookrightarrow\CC}g_\sigma
+             \right)
+ =\sum_p n_p\log p+\frac{g_\infty}{2}.
+\]
+Every complex embedding is counted, including both members of a
+nonreal pair. This is the normalization of
+\Cref{desc:degree}. A rational scalar \(q\) has the same local
+absolute value after extension and hence the same copied comparison
+components; its full regulator still has total degree zero.
+Determinants commute with the actual extension of lattices and
+their rational maps, proving the comparison assertion. A common
+power proves all statements for rational lines.
+\end{proof}
+
+The proposition concerns pulled point lines and their marked
+determinants. It does not assert that every Hermitian
+\(\mathcal O_K\)-line is pulled from \(\mathbf Z\).

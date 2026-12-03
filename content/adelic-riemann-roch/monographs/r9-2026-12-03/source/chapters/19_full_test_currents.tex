@@ -1,0 +1,420 @@
+\chapter{Delta-form tests and currents}
+\label[chapter]{test:section}
+
+The finite-place comparison theory requires currents acting on all
+actual delta-forms. We specify a topology using every fixed finite
+presentation of a compactly supported test, then prove continuity of
+the differential, multiplication by a fixed form, integration, and
+proper pullback of tests. Transposition gives the current operations.
+The resulting calculus supplies a concrete finite-support secondary
+algebra.
+
+Fix a complete nontrivially valued non-Archimedean field \(k\), with
+its given absolute value. Work with good, Hausdorff, paracompact,
+boundaryless, purely \(n\)-dimensional analytic spaces and the ordinary
+open sets on which the following compactly supported constructions
+are made. Use the ordinary smooth partitions of unity in the actual
+form and integration theory. Write \(\mathcal B_X^{p,q}\) for the
+total-bidegree actual delta-forms of
+\cite[Definition~4.2]{MihatschDelta}. Their equivalence is equality
+on the specified skeletons, as in that definition. In particular, we
+do not replace them by a smaller class of globally presented forms.
+
+The primary inputs are the delta-form product and its finite
+displacement formula
+\cite[Theorem~4.1, Construction~4.20 and Proposition~4.21]{MihatschTropical},
+the polyhedral differential formulas in \cite[\S3]{MihatschTropical},
+and actual analytic pullback and integration in
+\cite[Theorem~4.5, Corollary~4.9, Definition~4.10 and
+Proposition~4.11]{MihatschDelta}. We give the extra topology and
+continuity argument needed to use all actual forms as tests.
+
+\section{The topology specified by finite presentations}
+
+A presentation of compact tests fixes a compact analytic support,
+finitely many ordinary moment charts covering it, subordinate fixed
+smooth cutoffs, and finite polyhedral coefficient presentations in
+those charts. In each tridegree its coefficient forms vary in the
+linear space of smooth coefficient systems on these fixed
+polyhedra satisfying the delta-form conditions. Give that space
+the subspace topology from the usual \(C^\infty\) seminorms of the
+coefficients on compact sets, with all derivative orders. We may
+retain smooth extensions to neighbourhoods of the polyhedra as
+presentation data. The prescribed finite sums of actual pullbacks
+and cutoffs define a linear map
+\[
+ \iota_{\mathcal P}:V_{\mathcal P}
+                      \longrightarrow\mathcal B_c^{p,q}(X).
+\]
+We use all such finite presentations. Local representation and a
+finite partition on a compact support show that their images span,
+and indeed cover, the actual compact test space.
+
+\begin{definition}[The full test topology]
+\label[definition]{test:topology}
+Equip \(\mathcal B_c^{p,q}(X)\) with the final locally convex
+topology for the maps \(\iota_{\mathcal P}\). Equivalently it is the
+locally convex quotient of
+\(\bigoplus_{\mathcal P}V_{\mathcal P}\) by the kernel of its
+surjective map to the actual test space. No further quotient of
+forms, and no closure of that kernel, is taken. Set
+\[
+ \mathcal E_{\mathcal B}^{p,q}(X)
+   =\operatorname{Hom}_{\rm cont}
+       \bigl(\mathcal B_c^{n-p,n-q}(X),\mathbf R\bigr).
+\]
+These are the full actual-test currents. The test topology will
+be proved Hausdorff below. On the current space one may use the
+weak topology of pointwise evaluation on actual tests.
+\end{definition}
+
+For a linear map from the test space to any locally convex vector
+space, continuity is equivalent to continuity after every
+\(\iota_{\mathcal P}\). This is the quotient/direct-sum universal
+property. It does not assert that a convergent net of tests must
+eventually belong to one fixed presentation. All continuity
+arguments below use the universal property, not that stronger
+assertion.
+
+\begin{lemma}[Finite coefficient operations]
+\label[lemma]{test:finite-operations}
+The operators \(d',d''\) on compact actual tests are continuous.
+For a fixed actual form \(\alpha\), the map
+\(\eta\mapsto\alpha\wedge\eta\) is continuous and preserves compact
+support. Actual affine moment refinements are continuous on
+each fixed presentation. If \(f:X\to Y\) is a proper analytic
+morphism between spaces in the stated category, the actual
+pullback
+\[
+ f^*:\mathcal B_c^{p,q}(Y)\longrightarrow
+                        \mathcal B_c^{p,q}(X)
+\]
+is continuous.
+\end{lemma}
+
+\begin{proof}
+Fix one presenting space, so the support, charts and polyhedral
+geometry are fixed while its coefficient forms vary. Differential
+formulas on a balanced polyhedral current consist of finitely many
+coefficient derivatives, restrictions to faces and contractions
+with fixed normal vectors. Each is continuous for the displayed
+seminorms. Differentiating a fixed cutoff adds fixed coefficient
+multipliers. A finite common subdivision contains the resulting
+terms, proving continuity of both differentials on this presenting
+space.
+
+To multiply by \(\alpha\), cover the fixed compact support by
+finitely many charts presenting \(\alpha\) as well, and retain a
+common refinement of their moments and polyhedra. On the ambient
+tropical charts choose a displacement vector generic for the two
+fixed polyhedral complexes. This choice depends on those complexes,
+not on the varying coefficients. Formula (4.26) and
+Proposition~4.21 of \cite{MihatschTropical} express the product
+as a finite sum of restrictions and wedge products of coefficients
+on fixed intersections, with fixed intersection weights. One
+coefficient factor is fixed. These are continuous linear operations
+on the varying coefficient system, in every derivative order.
+The same description after a finite common subdivision deals with
+the finitely many tridegrees and cutoffs.
+
+An affine moment pullback can be expressed by its fixed graph and
+the delta-form product, as in
+\cite[Proposition/Definition~4.2]{MihatschTropical}. Locally on
+compact polyhedral pieces the same displacement calculation
+gives restrictions and linear pullbacks of coefficients, with
+fixed weights. Thus it has the same continuity property. This
+also justifies passage to the common moment refinements used
+above; it assumes no transversality of an unrefined moment map.
+
+For the last assertion the inverse image of the fixed target
+support is compact. Cover it by finitely many ordinary source
+charts. A target moment tuple \(g\) becomes the fixed source tuple
+\(g\circ f\), and the ambient coefficient form is unchanged.
+Theorem~4.5 of \cite{MihatschDelta} identifies this reconstruction
+with actual pullback. Pull the fixed cutoffs and refine on the
+compact inverse image. This produces continuous coefficient maps
+into finitely many source presenting spaces. The final topology
+then gives all the stated continuities.
+\end{proof}
+
+\section{Integration and the full current realization}
+
+\begin{lemma}[Continuity of top integration]
+\label[lemma]{test:integration}
+The actual integral
+\[
+ \mathcal B_c^{n,n}(X)\longrightarrow\mathbf R,\qquad
+                         \eta\longmapsto\int_X\eta
+\]
+is continuous for the full test topology.
+\end{lemma}
+
+\begin{proof}
+Again fix one finite presentation. The integration construction
+in \cite[Definition~4.10]{MihatschDelta} covers its compact
+support by finitely many compact skeletal pieces and computes the
+integral on their fixed weighted polyhedral charts. Refine these
+charts to include the moments and cutoffs of the presentation.
+The characterizing finite-fibre refinement identity of
+\cite[Proposition~2.38]{MihatschDelta} expresses the restricted
+coefficients by the same finite polyhedral intersection
+operations used in \Cref{test:finite-operations}. Consequently
+the integral is a finite sum of integrals of continuous linear
+coefficient expressions over fixed compact polyhedral pieces.
+Their volumes and weights are fixed. Each summand is bounded by
+a constant times a finite coefficient seminorm of the presenting
+space. The integral is therefore continuous on that space, and
+hence on the full test space.
+
+This argument uses the integration on actual skeletal pieces,
+including its finite localization and refinement rules. It does
+not replace that integral by one ambient tropical integral
+without the additional support condition required for such a
+formula.
+\end{proof}
+
+\begin{theorem}[Full-test realization and its differential module]
+\label[theorem]{test:calculus}
+Every actual form defines a full current
+\begin{equation}
+ I_X(\alpha)(\eta)=\int_X\alpha\wedge\eta.
+ \label{test:eq:realization}
+\end{equation}
+The map \(I_X\) is injective and commutes with \(d',d''\). The
+full test topology is Hausdorff. For these realized forms,
+restriction to compact smooth tests is the ordinary current realization of
+\cite[Proposition~4.11]{MihatschDelta}.
+
+For a homogeneous current \(T\) of total degree \(t=p+q\), set
+\begin{equation}
+ (d'T)(\eta)=(-1)^{t+1}T(d'\eta),\qquad
+ (d''T)(\eta)=(-1)^{t+1}T(d''\eta).
+ \label{test:eq:current-differential}
+\end{equation}
+These operators and the action of an actual form are defined on
+the continuous dual. More precisely, for homogeneous
+\(\alpha\) of total degree \(a\), define
+\begin{equation}
+ (\alpha\wedge T)(\eta)=(-1)^{at}T(\alpha\wedge\eta).
+ \label{test:eq:action}
+\end{equation}
+They give an associative graded differential module over the
+actual-form algebra, with
+\[
+ d'(\alpha\wedge T)=d'\alpha\wedge T+(-1)^a\alpha\wedge d'T,
+\]
+and the analogous identity for \(d''\). All these current
+operators are continuous for the weak topology. No product of
+two arbitrary currents is defined.
+\end{theorem}
+
+\begin{proof}
+For fixed \(\alpha\), \Cref{test:finite-operations,test:integration}
+prove continuity of \eqref{test:eq:realization}. Its restriction
+to smooth tests is literally the integral in the cited ordinary
+current realization. If \(I_X(\alpha)=0\), it vanishes in
+particular on all those smooth tests. Their injective realization
+then gives \(\alpha=0\).
+
+For completeness the topology itself is separated. Let
+\(\eta\ne0\) be a compact actual test. The same ordinary current
+injectivity, now applied to \(\eta\), supplies a compact smooth
+complementary form \(\theta\) with
+\(\int_X\eta\wedge\theta\ne0\). The functional
+\(\zeta\mapsto\int_X\zeta\wedge\theta\) is continuous by the
+preceding construction and separates \(\eta\) from zero.
+Continuous linear functionals therefore separate all points of
+the test space. This is the Hausdorff criterion for a locally
+convex vector space, and shows that the definition did not hide
+a Hausdorff quotient.
+
+The restriction just used concerns the realized current
+\(I_X(\alpha)\). On smooth tests its values agree with the known
+ordinary current \([\alpha]\), so this restriction is already
+continuous for the ordinary smooth-test topology. The injection
+and separation arguments require only this fact. They make no
+claim about restriction of an arbitrary full current, or about
+identifying the topology defined above by ordinary open moment
+charts with a topology presented by compact analytic domains.
+
+Stokes' theorem in \cite[Proposition~4.11]{MihatschDelta} applies
+to compact actual delta-forms, not only to smooth forms. Apply
+it to \(\alpha\wedge\eta\). The graded Leibniz rule gives
+\[
+ \int_Xd'\alpha\wedge\eta
+       =(-1)^{a+1}\int_X\alpha\wedge d'\eta,
+\]
+and similarly for \(d''\). Thus \(I_X\) commutes with both
+current differentials. They square to zero and anticommute by
+transposition of the corresponding identities on actual tests.
+
+Continuity of their test transposes, and of the transpose in
+\eqref{test:eq:action}, follows from
+\Cref{test:finite-operations}. The sign in
+\eqref{test:eq:action} ensures
+\(\alpha\wedge I_X(\beta)=I_X(\alpha\wedge\beta)\).
+Associativity follows from the actual wedge product and its
+graded commutativity. Expanding
+\(d'(\alpha\wedge\eta)\) shows that the two terms containing
+\(d'\alpha\) cancel in the asserted differential module rule;
+the remaining term has sign \((-1)^{a+t+1+at}\), which is
+exactly the differential of \(\alpha\wedge T\). The other
+differential is identical. Finally, evaluation of any of these
+operators on a fixed test is evaluation of the original current
+on one fixed transformed test, proving weak continuity.
+\end{proof}
+
+These current spaces have the usual restriction and gluing
+operations. Extension by zero of a compact test from an ordinary
+open is continuous by its finite presentations. Restrictions of
+currents are their transposes. To glue compatible local currents,
+split a compact test with a finite subordinate partition of unity
+and sum the local evaluations. Independence follows from a
+common refinement and compatibility on overlaps. On each fixed
+presenting space the same finite partition may be retained, so
+the resulting functional is continuous. This also defines the
+support of a full current in the usual way.
+
+\section{Proper pushforward on full tests}
+
+\begin{proposition}[Actual transpose push and projection]
+\label[proposition]{test:proper-push}
+Let \(f:X\to Y\) be proper between spaces in the stated category,
+with \(d=\dim X-\dim Y\). Then
+\begin{equation}
+ f_*:\mathcal E_{\mathcal B}^{p,q}(X)
+       \longrightarrow\mathcal E_{\mathcal B}^{p-d,q-d}(Y),
+ \qquad (f_*T)(\eta)=T(f^*\eta)
+ \label{test:eq:proper-push}
+\end{equation}
+is well defined, commutes with \(d',d''\), and is functorial
+under composition. For every actual form \(\alpha\) on \(Y\),
+\begin{equation}
+ f_*(f^*\alpha\wedge T)=\alpha\wedge f_*T.
+ \label{test:eq:projection}
+\end{equation}
+The same construction applies when \(f\) is not proper but its
+restriction to the support of \(T\) is proper. It defines a full
+current and need not give an actual form.
+\end{proposition}
+
+\begin{proof}
+Actual pullback of compact tests is continuous by
+\Cref{test:finite-operations}; taking its transpose proves
+existence and the displayed bidegree. Pullback commutes with
+the differentials and with composition. The current degree
+changes by the even integer \(2d\), so the transposition
+signs in \eqref{test:eq:current-differential} agree on source
+and target. This proves differential compatibility. Pullback
+of \(\alpha\wedge\eta\) is the actual product of the
+pullbacks. The signs in \eqref{test:eq:action} again agree
+because of the even degree change, proving projection on
+every actual test.
+
+For proper support, fix a compact target test support. Choose
+a compactly supported smooth cutoff on \(X\) equal to one
+near the intersection of the current support with the inverse
+image of a slightly larger compact target neighbourhood.
+That intersection is compact by the proper-support hypothesis.
+Evaluate \(T\) on the cutoff times \(f^*\eta\).
+Two cutoffs differ by a test vanishing near the relevant current
+support, so give the same value. On each fixed presenting space
+one cutoff and one finite source cover suffice. The coefficient
+argument in \Cref{test:finite-operations} proves continuity.
+Derivatives of the cutoff vanish near the relevant support,
+so the differential and projection proofs are unchanged.
+\end{proof}
+
+The proposition provides no pullback of arbitrary full currents.
+Actual forms can be pulled back and actual currents can be pushed
+with proper support. Pulling their secondary equivalence classes
+still requires the boundary-preservation criterion of
+\Cref{aut:boundary-kernel}.
+
+\section{Finite places and the actual secondary algebra}
+
+For a smooth projective \(K\)-variety of dimension \(n\), apply
+this construction to \(X_{K_v}^{\rm an}\) at every finite place.
+In each weight \(0\le p\le n+1\) form the actual local complex
+\[
+ \mathcal E_v^{p-2,p-1}\oplus\mathcal E_v^{p-1,p-2}
+   \xrightarrow{\,d'+d''\,}
+ \mathcal E_v^{p-1,p-1}
+   \xrightarrow{\,D=d'd''\,}\mathcal E_v^{p,p}.
+\]
+Negative bidegrees are zero. Thus weight zero contributes only
+the primary current space \(\mathcal E_v^{0,0}\); its secondary
+and preceding terms are zero. This term is needed because a
+proper map of relative dimension \(d\) can push a primary
+current of weight \(d\) to a nonzero primary current of weight
+zero. The secondary weights are still exactly \(1,\ldots,n+1\).
+Take direct sums over the finite
+places and the stated finite set of weights. Denote the middle
+quotient by \(S_{\rm fin}\), always using the actual boundary
+image. The highest secondary weight remains present, even though
+its differential is zero. Let \(F_{\rm fin}\) be the image of
+finite-support tuples of actual secondary forms and let
+\(Z_{\rm fin}=\ker D\). For the primary action in
+\Cref{closed:secondary-algebra}, take \(P_{\rm fin}\) to be
+the componentwise product, over finite places, of the algebras
+of separately \(d'\)- and \(d''\)-closed primary actual forms
+in diagonal degrees \(0\le r\le n\); products of degree
+greater than \(n\) vanish by dimension. It contains the tuple
+of constant units. It acts on the finite-support current
+complex, although its own elements need not have finite
+support. Thus the secondary complex and all its admitted
+primitives retain finite support without imposing a
+nonunital primary algebra.
+
+\begin{corollary}[An actual finite-support secondary algebra]
+\label[corollary]{test:finite-secondary}
+The space
+\[
+ B_{\rm fin}=F_{\rm fin}+Z_{\rm fin}
+              =D^{-1}(D F_{\rm fin})
+\]
+has the intrinsic secondary product of
+\Cref{closed:secondary-algebra},
+\[
+                     u\circ v=[uDv].
+\]
+Its closed part is an annihilator and
+\(B_{\rm fin}\circ B_{\rm fin}\subset F_{\rm fin}\).
+The form actions and all mixed primitives used to prove these
+assertions exist in the displayed unchanged finite-support
+complex. Proper current push is defined on this complex, with
+the preceding bidegree shift; its preservation of
+\(B_{\rm fin}\) is a separate condition.
+\end{corollary}
+
+\begin{proof}
+The current realization and form actions have been constructed,
+and every finite-support tuple of local primitives belongs to
+this direct-sum complex. For example, if \(U\) is a diagonal
+current and \(\phi\) an actual diagonal form, the differential
+module rules give the literal identity
+\[
+ U D\phi-(DU)\phi
+     =d'(U\wedge d''\phi)+d''(d'U\wedge\phi).
+\]
+Each term uses one current and an actual form. It is therefore
+defined and continuous on the full tests. Finite support is
+preserved. These are precisely the mixed-primitive and action
+conditions used in \Cref{closed:secondary-algebra}; applying
+that algebraic theorem proves all product assertions.
+Proper push of a finite-support tuple has finite support by
+\Cref{test:proper-push}. There is no implication that its
+curvature has an actual-form primitive on the target, which
+would be needed for the final membership assertion.
+\end{proof}
+
+If this finite complex is included in a larger global witnessed
+complex with the same local recipients and all finite primitives
+admitted, \Cref{aut:finite-support} proves the corresponding
+injection of secondary quotients. An arithmetic bridge requires an
+independently supplied arithmetic theory with its one global
+regulator, together with the full hypotheses of
+\Cref{closed:arithmetic-extension,aut:bridge-kernel}.
+The realization and transport hypotheses for higher model
+comparisons are stated in \Cref{cmp:section}; the local calculus
+proved here is one input to that construction.

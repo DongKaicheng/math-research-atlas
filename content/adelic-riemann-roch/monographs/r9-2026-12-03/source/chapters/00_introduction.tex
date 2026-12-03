@@ -1,0 +1,577 @@
+\chapter{Introduction}
+\label[chapter]{intro:section}
+% Public source-reviewed reader edition r9-2026-12-03. Canonical registry unchanged; AVB-000218 remains OPEN.
+
+For a smooth projective family, Riemann--Roch relates the Chern character
+of a derived direct image to characteristic classes on the source.
+A determinant or intersection construction lifts the degree-one part
+of this relation from classes to line bundles. Once the lines carry
+metrics, a further question appears: does the specified algebraic
+isomorphism preserve those metrics?
+
+This question is sensitive to information which an equality of classes
+can forget. Over a number field, an integral unit preserves every finite
+model norm but can change the norm at an individual Archimedean place.
+A derived direct image can also contain vertical torsion that disappears
+on the generic fibre. To determine the norm of a particular
+Riemann--Roch map, we therefore keep its integral model, its complete
+derived output and its secondary characteristic classes.
+
+The book develops this comparison for an explicit class of arithmetic
+models. The metrics on determinants and intersection lines are
+constructed independently. The main theorem identifies them through
+the original algebraic Riemann--Roch transformation. Its applications
+include projective subbundle immersions, determinant coefficient lines
+and explicit projective-space calculations. A positive approximation
+argument then gives adelic limits and a quantitative completion of the
+determinant polynomial. The later parts study secondary algebras and
+finite model comparisons, with the additional hypotheses of those
+constructions stated where they enter.
+
+\section{Arithmetic models and the main isometry}
+\label[section]{intro:models}
+
+Fix a number field \(K\), with ring of integers \(\OO_K\). An
+\emph{arithmetic model} is a regular integral scheme \(\mathcal X\),
+projective and flat over \(\Spec\OO_K\), whose generic fibre is smooth
+and geometrically integral. A Hermitian model vector bundle has its
+lattice norms at finite places and smooth conjugation-invariant
+Hermitian metrics at the complex embeddings. For a bounded complex,
+we keep its terms, differential and cohomological grading.
+
+A \emph{projective-bundle tower} is a finite composite of projective
+bundles associated with specified vector bundles of positive rank;
+empty towers and rank-one stages are allowed. We write \(\DK\) for
+the projective model morphisms \(f:\mathcal X\to\mathcal Y\) admitting
+a diagram
+\[
+ \mathcal Z\xrightarrow{u}\mathcal X\xrightarrow{f}\mathcal Y
+\]
+in which both \(u\) and \(fu\) are such towers, with their actual
+identifications as model maps. The witness is auxiliary. The class
+contains ordinary and symplectic partial flag bundles, is closed under
+composition and base change to another arithmetic model, and its maps
+are smooth on the entire model. Their adjunction unit
+\[
+ \OO_{\mathcal Y}\longrightarrow Rf_*\OO_{\mathcal X}
+\]
+is an isomorphism. These geometric statements are proved in
+\Cref{geo:models}.
+
+We need two metrics. For a bounded Hermitian model complex \(E\), a
+\emph{marked output} is a bounded locally free model complex \(H\)
+with a specified derived isomorphism \(Rf_*E\simeq H\). The
+homogeneous torsion class \(\mathcal T_f^h(E,H)\) is taken with the
+chosen Hermitian presentation of the relative tangent complex.
+We use Gillet--Soul\'e coordinates:
+\[
+ D=\frac{i}{2\pi}\partial\bar\partial,\qquad
+ c_1(L)=-D\log\|s\|^2,\qquad
+ D\mathcal T_f^h=\ch(H)-f_*(\ch(E)\Td(T_f)).
+\]
+The homogeneous determinant metric is
+\begin{equation}
+ \|\cdot\|_{\lambda_f^h(E)}
+   =\|\cdot\|_{\det H}
+       \exp\!\left(\frac12(\mathcal T_f^h(E,H))^{(0,0)}\right).
+ \label{intro:determinant-metric}
+\end{equation}
+The output anomaly proves independence of the reference metric on
+\(H\). Its finite lattice is the determinant of the whole model
+complex \(H\).
+
+The second construction starts with a projective faithfully flat
+model family \(h:\mathcal Y\to\mathcal B\) of pure relative dimension
+\(n\), smooth on the generic fibre. A \emph{finite characteristic
+expression} is a rational polynomial in the Chern classes of finitely
+many specified Hermitian model bundles. Each occurrence retains its
+rank; an occurrence of rank \(r\) uses \(c_1,\ldots,c_r\). Expressions
+for a bounded complex use its actual terms and cohomological signs.
+Tensor, dual, exterior and direct-sum operations carry their indicated
+induced metrics. Power series mean their truncations at a finite
+weight chosen for the whole construction.
+
+For an expression \(R\) of weight \(n+1\), expansion into inverse
+Segre classes gives a finite tensor product \(\Lambda_h(R)\) of
+ordinary Deligne pairings on auxiliary projective bundles. The
+tautological lines carry quotient metrics. This determines the
+metric without using a Riemann--Roch isomorphism. The comparison
+with arithmetic Chern classes requires the closed Euler correction
+\begin{equation}
+ I_h(R)=\Lambda_h(R)\otimes\mathbf1(-\gamma_h(R)/2),
+ \qquad
+ \gamma_h(R)=\int_{Y_b}(\mathcal D R)(c(\overline{\mathbf V})).
+ \label{intro:intersection-metric}
+\end{equation}
+Here \(\|1\|_{\mathbf1(t)}=e^{-t}\) at infinity and the correcting
+frame has norm one at finite places. The derivation \(\mathcal D\)
+is the explicit rank-dependent polynomial of
+\eqref{met:rank-correction}, applied separately to each bundle
+occurrence before combining virtual signs. Its fibre integral is
+a rational characteristic degree. Thus the normalization in
+\eqref{intro:intersection-metric} is fixed by the Euler calculation,
+rather than by a later metric comparison.
+
+All lines below belong to the rational Picard category. Any fixed
+finite collection of objects and arrows can be represented by ordinary
+model lines after one common positive tensor power.
+
+\begin{theorem}[Metric Riemann--Roch]
+\label[theorem]{intro:main}
+Let
+\[
+ \mathcal X\xrightarrow{f}\mathcal Y\xrightarrow{h}\mathcal B
+\]
+be morphisms in \(\DK\), of relative dimensions \(d\) and \(n\).
+Choose a bounded Hermitian model complex \(E\) on \(\mathcal X\),
+a marked complete output \(H\simeq Rf_*E\), and a bounded
+Hermitian presentation \(B_f\simeq T_f\) with its specified derived
+marking. Let \(P\) be any finite characteristic expression on
+\(\mathcal Y\) as above. Set
+\[
+ e_{h,P}(b)=\frac12\{h_*(b\,\omega(P))\}_{(0,0)}.
+\]
+For the independently constructed metrics, the original
+Deligne--Riemann--Roch map
+\[
+ I_h([\ch(H)P]_{n+1})
+ \longrightarrow
+ I_{hf}([\ch(E)\Td(B_f)f^*P]_{n+d+1})
+\]
+is an isometry at every place of \(K\) when the source norm is
+multiplied by
+\[
+                    \exp(e_{h,P}(\mathcal T_f^h(E,H))).
+\]
+The assertion holds for arbitrary smooth term metrics and every such
+marked tangent presentation. It respects the specified bounded-complex,
+exact-triangle, tensor-projection, coefficient and composition
+comparisons, with their complete secondary correction frames.
+
+It is compatible with flat model base change of the entire chain
+when the pulled models are regular, using the pulled tangent metrics
+and the original derived base-change marking. A flat base change of
+\(f\) alone has the corresponding relative-distribution comparison
+after evaluation on a chosen outer family in \(\DK\).
+Finite extensions of \(K\) are allowed when the actual pulled
+arithmetic models are regular.
+\end{theorem}
+
+This is \Cref{cal:main}; the proof is completed in
+\Cref{cal:proof-subsection}, and the base-change assertions are
+\Cref{cal:base-change}. For a base change only of \(f\), the evaluated
+line is a pullback of the old line on \(\mathcal B\) only when the
+whole chain is Cartesian over \(\mathcal B\). The distinction matters
+in the relative distribution formulation.
+
+Taking \(h\) to be the identity and \(P=1\) gives the determinant
+isometry
+\[
+ \lambda_f^h(E)\xrightarrow{\sim}
+ I_f([\ch(E)\Td(B_f)]_{d+1}).
+\]
+The higher evaluations in the theorem are needed for composition:
+an intermediate coefficient contains the Todd class of the remaining
+morphism. They also permit the structural comparisons to be used
+inside a larger characteristic expression without discarding its
+closed secondary terms.
+
+\section{How the metric comparison is proved}
+\label[section]{intro:proof-strategy}
+
+The proof calculates the norm of the prescribed algebraic map.
+Curvature determines its defect only up to a closed secondary class,
+so the main task is to determine that class, including the constant
+component.
+
+\paragraph{Step 1. Structural comparisons.}
+The inverse-Segre construction and its Euler correction give
+\[
+ [I_h(R)]=h_*R(\widehat c^{\,\mathrm{GS}})
+ \quad\hbox{in }\widehat\Pic(\mathcal B)_\QQ.
+\]
+The norm defect of a split characteristic comparison is a finite
+universal polynomial. Arithmetic Whitney identities on products of
+projective spaces over \(\ZZZ\) determine all its coefficients.
+Flag pullbacks and complete Rees deformations then give the
+Bott--Chern norm formulas for the original structural maps.
+This stage uses the arithmetic characteristic-class identities,
+before the direct-image Riemann--Roch formula enters the argument
+(\Cref{met:section}).
+
+\paragraph{Step 2. The closed projective defect.}
+For a projective bundle, the Euler reduction expresses the defect
+on the standard generators as
+\[
+ \delta_{f;h,P}(E_i)=e_{h,P}(\varepsilon_i(V)),
+ \qquad D\varepsilon_i(V)=0.
+\]
+The homogeneous arithmetic class formula tests this class on
+integral universal examples. Since the units of \(\ZZZ\) are
+\(\{\pm1\}\), the original integral arrow has no unresolved scalar
+norm there. Complementary monomial tests and Bott--Chern/Aeppli
+duality detect every component of \(\varepsilon_i\), including
+its top weight and constant (\Cref{cal:universal-seed}).
+
+\paragraph{Step 3. Arbitrary defining bundles and inputs.}
+The line-twist identity reduces a split defining bundle to one
+classified by a product of projective spaces. A complete flag
+tower and Rees deformation then reduce a general bundle to the
+split case; the degree-one flag trace brings the vanishing back
+down. The full source and output anomaly identities cancel in
+exact triangles. Only after this cancellation does the defect
+define an additive function on ordinary \(K_0\), where the
+projective-bundle generators suffice
+(\Cref{cal:projective}).
+
+\paragraph{Step 4. Passage through a tower witness.}
+The original composition square compares the defects for \(f\),
+\(u\) and \(fu\). Projective-bundle calibration handles the two
+towers, and the adjunction unit identifies the remaining perfect
+input. The torsion of the witness is retained in this comparison;
+invertibility of the derived unit does not make its arithmetic
+image the unit. At finite places the original model-line
+isomorphisms preserve the model norms.
+
+The same distinction between algebraic and metric units governs
+transfer. If \(F_f\) is the homogeneous arithmetic direct image
+and \(e_f=F_f(1)\), then \(e_f^{-1}F_f\) is a module retraction
+of pullback. Its weighted composition law gives a split augmented
+\v Cech complex. Effective descent of model lines and strict
+Hermitian complexes is treated with its own metric conditions
+in \Cref{arith:transfers,desc:chapter}.
+
+Projective subbundle immersions form a further geometric application.
+For an exact sequence \(0\to U\to V\to W\to0\) with \(U\) of
+positive rank and \(W\) locally free, the immersion
+\(\PP_{\mathrm{lin}}(U)\hookrightarrow\PP_{\mathrm{lin}}(V)\)
+is calibrated over an outer family in \(\DK\).
+Its proof combines the Koszul resolution with a simultaneous
+deformation of the subbundle pair and the coefficient bundles
+(\Cref{imm:proof}). Zero sections and finite nested subbundle
+flags follow from this construction.
+
+\section{Determinants and their adelic limits}
+\label[section]{intro:determinants-section}
+
+The determinant specialization admits a second geometric domain.
+It is useful to state the two possibilities together, since the
+same coefficient formulas apply to both.
+
+\begin{theorem}[Determinant calibration and polynomial coefficients]
+\label[theorem]{intro:determinants}
+Let \(f:\mathcal X\to\mathcal Y\) have relative dimension \(d\),
+and assume either
+\begin{enumerate}[label=(\roman*)]
+\item \(K\) is any number field and \(f\in\DK\); or
+\item \(K=\QQ\) or \(K\) is imaginary quadratic, and \(f\) is a
+projective faithfully flat morphism of pure relative dimension
+between arithmetic models, smooth on the generic fibre.
+\end{enumerate}
+Choose a bounded Hermitian model complex \(E\) and a marked
+Hermitian presentation \(B_f\) of the relative tangent complex.
+The original map
+\[
+ \lambda_f^h(E)\longrightarrow
+ I_f([\ch(E)\Td(B_f)]_{d+1})
+\]
+is an all-place rational isometry.
+
+Put \(D=d+1\), and let \(L_1,\ldots,L_s\), \(s\geq1\), be
+Hermitian model lines. For
+\(\Gamma_D=\{\beta\in\mathbb N^s:|\beta|\leq D\}\), define
+\[
+ M_\beta=\lambda_f^h\!\left(E\otimes
+                  \prod_{i=1}^s(L_i-\OO)^{\beta_i}\right).
+\]
+Each difference is its ordered two-term zero-differential complex,
+with the induced tensor and direct-sum metrics. The original Newton
+comparisons are isometries
+\[
+ \lambda_f^h(E\otimes L_1^{m_1}\otimes\cdots\otimes L_s^{m_s})
+ \xrightarrow{\sim}
+ \bigotimes_{\beta\in\Gamma_D}
+ M_\beta^{\,\prod_i\binom{m_i}{\beta_i}}
+ \qquad(\boldsymbol m\in\ZZZ^s).
+\]
+All determinants retain their complete integral derived images.
+\end{theorem}
+
+The calibration in the second case follows from the arithmetic
+Picard identity and the product formula: there is one Archimedean
+place, so the remaining global unit has norm one. Its model
+morphism need not be smooth. The proof is in
+\Cref{det:flat-subsection}; the coefficient comparisons are proved
+in \Cref{det:coefficients-subsection}.
+The monomial coefficients, Stirling transformations, top Deligne
+pairing and penultimate determinant pairing follow from the same
+specified maps. Serre reflection requires the corresponding
+isometric duality datum.
+
+To pass to continuous metrics, we work with the actual finite
+Deligne-pairing expression defining an intersection line.
+Each line slot is a quotient of two fixed generic lines carrying
+globally nef model metrics. At every varying place the positive
+metrics are uniformly Cauchy, and all variation is confined to
+one finite set of finite places together with the Archimedean
+places. In the relative case, common normal integral flat
+comparison families are part of the data.
+
+The one-slot estimate bounds the change of a pairing by the
+supremum change of that slot times the complementary fibre degree.
+Multilinearity gives a finite telescoping estimate. It follows
+that the pairing norms converge to integrable adelic norms.
+Two controlled decompositions or approximations give the same
+limit when their limiting metrics in each original slot agree
+and their union admits the required common comparison models.
+A fixed Riemann--Roch isometry then makes the independently
+constructed source norms converge to the same metrized line.
+This is the content of \Cref{lim:pairing-completion,lim:rr-completion}.
+
+The determinant polynomial turns finitely many such limits into
+a limit for every integral twist.
+
+\begin{theorem}[Finite-grid completion]
+\label[theorem]{intro:completion}
+Fix the generic map \(f:X\to Y\), perfect input \(E\), lines
+\(L_1,\ldots,L_s\), and original Newton comparisons occurring
+in \Cref{intro:determinants}. Let a sequence of model data
+satisfy that theorem at every stage, with the same generic
+identifications. Denote its independent determinant norms by
+\[
+ A_{\boldsymbol m,k}
+   =\lambda_{f,k}^h(E\otimes\boldsymbol L^{\boldsymbol m}).
+\]
+Assume that the finite grid norms \(A_{\gamma,k}\),
+\(\gamma\in\Gamma_D\), agree with fixed reference data outside
+one common finite set of finite places. Suppose the grid
+norms \(A_{\gamma,k}\), \(\gamma\in\Gamma_D\), converge uniformly
+at every place to integrable adelic norms. Set
+\[
+ \varepsilon_v(k,l)
+   =\max_{\gamma\in\Gamma_D}d_v(A_{\gamma,k},A_{\gamma,l}),
+ \qquad
+ d_v(a,b)=\sup_{Y_v^{\rm an}}\left|\log\frac ba\right|.
+\]
+Then every sequence \(A_{\boldsymbol m,k}\),
+\(\boldsymbol m\in\ZZZ^s\), has an integrable adelic limit.
+The original Newton maps remain isometries, and
+\[
+ \sup_{\boldsymbol m\in\ZZZ^s}
+ \frac{d_v(A_{\boldsymbol m,k},A_{\boldsymbol m,l})}
+      {(1+\|\boldsymbol m\|_1)^D}
+ \leq C_{D,s}\varepsilon_v(k,l),
+ \qquad
+ C_{D,s}=\sum_{q=0}^{D}\frac{(2sD)^q}{q!}.
+\]
+The same bound holds against the limits. The limits are
+independent of the model approximation whenever the grid limits
+and fixed generic comparison maps agree.
+\end{theorem}
+
+The proof in \Cref{poly:proof-subsection} applies the exact
+Newton identities to the finite grid. The positive pairing
+construction supplies its hypothesis without requiring negative
+powers of the twisting lines to be nef. The finite Stirling
+maps give the corresponding monomial coefficient limits.
+
+The calculations on projective space show how the constants
+enter these formulas. For the Fubini--Study line and its genuine
+quotient tangent metric on \(\PP^1_{\ZZZ}\),
+\[
+ H_1^h(m)=\widehat{\deg}\lambda^h(\OO(m))
+             =\frac{(m+1)^2}{4}-\frac1{12}.
+\]
+\Cref{pn:section} gives finite Bernoulli formulas in every
+projective dimension, with the Euler secondary correction and
+the rank correction computed separately.
+
+Now keep the same tangent metric on \(\PP^1_{\ZZZ}\) and
+approximate the maximum metric on \(\OO(1)\) by the smooth
+\(\ell_{2k}\) metrics. The limiting degree and the exact weighted
+error are
+\[
+ H_{\max}^h(m)=\frac{m\log2}{2}+\frac16,\qquad
+ \sup_{m\in\ZZZ}
+ \frac{|H_k^h(m)-H_{\max}^h(m)|}{(1+|m|)^2}
+          =\frac1{4k}.
+\]
+The quadratic growth exponent is necessary although the
+limiting polynomial is linear. For \(m\geq0\), the limiting
+scalar agrees with Hajli's earlier fixed-tangent calculation:
+in the same integral monomial frame,
+\[
+ H_{Q,\max}(m)=\frac{m\log2}{2}+\frac14-2\zeta'(-1),
+ \qquad
+ H_{\max}^h(m)=H_{Q,\max}(m)
+                  -\left(\frac1{12}-2\zeta'(-1)\right).
+\]
+The framed comparison is proved in
+\Cref{max:quillen-comparison}. The all-integer construction
+and weighted estimate have their own proofs in
+\Cref{max:section}.
+
+\section{Secondary classes and finite model comparisons}
+\label[section]{intro:finite-sectors}
+
+A line norm records an evaluation of a secondary class.
+To retain the class itself, we fix a global differential
+recipient with its actual boundary quotient. Let \(F\) be
+the image of its actual secondary forms and \(Z\) the closed
+subspace. Under the form-current action and mixed-primitive
+hypotheses stated in \Cref{closed:section}, the space
+\[
+                   B=F+Z=D^{-1}(DF)
+\]
+has the intrinsic product
+\[
+                         u\circ v=[uDv].
+\]
+Its closed subspace is an annihilator, and
+\(B\circ B\subset F\). The arithmetic extension retains
+one specified global regulator.
+
+There is an analytic realization of the local operations at
+finite places. Over a complete nontrivially valued field, on
+good, Hausdorff, paracompact, boundaryless pure-dimensional
+analytic spaces, \Cref{test:section} uses all compact actual
+delta-forms as tests. Their topology is the final locally
+convex topology of all fixed finite coefficient presentations.
+The chapter proves Hausdorffness.  Each actual form defines a
+continuous full-test current, and the realization is injective.
+The differential module identities and proper transpose
+pushforward hold in this current space. A finite-support
+direct sum, with primary weight zero and all secondary
+weights retained, gives an actual instance of the algebra
+\(F+Z\).
+
+In weight one, this calculus applies directly to model metrics.
+Every model line has a piecewise affine potential on ordinary
+moment charts, and its first curvature is an actual delta-form.
+In positive dimension, the Poincar\'e--Lelong identity for a
+meromorphic section holds on every compact actual delta-test.
+For complete bounded model complexes and a specified generic
+quasi-isomorphism \(q:E\to F\),
+the function
+\[
+ \beta_1(q)=-\log\|\det(q)\|,\qquad
+ d'd''\beta_1(q)=\ch_1(F)-\ch_1(E)
+\]
+is an actual global secondary representative.  It satisfies the
+cocycle and tensor-rank identities, with the original determinant
+map retained.  For a global model chain comparison these functions
+vanish at all but finitely many finite places
+(\Cref{wone:section}).
+
+The global relation can be described completely for model
+lines. For a fixed arithmetic model \(\mathcal X\), put
+\[
+ V_{\mathcal X}=\operatorname{Div}^{\rm vert}(\mathcal X)_\QQ,
+ \qquad
+ A_\infty=C^\infty(X_\infty,\RR)^{F_\infty}.
+\]
+The exact sequence of \Cref{ml:exact-sequence} is
+\[
+\begin{split}
+0\longrightarrow K^\times\otimes\QQ
+ &\xrightarrow{\ \rho_{\mathcal X}\ }
+ V_{\mathcal X}\oplus A_\infty
+ \longrightarrow\widehat\Pic(\mathcal X)_\QQ\\
+ &\longrightarrow\Pic(X)_\QQ\longrightarrow0,
+\end{split}
+\]
+where
+\[
+ \rho_{\mathcal X}(a)
+   =\bigl(\operatorname{div}_{\mathcal X}(a),
+                    (-2\log|\sigma(a)|)_\sigma\bigr).
+\]
+Vertical divisors give the finite model potentials; the same
+scalar determines their relation to the Archimedean function.
+At \(\Spec\ZZZ\), this reduces to the explicit lattice,
+determinant-cone and ramified-extension calculations of
+\Cref{point:section}.
+
+For higher comparisons, a generic quasi-isomorphism of complete
+model complexes can have a nonzero integral cone. Part~V
+retains its entire secondary comparison. Its conditional
+theorem assumes a realization of model characteristic forms
+on the parameter families, a calibrated full anomaly, an
+independent relative correction, one global arithmetic seed,
+and preservation of the original boundary relations under
+the specified pullbacks. Under these hypotheses it proves
+the cone and cocycle identities, the coefficient ring,
+proper transport, base change and normalized descent
+(\Cref{cmp:section}). Cycle-valued conclusions further use
+the separately specified geometric cycle recipient and its
+pushforward.
+
+These hypotheses isolate the remaining global construction
+problem. The local current calculus and the model-line
+description supply concrete parts of it; they do not identify
+all higher-weight relations or define the required relative
+correction. The general adelic Riemann--Roch problem remains
+open. The model metric theorem and the controlled line
+completion use their own proved constructions and do not
+depend on this conditional extension or on Strong Green.
+
+\section{Relation to earlier metric Riemann--Roch theorems}
+\label[section]{intro:literature}
+
+The algebraic lines and maps used here are those of
+Eriksson--Freixas i Montplet \cite{EF24,EF25}. Their
+coefficient-line descriptions already contain the algebraic
+determinant polynomial and its lower terms. The homogeneous
+torsion theory and arithmetic class formula are due to
+Burgos Gil--Freixas i Montplet--Li\c{t}canu
+\cite{BFLtorsion,BFLarr}. Mourougane's Euler calculation
+\cite{Mourougane} determines the correction in the
+intersection metric. These are foundations of the present
+argument.
+
+Metrized Deligne--Riemann--Roch also has direct predecessors.
+Xia states a functorial Quillen--Deligne isometry for smooth
+projective K\"ahler fibrations and Hermitian vector bundles,
+with its \(R\)-genus term
+\cite[Theorem~5.3 and (27)]{XiaDRR}.
+For curves, Freixas--von Pippich prove an isometry induced
+by Deligne's original map in the noncompact orbifold setting
+\cite[Theorem~1.1]{FreixasPippich}.
+Section~1.7 of \cite{EF25} reserves the metric compatibility
+of its particular construction for further work.
+Our question concerns that specified construction, its
+independent corrected metrics, marked derived outputs
+and higher evaluations on the stated arithmetic domain.
+An identification with another construction requires a
+comparison of those data as well as of the final scalar.
+
+The adelic completion uses the established Deligne-pairing
+theory of Yuan--Zhang \cite{YuanZhang}. For integrable complex
+line metrics, Hajli proves convergence and decomposition
+independence of Quillen metrics under positive approximation
+\cite[Theorem~2.2]{HajliIntegrable}; his Theorem~2.3 gives
+a counterexample without that control. The completion here
+is formulated for the actual finite pairing expressions,
+their prescribed algebraic arrows and their integral
+determinant lattices. Its finite-grid consequence gives
+a uniform polynomial growth estimate for all twists.
+
+\section{The course of the book}
+\label[section]{intro:reading}
+
+Part~I develops arithmetic models, arithmetic classes,
+homogeneous direct images and the independent intersection
+metrics. Part~II proves their metric compatibility and
+then treats transfer, descent and projective subbundle
+immersions. Part~III organizes the determinant coefficients,
+performs the projective calculations and passes to
+controlled adelic limits.
+
+Part~IV constructs secondary algebras and local analytic
+realizations, and gives the explicit weight-one global
+calculations. Part~V separates the exact quotient criteria
+from the additional data needed for the larger finite
+comparison theorem. The normalization appendix gives the
+weightwise comparison with Gillet--Soul\'e coordinates;
+the final appendix locates the classical inputs and the
+dependencies among the proofs.

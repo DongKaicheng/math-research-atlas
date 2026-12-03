@@ -1,0 +1,127 @@
+name: Verify the AVB R9 reader in Chromium
+
+# Candidate-only browser evidence. This workflow never deploys or changes Pages.
+# Browser/runtime versions follow the successful isolated AVB QA run 46367128031.
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: avb-r9-browser-qa-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+env:
+  AVB_SOURCE_REF: ${{ github.sha }}
+  AVB_QA_ORIGIN: https://openmath-atlas.org
+
+jobs:
+  actual-chromium:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - name: Check out the exact candidate
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+          persist-credentials: false
+      - name: Record the candidate and evidence scope
+        shell: bash
+        run: |
+          test "$(git rev-parse HEAD)" = "$AVB_SOURCE_REF"
+          mkdir -p "$RUNNER_TEMP/avb-r9-evidence"
+          printf 'Candidate source: %s\nEvent: %s\nNo deployment or public submission is performed.\n' "$AVB_SOURCE_REF" "$GITHUB_EVENT_NAME" > "$RUNNER_TEMP/avb-r9-evidence/candidate.txt"
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - name: Install the candidate dependencies
+        run: npm ci
+      - name: Build the actual production candidate
+        env:
+          SITE_BASE_PATH: /
+          SITE_ORIGIN: https://openmath-atlas.org
+          SITE_BRAND: OpenMath
+          GITHUB_REPOSITORY: DongKaicheng/math-research-atlas
+        run: npm run build
+      - name: Install the pinned temporary browser runtime
+        shell: bash
+        run: |
+          mkdir -p "$RUNNER_TEMP/avb-browser"
+          npm install --prefix "$RUNNER_TEMP/avb-browser" --no-save --package-lock=false --ignore-scripts --no-audit --no-fund playwright@1.56.1
+          node "$RUNNER_TEMP/avb-browser/node_modules/playwright/cli.js" install --with-deps chromium
+      - name: Serve unchanged candidate bytes at the canonical host on this runner only
+        shell: bash
+        env:
+          AVB_QA_DIST: ${{ github.workspace }}/dist
+        run: |
+          mkdir -p "$RUNNER_TEMP/avb-r9-tls"
+          openssl req -x509 -newkey rsa:2048 -nodes -days 1 -keyout "$RUNNER_TEMP/avb-r9-tls/key.pem" -out "$RUNNER_TEMP/avb-r9-tls/cert.pem" -subj '/CN=openmath-atlas.org' -addext 'subjectAltName=DNS:openmath-atlas.org' > "$RUNNER_TEMP/avb-r9-tls/openssl.log" 2>&1
+          # This is an ephemeral runner hosts entry, not a real DNS change.
+          printf '%s\n' '127.0.0.1 openmath-atlas.org # avb-r9-candidate-qa' | sudo tee -a /etc/hosts > /dev/null
+          sudo env AVB_QA_DIST="$AVB_QA_DIST" AVB_QA_TLS="$RUNNER_TEMP/avb-r9-tls" AVB_SOURCE_REF="$AVB_SOURCE_REF" python3 -u - > "$RUNNER_TEMP/avb-r9-server.log" 2>&1 <<'PY' &
+          import functools, http.server, json, os, ssl
+          class Candidate(http.server.SimpleHTTPRequestHandler):
+              def end_headers(self):
+                  self.send_header('X-AVB-QA-Source', os.environ['AVB_SOURCE_REF'])
+                  super().end_headers()
+              def do_GET(self):
+                  if self.path == '/__avb_r9_qa_origin':
+                      data = json.dumps({'source': os.environ['AVB_SOURCE_REF'], 'candidateOnly': True}).encode()
+                      self.send_response(200)
+                      self.send_header('Content-Type', 'application/json')
+                      self.send_header('Content-Length', str(len(data)))
+                      self.end_headers()
+                      self.wfile.write(data)
+                  else:
+                      super().do_GET()
+          handler = functools.partial(Candidate, directory=os.environ['AVB_QA_DIST'])
+          server = http.server.ThreadingHTTPServer(('127.0.0.1', 443), handler)
+          tls = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
+          tls.load_cert_chain(os.path.join(os.environ['AVB_QA_TLS'], 'cert.pem'), os.path.join(os.environ['AVB_QA_TLS'], 'key.pem'))
+          server.socket = tls.wrap_socket(server.socket, server_side=True)
+          server.serve_forever()
+          PY
+          printf '%s\n' "$!" > "$RUNNER_TEMP/avb-r9-server.pid"
+          for attempt in $(seq 1 60); do
+            if curl --noproxy '*' --fail --silent --insecure https://openmath-atlas.org/__avb_r9_qa_origin > "$RUNNER_TEMP/avb-r9-evidence/local-origin.json"; then
+              break
+            fi
+            if test "$attempt" = 60; then exit 1; fi
+            sleep 0.5
+          done
+      - name: Exercise the candidate with actual Chromium
+        env:
+          AVB_PLAYWRIGHT_MODULE: ${{ runner.temp }}/avb-browser/node_modules/playwright/index.mjs
+          AVB_QA_OUTPUT: ${{ runner.temp }}/avb-r9-evidence
+          AVB_SOURCE_ROOT: ${{ github.workspace }}
+        shell: bash
+        run: |
+          node --check tests/browser/avb-r9-qa.mjs
+          node tests/browser/avb-r9-qa.mjs
+      - name: Confirm that verification did not edit tracked sources
+        if: always()
+        run: git diff --exit-code
+      - name: Preserve server diagnostics and stop the local server
+        if: always()
+        shell: bash
+        run: |
+          mkdir -p "$RUNNER_TEMP/avb-r9-evidence"
+          if test -f "$RUNNER_TEMP/avb-r9-server.log"; then
+            cp "$RUNNER_TEMP/avb-r9-server.log" "$RUNNER_TEMP/avb-r9-evidence/server.log"
+          fi
+          if test -f "$RUNNER_TEMP/avb-r9-server.pid"; then
+            sudo kill "$(cat "$RUNNER_TEMP/avb-r9-server.pid")" || true
+          fi
+      - name: Upload browser reports and screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: avb-r9-browser-${{ github.run_id }}
+          path: ${{ runner.temp }}/avb-r9-evidence
+          if-no-files-found: error
+          retention-days: 14

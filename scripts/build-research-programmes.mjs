@@ -5,7 +5,8 @@ import {validateProgramme} from '../packages/research-agent/src/protocol.mjs';
 
 export async function buildResearchProgrammes({root,output,base=''}) {
   const {registry,programmes}=await loadResearchProgrammeRelease(root);
-  const directory={schema_version:'openmath-research-directory/v1',release:registry.release,agent:{version:registry.agent_version,package_url:base+'/agents/research-agent/'+registry.agent_version+'/openmath-research-agent.zip',readme_url:base+'/agents/research-agent/'+registry.agent_version+'/README.md',manifest_url:base+'/agents/research-agent/'+registry.agent_version+'/manifest.json',source_url:'https://github.com/DongKaicheng/math-research-atlas/tree/main/packages/research-agent'},notebook:registry.notebook,programmes:[]};
+  const agentPath=base+'/agents/research-agent/v'+registry.agent_version+'/';
+  const directory={schema_version:'openmath-research-directory/v1',release:registry.release,agent:{version:registry.agent_version,package_url:agentPath+'openmath-research-agent.zip',readme_url:agentPath+'README.md',manifest_url:agentPath+'manifest.json',source_url:'https://github.com/DongKaicheng/math-research-atlas/tree/main/packages/research-agent'},notebook:registry.notebook,programmes:[]};
   for(const {entry,programme,bytes} of programmes) {
     validateProgramme(programme);
     const target=path.join(output,'projects',programme.project_id,'collaboration');

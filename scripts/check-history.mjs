@@ -11,6 +11,7 @@ if(!base||/^0+$/.test(base)){
 if(!/^[a-f0-9]{40}$/.test(base))throw Error('Invalid history base SHA');
 const output=execFileSync('git',['diff','--name-status','--no-renames',base,'HEAD'],{encoding:'utf8'});
 const protectedPath=name=>/^content\/history\//.test(name)||
+  /^content\/adelic-riemann-roch\/monographs\/(?!current\.json$)[^/]+\//.test(name)||
   /^content\/adelic-riemann-roch\/presentation\/(?!current\.json$)[^/]+\.json$/.test(name)||
   /^content\/[^/]+\/(?:releases|source-receipts)\//.test(name)||
   /^public\/projects\/[^/]+\/editions\//.test(name)||

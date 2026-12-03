@@ -5,6 +5,7 @@ import {loadStrongGreenCollaboration} from '../lib/strong-green-collaboration.mj
 import {loadAdelicRiemannRochCollaboration} from '../lib/adelic-riemann-roch-collaboration.mjs';
 import {addStrongGreenCollaborationLinks} from '../lib/strong-green-collaboration-links.mjs';
 import {buildResearchCollaboration} from './build-research-collaboration.mjs';
+import {applyAvbR9Navigation} from '../assets/avb-r9-navigation.mjs';
 
 const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const filename=route=>route.slice(1)+(route.endsWith('/')?'index.html':'');
@@ -23,9 +24,10 @@ export async function buildResearchCollaborations({root,output,base,origin,repos
   for(const inventory of inventories){
     const page=await buildResearchCollaboration({root,output,base,origin,repository,inventory});
     const route='/projects/'+inventory.project+'/collaboration/';
-    const html=loadPage(page.title,page.description,page.html,route,
+    let html=loadPage(page.title,page.description,page.html,route,
       `<link rel="stylesheet" href="${base}/assets/research-collaboration.css?v=${styleHash}">`,
       `<script type="module" src="${base}/assets/research-collaboration.js?v=${styleHash}"></script>`);
+    if(inventory.project==='adelic-riemann-roch'&&inventory.sourceBindings.readerEdition)html=applyAvbR9Navigation(html,{route:'/collaboration/',base});
     const target=path.join(output,filename(route));await mkdir(path.dirname(target),{recursive:true});await writeFile(target,html);
     routes.push(...page.routes);indexableRoutes.push(...page.indexableRoutes);searchIndex.push(...page.searchIndex);
   }

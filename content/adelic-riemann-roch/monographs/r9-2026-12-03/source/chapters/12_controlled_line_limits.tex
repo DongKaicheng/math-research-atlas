@@ -1,0 +1,633 @@
+\chapter{Controlled adelic limits of fixed evaluation lines}
+\label{sec:controlled-limits}
+
+We pass from model metrics to continuous adelic metrics on a fixed
+finite expression of intersection lines. Positive control gives a
+quantitative estimate for each pairing slot. Summing those estimates
+makes the independent model norms Cauchy and preserves the specified
+comparison maps at the limit.
+
+\section{Intersection expressions and positive control}
+
+Let \(B=\Spec K\), or let \(B\) be a smooth projective geometrically
+integral \(K\)-variety. Fix finitely many smooth projective surjective
+maps \(h_\alpha:V_\alpha\to B\), with integral source and pure relative
+dimension \(n_\alpha\), and a rational line
+\begin{equation}
+ \Lambda=\bigotimes_\alpha
+  \langle L_{\alpha0},\ldots,L_{\alpha n_\alpha}\rangle_
+        {V_\alpha/B}^{q_\alpha},\qquad q_\alpha\in\QQ.
+ \label{lim:expression}
+\end{equation}
+All generic line identifications, tensor powers and maps in this
+expression are fixed. For an intersection line of
+\cref{sec:intersection-lines}, this is its actual inverse-Segre
+presentation. Each Segre occurrence has its own quotient projective
+bundle and the prescribed number of tautological factors. Ranks,
+pullbacks, repeated occurrences and their rational exponents are part
+of the data. Equality of characteristic classes alone does not specify
+\eqref{lim:expression}.
+
+\begin{definition}[Controlled model approximation]
+\label[definition]{lim:control}
+A controlled approximation of \eqref{lim:expression} consists of the
+following data, indexed by positive integers \(m\).
+\begin{enumerate}[label=(\roman*)]
+\item There are projective flat arithmetic models for the displayed
+  varieties and lines, carrying smooth conjugation-invariant Hermitian
+  metrics. In the relative case the model maps are flat and projective
+  of the displayed pure relative dimensions. For each finite comparison
+  of stages there is a supplied common flat comparison family,
+  with normal integral base and source, carrying the pullbacks of all relevant
+  lines and the marked model pairing comparisons. The models and maps
+  identify with the fixed generic data. Regularity required for an
+  arithmetic Riemann--Roch statement is imposed separately on its
+  actual stage models.
+\item Each slot has a fixed generic isomorphism
+  \begin{equation}
+   L_{\alpha j}\simeq
+     N_{\alpha j}^{+}\otimes(N_{\alpha j}^{-})^{-1}.
+   \label{lim:nef-difference}
+  \end{equation}
+  The underlying rational lines \(N_{\alpha j}^{\pm}\) do not depend
+  on \(m\). Their stage metrics come from nef Hermitian model lines,
+  in the arithmetic sense, and the same holds after pullback to the
+  supplied comparison models. Their finite model restrictions are
+  nef and their Archimedean Chern forms are semipositive. The metric
+  on \(L_{\alpha j}\) is the indicated quotient metric.
+\item One finite set \(S_f\) of finite places contains all variations.
+  Outside \(S_f\), the models, markings and positive line metrics
+  agree with fixed reference data. At every place of
+  \(S^*=S_f\cup M_K^\infty\), all positive line metrics in this
+  finite list are uniformly Cauchy.
+\end{enumerate}
+The common comparison models are supplied data; their existence is not
+inferred from an assertion about resolution of arithmetic singularities.
+They are used to compare pairing norms and do not replace the model
+on which an independent proper direct image has been computed.
+\end{definition}
+
+For two norms \(a,b\) on the same generic rational line set
+\begin{equation}
+ d_v(a,b)=\sup_{V_v^{\mathrm{an}}}
+                \left|\log\frac{b}{a}\right|.
+ \label{lim:metric-distance}
+\end{equation}
+At infinity the analytic space means the associated compact complex
+space. These are ordinary norms. In GS coordinates the Green function
+of the ratio is \(-2\log(b/a)\). At a finite place put
+\(c_v=-\log|\pi_v|_v>0\). A special-fibre model divisor has potential
+\(c_v\), with no factor \(1/2\).
+
+The global nef condition in \cref{lim:control} is used for the
+integrable adelic conclusion. Local semipositivity alone would give
+only the corresponding local continuity assertion. A finite generic
+diagram has one common tensor denominator. The integral exponents
+used to model an infinite sequence of rational metrics need not have
+a common denominator.
+
+\section{The single-slot estimate}
+
+\begin{lemma}[Variation with positive complementary factors]
+\label[lemma]{lim:single-slot}
+On a supplied common comparison family \(h:V\to B\) of relative
+dimension \(n\), let the complementary line metrics
+\(\overline N_1,\ldots,\overline N_n\) be nef model metrics.
+Compare two stage model metrics \(a_0,b_0\) on the same first generic
+line, both represented on this comparison family, using the identity
+on that line. Put
+\[
+ M=\deg_{V_\eta}(N_1\cdots N_n),
+\]
+where \(\eta\) is the generic point of \(B\). Then
+\begin{equation}
+ d_{B,v}\bigl(\langle b_0,\overline N_1,\ldots,\overline N_n\rangle,
+              \langle a_0,\overline N_1,\ldots,\overline N_n\rangle\bigr)
+       \le M d_v(a_0,b_0).
+ \label{lim:single-slot-bound}
+\end{equation}
+The changing first metric is not required to be nef.
+\end{lemma}
+
+\begin{proof}
+We first check the normalization over a finite local field, with
+\(B\) a point. On a normal flat model write its special fibre as
+\(\sum_\nu b_\nu D_\nu\), and denote its divisorial analytic points
+by \(\xi_\nu\). If \(\mathcal N_i\) models \(N_i^{e_i}\), put
+\[
+ d_\nu=\frac{(\mathcal N_1\cdots\mathcal N_n\cdot D_\nu)}
+                         {e_1\cdots e_n}.
+\]
+The model Chambert-Loir measure is
+\begin{equation}
+ \mu=\sum_\nu b_\nu d_\nu\delta_{\xi_\nu}\ge0,
+ \qquad \mu(V^{\mathrm{an}})=\deg_V(N_1\cdots N_n).
+ \label{lim:model-measure}
+\end{equation}
+For a vertical rational Cartier divisor \(D=\sum_\nu a_\nu D_\nu\),
+the canonical model potential satisfies
+\[
+ -\log\|1\|_D(\xi_\nu)=\frac{a_\nu}{b_\nu}c_v,
+ \qquad
+ \int -\log\|1\|_D\,d\mu=c_v\sum_\nu a_\nu d_\nu.
+\]
+These are precisely the special-fibre multiplicities and normalization
+of \cite[Definition~2.4 and \S2.5]{ChambertLoir}. The last expression
+is the vertical intersection defining the norm of the canonical
+pairing section. Consequently the actual metric variation is
+\begin{equation}
+ \log\frac{\|\cdot\|_{\langle b_0,N_1,\ldots,N_n\rangle}}
+                {\|\cdot\|_{\langle a_0,N_1,\ldots,N_n\rangle}}
+   =\int_{V^{\mathrm{an}}}\log\frac{b_0}{a_0}
+                  \prod_{i=1}^n c_1(\overline N_i).
+ \label{lim:local-variation}
+\end{equation}
+The identification with the local integral construction of the
+pairing is also \cite[Theorem~4.6.2]{YuanZhang}. Positivity and the
+mass in \eqref{lim:model-measure} give the bound. At an Archimedean
+place, the ordinary Deligne variation formula is
+\eqref{lim:local-variation} with the positive mixed Chern measure.
+Its mass is the same algebraic degree. With a GS potential
+\(g=-2\log(b_0/a_0)\), the integral is
+\(-\tfrac12\int g\prod_i c_1(\overline N_i)\).
+
+For the relative finite-place estimate, work on the supplied common
+normal flat family \(\mathcal V\to\mathcal B\). The two model
+extensions of the first line, with their fixed generic identification,
+differ by a vertical rational Cartier divisor. Localize at \(v\) and
+call it \(D_v\). If \(\delta_v=d_v(a_0,b_0)\), the preceding
+divisorial formula implies, for every rational \(q>\delta_v/c_v\),
+\begin{equation}
+ -q h^*\mathcal B_v\le D_v\le q h^*\mathcal B_v.
+ \label{lim:vertical-inequality}
+\end{equation}
+All multiplicities in the special fibre \(\mathcal B_v\) and its
+pullback are retained. A Cartier divisor on a normal model is effective
+when its height-one coefficients are nonnegative, so the inequalities
+hold as divisor inequalities on the whole comparison model.
+
+The effectivity and projection statements for model Deligne pairings,
+\cite[Lemmas~4.4.2 and~4.4.4]{YuanZhang}, apply to the complementary
+nef lines and give
+\begin{equation}
+ -qM\mathcal B_v\le
+ \langle D_v,\mathcal N_1,\ldots,\mathcal N_n\rangle
+       \le qM\mathcal B_v.
+ \label{lim:paired-vertical-inequality}
+\end{equation}
+This is a finite-place assertion. Equivalently one may equip the
+vertical divisors in \eqref{lim:vertical-inequality} with zero
+Archimedean Green functions before applying arithmetic effectivity;
+their finite pairing divisors are unchanged. An effective vertical
+model divisor has nonnegative potential everywhere on the analytic
+generic fibre. Indeed, its canonical section is regular and integral
+on each formal chart, and therefore has norm at most one.
+Thus \eqref{lim:paired-vertical-inequality} bounds the entire base
+metric ratio by \(qMc_v\). Letting \(q\) decrease to
+\(\delta_v/c_v\) proves \eqref{lim:single-slot-bound}.
+
+At infinity apply \eqref{lim:local-variation} on the smooth complex
+fibres. Their mixed degrees are constant by flatness, so the bound is
+uniform over \(B_\sigma(\CC)\). The model pairing metrics are
+already continuous. This argument does not infer relative continuity
+from an unproved pullback assertion for arbitrary analytic fibres.
+\end{proof}
+
+\section{Completion and independence}
+
+For a sign tuple \(\epsilon\in\{+,-\}^{n_\alpha+1}\), set
+\begin{equation}
+ \begin{split}
+ M_{\alpha,\epsilon,j}
+   &=\deg_{V_{\alpha,\eta}}
+           \left(\prod_{i\ne j}N_{\alpha i}^{\epsilon_i}\right)\ge0,\\
+ e_{\alpha j,v}^{\pm}(m,l)
+   &=d_v(N_{\alpha j,m}^{\pm},N_{\alpha j,l}^{\pm}),\\
+ E_v(m,l)
+   &=\sum_\alpha |q_\alpha|
+       \sum_{\epsilon\in\{+,-\}^{n_\alpha+1}}
+       \sum_{j=0}^{n_\alpha}
+          M_{\alpha,\epsilon,j}
+          e_{\alpha j,v}^{\epsilon_j}(m,l).
+ \end{split}
+ \label{lim:error-bound}
+\end{equation}
+All masses in this formula depend only on fixed algebraic lines and
+generic families, not on the approximation index.
+
+\begin{theorem}[Controlled completion of an actual pairing expression]
+\label[theorem]{lim:pairing-completion}
+A controlled model approximation of \eqref{lim:expression} satisfies
+\begin{equation}
+ d_{B,v}(\Lambda_m,\Lambda_l)\le E_v(m,l).
+ \label{lim:pairing-cauchy}
+\end{equation}
+Its norms converge uniformly at every place, retain the reference
+norms outside \(S_f\), and define an integrable adelic rational line
+\(\overline\Lambda_\infty\).
+
+The limit depends only on the fixed actual generic expression and the
+limiting actual metrics of its slots. More precisely, two controlled
+systems with these same data give the same limit whenever their
+union has the required supplied common comparison models. The two
+systems may use different fixed nef decompositions. Fixed finite
+tensor products, duals and rational powers commute with the limit.
+\end{theorem}
+
+\begin{proof}
+First take one tuple of nef lines. Change its metrics one slot at a
+time from stage \(m\) to stage \(l\). At every step the complementary
+metrics are nef; their generic lines and mixed degrees are fixed.
+Apply \cref{lim:single-slot} and add the estimates. Now expand every
+slot of \eqref{lim:expression} using \eqref{lim:nef-difference}.
+Multilinearity and the absolute values of the rational tensor exponents
+give exactly \eqref{lim:pairing-cauchy}.
+
+Fix a continuous reference norm on the generic line at each place.
+The logarithmic ratios of the stage norms are Cauchy in the Banach
+space of continuous real functions on compact \(B_v^{\mathrm{an}}\).
+Their limit is continuous; exponentiation gives a positive norm.
+Only finitely many places vary.
+
+We also check the global adelic assertion. The pairing of an all-nef
+Hermitian model tuple is nef by
+\cite[Lemma~4.4.3]{YuanZhang}. Choose one arithmetic boundary supported
+on the finitely many varying special fibres, with positive coefficients
+and a positive constant at infinity. After passing to the supplied
+common models, \eqref{lim:vertical-inequality} turns every uniform
+input bound into a divisor bound against this boundary. The finite
+number of slots and places gives one bound tending to zero; rational
+upper bounds may be used throughout. The Archimedean part is exactly
+the uniform bound on logarithmic metric ratios. The same holds for
+the nef pairing outputs by
+\eqref{lim:paired-vertical-inequality}. Thus every all-nef output is a
+Cauchy system of nef arithmetic model lines in the adelic boundary
+topology of \cite[\S4.5]{YuanZhang}. Its limit is strongly nef. The
+original expression is a finite signed rational tensor product of
+these limits and is therefore integrable. This proves more than
+separate local existence of continuous norms.
+
+For independence, if the positive generic lines agree, apply the
+same bound to a cross-stage pair from the two systems. If the nef
+decompositions differ, change the actual slots successively. The
+potential in the one changing slot has sup norm tending to zero,
+because the limiting actual metrics agree. Expand only the
+complementary slots into nef differences. Each such slot uses the
+decomposition from the system supplying its metric. The union of
+the two positive line catalogues is finite, and all its mixed degrees
+are fixed and nonnegative on the common comparison families.
+\Cref{lim:single-slot} still applies: it imposes no positivity on
+the changing difference. A finite sum of these bounds tends to zero.
+This proves independence of the decomposition as well as the
+approximation. Finally, logarithmic ratios add under tensor product,
+change sign under duality and multiply by the exponent under a
+rational power. These operations commute with the limits.
+\end{proof}
+
+For example, if all positive coordinate errors at a place are at most
+\(\varepsilon_v(m,l)\), then
+\[
+ E_v(m,l)\le C\varepsilon_v(m,l),\qquad
+ C=\sum_{\alpha,\epsilon,j}|q_\alpha|M_{\alpha,\epsilon,j}.
+\]
+This is a finite, explicit constant for the chosen expression. A
+uniform constant for an unbounded collection of expressions is not
+part of the assertion.
+
+\begin{corollary}[Corrected characteristic lines]
+\label[corollary]{lim:corrected-lines}
+Let \(R\) be one of the fixed characteristic expressions of weight
+\(n+1\), with its fixed rank occurrences, and suppose its actual
+Segre catalogue has a controlled approximation. Then the independently
+constructed model norms
+\[
+ I_h(R)=\Lambda_h(R)\otimes\mathbf1(-\gamma_h(R)/2)
+\]
+have a unique integrable adelic limit in the sense of
+\cref{lim:pairing-completion}.
+\end{corollary}
+
+\begin{proof}
+The rank-correction scalar \(\gamma_h(R)\) of
+\cref{met:corrected-line} is the fibre integral of the weight-\(n\)
+characteristic form \(\mathcal D R\). Chern--Weil theory identifies
+it with the algebraic mixed degree on the fixed generic fibre. It is
+constant in the model approximation and on the base. The specified
+correcting frame has finite norm one and Archimedean norm
+\(e^{\gamma_h(R)/2}\). It is therefore fixed, and the result follows
+from \cref{lim:pairing-completion}. No continuous arithmetic Chow
+class is defined by this argument.
+\end{proof}
+
+\section{Fixed arrows and complete finite diagrams}
+
+\begin{lemma}[The exact norm identity for a fixed arrow]
+\label[lemma]{lim:fixed-arrow}
+Let \(\rho:L\to M\) be a fixed isomorphism of generic rational
+lines. At stage \(m\), suppose continuous norms \(\ell_m\) and
+\(\mu_m\) on its source and target have already been defined
+independently. Write
+\(\delta_{m,v}=\log\|\rho\|_m\) for its actual logarithmic defect.
+Then
+\begin{equation}
+ \log\frac{\ell_m}{\ell_l}
+   =\log\frac{\mu_m}{\mu_l}-(\delta_{m,v}-\delta_{l,v}).
+ \label{lim:arrow-identity}
+\end{equation}
+In particular:
+\begin{enumerate}[label=(\roman*)]
+\item If \(\delta_{m,v}=0\) for every \(m\), a uniformly Cauchy
+  target sequence gives a uniformly Cauchy source sequence with the
+  same bound. Their limits make the original arrow an isometry.
+\item If both endpoint sequences converge, the defects converge
+  uniformly to the defect of this same arrow between their limits.
+\item A Cauchy target sequence and uniformly Cauchy defects give
+  a Cauchy source sequence, with bound
+  \[
+   d_v(\ell_m,\ell_l)\le d_v(\mu_m,\mu_l)
+                       +\|\delta_{m,v}-\delta_{l,v}\|_\infty.
+  \]
+\end{enumerate}
+For an adelic conclusion all varying metrics and defects have the
+same finite support condition. In (i), integrability of the target
+limit implies integrability of the source limit. In (iii), that extra
+conclusion requires integrability of the correcting trivial line, or
+an independent integrable presentation of the source.
+\end{lemma}
+
+\begin{proof}
+For a nonzero local section \(s\), subtract the identities
+\[
+ \delta_{m,v}=\log\mu_m(\rho s)-\log\ell_m(s).
+\]
+Their difference is independent of \(s\) and gives
+\eqref{lim:arrow-identity}. For rational lines clear one generic
+tensor denominator and divide the logarithms by it. Completeness of
+continuous functions proves the convergence assertions. An isometry
+to an integrable adelic line preserves integrability. An arbitrary
+continuous metric on a trivial line need not be integrable, which
+explains the additional premise in (iii).
+\end{proof}
+
+\begin{corollary}[Finite isometric diagrams]
+\label[corollary]{lim:finite-diagrams}
+Consider a finite graph of fixed generic rational lines and fixed
+isomorphisms, all with independently existing stage norms. Retain the
+edges whose actual defect is zero at every stage. In each connected
+component of this subgraph, one Cauchy anchor norm implies Cauchy
+norms at all vertices. Every retained edge is isometric at the limit,
+and every prescribed commuting algebraic diagram remains commuting.
+If the anchor limit is integrable adelic, so are all these limits.
+\end{corollary}
+
+\begin{proof}
+Traverse a path, using \cref{lim:fixed-arrow} in either direction at
+each step. The successive bounds can be added. Different paths
+agree since they compare the same independently existing stage norms.
+All arrows and algebraic compositions are fixed, so an algebraic
+commutativity identity is unchanged by taking metrics to the limit.
+\end{proof}
+
+A nonzero-defect edge can also be used if its actual scalar defect
+is Cauchy, as in \cref{lim:fixed-arrow}(iii). If both endpoints are
+already controlled through other paths, its defect convergence
+instead follows from (ii). Neither alternative permits a nonzero
+limit defect to be declared zero.
+
+\section{Application to the independently constructed model theory}
+
+\begin{theorem}[Adelic completion of the calibrated evaluation norms]
+\label[theorem]{lim:rr-completion}
+Fix generic data and original rational arrows for a finite list of
+the Riemann--Roch evaluations in \cref{cal:main}. At every model
+stage supply all the data required by that theorem: actual admitted
+model morphisms, complete marked perfect inputs and outputs, actual
+Hermitian tangent presentations and the finite characteristic
+expressions. Require their generic markings to identify each arrow
+with the same fixed generic arrow at every stage.
+
+Suppose the target corrected intersection lines have controlled
+approximations in the sense of \cref{lim:control}. Then the sequence
+of independently constructed corrected source norms is uniformly
+Cauchy at every place. Its limit defines an integrable adelic norm
+on the fixed source line, and each original arrow is isometric for
+these limits. The result extends to any supplied finite diagram of
+stage isometries with these anchors.
+
+For \(h=\id\) and coefficient \(1\), this constructs the limit of
+the independent homogeneous determinant norms on the fixed complete
+generic determinant. Approximation independence holds when the
+generic determinant, tangent data, original arrow and limiting
+actual target metrics agree, with the common comparison data of
+\cref{lim:pairing-completion}.
+\end{theorem}
+
+\begin{proof}
+At each stage, the relevant target is the corrected finite Segre
+expression for
+\[
+ [\ch(E)\Td(T_f)f^*P]_{n+d+1}.
+\]
+Its convergence is \cref{lim:corrected-lines}. The source norm is
+constructed before the isometry theorem: it is the raw corrected
+intersection norm on \(I_h(\ch(H)P)\), multiplied by
+\[
+ \exp(e_{h,P}(\mathcal T_f^h(E,H))),
+ \qquad e_{h,P}(u)=\tfrac12\{h_*(u\,\omega(P))\}_{(0,0)}.
+\]
+It therefore already exists at every stage, even when its raw part
+and torsion scalar have no separate convergence argument.
+\Cref{cal:main} proves that the specified original arrow between
+these two independently constructed stage norms is isometric.
+Apply \cref{lim:fixed-arrow}(i) and define the source norm to be the
+limit of its pre-existing model norms. The finite-diagram assertion
+is \cref{lim:finite-diagrams}.
+
+In the determinant specialization the source is the complete
+determinant line with the independent norm
+\eqref{arith:eq:determinant-metric}. Its finite lattice includes
+vertical torsion. No output is replaced by generic cohomology alone.
+For two approximation systems, the target limits agree by
+\cref{lim:pairing-completion}, and both fixed-arrow identities then
+give the same source limit. This proves independence without
+selecting a new arrow after completion.
+\end{proof}
+
+The same argument applies to the broader unit-rank-zero determinant
+domain of \cref{det:calibration}, when its stage hypotheses and a
+controlled target approximation are supplied. More generally, a
+fixed nonzero reference defect is retained by
+\cref{lim:fixed-arrow}; it is not removed by convergence. The
+all-field two-tower case above has zero defect by its own calibration
+theorem.
+
+Smooth labelled-source versions use the actual frames of
+\cref{cal:labelled-source}. If such a frame varies, its total target
+metric must be controlled as well. Uniform convergence of its evaluated
+scalar together with the positive line control above gives a continuous
+limit and a limiting isometry. For the integrable adelic conclusion,
+the limiting trivial line of the scalar frame must itself be integrable,
+for example through its own controlled nef-difference presentation;
+alternatively the total framed target may have such a presentation.
+The theorem does not infer scalar convergence from curvature convergence
+of the label. Likewise, a base-change claim requires its actual stage
+maps and commuting square before \cref{lim:finite-diagrams} can be
+applied.
+
+\begin{remark}[Comparison with a separate continuous construction]
+\label[remark]{lim:independent-endpoint}
+Suppose another construction gives a continuous source norm
+\(\nu^{\mathrm{ind}}\). To identify it with the completed model
+norms \(\nu_m\), one must prove
+\[
+ \sup\left|\log\frac{\nu_m}{\nu^{\mathrm{ind}}}\right|\longrightarrow0.
+\]
+If \(\nu_m=\mu_m^{\mathrm{raw}}e^{t_m}\), convergence of the raw
+norms and of the actual scalar functions \(t_m\) to the proposed
+values is sufficient. Convergence of their sum of logarithmic
+potentials is enough; the two summands need not converge separately.
+For the finite line theorem, convergence of every full secondary
+class and every primitive is a stronger hypothesis than necessary.
+Such information becomes additional data when the intended
+conclusion concerns those classes, an unlisted scalar evaluation,
+or another higher operation. No full continuous direct-image map
+is constructed here.
+\end{remark}
+
+\section{A non-smooth limit inside the model domain}
+
+\begin{example}[The maximum metric on projective space]
+\label[example]{lim:maximum-metric}
+On \(\PP^d_{\mathcal O_K}\), give \(L=\OO(1)\) its standard
+finite model metrics and the Archimedean quotient metric with
+denominator
+\[
+ \|x\|_{2m}=\left(\sum_{i=0}^d|x_i|^{2m}\right)^{1/(2m)}.
+\]
+It is smooth: the sum inside the logarithm is smooth and positive
+on the punctured affine space, and its homogeneous logarithm defines
+a smooth metric in every projective chart. The coordinate-power
+morphism \(F_m:[x_i]\mapsto[x_i^m]\) identifies this metrized
+line with \(m^{-1}F_m^*\overline L_{\mathrm{FS}}\). Hence it is
+nef as a Hermitian rational model line. Direct comparison gives
+\begin{equation}
+ 0\le\log\|x\|_{2m}-\log\max_i|x_i|
+       \le\frac{\log(d+1)}{2m}.
+ \label{lim:maximum-error}
+\end{equation}
+All finite metrics are fixed, and the limit is the continuous maximum
+metric, usually not smooth.
+
+This family controls actual characteristic-line catalogues, not
+only the single input line. For a finite list of integral twists
+and finite ranks, use the orthogonal terms
+\(L_m^a\otimes\OO^b\) and the actual Euler tangent presentation
+\([\OO\to L_m^{\oplus(d+1)}]\). The quotient projective bundle
+of such a term is
+\(\PP^d\times\PP^{b-1}\); its induced tautological line is the
+tensor product of \(L_m^a\) and the fixed Fubini--Study/model
+tautological line of the second factor. For negative \(a\), put
+\(L_m^{-a}\) in the negative nef summand. Tensor products and
+pullbacks preserve the displayed finite control, and
+\cref{met:recipe-closure} supplies only finitely many such factors.
+
+The projective-bundle model map is in \(\mathscr D_K\) at every
+stage. The chosen smooth Hermitian metrics on the Euler terms are
+allowed tangent data; no equality of their induced Euler-section
+norm with a particular reference norm is needed for
+\cref{cal:main}. Choose complete model outputs and markings as in
+\cref{arith:def:direct-image}. Thus \cref{lim:rr-completion}
+constructs the homogeneous determinant norm at this non-smooth
+limit and preserves every specified finite isometric evaluation
+diagram. This conclusion does not assert a limit for all unevaluated
+torsion classes.
+\end{example}
+
+\section{Why the restrictions are needed}
+
+\begin{example}[Uniform input norms without fixed positive masses]
+\label[example]{lim:energy-counterexample}
+Let \(X=\PP^1_\QQ\), with fixed unit finite metrics on the trivial
+line. In the affine chart \(z=x+iy\), choose a nonzero real smooth
+compactly supported function \(\chi\), even in \(y\), and put
+\[
+ u_m=m^{-1}\chi(x,y)\sin(mx),\qquad \|1\|_m=e^{-u_m/2}.
+\]
+Extend \(u_m\) by zero near infinity. The metrics are smooth and
+conjugation-compatible, and converge uniformly to the unit metric.
+Each one separately admits an ample nef difference after a sufficiently
+large positive twist. With \(D=(i/2\pi)\partial\bar\partial\),
+integration by parts gives
+\begin{equation}
+ \int_Xu_mDu_m
+   =-\frac1{4\pi}\int_{\RR^2}|\nabla u_m|^2\,dx\,dy
+   \longrightarrow -\frac1{8\pi}\int\chi^2\,dx\,dy\ne0.
+ \label{lim:energy-limit}
+\end{equation}
+Indeed \(\partial_xu_m=\chi\cos(mx)+O(m^{-1})\), while
+\(\partial_yu_m=O(m^{-1})\); the oscillatory part of
+\(\cos^2(mx)\) has vanishing integral in the limit.
+
+Change the two slots of the canonically trivial pairing successively.
+The first change against the unit curvature has zero effect. The
+second has complementary curvature \(Du_m\), so
+\begin{equation}
+ \log\|1\|_{\langle\overline\OO_{u_m},\overline\OO_{u_m}\rangle}
+    =-\tfrac12\int_Xu_mDu_m
+    \longrightarrow\frac1{16\pi}\int\chi^2\,dx\,dy>0.
+ \label{lim:energy-pairing}
+\end{equation}
+The pairing of the two limiting unit metrics has log norm zero.
+Thus arbitrary signed smooth \(C^0\) approximation is insufficient.
+The total variation of \(Du_m\) is unbounded: its leading density
+is a nonzero multiple of \(-m\chi\sin(mx)\). A difference of
+positive curvature measures on two fixed-degree nef lines has
+bounded total variation. These metrics therefore cannot satisfy the
+fixed positive mass hypothesis of \cref{lim:control}.
+\end{example}
+
+\begin{example}[Existence of varying isometries is insufficient]
+\label[example]{lim:varying-arrows}
+Let \(K=\QQ(\sqrt2)\) and \(u=1+\sqrt2\). Its Archimedean unit
+logarithm vector \(\lambda=(\log|\sigma u|)_\sigma\) is nonzero.
+Choose \(a\in\RR\) with
+\(a\lambda\notin\log|\mathcal O_K^\times\otimes\QQ|\), and
+rational numbers \(q_m\to a\). Give the trivial line \(L\) unit
+norms, and the same underlying generic line \(M_m\) norms
+\[
+ \|1\|_{M_m,\sigma}=|\sigma u|^{-q_m}
+\]
+and finite norm one. The rational arrow \(u^{q_m}:L\to M_m\)
+is an isometry at every stage. The endpoint metrics converge uniformly
+and only Archimedean norms vary. A rational isometry to the limiting
+line would have zero finite valuations and hence belong to
+\(\mathcal O_K^\times\otimes\QQ\), contradicting the choice
+of \(a\). Thus the fixed arrow in \cref{lim:fixed-arrow} cannot
+be replaced by an unspecified sequence of arrows.
+\end{example}
+
+Two simpler boundaries are also useful. On a fixed trivial line, the
+norms \(e^{-c_m}\) all have zero curvature, even if \(c_m\) diverges.
+Pairing with complementary degree \(M>0\) changes the norm by
+\(e^{-Mc_m}\). Closed scalar terms cannot therefore be discarded
+in a convergence argument. Finite scalar evaluations also need not
+detect every full secondary class: on a complex projective curve a
+volume form is a nonzero closed secondary class in weight two, while
+the weight-one evaluation for the identity map with coefficient one
+does not see it.
+
+Finally, consider the generic trivial line over \(\Spec\QQ\)
+with norm \(p_m^{-1}\) at a new prime \(p_m\), and norm one
+elsewhere. It is the norm of the canonical generic section of the
+model line \(\OO(p_m)\). At each fixed place the norms eventually
+equal one, but the arithmetic degree is \(\log p_m\), tending
+to infinity. The fixed finite set in \cref{lim:control} excludes
+this phenomenon. An infinite-place extension would require an
+explicit summable tail bound and a specified adelic topology; neither
+follows from placewise convergence.
+
+The objects constructed in this section are consequently precise:
+integrable adelic norms on fixed evaluation lines, and limits of the
+independent model norms linked to them by specified arrows. They
+retain the geometric and coefficient restrictions needed at each
+model stage.

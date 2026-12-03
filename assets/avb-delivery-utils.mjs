@@ -1,6 +1,7 @@
 import {presentAvbHTML} from './avb-presentation.mjs';
 import {applyAvbSourceCorrections} from './avb-source-corrections.mjs';
 import {addAdelicRiemannRochCollaborationLinks} from './adelic-riemann-roch-collaboration-links.mjs';
+import {applyAvbR9Navigation} from './avb-r9-navigation.mjs';
 /** Preserve fixed-edition links while projecting the reviewed current reading view. */
 export function projectAvbHTML(raw,{projectPath:P,fixedPath:F,base='',origin,current=false,rawBase,presentation,sourceSHA256,logicRenderer,collaborationLinks}){
  const canonical=raw.match(/<link rel="canonical" href="([^"]*)"/)?.[1];
@@ -12,7 +13,8 @@ export function projectAvbHTML(raw,{projectPath:P,fixedPath:F,base='',origin,cur
   raw=applyAvbSourceCorrections(raw,{path:file,sha256:sourceSHA256,current});
   raw=presentAvbHTML(raw,{presentation,sourceSHA256,logicRenderer});
  }
- return addAvbCollaborationNavigation(projectAvbLinks(raw,{projectPath:P,fixedPath:F,base,origin,current,rawBase}),{projectPath:P,base,current,collaborationLinks,sourceRoute});
+ const html=addAvbCollaborationNavigation(projectAvbLinks(raw,{projectPath:P,fixedPath:F,base,origin,current,rawBase}),{projectPath:P,base,current,collaborationLinks,sourceRoute});
+ return current&&presentation?.readerEdition?applyAvbR9Navigation(html,{route:sourceRoute||'/',base,current}):html;
 }
 
 /** Apply the same edition, download and deployment-base links to current-only pages. */
@@ -42,5 +44,5 @@ export function addAvbCollaborationNavigation(html,{projectPath:P,base='',curren
    html=html.includes('<!-- avb-home-collaboration -->')?html.replace('<!-- avb-home-collaboration -->',invitation):html.replace(/(<nav class="avb-nav"[^>]*>[\s\S]*?<\/nav>)/,'$1'+invitation);
   }
  }
- return html;
+ return current&&collaborationLinks?.readerEdition?applyAvbR9Navigation(html,{route:sourceRoute||'/',base,current}):html;
 }

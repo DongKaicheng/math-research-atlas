@@ -1,0 +1,1572 @@
+\chapter{Finite sectors of full model comparisons}
+\label[chapter]{cmp:section}
+
+Generic comparisons between complete model complexes carry finite-place
+information, including comparisons that do not extend to model
+isomorphisms. This chapter develops their algebra, proper images, and
+base change from separately stated analytic data. The constructions
+retain the original arrows and every secondary weight. The final
+section relates the resulting conditional theory to the classical
+smooth theory and to the actual realizations constructed in this book.
+
+\section{Models, recipients, and the precise analytic input}
+
+Let \(K\) be a number field and let \(\mathcal X\) be an arithmetic
+model as in \Cref{geo:model}, with generic fibre \(X\) of dimension
+\(n\). Complete bounded complexes of vector bundles on \(\mathcal X\)
+retain their differentials and their generic markings. At a finite
+place \(v\), set \(k=K_v\), \(R=\mathcal O_{K_v}\), and use the
+completed model \(\mathcal X_v\). A model norm is the lattice norm of
+\Cref{geo:metrics}, with the original absolute value on \(k\).
+Auxiliary cycle bundles on \(X_k\) need not extend as vector bundles
+on the original \(\mathcal X_v\).
+
+Fix one differential recipient as in \Cref{closed:eq:ambient}. Locally
+at a finite place its secondary part has the form
+\begin{equation}
+ S_v^p(X)=\mathcal E^{p-1,p-1}(X^{\rm an})/
+ \bigl(d'\mathcal E^{p-2,p-1}+d''\mathcal E^{p-1,p-2}\bigr),
+ \qquad D=d'd''.
+ \label{cmp:eq:local-recipient}
+\end{equation}
+Here \(\mathcal E\) is the specified space of currents on all compact
+actual tests, not a quotient obtained by testing only smooth forms.
+Negative bidegrees are zero, and \(1\leq p\leq n+1\). The last weight
+is retained although its curvature is zero. The global recipient uses
+one actual boundary image. It contains the finite-support tuples of
+currents and primitives used here. It is not replaced by separate local
+regulator quotients.
+
+The following are the non-Archimedean analytic data for this chapter.
+The local calculus in the first item is constructed in
+\Cref{test:section} for its specified analytic category and test topology.
+Admission in a larger global complex, the model realization, and the
+full parameter calibration remain hypotheses about actual objects.
+They are not constructed from the classical smooth theory.
+
+\begin{enumerate}
+\item\label{cmp:input-calculus}
+There is an injective realization of actual forms into the specified
+currents, with the form--current actions, first-order Leibniz rules, and
+primitive-admission conditions of \Cref{closed:section}. Proper current
+pushforward is defined by transposition on actual tests, commutes with
+\(d',d''\), and satisfies projection against an actual form. Every
+finite-support primitive occurring in the displayed formulas is admitted
+in the same global complex. Write \(\mathscr F_v\) for the actual
+secondary forms and \(F_v\subset S_v\) for their image in the full
+quotient. The local realization, actions, proper push, and finite-support
+primitive instance are supplied by
+\Cref{test:calculus,test:proper-push,test:finite-secondary}.
+Using that instance inside a larger global recipient still requires
+the same local spaces and the stated admission of all finite primitive
+tuples, as in \Cref{aut:finite-support}.
+\item\label{cmp:input-model}
+The genuine model norms, and the finitely many restriction, quotient,
+maximum-sum, tensor, exterior, and transported norms used in their
+comparisons, have the following actual realization. Locally they admit
+finite covector presentations with toric piecewise linear weights. Their
+finite universal Chern expressions are separately closed actual forms,
+universal under the specified pullbacks and on the whole parameter
+spaces. Restriction--quotient sequences satisfy the full actual
+Whitney identity; tensor and exterior constructions satisfy their
+universal character identities. Their restriction and quotient norms
+are the actual norms, not merely norms in the same isometry class.
+\item\label{cmp:input-parameters}
+Stationary maximum paths and the finitely many two-parameter families
+used below lie in the same norm domain, including their subquotient
+families. Their characteristic forms satisfy product integration in a
+stationary parameter collar on every actual test. The full formal metric
+anomaly is normalized by this stationary construction and by its
+weight-one determinant formula. Thus identifying it with a different
+previously defined formal anomaly requires the full path-calibration
+identity, including its closed component.
+\end{enumerate}
+
+All constructions are finite. Whenever a polynomial, inverse Todd
+expression, or Adams operation is used, choose a degree bound covering
+every defining, parameter, and comparison space in that construction.
+Make the universal identity at that bound before evaluating or projecting
+to a homogeneous component. A bound imposed only on the final target
+would not justify the intervening transgressions.
+
+\section{What the actual parameter construction supplies}
+
+We give the finite calculation that turns the model realization above
+into full form representatives. This also records which parts of the
+comparison calculus are consequences rather than extra relations.
+
+\begin{lemma}[The determinant of a finite maximum norm]
+\label[lemma]{cmp:maximal-minors}
+Suppose that on an ordinary neighbourhood a rank \(r\) bundle with frame
+\(e_1,\ldots,e_r\) has norm
+\[
+ h(v)=\max_a\frac{|\ell_a(v)|}{w_a},
+\]
+where the positive weights have a common toric piecewise linear
+presentation and take values in the value group after the specified
+completed-residue-field extension. On the subspace spanned by the first
+\(j\) frame vectors, its induced determinant norm is
+\[
+ \|e_1\wedge\cdots\wedge e_j\|
+   =\max_{|I|=j}|\Delta_I|\prod_{a\in I}w_a^{-1},
+\]
+where \(\Delta_I\) is the indicated minor of the covector matrix.
+For a finite maximum cube
+\begin{equation}
+ H(v)=\max_{\epsilon\in\{0,1\}^q}
+ \left\{h_\epsilon(v)
+   \prod_{b=1}^{q}
+   \frac{|x_{b,\epsilon_b}|}
+        {\max(|x_{b,0}|,|x_{b,1}|)}\right\},
+ \label{cmp:eq:maximum-cube}
+\end{equation}
+these determinant weights, and the induced quotient-line weights, have
+split tropical presentations in base moments and the separate parameter
+moments, locally on each compact parameter polyannulus.
+\end{lemma}
+
+\begin{proof}
+Work first at a completed residue field. Rescale the rows so that the
+weights are absorbed into their coefficients. Choose a nonzero maximal
+\(j\)-minor having greatest absolute value. Cramer's rule expresses every
+other row on this \(j\)-dimensional subspace as a combination of the
+chosen rows with coefficients of absolute value at most one. Hence its
+norm is exactly the maximum norm in those \(j\) coordinates. The
+exterior norm of the displayed frame is the absolute value of that
+minor. Undoing the row rescaling gives the formula. This argument is
+pointwise; it asserts no analytic orthogonal splitting on the
+neighbourhood.
+
+Put \(t_b=x_{b,1}/x_{b,0}\). A row belonging to endpoint \(\epsilon\)
+in \eqref{cmp:eq:maximum-cube} has weight factor
+\[
+ \frac{\prod_b|t_b|^{\epsilon_b}}
+      {w_{\epsilon,a}\prod_b\max(1,|t_b|)}.
+\]
+The logarithm of the determinant norm on the first \(j\) frame vectors
+is consequently the maximum, over row sets \(I\), of
+\[
+ \log|\Delta_I|-\sum_{(\epsilon,a)\in I}\log w_{\epsilon,a}
+ +\sum_b\Bigl(\sum_{(\epsilon,a)\in I}\epsilon_b\Bigr)\log|t_b|
+ -j\sum_b\max(0,\log|t_b|).
+\]
+Fix a base point and a compact parameter box. Some \(j\)-minor is
+nonzero there and gives a uniformly positive candidate throughout that
+box. The finitely many minors vanishing at the base point become
+strictly smaller after an ordinary shrinking and can be deleted.
+Every remaining minor is a unit after a further shrinking. Add these
+units to the base moment tuple. The displayed maximum is now
+piecewise linear in those moments and the parameter moments. By the
+actual restriction--quotient identity in the model input, each quotient
+line of the frame flag has the determinant-ratio norm. Its weight is
+the difference of the two corresponding determinant weights. This
+proves the asserted split presentation.
+\end{proof}
+
+\begin{lemma}[Trace of a split parameter form]
+\label[lemma]{cmp:split-trace}
+Let \(U\) be an ordinary open in a boundaryless pure-dimensional analytic
+space and \(p:U\times\mathbf G_m^q\to U\). Suppose an actual form has a
+split presentation
+\[
+ \alpha=t_{(f,t_1,\ldots,t_q)}^\star\gamma,
+\]
+where \(f\) is a tuple of base units and the ambient tropical form
+\(\gamma\) has support proper over the ambient base moment chart.
+Locally over each compact base chart its parameter support is compact.
+Then its current trace is represented by the actual form
+\begin{equation}
+ \operatorname{Tr}_p\alpha=t_f^\star(\pi_*\gamma),
+ \qquad \pi:\mathbf R^{r+q}\longrightarrow\mathbf R^r.
+ \label{cmp:eq:split-trace}
+\end{equation}
+It satisfies the full-test projection identity, commutes with both
+first-order differentials, and has bidegree lowered by \((q,q)\).
+It reconstructs to the same form after every admitted pullback of these
+data. The support condition is on \(\gamma\), not just on its analytic
+pullback.
+\end{lemma}
+
+\begin{proof}
+Refine the base moments to contain a presentation of a compact test.
+The full-dimensional skeleton of the product moment tuple is the
+product of the base skeleton with \(\mathbf R^q\). Indeed, maximal
+transcendence degree of the graded initial forms forces the base
+initials to have the full base transcendence degree, and the parameter
+initials to be algebraically independent over the graded residue field
+of the base point. This is exactly the Gauss point in the parameter
+fibre with the prescribed radii. Conversely every such Gauss point is
+on the product skeleton. The weight is the product weight: the generic
+monomial projection defining a base skeleton weight is replaced by its
+product with the parameter torus, which has weight one. These are the
+skeleton and weight conventions of
+\cite[Definition~3.8 and Remark~3.9]{MihatschDelta}.
+
+On this product skeleton the tested integral is ordinary weighted
+polyhedral pushforward. The projection formula for the surjection
+\(\pi\) gives
+\[
+ \int_{U\times\mathbf G_m^q}\alpha\wedge p^*\eta
+    =\int_U t_f^\star(\pi_*\gamma)\wedge\eta.
+\]
+This uses the whole delta-form test and its full polyhedral bidegree.
+For a moment refinement with noninjective original moments, compute
+on finite-fibre refinements of compact skeleton cells. The
+characterizing pullback identity of
+\cite[Proposition~2.38]{MihatschDelta} and polyhedral Fubini identify
+\(\pi'_* (L\times1)^*\gamma\) with \(L^*(\pi_*\gamma)\).
+Localization on compact tested support then gives the displayed
+identity on the original chart.
+
+Affine pushforward of a properly supported polyhedral current is
+polyhedral and commutes with \(d',d''\). Thus \(\pi_*\gamma\) is an
+actual tropical form. Two candidates have the same full tested
+current; the injective form realization makes them equal, so the
+local expressions glue. The same argument identifies their
+differentials. Pulling the original moments through \(b:U'\to U\)
+replaces \(f\) by \(f\circ b\); formula
+\eqref{cmp:eq:split-trace} becomes precisely the pulled actual form.
+This does not pull back an arbitrary current or its primitive.
+\end{proof}
+
+\begin{proposition}[Full finite model transgressions]
+\label[proposition]{cmp:formal-anomaly}
+Under the analytic model input above, the full metric anomaly
+\(b_P(h_0,h_1)\) of a finite universal characteristic polynomial has an
+actual-form representative. It includes the last closed secondary
+weight. For the total character, write it as \(b(h_0,h_1)\). Then
+\begin{align}
+ Db(h_0,h_1)&=\operatorname{ch}(h_1)-\operatorname{ch}(h_0),
+ & b(h,h)&=0, \label{cmp:eq:metric-curvature}\\
+ b(h_0,h_1)+b(h_1,h_2)&=b(h_0,h_2).
+ \label{cmp:eq:metric-cocycle}
+\end{align}
+These are full secondary identities. They are invariant under the
+actual normed bundle isomorphisms, are additive under maximum sums,
+and satisfy strict-sequence compatibility and tensor calibration by a
+fixed model coefficient. All their finitely many boundary witnesses
+are actual parameter constructions in the same recipient.
+\end{proposition}
+
+\begin{proof}
+On a stationary path over \(X\times\mathbf P^1\), use
+\(t=x_1/x_0\). Choose a smooth clipped logarithm \(\ell_R\), equal to
+\(\log|t|\) on \([-R,R]\) in logarithmic coordinates, constant at the
+two ends, and with derivative between zero and one. Its curvature is
+\(D\ell_R=\theta_0-\theta_\infty\), where each transition form has
+integral one. The transitions lie inside the stationary collars.
+This follows by integrating a smooth function increasing from zero to
+one at the negative end and decreasing from one to zero at the
+positive end. It uses the given logarithm without rescaling.
+Define the full transgression by
+\begin{equation}
+ B_P(H)=-p_*\bigl(\ell_R P(H)\bigr).
+ \label{cmp:eq:transgression}
+\end{equation}
+Product integration in a stationary collar gives
+\(DB_P(H)=P(h_1)-P(h_0)\). A scalar multiple of a characteristic
+form pulled from the base has zero parameter trace, by dimension on
+every actual test. Therefore changing the clipping far enough into
+the stationary collars does not change the current. Constant families
+have zero transgression.
+
+For a maximum path, \Cref{cmp:maximal-minors} and the universal actual
+model identities give split presentations of \(P(H)\). Insert a
+smooth cutoff equal to one on a compact parameter box containing all
+nonstationary regions and the supports of the clipped derivatives.
+Outside that box a differentiated multiplier is zero, or the whole
+expression is pulled from the space with that parameter removed; its
+trace is zero by dimension. Thus the cutoff changes no tested
+current. \Cref{cmp:split-trace} supplies an actual-form representative
+of \eqref{cmp:eq:transgression} and of the two-parameter primitives
+used next. The top secondary weight is computed on the parameter
+space before pushing; it has not been removed by a curvature test.
+
+For a stationary two-parameter family with characteristic form \(T\),
+write \(f=\ell_R(s)\), \(g=\ell_S(t)\), and let \(\Pi\) be its
+projection. The actual primitives
+\[
+ A=\Pi_*(f\,d''g\,T),\qquad B=\Pi_*(g\,d'f\,T)
+\]
+satisfy, by the first-order Leibniz rules,
+\[
+ d'A+d''B
+   =-B_s(H_{t=0})+B_s(H_{t=\infty})
+      +B_t(H_{s=0})-B_t(H_{s=\infty}).
+\]
+The mixed derivatives cancel before taking a quotient. Applied to a
+maximum square with vertices \(h_0,h_1,h_2,h_2\), this is
+\eqref{cmp:eq:metric-cocycle}; the edge from \(h_2\) to itself is
+constant. Interpolating two stationary paths with the same endpoints
+by a maximum family gives the same formula with the two other edges
+constant. It proves path independence on the admitted formal domain.
+Here existence and closure of this comparison family are exactly the
+parameter input above.
+
+Every universal primary identity valid on the whole parameter space
+can be inserted before this trace. Applying this to maximum direct
+sums, and to a strict sequence with its actual induced subquotient
+families, proves sum and strict-sequence compatibility. For a fixed
+model bundle \(W\), the identity
+\(\operatorname{ch}(H\otimes W)=\operatorname{ch}(H)
+\operatorname{ch}(W)\) and the actual-form projection formula prove
+tensor calibration. A bounded coefficient is treated by its finite
+strict degree filtration. Isometric invariance follows from the same
+construction with transported actual data. The identification with
+an inherited independently defined formal anomaly is the full
+normalization in input~\ref{cmp:input-parameters}; it would not follow
+from \eqref{cmp:eq:metric-curvature} alone.
+\end{proof}
+
+\section{Complete complexes, their cycles, and their actual arrows}
+
+We now derive the finite comparison calculus. All norms required below
+are among the admitted finite model constructions. Write
+\(r(E)=\sum_i(-1)^i\operatorname{ch}(E^i)\). For an algebraic exact
+sequence of normed bundles
+\(\epsilon:0\to A\to B\to C\to0\), let \(A^B,C^B\) have the
+restriction and transported quotient norms from \(B\), and set
+\begin{equation}
+ c(\epsilon)=b(A^B,A)+b(C^B,C).
+ \label{cmp:eq:sequence}
+\end{equation}
+The transported quotient retains the actual surjection. It is not
+replaced by a quotient with a freely chosen generic scalar.
+
+\begin{lemma}[Exact diagrams]
+\label[lemma]{cmp:exact-diagrams}
+One has
+\[
+ Dc(\epsilon)=r(A)+r(C)-r(B),
+\]
+and \(c(\epsilon)=0\) for an induced restriction--quotient sequence.
+For two norm systems on the same actual sequence,
+\begin{equation}
+ c(\epsilon_1)-c(\epsilon_0)
+   =b(A_0,A_1)-b(B_0,B_1)+b(C_0,C_1).
+ \label{cmp:eq:sequence-change}
+\end{equation}
+Filtration classes refine additively. In a three-by-three diagram of
+locally free exact rows \(R_i\) and columns \(C_i\), using each entry's
+norm consistently,
+\begin{equation}
+ c(R_1)-c(R_2)+c(R_3)=c(C_1)-c(C_2)+c(C_3).
+ \label{cmp:eq:double-exact}
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+The actual strict Whitney identity and
+\eqref{cmp:eq:metric-curvature} give the differential formula.
+For the metric-change formula use the full cocycle in each term of
+\eqref{cmp:eq:sequence}; the two induced changes on \(A^B,C^B\)
+sum to the change on \(B\) by strict-sequence compatibility. This
+gives \eqref{cmp:eq:sequence-change}, including its closed terms.
+
+In a filtration, every intermediate subbundle metric occurs with
+opposite signs in its two adjacent metric-change formulas. The
+difference between a refinement and the coarse filtration plus its
+quotient refinements is therefore metric independent. Give all
+subquotients the actual norms induced by the final bundle. Nested
+restriction and quotient infima agree through the actual algebraic
+identifications; all these sequence classes are zero. The difference
+is thus zero for the original norms as well.
+
+For completeness label the three-by-three array
+\(\begin{smallmatrix}A&B&C\\D&E&F\\G&H&I\end{smallmatrix}\).
+Inside \(E\), let \(S=B+D\) and \(J=S/A\). Exactness gives
+\(B\cap D=A\) and \(J\simeq C\oplus G\), with all these quotients
+locally free. Refinement gives
+\begin{align*}
+ c(A,B,C)+c(B,S,G)&=c(A,S,J)+c(C,J,G),\\
+ c(A,D,G)+c(D,S,C)&=c(A,S,J)+c(G,J,C).
+\end{align*}
+The difference of the last two terms is independent of the metric on
+\(J\). Give its canonical direct sum the maximum norm; both terms
+then vanish. Refining \(B\subset S\subset E\) and
+\(D\subset S\subset E\) gives respectively
+\begin{align*}
+ c(B,S,G)+c(S,E,I)&=c(B,E,H)+c(G,H,I),\\
+ c(D,S,C)+c(S,E,I)&=c(D,E,F)+c(C,F,I).
+\end{align*}
+Subtracting these four identities proves
+\eqref{cmp:eq:double-exact}. The proof is global on the supplied
+bundles; local vanishing of quotient classes was not used to assert
+a global primitive.
+\end{proof}
+
+For a bounded acyclic generic vector complex \(C\), its cycles
+\(Z^i\) are locally free. Indeed, split the last surjection onto the
+last nonzero term and descend through the bounded complex. Give each
+cycle any admitted auxiliary norm \(z_i\), and define
+\begin{equation}
+ t(C)=-\sum_i(-1)^i c(0\to(Z^i,z_i)\to C^i
+                                      \to(Z^{i+1},z_{i+1})\to0).
+ \label{cmp:eq:acyclic}
+\end{equation}
+Let \(r_i\) be its restriction norm from \(C^i\), and \(q_i\) its
+quotient norm transported by \(d^{i-1}:C^{i-1}\to Z^i\).
+
+\begin{proposition}[Full acyclic realization]
+\label[proposition]{cmp:acyclic}
+The definition is independent of the auxiliary cycle metrics, and
+\begin{equation}
+ t(C)=\sum_i(-1)^i b((Z^i,q_i),(Z^i,r_i)),
+ \qquad Dt(C)=r(C).
+ \label{cmp:eq:cycles}
+\end{equation}
+A term metric change satisfies
+\(t(C_1)-t(C_0)=\sum_i(-1)^i b(C_0^i,C_1^i)\).
+For a degreewise exact sequence of bounded acyclic complexes,
+\begin{equation}
+ t(B)=t(A)+t(C)-\sum_i(-1)^i c(\epsilon^i).
+ \label{cmp:eq:acyclic-additivity}
+\end{equation}
+The class changes sign under a shift, is additive under maximum sums,
+and is zero for a complex whose two cycle norms coincide. Its first
+weight is
+\begin{equation}
+ t_1(C)=-\log\|s_C\|,
+ \label{cmp:eq:acyclic-scalar}
+\end{equation}
+where \(s_C\) is the canonical acyclic determinant section, with the
+original differential and graded signs.
+\end{proposition}
+
+\begin{proof}
+Expand \eqref{cmp:eq:acyclic} using
+\eqref{cmp:eq:sequence}. The two occurrences of each auxiliary norm
+cancel by the metric cocycle, giving \eqref{cmp:eq:cycles}.
+Curvature telescopes. Keeping the same auxiliary cycle metrics while
+changing the term metrics gives the asserted anomaly by
+\eqref{cmp:eq:sequence-change}.
+
+The cycle columns of a degreewise exact sequence of acyclic complexes
+are exact. To lift a cycle of \(C\), lift it to \(B\); its differential
+lies in \(A\), and acyclicity of \(A\) supplies a boundary lift whose
+subtraction makes it a cycle. Apply
+\eqref{cmp:eq:double-exact} to the cycle diagrams and sum with signs.
+The adjacent cycle columns cancel, leaving
+\eqref{cmp:eq:acyclic-additivity}. Sums and shifts follow directly
+from the same finite formulas. If \(q_i=r_i\), every summand in
+\eqref{cmp:eq:cycles} is zero.
+
+The determinant isometries of the induced cycle sequences identify the
+norm of the actual acyclic section with
+\(\prod_i(\det r_i/\det q_i)^{(-1)^i}\).
+The weight-one metric normalization of the model anomaly is the
+negative logarithm of this product. It gives
+\eqref{cmp:eq:acyclic-scalar}, with no undetermined additive constant.
+This is also the full cycle formula used in
+\Cref{closed:supported-output}; membership follows from the formula,
+not just from its differential.
+\end{proof}
+
+\begin{lemma}[Unipotent changes and the identity cone]
+\label[lemma]{cmp:unipotent}
+An automorphism preserving a locally free filtration and inducing the
+identity on its graded quotients has zero full metric anomaly. For a
+bounded complex with arbitrary actual differential, its maximum-norm
+signed identity cone has zero full acyclic class.
+\end{lemma}
+
+\begin{proof}
+On every graded quotient the induced norms from \(h\) and \(u^*h\)
+coincide: \(u\) carries the set of lifts of a quotient vector
+bijectively to itself. Strict-sequence compatibility along the
+filtration expresses \(b(h,u^*h)\) as the sum of these zero quotient
+anomalies. For complexes, the term-metric anomaly in
+\Cref{cmp:acyclic} shows that an isomorphism whose term maps are such
+unipotents and actual isometries preserves \(t\).
+
+The identity cone has terms \(E^i\oplus E^{i+1}\) and differential
+\((x,y)\mapsto(d_Ex+y,-d_Ey)\). The transformations
+\(U^i(x,y)=(x,y+d_Ex)\) identify it with the same terms and
+differential \((x,y)\mapsto(y,0)\). The latter is strictly acyclic
+for the maximum norms; the transformations are block unipotent.
+Its class, and hence the original cone class, is zero. A sign on a
+summand is an actual isometry, so the same holds for the cone of
+\(-1_E\) and its shifts. No bound on the internal differential was
+imposed.
+\end{proof}
+
+For a specified generic quasi-isomorphism \(q:E\to F\), define
+\begin{equation}
+ \beta(q)=t(\operatorname{Cone}q),\qquad
+ (\operatorname{Cone}q)^i=F^i\oplus E^{i+1},\quad
+ d(y,x)=(d_Fy+qx,-d_Ex),
+ \label{cmp:eq:beta}
+\end{equation}
+with its maximum term norms.
+
+\begin{theorem}[Full comparison, cocycle, and roofs]
+\label[theorem]{cmp:comparison}
+The construction satisfies
+\begin{align}
+ D\beta(q)&=r(F)-r(E),&
+ \beta(q_2q_1)&=\beta(q_2)+\beta(q_1),&\beta(1)&=0.
+ \label{cmp:eq:beta-laws}
+\end{align}
+It is invariant under chain homotopy. On a roof
+\(E\xleftarrow{s}H\xrightarrow{q}F\) of generic quasi-isomorphisms,
+\begin{equation}
+ \beta(q/s)=\beta(q)-\beta(s)
+ \label{cmp:eq:roof}
+\end{equation}
+is independent of auxiliary norms, common finite quasi-isomorphic
+refinement, and homotopy. It has the same cocycle and inverse rules
+for the resulting actual derived arrows. In weight one,
+\begin{equation}
+ \beta_1(q)=-\log\|\det q\|_{\operatorname{Hom}(\det E,\det F)}.
+ \label{cmp:eq:comparison-scalar}
+\end{equation}
+For a compatible comparison between two degreewise exact sequences of
+complexes, with alternating sequence labels \(c_0,c_1\),
+\begin{equation}
+ \beta(q_B)-\beta(q_A)-\beta(q_C)=c_0-c_1.
+ \label{cmp:eq:triangle-label}
+\end{equation}
+Every assertion is in the full secondary quotient.
+\end{theorem}
+
+\begin{proof}
+Curvature is the alternating term sum of the cone, and identity
+normalization is \Cref{cmp:unipotent}. For composable \(f:E\to F\)
+and \(g:F\to G\), take
+\(u=(g,1):\operatorname{Cone}f\to\operatorname{Cone}(gf)\).
+These two complexes are acyclic, so
+\eqref{cmp:eq:acyclic-additivity} gives
+\[
+ t(\operatorname{Cone}u)=\beta(gf)-\beta(f).
+\]
+In degree \(i\) its terms are
+\(G^i\oplus E^{i+1}\oplus F^{i+1}\oplus E^{i+2}\), with
+differential
+\[
+ (z,x,y,w)\longmapsto
+ (d_Gz+gfx+gy,-d_Ex+w,-d_Fy-fw,d_Ew).
+\]
+The transformation
+\((z,x,y,w)\mapsto(z,y+fx,x,w)\) identifies this complex with
+\(\operatorname{Cone}g\) plus a shifted cone of \(-1_E\).
+Substitution verifies the differential; the term transformation is a
+maximum-sum permutation followed by a block unipotent. Thus its class
+is \(\beta(g)\), by \Cref{cmp:unipotent}. This proves the full
+cocycle without inferring it from the curvature equation.
+
+If \(f-g=d_Fh+hd_E\), the transformations
+\((y,x)\mapsto(y+hx,x)\) identify their cones and are block
+unipotent. This proves homotopy invariance. Changing the metric on a
+roof's common source, or precomposing both arrows by a common
+quasi-isomorphism, adds the same full comparison to both terms of
+\eqref{cmp:eq:roof}; it cancels. Two roofs compose using the usual
+homotopy pullback
+\(\operatorname{Cone}((q,-t):H\oplus J\to F)[-1]\).
+Its terms have admitted maximum norms, and its projections are the
+required quasi-isomorphisms. This proves refinement independence,
+composition, and the inverse rule on supplied roofs. It asserts no
+new metric on an unpresented abstract derived object.
+
+The canonical section of the cone is \(\det q\) in
+\(\det F\otimes(\det E)^{-1}\), with the retained signs. Equation
+\eqref{cmp:eq:acyclic-scalar} proves
+\eqref{cmp:eq:comparison-scalar}; subtraction gives the roof case.
+For the exact-diagram assertion, the three cones form a degreewise
+exact sequence. Its degree-\(i\) sequence is the maximum sum of the
+target sequence in degree \(i\) and source sequence in degree
+\(i+1\). Its alternating label is \(c_1-c_0\). Applying
+\eqref{cmp:eq:acyclic-additivity} gives
+\eqref{cmp:eq:triangle-label} with the stated sign.
+\end{proof}
+
+\begin{corollary}[Integral comparisons and tensor calibration]
+\label[corollary]{cmp:model-zero-tensor}
+A model-derived isomorphism between complete model vector complexes has
+zero full finite-place comparison. For any complete model-perfect
+coefficient \(W\),
+\begin{equation}
+ \beta(q\otimes^{\mathbf L}W)=\beta(q)\,r(W).
+ \label{cmp:eq:tensor}
+\end{equation}
+Both assertions keep the actual generic identifications.
+\end{corollary}
+
+\begin{proof}
+An acyclic bounded vector complex on the model has locally free cycles
+by the descending splitting argument. Its cycle sequences split
+locally over the model. Evaluating their integral matrices at a centre
+of an analytic point shows that restriction and quotient lattice norms
+coincide: both the splitting and its inverse preserve the relevant
+lattices. Hence all its cycle anomalies are zero. Apply this to an
+integral quasi-isomorphism's cone and then to an integral roof.
+Generic acyclicity alone does not supply this argument.
+
+For a model bundle \(W\), tensor the actual cone cycle sequences and
+use the full fixed-coefficient transgression calibration of
+\Cref{cmp:formal-anomaly}. A model lattice basis of \(W\) at a centre
+identifies this tensoring with a finite maximum sum over the completed
+residue field. Restriction and transported quotient norms therefore
+commute with it, so the cycle sequences used are exactly the tensor
+cycle sequences. This is a pointwise norm identity, not an
+ordinary-open orthogonal splitting assertion. This proves
+\eqref{cmp:eq:tensor}. For a bounded \(W\), filter its total tensor
+complex by its finitely many
+degrees. The sequences are degreewise maximum split and hence have
+zero sequence label. Their alternating sum gives the same formula.
+Subtracting the two terms of a roof proves it for derived comparisons;
+rational linearity permits finite virtual coefficients.
+\end{proof}
+
+A generic arrow is not required to extend as an integral isomorphism.
+For example, multiplication by a uniformizer on the trivial line over
+\(\operatorname{Spec}R\) gives
+\(\beta_1=-\log|\pi|\ne0\). Its generic cone is acyclic but its
+integral cone is supported and has not been erased. This also tests
+the sign and normalization of the comparison calculus.
+
+\section{The finite comparison algebra}
+
+Let \(N_v\subset F_v\) denote the full formal-anomaly subspace in the
+chosen recipient. Its inclusion here uses the actual-form realization
+above and the full supported cycle normalization; if an independently
+constructed supported realization is used, its equality with
+\eqref{cmp:eq:acyclic} is an additional full normalization, as in
+\Cref{closed:supported-output}. Define
+\begin{equation}
+ B_{\mathcal X_v}^p
+   =\operatorname{span}_{\mathbf Q}
+      \{\beta(q)^p:q:C_k\simeq D_k\},\qquad
+ B_{\mathcal X_v}=\bigoplus_{p=1}^{n+1}B_{\mathcal X_v}^p,
+ \label{cmp:eq:B}
+\end{equation}
+where the endpoints are complete bounded vector complexes on the fixed
+model \(\mathcal X_v\). Roofs may use other admitted formal norms;
+their auxiliary contributions cancel by \Cref{cmp:comparison}. Every
+element is a finite rational expression. We do not assert that a
+homogeneous component or a rational sum is the full comparison of one
+actual arrow. Let \(P^{\rm mod}_{\mathcal X_v}\) be the algebra of
+homogeneous finite characteristic forms of actual model bundles.
+
+\begin{theorem}[Homogeneous coefficient and secondary closure]
+\label[theorem]{cmp:algebra}
+The spaces in \eqref{cmp:eq:B} satisfy
+\begin{equation}
+ P^{\rm mod,j}_{\mathcal X_v}B^p_{\mathcal X_v}
+       \subset B^{p+j}_{\mathcal X_v},\qquad
+ DB^p_{\mathcal X_v}\subset P^{\rm mod,p}_{\mathcal X_v},\qquad
+ u\circ v=[uDv]\in B_{\mathcal X_v}.
+ \label{cmp:eq:closure}
+\end{equation}
+The last product is the actual commutative associative secondary
+product of \Cref{closed:secondary-algebra}. Its closed part is an
+annihilator. The same statements hold for finite-support global tuples
+in the original global quotient.
+\end{theorem}
+
+\begin{proof}
+We spell out the homogeneous reduction. For a model bundle \(W\), the
+Newton polynomial \(\psi^kW\) is a finite virtual expression in actual
+exterior powers, sums, and tensors of \(W\). In a whole-construction
+degree window \(0\leq j\leq M\), the universal model identities give
+\[
+ r(\psi^kW)^j=k^j r(W)^j.
+\]
+For a full comparison \(\beta(q)\), project the tensor identity to
+weight \(s\):
+\begin{equation}
+ [\beta(q)r(\psi^kW)]^s
+    =\sum_{j=0}^M k^j\,\beta(q)^{s-j}r(W)^j.
+ \label{cmp:eq:vandermonde}
+\end{equation}
+The left side lies in \(B^s\) by
+\eqref{cmp:eq:tensor}, after expanding the finite virtual expression.
+Invert the rational Vandermonde matrix for \(k=1,\ldots,M+1\).
+It isolates each term on the right, in particular
+\(\beta(q)^p r(W)^j\) for \(s=p+j\). Newton identities express every
+finite homogeneous Chern or Segre polynomial in these character
+components. Iterate the calculation for products and use linearity.
+This proves coefficient closure. It also proves that every finite
+universal model coefficient, through the chosen window, is a finite
+rational linear combination of full model characters.
+
+The differential identity of \Cref{cmp:comparison} gives the second
+inclusion. Thus \(uDv\) belongs to \(B\) by coefficient closure. It
+is a defined form--current action because \(Dv\) is an intrinsic
+actual form. If \(u\) changes by \(d'U+d''V\), its product changes
+by \(d'(U Dv)+d''(V Dv)\), an admitted boundary. For actual-form
+representatives \(\alpha,\gamma\), the identity
+\[
+ \alpha D\gamma-(D\alpha)\gamma
+    =d'(\alpha d''\gamma)+d''((d'\alpha)\gamma)
+\]
+proves commutativity in the unchanged quotient. The same calculation
+with a closed representative proves the annihilator statement, and
+\((uDv)Dw=u(DvDw)\) proves associativity. These are precisely the
+actual products of \Cref{closed:secondary-algebra}.
+
+At finitely many places all representatives and the displayed
+primitives form finite-support tuples. They belong to the original
+global boundary complex by its admission condition. No assertion
+about independent principal relations at each place is used.
+\end{proof}
+
+\section{The full reference correction needed for proper images}
+
+Proper-image closure requires another analytic input. We state it
+separately to avoid deriving it from a curvature identity or a line
+isometry. For an oriented projective model map \(f\), with complete
+model input \(E\), independent complete model output \(H\), and its
+actual marking \(Rf_*E\simeq H\), suppose the independent full local
+relative construction \(\mathfrak R_f^Q(E,H)\) is available. For each
+finite model characteristic coefficient \(Q\) on the target, its
+properties are the following:
+\begin{align}
+ D\mathfrak R_f^Q(E,H)
+  &=r(H)Q-f_*\bigl(r(E)f^*Q\Theta_f\bigr),
+       &\Theta_f&=\operatorname{Td}_{\rm act}(T_f),
+ \label{cmp:eq:relative-curvature}\\
+ \mathfrak R_f(F,H_F)-\mathfrak R_f(E,H_E)
+  &=\beta(w)-f_*\bigl(\Theta_f\beta(q)\bigr),
+ \label{cmp:eq:relative-anomaly}\\
+ \mathfrak R_{gf}^Q(E)
+  &=\mathfrak R_g^Q(Rf_*E)
+       +g_*\mathfrak R_f^{g^*Q\Theta_g}(E).
+ \label{cmp:eq:relative-composition}
+\end{align}
+Here \(q:E\simeq F\) and \(w:H_E\simeq H_F\) are the compatible
+actual generic arrows. The coefficient versions insert the entire
+coefficient in the full comparison construction. The relative class
+is additive on actual model triangles, independent of model-derived
+replacements, and satisfies its full coherent source/output triangle
+law. For composition the cotangent orientation and the derived Fubini
+map are the original ones. These identities have actual witnesses in
+the chosen global complex.
+
+We also require the precise projective normalization supplied by the
+independent immersion construction. For
+\(p:\mathbf P_{\rm lin}(V)\to\mathcal Y\), embed it by its canonical
+strict linear inclusion
+\(j:\mathbf P_{\rm lin}(V)\hookrightarrow
+\mathbf P_{\rm lin}(V\oplus\mathcal O)\), with projection \(p'\).
+For \(p^*E_0\otimes\mathcal O(m)\), the general relative construction
+has the full identity
+\begin{equation}
+ \mathfrak R_p^Q(p^*E_0\otimes\mathcal O(m))
+  =p'_*\mathcal I_j^{p'^*Q\operatorname{Td}(T_{p'})}
+                   (K_j,p^*E_0\otimes\mathcal O(m),N_j;t)=0.
+ \label{cmp:eq:linear-normalization}
+\end{equation}
+The first equality uses the actual Koszul augmentation, the normal
+norm transported by the derivative of the canonical section, and the
+original deformation parameter. The second is the full
+Todd-weighted strict-linear-subspace trace theorem, including its
+highest closed component. The required comparison identifies the
+independent immersion class with a Green representative having
+literally zero tested trace. We use the complete identity
+\eqref{cmp:eq:linear-normalization} as an analytic premise,
+including its closed component.
+
+\begin{theorem}[Model reference vanishing by two towers]
+\label[theorem]{cmp:reference-zero}
+Under \eqref{cmp:eq:relative-curvature}--\eqref{cmp:eq:linear-normalization},
+for every \(f\in\DK\), complete model input \(E\), complete model
+output, and finite model coefficient \(Q\),
+\begin{equation}
+ \mathfrak R_f^Q(E)=0
+ \label{cmp:eq:reference-zero}
+\end{equation}
+as a full secondary class, with the original comparison data. The
+statement is also stable under finite compositions with their
+specified composed orientations.
+\end{theorem}
+
+\begin{proof}
+First, the full coherent triangle law descends to ordinary model
+\(K_0\): its model source and output comparison cones have zero full
+finite label by \Cref{cmp:model-zero-tensor}; the degreewise strict
+cone sequences also have zero sequence label. Thus these comparison
+terms vanish before using model \(K_0\)-additivity. A merely generic
+triangle comparison would not have this justification.
+Now prove projective-bundle normalization for all inputs. On
+\(P\times_{\mathcal Y}P\), let \(S_1\) be the first tautological
+line and \(Q_2\) the second tautological quotient. The section
+\(S_1\to V\to Q_2\) is regular with zero scheme the diagonal. Its
+integral Koszul resolution has terms
+\(S_1^{\otimes j}\otimes\Lambda^jQ_2^\vee\),
+\(0\leq j\leq\operatorname{rk}V-1\). Tensor with the second pullback
+of a perfect \(E\) and take the first complete derived image. The
+augmentation and projection formula give in ordinary model \(K_0\)
+\[
+ [E]=\sum_{j=0}^{\operatorname{rk}V-1}(-1)^j
+ [\mathcal O_P(-j)]\,p^*
+ [Rp_*(E\otimes\Lambda^jQ_P^\vee)].
+\]
+Every coefficient is model-perfect. Thus these pulled coefficients and
+integral tautological twists generate ordinary model \(K_0\).
+The inclusion in \eqref{cmp:eq:linear-normalization} has canonical
+normal line \(\mathcal O(1)|_P\) with its genuine model norm; the
+strict Euler sequence expresses its Todd factor in pulled model
+bundles and tautological factors. Hence that normalization applies to
+each term of this exact finite reduction. Additivity of the full
+relative construction on ordinary model \(K_0\) proves
+\(\mathfrak R_p^Q(E)=0\) for every \(E\), including rank-one
+projective stages. This is not an arithmetic projective-bundle
+relation with its secondary part omitted.
+
+For a tower \(u\), apply \eqref{cmp:eq:relative-composition}
+successively. Each single-stage term is zero, every complete
+intermediate output is perfect, and the coefficient on the inner
+term remains a finite actual model characteristic expression. Thus
+\(\mathfrak R_u^Q=0\) for the whole tower. Its actual unit
+\(\mathcal O\to Ru_*\mathcal O\) and projection formula give the
+model-derived isomorphism
+\(E\simeq Ru_*Lu^*E\), by \Cref{geo:perfect-unit}.
+Its full finite comparison is zero by
+\Cref{cmp:model-zero-tensor}.
+
+Now choose a tower witness \(\mathcal Z\xrightarrow{u}\mathcal X
+\xrightarrow{f}\mathcal Y\), \(v=fu\). Apply composition to
+\(Lu^*E\):
+\[
+ 0=\mathfrak R_v^Q(Lu^*E)
+   =\mathfrak R_f^Q(Ru_*Lu^*E)
+        +f_*\mathfrak R_u^{f^*Q\Theta_f}(Lu^*E)
+   =\mathfrak R_f^Q(E).
+\]
+The second coefficient is on \(\mathcal X\), and is formed before
+all needed degree projections. The actual unit comparison justifies
+the last equality with zero full label. This proves
+\eqref{cmp:eq:reference-zero} before applying any arithmetic map
+\(a\). For a finite composition of maps with this property,
+\eqref{cmp:eq:relative-composition} has two zero terms on each
+step. Their actual global witnesses and complete output arrows
+compose. This proves the last assertion.
+\end{proof}
+
+\begin{theorem}[Explicit proper transport of finite comparisons]
+\label[theorem]{cmp:proper-closure}
+Let \(f:\mathcal X\to\mathcal Y\) be as in
+\Cref{cmp:reference-zero}, with relative dimension \(d\). Then
+\begin{align}
+ f_*(\Theta_f\beta(q))&=\beta(Rf_*q),
+ \label{cmp:eq:weighted-comparison}\\
+ f_*B_{\mathcal X_v}^p&\subset B_{\mathcal Y_v}^{p-d}.
+ \label{cmp:eq:raw-membership}
+\end{align}
+Weights at most zero are zero. Membership is accompanied by a finite
+rational list of complete model output comparisons. Both conclusions
+retain all closed components.
+\end{theorem}
+
+\begin{proof}
+Subtract the two zero reference classes in
+\eqref{cmp:eq:relative-anomaly}. This gives
+\eqref{cmp:eq:weighted-comparison} with its sign. The canonical
+complete output is perfect by \Cref{geo:perfect-unit}; choose actual
+bounded vector representatives and their original output marking.
+
+The constant term of \(\Theta_f\) is one. Its inverse in a whole
+finite construction is the finite geometric-series polynomial in
+\(\Theta_f-1\). The universal Chern and Newton identities used in
+\eqref{cmp:eq:vandermonde} express that polynomial as
+\begin{equation}
+ \Theta_f^{-1}=\sum_{\ell=1}^m c_\ell r(W_\ell),
+ \qquad c_\ell\in\mathbf Q,
+ \label{cmp:eq:inverse-todd}
+\end{equation}
+with a finite signed list of actual model tensor/exterior words. Apply
+\eqref{cmp:eq:weighted-comparison} to \(q\otimes W_\ell\) and use
+\eqref{cmp:eq:tensor}. It gives the full formula
+\begin{equation}
+ f_*\beta(q)=\sum_{\ell=1}^m c_\ell
+                   \beta\bigl(Rf_*(q\otimes^{\mathbf L}W_\ell)\bigr).
+ \label{cmp:eq:raw-comparison}
+\end{equation}
+These are complete model-perfect outputs with actual generic arrows;
+the formula is not an assertion about the ranks of individual
+cohomology bundles. Raw proper current push lowers bidegree by
+\((d,d)\), so it sends secondary weight \(p\) to \(p-d\).
+Project \eqref{cmp:eq:raw-comparison} to that weight and take rational
+spans. This proves \eqref{cmp:eq:raw-membership}; it does not assume
+that a homogeneous comparison is the full comparison of one arrow.
+Weighted closure follows also from \Cref{cmp:algebra}.
+\end{proof}
+
+Without full reference vanishing the same calculation reads
+\[
+ f_*(\Theta_f\beta(q))
+   =\beta(Rf_*q)
+       -\bigl(\mathfrak R_f(F,H_F)-\mathfrak R_f(E,H_E)\bigr).
+\]
+The missing term is a full class. Vanishing curvature, a determinant
+calculation, or membership of some primitive in \(F+Z\) does not remove
+it. This is the exact obstruction to applying the theorem to an
+arbitrary additional projective morphism.
+
+\section{A ring inside one global arithmetic recipient}
+
+Let \(A_0(X)\) be a formal adelic arithmetic ring supplied with
+the following global data:
+\begin{equation}
+ K_1(X)_{\mathbf Q}\xrightarrow{\rho_X}N_X
+       \xrightarrow{a}A_0(X)\longrightarrow K_0(X)_{\mathbf Q}
+       \longrightarrow0.
+ \label{cmp:eq:global-seed}
+\end{equation}
+This is one global regulator. It is obtained from global algebraic
+binary complexes and the full formal anomaly presentation, and is an
+input in exactly the sense of \Cref{closed:arithmetic-extension}.
+Its construction and the injective inclusion \(N_X\subset S_X\)
+are not consequences of the current multiplication theorem. We
+require the ordinary relations
+\(R(a(u))=Du\) and \(x a(u)=a(R(x)u)\), the full comparison relation
+\([F]-[E]=a(\beta(q))\), and the compatible rational Adams operations.
+The finite tuples \(\bigoplus_{v<\infty}B_{\mathcal X_v}\) are contained
+in this \(N_X\).
+At infinity the full comparison is in the GS coordinates of
+\Cref{arith:direct-images}; its first-weight metric function uses
+squared norms. At finite places it is
+\eqref{cmp:eq:comparison-scalar} with ordinary norms. The global seed
+retains this original conversion and its one diagonal regulator.
+
+Let \(A_{\rm cl}(\mathcal X)\) be the classical smooth arithmetic
+ring of \Cref{arith:direct-images}. There is a specified ring map
+\(\Phi_{\mathcal X}:A_{\rm cl}(\mathcal X)\to A_0(X)\), taking model
+bundles to their generic bundles with genuine model metrics and smooth
+forms to the infinity-only secondary tuples. We do not assume this map
+is injective. Its exact-sequence compatibility is as follows: a
+model-exact vector sequence has zero full finite anomaly by
+\Cref{cmp:model-zero-tensor}, and its remaining relation is exactly
+the classical smooth one. Tensor calibration gives compatibility with
+products. These checks establish the map on the classical presentation
+once the global seed is supplied; they do not prove its injectivity.
+
+Define the finite comparison sector by its actual image:
+\begin{equation}
+ A^{\rm cmp}_{\mathcal X}
+   =\operatorname{im}\Phi_{\mathcal X}
+      +a\left(\bigoplus_{v<\infty}B_{\mathcal X_v}\right)
+        \subset A_0(X).
+ \label{cmp:eq:arithmetic-sector}
+\end{equation}
+The sum over finite places has finite support. All smooth Archimedean
+secondary classes already occur in the first summand. There is no
+continuous Archimedean carrier enlargement in this definition.
+
+\begin{theorem}[Finite arithmetic ring closure]
+\label[theorem]{cmp:ring}
+Under the stated global seed, \(A^{\rm cmp}_{\mathcal X}\) is a unital
+subring, stable under the inherited Adams and rational lambda
+operations. Its multiplication is the actual one in that seed. No
+additional supported, local principal, or regulator relation is imposed.
+\end{theorem}
+
+\begin{proof}
+The reference image is a unital ring. Its finite-place curvature is a
+finite model characteristic expression. For \(x,y\) in that image and
+finite tuples \(u,v\), the product is
+\[
+ (x+a(u))(y+a(v))
+   =xy+a\bigl(R(x)v+R(y)u+uDv\bigr).
+\]
+Each finite entry on the right lies in its comparison span by
+\Cref{cmp:algebra}. Purely finite and infinity-only variations have
+zero componentwise mixed product. Thus the displayed set is a ring
+inside the original one, not a new quotient defined by an ideal
+closure. Its secondary multiplication and any bridge calculation
+are the actual-form calculations of \Cref{closed:arithmetic-extension}.
+
+The reference map commutes with the classical Adams operations. In
+secondary weight \(p\) the inherited operation is multiplication by
+\(k^p\), so it preserves every \(B^p\). Consequently every
+\(\psi^k\) preserves the ring. Over \(\mathbf Q\), each fixed lambda
+operation is a finite Newton polynomial in multiplication and the
+Adams operations. It therefore preserves it as well. This proves an
+operation on arithmetic classes; it is not a realization theorem for
+one actual normed bundle representing an arbitrary class.
+\end{proof}
+
+Suppose in addition that the independent proper-image construction
+exists in the fixed global additive recipient and descends through
+its original full relations on a domain containing this sector.
+Its independently defined prescription on a complete labelled object
+is
+\[
+ [(E,\eta)]\longmapsto
+ [(H,f_*(\Theta_f\eta)-\mathfrak R_f(E,H))],
+\]
+where the output and its marking are chosen first, the finite
+components of \(\mathfrak R_f\) are the original independent relative
+corrections, and its Archimedean component is the full homogeneous
+torsion. In particular its independently descended secondary rule is
+\(F_fa(u)=a(f_*(\Theta_fu))\).
+Its source/output anomaly is
+\eqref{cmp:eq:relative-anomaly}; at infinity it is the full homogeneous
+torsion construction of \Cref{arith:direct-images}. The model
+normalizations used in \Cref{cmp:reference-zero} must be realized in
+this global complex by their actual calibration, unit, graph, and
+composition witnesses. An equality in unrelated local quotients
+would not suffice. For finitely supported comparison terms all
+additional witnesses are finite tuples, so no summability theorem is
+required.
+
+\begin{theorem}[Independent arithmetic image and whole labels]
+\label[theorem]{cmp:whole-labels}
+For \(f\in\DK\) with its stated orientation, the independent image
+restricts to an additive map
+\(F_f:A^{\rm cmp}_{\mathcal X}\to A^{\rm cmp}_{\mathcal Y}\), with
+\begin{align}
+ F_f\Phi_{\mathcal X}(x)&=\Phi_{\mathcal Y}(f_!^h x),
+ \label{cmp:eq:reference-image}\\
+ F_f a(u)&=a\bigl(f_*(\Theta_fu)\bigr).
+ \label{cmp:eq:secondary-image}
+\end{align}
+These statements include complete labelled complexes, all their
+specified derived comparisons and coherent exact-cone diagrams, and
+finite compositions with the actual composed orientation.
+\end{theorem}
+
+\begin{proof}
+Choose the complete model output before applying any Riemann--Roch
+identity. Its finite reference correction is zero by
+\Cref{cmp:reference-zero}, in the stipulated global witnessed
+quotient. At infinity its entire correction is the independent smooth
+homogeneous torsion, which has smooth representatives because the
+map is a submersion. Thus its reference image is precisely
+\eqref{cmp:eq:reference-image}, with the classical image of
+\Cref{arith:direct-images}. Equation
+\eqref{cmp:eq:secondary-image} is the independent secondary-image
+rule. Its target is in the comparison sector by
+\Cref{cmp:proper-closure}. These checks prove closure of the two
+specified summands. Descent through relations uses the original
+global construction, not independent local regulator quotients.
+
+The whole-label assertion can be checked directly. Represent an
+actual labelled object by \((E,\eta)\), with secondary label in the
+admitted finite comparison plus smooth domain. A comparison
+\(q:E\simeq F\) preserves the arithmetic object exactly when its
+labels satisfy
+\(\eta_F-\eta_E=-\beta(q)\). For complete independently chosen
+outputs the labels are
+\[
+ \xi_E=f_*(\Theta_f\eta_E)-\mathfrak R_f(E,H_E),\qquad
+ \xi_F=f_*(\Theta_f\eta_F)-\mathfrak R_f(F,H_F),
+\]
+with the corresponding smooth torsion at infinity. The full anomaly
+law gives
+\[
+ \xi_F-\xi_E
+  =-f_*(\Theta_f\beta(q))
+     -\bigl(\beta(w)-f_*(\Theta_f\beta(q))\bigr)
+  =-\beta(w).
+\]
+Thus the original complete output arrow \(w\) is the labelled
+comparison; its full cone and scalar persist. For an exact source
+and output diagram, the same subtraction with the full triangle law
+leaves exactly \eqref{cmp:eq:triangle-label}. For composition,
+\eqref{cmp:eq:relative-composition}, the Todd identity, and actual
+proper projection cancel the intermediate label. The surviving arrow
+is the canonical complete derived Fubini map. Its finite coherence
+follows from the cocycle of \Cref{cmp:comparison}. These arguments
+prove label closure for actual presentations and their finite rational
+sums. They never require every arithmetic class to have one such
+single-object realization.
+\end{proof}
+
+If an independently constructed geometric cycle--Green recipient,
+its compatible character isomorphism, and an independent geometric
+push \(P_f\) with its full original relation descent are also
+supplied, define
+\(C^{\rm cmp,p}_{\mathcal X}\) as the sum of its actual classical
+model image and \(a(\bigoplus_v B^p_{\mathcal X_v})\).
+The additional input specifies its model-cycle prescription as the
+classical arithmetic push minus a full finite correction, and its
+secondary prescription as raw current push. It also identifies that
+correction with the independent relative construction evaluated on the
+entire inverse-Todd model character expression. This precise
+identification, rather than the existence of a character isomorphism
+alone, makes the correction zero by \Cref{cmp:reference-zero}.
+Consequently the independent geometric push restricts to
+\(P_f:C^{\rm cmp,p}_{\mathcal X}\to C^{\rm cmp,p-d}_{\mathcal Y}\),
+by \Cref{cmp:proper-closure}. On model generators classical
+homogeneous arithmetic Riemann--Roch applies, and on secondary
+generators the Todd factors cancel in
+\eqref{cmp:eq:secondary-image}. Hence
+\begin{equation}
+ \widehat{\operatorname{ch}}(F_f x)
+  =P_f\bigl(\widehat{\operatorname{ch}}(x)
+                    \widehat{\operatorname{Td}}(T_f)\bigr).
+ \label{cmp:eq:grr}
+\end{equation}
+This is a restriction of independent maps. The existence, relation
+descent, and character isomorphism of the broader geometric recipient
+are additional inputs; declaring its graded pieces to be copies of
+\(K_0(X)\) would not prove them.
+
+\section{Formal pullback and full base change}
+
+There is a separate pullback issue. Although an actual form pulls back,
+an arbitrary current primitive of a relation between forms need not
+pull back. Thus \(N\subset F\) and universal reconstruction of each
+transgression do not, by themselves, define pullback on its image in
+the full quotient.
+
+\begin{definition}[Admitted formal pullback]
+\label[definition]{cmp:formal-pullback}
+A model map \(b:\mathcal X'\to\mathcal X\) is admitted for the finite
+comparison pullback if the original formal comparison construction
+has relation descent in the chosen recipients, with the following
+properties. Complete model complexes, actual roofs, and their
+homotopies pull to the supplied complete presentations; model
+characteristic forms pull with their actual metrics; and the rule
+\begin{equation}
+ b^*\beta(q)=\beta(Lb^*q)
+ \label{cmp:eq:comparison-pullback}
+\end{equation}
+respects every relation inherited from the full secondary quotient on
+the indicated span. It preserves weights, coefficient products, and
+full finite diagram witnesses. On the global arithmetic recipient it
+also respects the original supported and smooth bridges and the one
+global regulator. The resulting map agrees with the classical
+pullback on reference images. Identities and compositions use the
+original derived pullback identifications and their coherent finite
+witnesses.
+\end{definition}
+
+A sufficient way to verify the local relation clause is to supply a
+chain map on the original formal comparison complex, with a primitive
+for the pullback of every admitted boundary relation between its
+realized expressions. Verifying only the generating cocycle formulas
+is weaker if the span in \eqref{cmp:eq:B} inherits additional ambient
+boundary relations. The definition makes no claim about pullback of
+all currents.
+
+\begin{proposition}[Projection against the whole finite sector]
+\label[proposition]{cmp:projection}
+For an admitted formal pullback the induced
+\(f^*:A^{\rm cmp}_{\mathcal Y}\to A^{\rm cmp}_{\mathcal X}\) is a
+ring map. If \(f\in\DK\) and the preceding independent-image
+hypotheses hold, then
+\begin{equation}
+ F_f(xf^*y)=F_f(x)y,\qquad
+ x\in A^{\rm cmp}_{\mathcal X},\quad
+ y\in A^{\rm cmp}_{\mathcal Y}.
+ \label{cmp:eq:projection}
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+The reference summand pulls by its classical ring map. Comparisons
+pull by \eqref{cmp:eq:comparison-pullback}, coefficient actions
+commute with the actual model pullback, and
+\(f^*(uDv)=(f^*u)D(f^*v)\) by its admitted relation descent.
+Thus the product in the proof of \Cref{cmp:ring} is preserved.
+
+For a reference coefficient \(y=\Phi(y_0)\), projection against
+reference \(x\) is the classical full homogeneous projection
+formula. Against \(a(u)\) it is actual proper projection by the
+closed model curvature \(R(y)_v\) at each finite place; the
+infinity-only terms are covered by the smooth formula. Hence it
+holds for every \(x\) and every reference \(y\).
+
+It remains to take \(y=a(n)\) with finite comparison support.
+Choose the actual-form representative \(\nu\) of each local
+component, supplied by \Cref{cmp:formal-anomaly,cmp:comparison}.
+For a complete model reference \(E\) with complete output \(H\),
+\eqref{cmp:eq:relative-curvature} and full reference vanishing give
+the equality of actual currents
+\[
+ r(H)_v=f_*(\Theta_{f,v}r(E)_v).
+\]
+Consequently actual-form projection, valid also for the nonclosed
+form \(\nu\), gives
+\[
+ f_*(\Theta_{f,v}r(E)_v f^*\nu)=r(H)_v\nu .
+\]
+This is precisely \eqref{cmp:eq:projection} for this reference
+input and coefficient. A smooth Archimedean variation has zero
+product with this finite tuple. For a finite source comparison,
+the needed equality is
+\[
+ f_*(\Theta_f u\,f^*Dn)=f_*(\Theta_fu)\,Dn,
+\]
+which is projection against the closed actual form \(Dn\).
+Replacing the chosen representative uses the original admitted
+boundary relation and its finite-support witnesses. The formal
+pullback condition is essential to that statement. Additivity
+proves the formula for the whole sector.
+\end{proof}
+
+Consider a model cartesian square
+\[
+ \begin{array}{ccc}
+ \mathcal X'&\xrightarrow{\ b\ }&\mathcal X\\
+ {\scriptstyle f'}\downarrow&&\downarrow{\scriptstyle f}\\
+ \mathcal Y'&\xrightarrow{\ a\ }&\mathcal Y .
+ \end{array}
+\]
+Let \(f,a\in\DK\). The four maps are smooth, projective and flat by
+\Cref{geo:smooth,geo:closure}. Assume the horizontal maps have the
+formal pullback of \Cref{cmp:formal-pullback}. Give \(T_{f'}\) the
+pulled actual presentation and term metrics of \(T_f\), with its
+original cotangent base-change marking. Thus
+\begin{equation}
+ \Theta_{f'}=b^*\Theta_f.
+ \label{cmp:eq:pulled-todd}
+\end{equation}
+For a complete model \(E\), retain the original derived base-change
+isomorphism
+\begin{equation}
+ \kappa_E:La^*Rf_*E\xrightarrow{\sim}Rf'_*Lb^*E.
+ \label{cmp:eq:derived-base-change}
+\end{equation}
+If \(u:Rf_*E\simeq H\) is the chosen output marking, the pulled
+output is \(a^*H\), with marking \(a^*u\circ\kappa_E^{-1}\).
+Perfectness and the original maps are covered by
+\Cref{geo:perfect-unit}; no locally free higher-cohomology hypothesis
+is imposed.
+
+\begin{theorem}[Base change on the entire finite comparison sector]
+\label[theorem]{cmp:base-change}
+Under the preceding analytic, global, and formal pullback hypotheses,
+one has full secondary identities
+\begin{equation}
+ a^*f_*u=f'_*b^*u,\qquad
+ a^*f_*(\Theta_fu)=f'_*(\Theta_{f'}b^*u),
+ \qquad u\in B_{\mathcal X_v},
+ \label{cmp:eq:finite-base-change}
+\end{equation}
+and the independent arithmetic identity
+\begin{equation}
+ a^*F_f(x)=F_{f'}(b^*x),\qquad x\in A^{\rm cmp}_{\mathcal X}.
+ \label{cmp:eq:arithmetic-base-change}
+\end{equation}
+The comparisons use \eqref{cmp:eq:derived-base-change}, their full
+cones, and the pulled orientation. They paste in admitted finite
+rectangles and cubes with the actual derived coherence maps.
+\end{theorem}
+
+\begin{proof}
+Start with a full \(\beta(q)\), before a weight projection. Pull the
+whole inverse-Todd expression \eqref{cmp:eq:inverse-todd}; by
+\eqref{cmp:eq:pulled-todd} it gives the same expression for
+\(\Theta_{f'}^{-1}\) with coefficients \(b^*W_\ell\). For each
+endpoint of \(q\otimes W_\ell\), use its original model-derived
+base-change isomorphism. Naturality gives a square between the arrows
+\[
+ a^*Rf_*(q\otimes W_\ell)
+ \quad\text{and}\quad
+ Rf'_*(b^*q\otimes b^*W_\ell).
+\]
+The two end comparisons are isomorphisms on the models and have zero
+full finite \(\beta\) by \Cref{cmp:model-zero-tensor}. The cocycle
+then identifies the full classes of the two horizontal arrows.
+Pulling \eqref{cmp:eq:raw-comparison} and applying the admitted rule
+\eqref{cmp:eq:comparison-pullback} gives
+\begin{align*}
+ a^*f_*\beta(q)
+ &=\sum_\ell c_\ell\beta(a^*Rf_*(q\otimes W_\ell))\\
+ &=\sum_\ell c_\ell\beta(Rf'_*(b^*q\otimes b^*W_\ell))
+   =f'_*\beta(b^*q).
+\end{align*}
+Raw push lowers weight by \(d\), and pull preserves it. Projecting to
+weight \(p-d\) proves the identity for \(\beta(q)^p\); rational
+spans give the first equality in \eqref{cmp:eq:finite-base-change}.
+By \Cref{cmp:algebra}, \(\Theta_fu\) belongs to the same comparison
+space. Apply the raw identity to it, use the coefficient pullback and
+\eqref{cmp:eq:pulled-todd}, and obtain the second equality. This
+proves finite base change without a theorem about arbitrary
+non-Archimedean current pullbacks.
+
+For arithmetic reference generators choose the pulled output and its
+marking above. Both finite corrections vanish by
+\Cref{cmp:reference-zero}, with their global witnesses. At infinity
+the full homogeneous torsion base-change theorem from
+\Cref{arith:functoriality} identifies the entire correction, including
+its closed part. Its underlying arrow is
+\eqref{cmp:eq:derived-base-change}. Smooth secondary forms commute
+with proper fibre integration and pullback in this smooth square.
+The finite comparison part is precisely the weighted equality already
+proved. These verify \eqref{cmp:eq:arithmetic-base-change} on both
+summands of \eqref{cmp:eq:arithmetic-sector}. Since the maps have
+already descended through the same global relations, the equality
+holds on their sum.
+
+If \(H'\) is an independently metrized complete output instead, let
+\(w:a^*H\simeq H'\) be the map dictated by the two markings. Its
+finite comparison is guaranteed to be zero when that marking is
+model-derived; without this premise it need not vanish. This is a
+sufficient condition, not a necessary one: some nonintegral generic
+comparisons also have zero full label.
+At infinity it can have nonzero full comparison. The output anomaly
+is exactly \(\beta(w)\), whereas the output secondary label changes
+by \(-\beta(w)\), as in \Cref{cmp:whole-labels}. They cancel with
+the original \(w\), rather than replacing it by an arbitrary
+scalar-adjusted map. Finally, the original naturality and pasting
+identities for derived base change, the finite full cocycle, and the
+full smooth torsion functoriality identify every finite pasting. The
+cotangent cones and their metrics are pulled throughout; changing an
+orientation independently requires its complete Todd comparison.
+\end{proof}
+
+\begin{corollary}[Units, normalized module traces, and product orientations]
+\label[corollary]{cmp:unit-base-change}
+All maps and relative products in this corollary lie in \(\DK\),
+and all formal pullbacks used are admitted.
+Write \(e_f=F_f(1)\), using the orientations above. Then
+\[
+ a^*e_f=e_{f'},\qquad a^*(e_f^{-1})=e_{f'}^{-1},\qquad
+ a^*(e_f^{-1}F_f)=e_{f'}^{-1}F_{f'}b^*.
+\]
+For \(W=Z_1\times_X Z_2\), give its relative tangent object the
+actual orthogonal sum of the two pulled relative tangent
+presentations. If \(u_i:Z_i\to X\) and \(w:W\to X\) are the
+resulting maps, then \(e_w=e_{u_1}e_{u_2}\). Under the independent
+cycle-recipient hypotheses preceding \eqref{cmp:eq:grr}, its geometric
+push also satisfies the same base-change identity.
+More generally, for \(u:Z\to X\), \(f:X\to Y\), \(v=fu\), and
+\(a:W\to Y\), let \(s:Z\times_YW\to Z\). With the pulled
+orientation on \(s\) and composite orientation on \(us\),
+\[
+ e_s=v^*e_a,\qquad e_{us}=e_u f^*e_a .
+\]
+\end{corollary}
+
+\begin{proof}
+The first equality is \eqref{cmp:eq:arithmetic-base-change} at the
+unit. By \Cref{arith:unit-image}, the model reference unit image is
+one plus a positive-weight smooth secondary term; its inverse is a
+finite series. Its image under \(\Phi\) remains invertible in the
+comparison sector, even without injectivity of \(\Phi\). A ring
+pullback preserves this inverse, proving the normalized identity.
+These are module maps, as in \Cref{arith:normalised-transfer}.
+
+For the fibre product, the canonical relative tangent decomposition
+is the sum of the two pulled tangent objects. With the stated
+orthogonal metric its two orders differ by a block isometry. Base
+change gives \(e_{p_1}=u_1^*e_{u_2}\). Independent composition and
+projection against this model reference coefficient give
+\[
+ e_w=F_{u_1}(e_{p_1})
+     =F_{u_1}(u_1^*e_{u_2})=e_{u_1}e_{u_2}.
+\]
+For the second displayed situation, base change gives
+\(e_s=v^*e_a\), and composition with projection gives
+\(e_{us}=F_u(u^*f^*e_a)=e_u f^*e_a\). These are the same
+pulled and orthogonal composite structures, rather than arbitrary
+independent tangent metrics.
+If a cycle recipient is supplied, write
+\(x=\widehat{\operatorname{ch}}^{-1}
+(\xi\widehat{\operatorname{Td}}(T_f)^{-1})\).
+Apply its two already established independent Riemann--Roch
+identities to \eqref{cmp:eq:arithmetic-base-change}. The pulled Todd
+identity gives cycle base change. This compares independent maps;
+it does not define the cycle map by transport through the character.
+\end{proof}
+
+\begin{theorem}[Transfer and class descent on this same sector]
+\label[theorem]{cmp:class-descent}
+Assume that all the finite diagrams used have the admitted formal
+pullbacks, independent images, and compatible pulled, product, and
+composite orientations stipulated above. The tower reconstruction,
+relative product, normalized transfer, and class descent statements
+of \Cref{arith:transfers} then hold with \(A(\mathcal X)\) replaced
+throughout by the full \(A^{\rm cmp}_{\mathcal X}\).
+In particular, for a tower witness \(u:\mathcal Z\to\mathcal X\),
+\(v=fu\),
+\begin{equation}
+ F_f(x)=F_vu^*(e_u^{-1}x),\qquad
+ N_f=e_f^{-1}F_f,\qquad N_f f^*=1.
+ \label{cmp:eq:reconstruction}
+\end{equation}
+The first expression is independent of the witness. The exact
+normalized composition law is
+\begin{equation}
+ e_{gf}=e_gN_g(e_f),\qquad
+ N_{gf}(x)=N_g(e_f)^{-1}N_g(e_fN_f(x)).
+ \label{cmp:eq:normalized-composition}
+\end{equation}
+For every \(f:\mathcal X\to\mathcal Y\) in this domain, the
+augmented \v Cech complex of the actual relative products is split
+exact as a complex of \(A^{\rm cmp}_{\mathcal Y}\)-modules.
+A class \(x\in A^{\rm cmp}_{\mathcal X}\) with
+\(p_1^*x=p_2^*x\) descends uniquely to \(N_f(x)\).
+\end{theorem}
+
+\begin{proof}
+The abstract inputs are now verified on this exact ring:
+\Cref{cmp:ring,cmp:projection} give ring pullback and the full
+coefficient projection formula; \Cref{cmp:whole-labels} gives the
+independent composition with complete labels;
+\Cref{cmp:base-change} gives full base change; and
+\Cref{cmp:unit-base-change} gives units and the product
+orientation identities. Thus no classical-only base-change
+statement is being substituted for a finite comparison assertion.
+
+Here are the algebraic calculations in this domain. Projection and
+composition give
+\[
+ F_vu^*(e_u^{-1}x)
+   =F_fF_uu^*(e_u^{-1}x)=F_f(x).
+\]
+Independence can also be proved using only tower operations. For
+two witnesses \(u_i:\mathcal Z_i\to\mathcal X\), use
+\(W=\mathcal Z_1\times_{\mathcal X}\mathcal Z_2\), projections
+\(r_i\), \(w=u_ir_i\), and \(z=fw\). All these maps needed as
+tower transfers are towers. With \(e_i=e_{u_i}\), base change
+and the product orientation give
+\(e_{r_1}=u_1^*e_2\), \(e_w=e_1e_2\), and
+\[
+ F_zw^*((e_1e_2)^{-1}x)
+  =F_{fu_1}F_{r_1}r_1^*u_1^*((e_1e_2)^{-1}x)
+  =F_{fu_1}u_1^*(e_1^{-1}x).
+\]
+The other projection gives the second witness. This proves the
+same independence without presupposing its reconstruction formula.
+Any other extension of tower maps commuting with composition with
+towers has this formula, which proves uniqueness.
+
+Projection gives \(N_ff^*=1\) and module linearity.
+Composition at the unit gives
+\(e_{gf}=F_g(e_f)=e_gN_g(e_f)\); the exterior factors are units,
+so \(N_g(e_f)\) is a unit. Substitution of \(F_f=e_fN_f\)
+and \(F_g=e_gN_g\) gives
+\eqref{cmp:eq:normalized-composition}. For a relative product
+with projections \(p:W\to X\), \(q:W\to Z\) and
+\(t=fp=gq\), the same laws give
+\[
+ F_t(p^*x\,q^*z)=F_f(xF_p(q^*z))
+               =F_f(xf^*F_g(z))=F_f(x)F_g(z).
+\]
+
+For the contraction put
+\(C^{-1}=A^{\rm cmp}_{\mathcal Y}\) and
+\(C^n=A^{\rm cmp}_{\mathcal X^{[n+1]}}\), where
+\(\mathcal X^{[m]}\) is the actual \(m\)-fold product over
+\(\mathcal Y\). Let \(d_i\) forget coordinate \(i\),
+\(\delta^n=\sum_{i=0}^{n+1}(-1)^i d_i^*\), and
+\(\delta^{-1}=f^*\). Let
+\(q_n:\mathcal X^{[n+1]}\to\mathcal X^{[n]}\) forget the first
+coordinate, with \(q_0=f\), and let \(\pi_n\) be structural.
+Base change gives \(e_{q_n}=\pi_n^*e_f\). Set
+\[
+ h^n=(\pi_n^*e_f)^{-1}F_{q_n}.
+\]
+Projection gives \(h^0f^*=1\) and
+\(h^{n+1}d_0^*=1\). For every \(i\geq1\), the Cartesian
+coordinate-deletion square gives
+\(h^{n+1}d_i^*=d_{i-1}^*h^n\). The unit factors are the
+same pullback of \(e_f\). Therefore
+\[
+ h^{n+1}\delta^n=1-\delta^{n-1}h^n .
+\]
+This proves the full contraction in every degree. In degree zero it
+is \(x-f^*N_f(x)=h^1(d_0^*x-d_1^*x)\), which proves effective
+class descent and its uniqueness. Every calculation uses finitely
+many arrows and witnesses; no infinite tuple of new primitives was
+introduced.
+\end{proof}
+
+The contraction is on the full ungraded arithmetic group. Its Todd
+factor may mix characteristic weights, and its module retractions
+need not be multiplicative or compose without the factor in
+\eqref{cmp:eq:normalized-composition}. The equalizer concerns the
+actual rings on geometric relative products, not a tensor-product
+description of those rings. If the independent cycle recipient is
+also present, its character transports these statements with
+\(F_f\) replaced by \(G_f(\xi)=P_f(\xi\,\tau_f)\) and
+\(e_f\) by \(G_f(1)\). Raw \(P_f\) is not assigned the
+unweighted transfer identities.
+
+\section{Analytic foundations and scope}
+
+Under the actual model realization, full relative construction,
+global seed, and formal pullback hypotheses stated above, the
+comparison sector is a ring, its independent proper image lands
+in that ring, and its full base-change diagrams commute. Complete
+comparison and cone labels are retained throughout. The
+homogeneous coefficient step and the finite raw-image formula
+work with finite expressions; they do not require every arithmetic
+class to be represented by one metrized complex.
+
+\subsection{Actual analytic realizations}
+
+The elementary tropical-form operations supporting these inputs are
+available in \cite[Definition~1.1, equations~(2.10), (2.14), and
+Theorem~4.1]{MihatschTropical} and
+\cite[Definition~4.2, Theorem~4.5, Corollary~4.9, Definition~4.10,
+and Proposition~4.11]{MihatschDelta}. From these form foundations,
+\Cref{test:section} constructs the full-test topology, its
+finite-presentation continuity arguments, and the finite-support
+primitive instance. Its raw-injection proof uses equality of a
+realized current \(I_X(\alpha)\) with the known ordinary current
+on smooth tests. This gives no topology comparison for arbitrary
+full currents and does not establish the additional continuous
+inclusion assumed in \Cref{aut:raw-injection}. Use in a larger
+global complex still requires the declared coordinate admission.
+
+For supplied projective model lines and determinant lines of
+complete model complexes, \Cref{wone:section} constructs the
+actual first curvature and the comparison
+\(-\log\|\det q\|\), including its constant part. Its
+Poincar\'e--Lelong formula holds on all actual tests. These
+weight-one constructions leave the full parameter and
+higher-weight characteristic identities of
+input~\ref{cmp:input-model} as separate hypotheses. The stationary
+transgression proof in this chapter derives its identities from
+those actual model and subquotient facts.
+
+\subsection{The classical specialization}
+
+The classical specialization is already autonomous relative to the
+published smooth arithmetic and torsion theorems used in
+\Cref{arith:direct-images,closed:classical-instance}. It uses
+\(A_{\rm cl}(\mathcal X)\), its own regulator \(K_1(\mathcal X)\),
+complete model outputs, and smooth forms at infinity. Its operations
+do not require the non-Archimedean formal comparison recipient of
+\eqref{cmp:eq:global-seed}. Inside that larger recipient the reference
+part is only \(\operatorname{im}\Phi_{\mathcal X}\); identifying it
+with the classical ring would require a separate injectivity theorem.
+
+\subsection{The remaining analytic hypotheses}
+
+The broader finite-place theory still requires universal model
+Chern and subquotient identities on the whole parameter spaces,
+the identification of the stationary class with the retained
+full anomaly, and the independent relative immersion and
+projective constructions with their complete normalizations.
+In particular, the full strict-linear trace identity
+\eqref{cmp:eq:linear-normalization} is an input to the
+two-tower proof, not a consequence of that proof. The global
+seed requires its one regulator and descent of formal pullback
+through the original ambient boundaries.
+
+After full anomaly calibration, the supported \(K_0\) map defined by
+the acyclic class is constructed in
+\Cref{aut:supported-K0,aut:global-supported-finite}. Identifying it
+with a separately defined geometric cycle correction remains an
+additional task. If the cycle-valued assertion is desired, its
+independent cycle presentation, geometric push and character comparison
+are also needed. Each of these requirements concerns the same full
+recipient and the original generic identifications used in the
+displayed formulas.
+
+These distinctions have concrete tests. Actual-form curvature alone
+does not identify a full anomaly;
+a generic acyclic cone need not have zero label; an actual-form
+representative does not transport an arbitrary ambient boundary;
+a scalar determinant identity does not imply a full relative class
+vanishes; and separate local regulator relations do not replace the
+single global regulator. The top closed component and the explicit
+uniformizer example already detect several of these failures. The
+ramified pushforward example in \Cref{closed:section} also shows why
+form representability by itself is not a general proper-image theorem.
+
+Continuous finite-place completions, higher-rank norm operations
+outside the supplied domain, and summability over infinitely many
+places are outside this finite construction. Proper-image closure
+has exactly the map and orientation hypotheses stated above.
+The norm of a fixed generic Deligne--Riemann--Roch arrow is
+retained throughout; equality of arithmetic classes does not
+renormalize that arrow. The unrestricted adelic Riemann--Roch
+problem remains outside the conclusions of this chapter.
