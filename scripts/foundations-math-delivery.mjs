@@ -2,7 +2,8 @@ import {createHash} from 'node:crypto';
 import {gzipSync,gunzipSync} from 'node:zlib';
 
 const mathPair = /<span class="katex-mathml">(<math\b[\s\S]*?<\/math>)<\/span>(<span class="katex-html" aria-hidden="true">)/g;
-const inlineStyle = '<style>.katex>.katex-mathml[data-visual]{position:static;width:auto;height:auto;padding:0;clip:auto;clip-path:none;overflow:visible;white-space:normal}</style>';
+const inlineStyle = '<style>.katex:has(>.katex-mathml[data-visual]){display:inline-block;max-width:100%;vertical-align:middle}'+
+  '.katex>.katex-mathml[data-visual]{display:block;position:static;width:auto;height:auto;max-width:100%;padding:0;clip:auto;clip-path:none;overflow-x:auto;overflow-y:hidden;white-space:normal}</style>';
 const scriptPath = '/projects/foundations/reader/math/presentation.js';
 export {scriptPath};
 const marker = /<script defer src="[^"]*\/projects\/foundations\/reader\/math\/presentation\.js" data-presentation="[^"]*\/projects\/foundations\/reader\/math\/([0-9a-f]{64})\.json\.gz"><\/script>/;
