@@ -3,10 +3,21 @@ import {readFile,readdir,lstat} from 'node:fs/promises';
 import path from 'node:path';
 import {gunzipSync} from 'node:zlib';
 import {presentationResource,restoreMathPresentation} from './foundations-math-delivery.mjs';
-import {escape,foundationsShell,link} from './foundations-layout.mjs';
+import {escape,foundationsShell,foundationsFeedback,link} from './foundations-layout.mjs';
 
 const project='/projects/foundations/';
 const versionRoot=project+'editions/version-3/';
+// Bind the existing, page-specific correction link to the current reading.
+// The marker lets the archived whole-page hash recover its exact source bytes.
+export function projectBookFeedback(page,route,book,url,restoreSource=false){
+  const entry=route.match(/^\/r\/(NAG-\d{6})\/$/)?.[1];
+  if(!entry && !/^\/projects\/foundations\/chapters\/(?:\d+|appendix-[a-i])\/$/.test(route))return page;
+  const historical=book.manifest.proofSeal;
+  const source=foundationsFeedback(route,historical,entry,url);
+  const reading=foundationsFeedback(route,book.pointer.edition,entry,url)
+    .replace('<a ', '<a data-feedback-source-edition="'+escape(historical)+'" ');
+  return restoreSource ? page.replace(reading,()=>source) : page.replace(source,()=>reading);
+}
 export const bookDownloads=['Foundations-Active-English-Reader.pdf','Foundations-Active-English-Reader-HTML.zip'];
 export const oldArchive='Foundations-v2-public-snapshot.zip';
 export function assetPath(file){
@@ -113,7 +124,8 @@ export async function emitBookVersion({book,output,emit,url,origin,base}){
       const page=await readFile(path.join(output,entry.route.slice(1),'index.html'),'utf8');
       const resource=presentationResource(page);
       const original=resource ? restoreMathPresentation(page,await readFile(path.join(output,resource))) : page;
-      assert(digest(original)===entry.sha256,'offline source bound to online chapter '+entry.slug);
+      const source=projectBookFeedback(original,entry.route,book,url,true);
+      assert(digest(source)===entry.sha256,'offline source bound to online chapter '+entry.slug);
     }
   }
   const older=project+'editions/version-2/';

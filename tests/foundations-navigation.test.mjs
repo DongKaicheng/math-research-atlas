@@ -6,6 +6,7 @@ import {gunzipSync} from 'node:zlib';
 import path from 'node:path';
 import {runInNewContext} from 'node:vm';
 import {escape} from '../scripts/foundations-layout.mjs';
+import {presentationResource,restoreMathPresentation} from '../scripts/foundations-math-delivery.mjs';
 import {restoreFoundationsNumberedLinks, restoreFoundationsPdfCaptions} from '../scripts/foundations-reading-editor.mjs';
 
 const dist = path.resolve(import.meta.dirname, '../dist');
@@ -25,6 +26,27 @@ const activeTagCount=1712+bodyTags.length;
 const local = route => base + route;
 const read = file => readFile(path.join(dist, file.slice(1)), 'utf8');
 const graph = async () => JSON.parse(await read(fixed + 'logic/data.json'));
+
+test('Current correction links identify the reading revision and preserve individual Tag context', {skip:!bookVersion}, async()=>{
+  const correction=/<a\b[^>]*href="([^"]*\/feedback\/\?[^"]+)"[^>]*>Send a correction<\/a>/g;
+  const check=async(route,edition,entry,projected)=>{
+    const html=await read(route+'index.html');
+    const found=[...html.matchAll(correction)];
+    assert.equal(found.length,1,route);
+    const href=new URL(found[0][1].replaceAll('&amp;','&'),'https://atlas.test');
+    assert.equal(href.pathname,local('/feedback/'),route);
+    assert.deepEqual([...href.searchParams],[['project','foundations'],['version',edition],['page',route],...(entry?[['entry',entry]]:[])],route);
+    assert.equal(found[0][0].includes('data-feedback-source-edition="'+bookVersion.proofSeal+'"'),projected,route);
+  };
+  for(const slug of Object.keys(update.chapterReaders))await check(project+'chapters/'+slug+'/',current.edition,null,true);
+  for(const id of Object.keys(update.records)){
+    await check('/r/'+id+'/',current.edition,id,true);
+    await check(selected+'r/'+id+'/',bookVersion.proofSeal,id,false);
+  }
+  const other=await read('/r/NAG-900135/index.html');
+  assert.equal([...other.matchAll(correction)].length,0);
+  assert.ok(other.includes('href="'+local('/feedback/?project=foundations')+'"'));
+});
 
 test('The Foundations homepage has uniform project navigation and exact feedback context', async () => {
   const page = await read(project + 'index.html');
@@ -2760,8 +2782,13 @@ test('The archived quasi-net argument has its exact active text while the manusc
   assert.match(inherited,/data-closure="closed"/);
   assert.match(manuscript,/data-closure="pending"/);
   const argument=html=>html.match(/<section class="tag-argument" id="foundations-exact-proof"[^>]+>[\s\S]*?(<div class="proof">[\s\S]*?<\/div>)\s*<\/section>/)?.[1];
-  assert.ok(argument(inherited));
-  assert.equal(argument(inherited),argument(manuscript));
+  const restore=async html=>{
+    const resource=presentationResource(html);
+    return resource ? restoreMathPresentation(html,await readFile(path.join(dist,resource))) : html;
+  };
+  const inheritedArgument=argument(await restore(inherited));
+  assert.ok(inheritedArgument);
+  assert.equal(inheritedArgument,argument(await restore(manuscript)));
   const {tags,destinations}=JSON.parse(await read(project+'reader/tags.json'));
   assert.equal(tags['NAG-001619'],destinations['definition.2.39.1']);
   assert.equal(tags['NAG-001620'],destinations['definition.2.39.1']);

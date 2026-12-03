@@ -1,5 +1,5 @@
 import {createHash} from 'node:crypto';
-import {loadBookVersion,emitBookVersion} from './foundations-book-version.mjs';
+import {loadBookVersion,emitBookVersion,projectBookFeedback} from './foundations-book-version.mjs';
 import {lstat, mkdir, readFile, readdir, writeFile} from 'node:fs/promises';
 import path from 'node:path';
 import {buildFoundationsUpdate, loadFoundationsUpdate} from './build-foundations-update.mjs';
@@ -279,7 +279,8 @@ export async function buildFoundationsRelease({release, output, url, origin, bas
   const presentations=new Set();
   async function emitCurrent(route,page) {
     const rendered=renderFoundationsPage(page,url,origin,null);
-    const delivery=prepareMathPresentation(rendered,url);
+    const reading=release.bookVersion ? projectBookFeedback(rendered,route,release.bookVersion,url) : rendered;
+    const delivery=prepareMathPresentation(reading,url);
     if(delivery.resource && !presentations.has(delivery.resource)){
       await emit(delivery.resource,delivery.bytes);
       presentations.add(delivery.resource);
