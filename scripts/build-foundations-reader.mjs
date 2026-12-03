@@ -1,11 +1,12 @@
 import {contentsRoute, coverageRoute, escape, foundationsPdfLink, foundationsSearchForm, foundationsShell, link, project} from './foundations-layout.mjs';
+import {bookDownload} from './foundations-book-version.mjs';
 
 export const foundationsContentsRoute = contentsRoute;
 
 export function foundationsHome({release, title, description, history, url, canonical, redirect, brand}) {
   const book = release.bookVersion;
   const current = book?.pointer ?? release.update?.current ?? release.current;
-  const reader = book ? book.root+book.manifest.downloads[0].file : release.update?.readerPath ?? release.meta.reader.path;
+  const reader = book ? bookDownload(book,book.manifest.downloads[0].file,url) : url(release.update?.readerPath ?? release.meta.reader.path);
   const fixed = project+'editions/'+current.edition+'/';
   const context = {project:current.project, version:current.edition, page:url(project)};
   const feedback = url('/feedback/')+'?'+new URLSearchParams(context);
@@ -19,7 +20,7 @@ export function foundationsHome({release, title, description, history, url, cano
       <h1>${escape(title)}</h1>
       <p class="page-lead">An open reference for definitions, theorems and proofs in non-Archimedean geometry.</p>
       ${foundationsSearchForm({id:'foundations-query',url})}
-      ${foundationsPdfLink(url(reader))}
+      ${foundationsPdfLink(reader)}
       ${book ? '<p>'+link(url(book.root),book.pointer.state==='candidate'?'Version 3 release candidate':'Version 3 and offline HTML source')+'</p>' : ''}
     </header>
     <div class="home-information">

@@ -7,6 +7,16 @@ import {escape,foundationsShell,link} from './foundations-layout.mjs';
 const project='/projects/foundations/';
 const versionRoot=project+'editions/version-3/';
 export const bookDownloads=['Foundations-Active-English-Reader.pdf','Foundations-Active-English-Reader-HTML.zip'];
+export const oldArchive='Foundations-v2-public-snapshot.zip';
+export function assetPath(file){
+  if(file!==oldArchive && !bookDownloads.includes(file))throw Error('Unknown Foundations download '+file);
+  return 'content/foundations/releases/version-'+(file===oldArchive?'2':'3')+'/'+file;
+}
+export function bookDownload(book,file,url=p=>p){
+  const commit=book.manifest.delivery?.commit;
+  return commit?'https://raw.githubusercontent.com/DongKaicheng/math-research-atlas/'+commit+'/'+assetPath(file):
+    url(project+'editions/version-'+(file===oldArchive?'2':'3')+'/'+file);
+}
 export async function readingUnits(dir){
   const catalogue=JSON.parse(gunzipSync(await readFile(path.join(dir,'native/index.json.gz')))).catalogue;
   return catalogue.filter(unit=>unit.route!==project+'reader/title/').map(({route})=>{
@@ -64,6 +74,7 @@ export async function loadBookVersion(dir,pointer){
   assert(digest(raw)===pointer.editionManifestSha256,'version 3 edition hash');
   const manifest=JSON.parse(raw);
   assert(manifest.schemaVersion===1 && manifest.revision===3 && manifest.edition==='version-3' && manifest.proofSeal==='sealed-1174','edition identity');
+  assert(!manifest.delivery || manifest.delivery.kind==='github-raw' && /^[a-f0-9]{40}$/.test(manifest.delivery.commit),'immutable asset delivery');
   assert(JSON.stringify(manifest.readerReceipt?.chapters?.map(({slug,route})=>({slug,route})))===JSON.stringify(await readingUnits(dir)) &&
     manifest.readerReceipt.chapters.every(c=>/^[a-f0-9]{64}$/.test(c.sha256)),'public reading units in manuscript order');
   assert(pointer.changeSummary===manifest.changeSummary && typeof manifest.changeSummary==='string' && manifest.changeSummary.length>0,'version description');
@@ -81,7 +92,7 @@ export async function loadBookVersion(dir,pointer){
   const oldRaw=await readFile(path.join(old,'archive.json'));
   assert(digest(oldRaw)===manifest.previousArchiveSha256,'frozen public version 2 manifest');
   const history=JSON.parse(oldRaw);
-  const oldFile='Foundations-v2-public-snapshot.zip';
+  const oldFile=oldArchive;
   const archive=await readFile(path.join(old,oldFile));
   assert(history.revision===2 && history.sourceCommit==='b35bfe617c5871122c728b878e4cabe1887d0354' &&
     history.snapshot.file===oldFile && history.snapshot.bytes===archive.length && history.snapshot.sha256===digest(archive),'public version 2 snapshot');
@@ -110,15 +121,15 @@ export async function emitBookVersion({book,output,emit,url,origin,base}){
   }
   const pageRoute=book.root,alias=project+'versions/3/';
   await emit(older.slice(1)+'archive.json',book.oldRaw);
-  await emit(older.slice(1)+book.history.snapshot.file,book.archive);
+  if(!book.manifest.delivery)await emit(older.slice(1)+book.history.snapshot.file,book.archive);
   await emit(older.slice(1)+'index.html',page(older,'Foundations, version 2',
     '<p>The public reading as of 27 November 2026 used proof seal 1174. This archive preserves the later public source snapshot used immediately before version 3.</p><p>'+
-    editionLink(project+'editions/sealed-1174/','Fixed seal 1174 and its original PDF')+' · '+editionLink(older+book.history.snapshot.file,'Download version 2 public sources, chapters and Tags')+
+    editionLink(project+'editions/sealed-1174/','Fixed seal 1174 and its original PDF')+' · '+link(bookDownload(book,book.history.snapshot.file,url),'Download version 2 public sources, chapters and Tags')+
     ' · '+editionLink(older+'archive.json','Source and output checksums')+'</p>'));
-  for(const [name,bytes] of book.payloads)await emit(pageRoute.slice(1)+name,bytes);
+  if(!book.manifest.delivery)for(const [name,bytes] of book.payloads)await emit(pageRoute.slice(1)+name,bytes);
   await emit(pageRoute.slice(1)+'edition.json',book.raw);
   const state=book.pointer.state==='published'?'Published '+escape(book.pointer.publishedAt.slice(0,10)):'Release candidate';
-  const cards=book.manifest.downloads.map((v,i)=>'<li>'+editionLink(pageRoute+v.file,i===0?'English reader (PDF)':'Offline English HTML source and assets (ZIP)')+
+  const cards=book.manifest.downloads.map((v,i)=>'<li>'+link(bookDownload(book,v.file,url),i===0?'English reader (PDF)':'Offline English HTML source and assets (ZIP)')+
     ' · '+v.bytes.toLocaleString('en-US')+' bytes · SHA-256 <code>'+v.sha256+'</code></li>').join('');
   await emit(pageRoute.slice(1)+'index.html',page(pageRoute,'Foundations, version 3','<p>'+state+'</p><p>'+escape(book.pointer.changeSummary)+
     '</p><ul>'+cards+'</ul><p>For cited page numbers and named destinations in the original manuscript, use the '+

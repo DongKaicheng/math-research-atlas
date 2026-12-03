@@ -1,14 +1,15 @@
 import {createHash,randomUUID} from 'node:crypto';
 import {readFile,writeFile,mkdir,rename,stat} from 'node:fs/promises';
 import {inflateRawSync} from 'node:zlib';
+import {execFileSync} from 'node:child_process';
 import path from 'node:path';
-import {sourceRecords,bookDownloads,readingUnits} from './foundations-book-version.mjs';
+import {sourceRecords,bookDownloads,assetPath,readingUnits} from './foundations-book-version.mjs';
 
-const [input,expectedPdf,expectedHtml]=process.argv.slice(2);
+const [input,expectedPdf,expectedHtml,assetCommit]=process.argv.slice(2);
 const hash=bytes=>createHash('sha256').update(bytes).digest('hex');
 const json=x=>Buffer.from(JSON.stringify(x,null,2)+'\n');
 if(!input || ![expectedPdf,expectedHtml].every(s=>/^[0-9a-f]{64}$/.test(s)))
-  throw Error('Usage: node scripts/prepare-foundations-version-3.mjs EXPORT-DIRECTORY VERIFIED-PDF-SHA256 VERIFIED-HTML-ZIP-SHA256');
+  throw Error('Usage: node scripts/prepare-foundations-version-3.mjs EXPORT-DIRECTORY VERIFIED-PDF-SHA256 VERIFIED-HTML-ZIP-SHA256 [FULL-ASSET-COMMIT]');
 const dir=path.resolve(import.meta.dirname,'../content/foundations');
 const previous=path.join(dir,'releases/version-2');
 const currentFile=path.join(dir,'current.json');
@@ -65,8 +66,22 @@ for(const [i,file] of bookDownloads.entries()){
   outputs.push({file,bytes:bytes.length,sha256});
 }
 const changeSummary='Revises the English reading of Chapters 1–24 and Appendices A–I, integrates the corrected hypotheses for the cutoff construction and the atomic-measure example, and preserves proof seal 1174.';
+if(assetCommit){
+  if(!/^[a-f0-9]{40}$/.test(assetCommit))throw Error('Asset delivery needs a full Git commit ID');
+  const repo=path.resolve(dir,'../..');
+  execFileSync('git',['merge-base','--is-ancestor',assetCommit,'HEAD'],{cwd:repo});
+  for(const row of [frozen.snapshot,...outputs]){
+    const filename=assetPath(row.file);
+    const physical=await readFile(path.join(repo,filename));
+    if(physical.length!==row.bytes || hash(physical)!==row.sha256)throw Error('Repository asset differs from verified download '+filename);
+    const object=createHash('sha1').update('blob '+physical.length+'\0').update(physical).digest('hex');
+    const tree=execFileSync('git',['ls-tree','-z',assetCommit,'--',filename],{cwd:repo,encoding:'utf8'});
+    if(tree!=='100644 blob '+object+'\t'+filename+'\0')throw Error('Immutable asset commit does not contain the exact verified bytes '+filename);
+  }
+}
 const manifest=json({schemaVersion:1,edition:'version-3',revision:3,proofSeal:'sealed-1174',changeSummary,
   editionChanges:[{tags:['NAG-900135'],kind:'scope correction'},{tags:['NAG-901511'],kind:'argument correction'}],
+  ...(assetCommit?{delivery:{kind:'github-raw',commit:assetCommit}}:{}),
   previousArchiveSha256:hash(archive),sources:await sourceRecords(dir),readerReceipt,downloads:outputs});
 const pointer=json({schemaVersion:2,project:'foundations',edition:'version-3',revision:3,state:'candidate',publishedAt:null,editionManifestSha256:hash(manifest),changeSummary});
 const folder=path.join(dir,'releases/version-3');

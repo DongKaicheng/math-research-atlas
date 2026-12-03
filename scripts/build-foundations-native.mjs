@@ -14,6 +14,7 @@ import {editFoundationsReadingHtml, foundationsReferenceLabels, foundationsRemar
 import {bindActivePageLocations, bindActiveReadingLocators, foundationsReadingLocations, prependActivePageAnchors, restoreActiveInheritedProofs, restoreChapterEightBoundaryArgument, restorePrintedSectionLevels} from './foundations-reading-locations.mjs';
 import {closureGroup, coverageGroups, groupLabels, proofParagraphPattern, registerFoundationsTags, statusLabels, tagRoute} from './foundations-tag-register.mjs';
 import {contentsRoute, coverageRoute, escape, foundationsFeedback, foundationsPdfLink, foundationsSearchForm, foundationsShell, guideRoute, link, project, searchRoute} from './foundations-layout.mjs';
+import {bookDownload} from './foundations-book-version.mjs';
 import {foundationsGuide, shortStatus} from './foundations-guide.mjs';
 import {bindActiveProseEdits, activeProseSectionTitles} from './foundations-prose-edits.mjs';
 import {bindReviewedChapterProjection, renderReviewedChapterBlock, assertReviewedChapterLinks, renderReviewedTagReading} from './foundations-reviewed-chapter.mjs';
@@ -1697,7 +1698,7 @@ export function createFoundationsNative(release, dependencies) {
   const redirects = new Map();
   const fixed = project + 'editions/' + release.current.edition + '/';
   const pdf = release.update?.readerPath ?? release.meta.reader.path;
-  const bookPdf=release.bookVersion ? release.bookVersion.root+release.bookVersion.manifest.downloads[0].file : pdf;
+  const bookPdf=release.bookVersion ? bookDownload(release.bookVersion,release.bookVersion.manifest.downloads[0].file) : pdf;
   const pages = new FoundationsPageRegistry()
     .defer(nativeReaderRoute,()=>bookContents(native,nativeReaderRoute,coverage,bookPdf,reading))
     .defer(contentsRoute,()=>bookContents(native,contentsRoute,coverage,bookPdf,reading))
