@@ -13,8 +13,9 @@ const base = (process.env.SITE_BASE_PATH ?? '/math-research-atlas').replace(/\/$
 const project = '/projects/foundations/';
 const fixed = project + 'editions/sealed-1097/';
 const current = JSON.parse(await readFile(new URL('../content/foundations/current.json',import.meta.url),'utf8'));
-const selected = project + 'editions/' + current.edition + '/';
-const update = current.revision===2
+const bookVersion = current.revision===3 ? JSON.parse(await readFile(new URL('../content/foundations/releases/version-3/edition.json',import.meta.url),'utf8')) : null;
+const selected = project + 'editions/' + (bookVersion?.proofSeal ?? current.edition) + '/';
+const update = current.revision>=2
   ? JSON.parse(await readFile(new URL('../content/foundations/releases/sealed-1174/data.json',import.meta.url),'utf8'))
   : null;
 const updated = id => update?.records[id];
@@ -49,11 +50,24 @@ test('The Foundations homepage has uniform project navigation and exact feedback
 
 test('The homepage and contents offer the fixed English PDF, and the homepage discloses the role of AI',async()=>{
   const page = await read(project+'index.html');
-  const pdf = selected+'reader-en.pdf';
+  const pdf = bookVersion ? project+'editions/'+bookVersion.edition+'/'+bookVersion.downloads[0].file : selected+'reader-en.pdf';
   for (const html of [page,await read(project+'contents/index.html'),await read(project+'reader/index.html')]) {
     assert.ok(html.includes(`href="${local(pdf)}" download="Non-Archimedean-Geometry-Foundations.pdf"`));
   }
   assert.match(await read(pdf),/^%PDF-/);
+  if(bookVersion){
+    const fixedBook=project+'editions/'+bookVersion.edition+'/';
+    const versionPage=await read(fixedBook+'index.html');
+    assert.ok((await read(project+'versions/3/index.html')).includes(local(fixedBook)));
+    assert.ok(versionPage.includes(current.state==='candidate'?'Release candidate':'Published '+current.publishedAt.slice(0,10)));
+    assert.ok(versionPage.includes(local(selected+'reader-en.pdf')));
+    for(const row of bookVersion.downloads){
+      const bytes=await readFile(path.join(dist,fixedBook.slice(1),row.file));
+      assert.ok(versionPage.includes(local(fixedBook+row.file)));
+      assert.equal(bytes.length,row.bytes);
+      assert.equal(createHash('sha256').update(bytes).digest('hex'),row.sha256);
+    }
+  }
   assert.match(page,/Banach and affinoid algebras, and Berkovich analytic spaces/);
   assert.match(page,/AI generated most of the mathematical content in this project/);
   assert.ok(page.includes(`href="${local(project+'coverage/')}"`));

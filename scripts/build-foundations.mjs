@@ -1,4 +1,5 @@
 import {createHash} from 'node:crypto';
+import {loadBookVersion,emitBookVersion} from './foundations-book-version.mjs';
 import {lstat, mkdir, readFile, readdir, writeFile} from 'node:fs/promises';
 import path from 'node:path';
 import {buildFoundationsUpdate, loadFoundationsUpdate} from './build-foundations-update.mjs';
@@ -171,7 +172,8 @@ export async function loadFoundationsRelease(root) {
   if (current) loaded.historicalStatements = loadHistoricalStatements(loaded,
     await regular(path.join(dir,'historical-gap-statements.json')));
   if (requested?.revision > 1) {
-    loaded.update = await loadFoundationsUpdate(dir,requested,loaded);
+      if(requested.revision===3) loaded.bookVersion=await loadBookVersion(dir,requested);
+      loaded.update = await loadFoundationsUpdate(dir,loaded.bookVersion?.previous ?? requested,loaded);
     loaded.activeReadingLocators=JSON.parse(await regular(path.join(dir,'active-reading-locators-1174.json')));
     loaded.bodyTagRegistrations=JSON.parse(await regular(path.join(dir,'body-tag-registrations.json')));
     loaded.activeProseEdits=JSON.parse(await regular(path.join(dir,'active-prose-edits.json')));
@@ -327,6 +329,7 @@ export async function buildFoundationsRelease({release, output, url, origin, bas
     await emit(newVersion.slice(1)+'index.html',html);
     editionRoutes.push(newVersion,...projection.frozen.keys());
   }
+  if(release.bookVersion)editionRoutes.push(...await emitBookVersion({book:release.bookVersion,output,emit,url,origin,base}));
   const active = native ? [publicHome,...native.pages.keys()] : [];
   return {
     rows:native ? native.rows.map(({id,link,title,project,category,summary,coverage,keywords,body,status})=>

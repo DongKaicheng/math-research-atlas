@@ -1697,9 +1697,10 @@ export function createFoundationsNative(release, dependencies) {
   const redirects = new Map();
   const fixed = project + 'editions/' + release.current.edition + '/';
   const pdf = release.update?.readerPath ?? release.meta.reader.path;
+  const bookPdf=release.bookVersion ? release.bookVersion.root+release.bookVersion.manifest.downloads[0].file : pdf;
   const pages = new FoundationsPageRegistry()
-    .defer(nativeReaderRoute,()=>bookContents(native,nativeReaderRoute,coverage,pdf,reading))
-    .defer(contentsRoute,()=>bookContents(native,contentsRoute,coverage,pdf,reading))
+    .defer(nativeReaderRoute,()=>bookContents(native,nativeReaderRoute,coverage,bookPdf,reading))
+    .defer(contentsRoute,()=>bookContents(native,contentsRoute,coverage,bookPdf,reading))
     .defer(coverageRoute,()=>coveragePage(coverage,release.update?.fixed ?? fixed,Boolean(reading)))
     .set(guideRoute,guide.page).defer(searchRoute,searchPage);
   for (const chapter of coverage.chapters.values()) {
