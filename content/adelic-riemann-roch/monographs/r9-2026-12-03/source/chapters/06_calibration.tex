@@ -1,0 +1,615 @@
+\chapter{The metric Riemann--Roch isomorphism}
+\label{cal:section}
+
+Let \(f:\XX\to\YY\) and \(h:\YY\to\mathcal B\) be maps in
+\(\DK\), of relative dimensions \(d\) and \(n\). Fix a complete
+Hermitian model input \(E\), an output \(H\) with its actual
+identification \(Rf_*E\simeq H\), and a marked Hermitian
+presentation of the relative tangent object. For an admitted finite
+coefficient \(P\) on \(\YY\), the algebraic theory gives its
+specified transformation
+\begin{equation}
+ A_{f,h,P}:I_h([\ch(H)P]_{n+1})
+       \longrightarrow
+ I_{hf}([\ch(E)\Td(T_f)f^*P]_{n+d+1}).
+ \label{cal:original-arrow}
+\end{equation}
+Here the constant correcting frames of the intersection metrics
+are identified by their specified algebraic sections. The underlying
+arrow is the transformation of \cite[Theorem~7.8]{EF25}.
+
+Equip its source with the additional, independently defined factor
+\begin{equation}
+ \exp(e_{h,P}(\mathcal T_f^h(E,H))).
+ \label{cal:source-factor}
+\end{equation}
+The analytic torsion in this expression is the one constructed in
+\Cref{arith:direct-images}. Neither endpoint metric is
+defined by transporting the other one through
+\eqref{cal:original-arrow}.
+
+\begin{theorem}[Metric Riemann--Roch on the two-tower domain]
+\label[theorem]{cal:main}
+For these data the original arrow \eqref{cal:original-arrow},
+with the source correction \eqref{cal:source-factor}, is an
+isometry at every place of \(K\). This holds for arbitrary
+complete model inputs and outputs, arbitrary smooth term metrics
+at infinity, every marked Hermitian tangent presentation, and
+every admitted finite characteristic coefficient.
+
+The statement respects the actual bounded-complex and exact-triangle
+comparisons, tensor projection, coefficient changes, and composition,
+with their full secondary correction frames. It respects the
+base-change squares of \Cref{cal:base-change}. In a finite diagram,
+the resulting rational coherence can be represented by ordinary
+model-line arrows after a common positive tensor power.
+\end{theorem}
+
+Taking \(h=\id\) and \(P=1\), and using
+\Cref{met:first-chern} on the source, gives the determinant form
+\begin{equation}
+ \lambda_f^h(E)\xrightarrow{\sim}
+ I_f([\ch(E)\Td(T_f)]_{d+1}).
+ \label{cal:determinant-case}
+\end{equation}
+The source metric is exactly
+\eqref{arith:eq:determinant-metric}. General coefficients in
+\eqref{cal:original-arrow} are needed for composition: an
+intermediate coefficient contains the Todd class of the remaining
+map.
+
+For a smooth complex family in the same notation define its norm
+defect by
+\[
+ \delta_{f;h,P}(E,H)=
+       \log\|A_{f,h,P}\|_{\mathrm{raw}}
+             -e_{h,P}(\mathcal T_f^h(E,H)).
+\]
+The structural norm laws and the full torsion anomaly cancel in
+this difference. They make it invariant under specified complete
+input/output comparisons and additive in actual source triangles.
+The coefficient comparison statement is
+\Cref{met:coefficient-norms}, and its composition identity is
+\eqref{cal:composition}. We now prove its vanishing.
+
+\section{The secondary defect on projective generators}
+
+Work first over \(\CC\). Let
+\(f:X=\PP_{\mathrm{lin}}(V)\to Y\), with \(V\) of rank \(R\), and
+write \(r=R-1\). Use the induced tautological metric and the quotient
+metric on the genuine tangent bundle in
+\begin{equation}
+ 0\longrightarrow\OO_X
+ \xrightarrow{\sigma}B=f^*V\otimes\OO_X(1)
+ \longrightarrow T_f\longrightarrow0.
+ \label{cal:euler}
+\end{equation}
+The section \(\sigma\) has norm one. Put
+\(x=c_1(\overline{\OO}(1))\), and let \(b_{\Td}\), \(b_R\) be the
+full normalized secondary classes of this sequence, so that
+\[
+ Db_{\Td}=\Td(T_f)-\Td(B),\qquad
+ Db_R=-c_R(B).
+\]
+The original Todd comparison and the original top-Chern section
+trivialization have these full norm labels, by
+\Cref{met:full-structural,met:compound-word}.
+The section map is identified with that actual Whitney/rank word
+by \cite[Proposition 7.12]{EF24}.
+
+The polynomial
+\[
+ C_V(x)=\sum_{j=0}^R c_j(V)x^{R-j}=c_R(B)
+\]
+is monic in \(x\). For \(0\leq i\leq r\), divide, degree by degree,
+\begin{equation}
+ e^{-ix}\Td(B)=N_i(x,V)+C_V(x)Q_i(x,V),
+ \qquad \deg_xN_i\leq r.
+ \label{cal:monic}
+\end{equation}
+This is a universal finite calculation in each needed weight,
+performed before dimension truncation. The original projective
+construction gives
+\begin{equation}
+ [x^r]N_i=\delta_{i0}.
+ \label{cal:window-coefficient}
+\end{equation}
+These are the polynomial reduction and coefficient identity in
+\cite[(6.7)--(6.11)]{EF25}, with its projectivization convention
+translated by dualizing the defining bundle.
+
+The standard window source \(E_i=\OO(-i)\) has complete output
+\[
+ H_i=\begin{cases}\OO_Y,&i=0,\\0,&1\leq i\leq r.\end{cases}
+\]
+The reference metric on \(H_0\) is the unit metric. Define
+\begin{equation}
+ U_i(V)=f_*\bigl(-e^{-ix}b_{\Td}+Q_i b_R\bigr),\qquad
+ \varepsilon_i(V)=U_i(V)-\mathcal T_f^h(E_i,H_i).
+ \label{cal:epsilon}
+\end{equation}
+
+\begin{proposition}[The entire secondary defect]
+\label[proposition]{cal:epsilon-proposition}
+The class \(\varepsilon_i(V)\) is \(D\)-closed in the actual smooth
+secondary quotient. For every smooth projective outer family \(h\)
+and every finite coefficient \(P\), the logarithmic norm defect of
+the original corrected generator arrow is
+\[
+ \delta_{f;h,P}(E_i)=e_{h,P}(\varepsilon_i(V)).
+\]
+After tensoring the source by \(f^*F\), the same defect is evaluated
+against \(\ch(F)\omega(P)\).
+\end{proposition}
+
+\begin{proof}
+The original generator arrow is computed by the inverse Euler
+Todd comparison, the original line-twist map of
+\Cref{met:line-twist}, and repeated use of the top-Chern section
+relation. Their labels collect to
+\(-e^{-ix}b_{\Td}+Q_i b_R\). This keeps every primary coefficient
+in the monic division, including those containing further
+factors of \(C_V(x)\). The remaining lower powers \(x^\ell\),
+\(\ell<r\), use the original unit-norm lower-degree
+trivialization of \Cref{met:lower-projection}; the \(x^r\) term
+uses the degree-one isometry of \Cref{met:projection}.
+The horizontal characteristic coefficients are retained in these
+statements. Their correction frames have the same zero or
+degree-one trace, and \(\mathcal D\) vanishes on the inserted
+line occurrences. The raw norm is consequently \(e_{h,P}(U_i)\).
+This computes the original finite word, including its constant.
+
+Differentiating \eqref{cal:epsilon} before fibre integration and
+using \eqref{cal:monic} gives
+\[
+ D\bigl(-e^{-ix}b_{\Td}+Q_ib_R\bigr)
+       =N_i-e^{-ix}\Td(T_f).
+\]
+Equation \eqref{cal:window-coefficient} gives \(f_*N_i=\delta_{i0}\).
+The independent torsion has exactly the same differential.
+Thus \(D\varepsilon_i=0\). Subtracting the independent output
+correction gives the asserted defect. The original tensor
+projection map and the full analytic torsion projection law
+insert \(\ch(F)\); both apply to the complete bounded word.
+\end{proof}
+
+\section{Detection of closed classes and change of defining bundle}
+
+The class \(\varepsilon_i(V)\) has three useful properties.
+It is natural for arbitrary algebraic pullback between smooth
+complex varieties, with pulled data. Indeed, the projective-bundle
+map is a submersion, so every such substitution is transverse to
+its torsion class. It is unchanged by complete Rees deformation
+to the graded bundle, and it has the line-twist law
+\begin{equation}
+ \varepsilon_i(V\otimes L)
+        =e^{i c_1(L)}\varepsilon_i(V).
+ \label{cal:epsilon-twist}
+\end{equation}
+Here the projective bundles are identified by
+\(\OO_{V\otimes L}(-1)=\OO_V(-1)\otimes f^*L\), so
+\(x'=x-f^*c_1(L)\); the Euler bundle and its quotient metric
+are unchanged. Monic division and the full torsion projection
+formula prove \eqref{cal:epsilon-twist}.
+
+We recall why complete-parameter deformation controls the closed
+part. Let \(\beta\) be a smooth \((q,q)\)-representative of a
+component of \(\varepsilon_i(\mathcal V)\) on \(Y\times\PP^1\).
+It satisfies \(\partial\bar\partial\beta=0\). A normalized
+logarithmic Green distribution \(G\) on \(\PP^1\), with
+\(\partial\bar\partial G=\delta_1-\delta_0\), gives
+\begin{equation}
+ j_1^*\beta-j_0^*\beta
+ =\partial\,p_*(\bar\partial G\wedge\beta)
+   +\bar\partial\,p_*(G\,\partial\beta).
+ \label{cal:complete-parameter}
+\end{equation}
+The two mixed terms cancel. The primitives are actual smooth forms
+on \(Y\): the logarithm and its first derivative are locally
+integrable on the compact parameter line, and differentiation in
+the base acts on the smooth coefficient. Thus
+\eqref{cal:complete-parameter} is a boundary in the actual image.
+It also proves metric independence by extending two metrics on a
+constant algebraic bundle to a smooth metric on the full product.
+
+\begin{lemma}[Universal closed calibration]
+\label[lemma]{cal:universal-seed}
+For
+\[
+ S=\prod_{j=1}^R\PP^{N_j}_\CC,\qquad
+ V_S=\bigoplus_{j=1}^R\operatorname{pr}_j^*\OO(1),
+\]
+with the induced Fubini--Study metrics,
+\(\varepsilon_i(V_S)=0\) in every smooth secondary weight.
+\end{lemma}
+
+\begin{proof}
+All data have their actual regular flat models over \(\ZZZ\).
+For every complementary monomial in the tautological line
+classes, \Cref{met:corrected-class}, homogeneous arithmetic GRR,
+and the actual EF model arrow give equality of its two arithmetic
+Picard classes over \(\Spec\ZZZ\). The original arrow has unit
+finite norm by \Cref{met:finite-isometry}. Equality of these
+classes then forces its Archimedean norm to be one: after
+clearing denominators, the ratio to an arithmetic isometry is a
+unit of \(\ZZZ\), hence has absolute value one. This is the
+model universal calibration. The present argument proves this seed
+directly from the public class theorem, the corrected model-class
+identity, and the integral original arrow; it does not use the
+finite comparison-sector theorem. 
+
+Let \(\omega_j=c_1(\OO_j(1))\). By \Cref{cal:epsilon-proposition}, these
+isometries give
+\[
+ \int_S\varepsilon_i(V_S)_{a+1}
+             \prod_j\omega_j^{N_j-m_j}=0
+ \quad\left(\sum_jm_j=a,\ 0\leq m_j\leq N_j\right).
+\]
+The closed component represents an Aeppli class in
+\(H_A^{a,a}(S)\). On this compact Kähler manifold, the
+complementary Bott--Chern/Aeppli integration pairing is perfect
+\cite[Proposition 2.4 and \S2.c]{Schweitzer}. The monomials in the
+\(\omega_j\) form a basis, and their complementary monomials
+are the dual basis. Every coordinate is therefore zero.
+This includes \(a=0\), which detects the constant, and the top
+degree \(a=\dim S\). Hodge decomposition gives actual smooth
+preceding primitives, so the class vanishes in the required
+secondary quotient.
+\end{proof}
+
+\begin{theorem}[Projective-bundle calibration]
+\label[theorem]{cal:projective}
+For every Hermitian algebraic bundle \(V\) on a smooth
+quasi-projective complex variety, \(\varepsilon_i(V)=0\).
+Consequently every original higher projective-bundle DRR arrow is
+isometric for arbitrary complete perfect inputs, arbitrary smooth
+source and output metrics, finite coefficients, and any smooth
+projective outer family.
+\end{theorem}
+
+\begin{proof}
+First suppose \(V=\bigoplus_jL_j\). A common sufficiently ample
+twist makes all \(L_j\) generated by finitely many sections.
+The resulting classifying map to a product of projective spaces
+pulls back the universal split bundle. Naturality,
+\Cref{cal:universal-seed}, and the invertible factor in
+\eqref{cal:epsilon-twist} prove the result for the split bundle.
+Metric independence removes the temporary pullback metric.
+
+For general \(V\), pull back to its complete flag tower
+\(u:Z\to Y\). Complete Rees families of the tautological filtration
+and \eqref{cal:complete-parameter} reduce the pulled defect to the
+split case. If \(\alpha\) is the product of the top tautological
+curvature powers at the flag stages, then \(u_*\alpha=1\).
+Multiplication by this closed form and smooth fibre integration
+preserve actual secondary boundaries. Therefore
+\[
+ u_*(u^*\varepsilon_i(V)\alpha)=\varepsilon_i(V),
+\]
+and the downstairs defect vanishes.
+
+It remains to pass from window sources to an arbitrary perfect
+source. The full bounded comparison law for the characteristic
+metric and the full torsion anomaly law cancel in the original
+DRR naturality square. Likewise, in an actual source triangle,
+the characteristic source and complete output labels cancel
+against the full torsion triangle law
+\cite[Proposition~7.6]{BFLtorsion}. The logarithmic defect
+therefore descends to an additive function on ordinary
+\(K_0(\Perf(X))\). This conclusion is obtained after accounting
+for all secondary terms.
+
+The ordinary projective-bundle formula generates this group by
+\(\OO(-i)\otimes f^*F\), \(0\leq i\leq r\).
+\Cref{cal:epsilon-proposition} and the vanishing already proved kill the
+defect on each such generator. Full comparison invariance then
+returns to the specified arbitrary metrics and complete output
+marking. The original Todd comparison and the independent
+orientation anomaly give the statement for any marked
+Hermitian tangent presentation. 
+\end{proof}
+
+The use of a projective-bundle basis in this proof concerns the
+ordinary \(K_0\)-valued defect after its secondary invariance has
+been proved. It is compatible with the infinite-dimensional
+arithmetic secondary directions exhibited in
+\Cref{arith:nonmultiplicative}.
+
+\section{Two towers and the original composition square}
+\label[section]{cal:proof-subsection}
+
+\begin{proof}[Proof of \Cref{cal:main}]
+For a projective-bundle tower, apply
+\Cref{cal:projective} to each stage. The full
+transitivity formula for homogeneous torsion and the original
+cotangent comparison match the original EF composition square.
+The resulting logarithmic defect is the sum of the stage
+defects with their indicated Todd coefficients. It is zero.
+\Cref{met:finite-isometry} gives the same assertion at finite
+places.
+
+Now let \(u:\ZZ\to\XX\), \(v=fu:\ZZ\to\YY\) be a witness.
+Use the original perfect-coefficient unit
+\[
+ E\xrightarrow{\sim}Ru_*Lu^*E
+\]
+from \Cref{geo:perfect-unit}. The original composition square,
+with its full output and tangent comparisons, gives
+\begin{equation}
+ \delta_{v;h,P}(Lu^*E)
+  =\delta_{f;h,P}(Ru_*Lu^*E)
+    +\delta_{u;hf,\,f^*P\Td(T_f)}(Lu^*E).
+ \label{cal:two-tower-defect}
+\end{equation}
+Both the left side and the final term vanish by the tower
+calibration. The intermediate coefficient
+\(f^*P\Td(T_f)\) is an actual finite characteristic recipe.
+The complete unit marking and the full source comparison law
+identify the remaining term with \(\delta_{f;h,P}(E)\).
+Thus it is zero. The torsion of \(u\) remains in the independent
+source norm throughout \eqref{cal:two-tower-defect}; the derived
+unit does not set it equal to zero.
+
+The full bounded, triangle and coefficient comparisons in
+\secRef{met:section} identify the original compatibility
+diagrams with their independently corrected metrics.
+The base-change statement is proved in \Cref{cal:base-change} below.
+\Cref{desc:rigidity} identifies any two resulting rational paths
+with the same endpoints. Clearing one finite denominator and
+then \(|\mu(K)|\) gives the stated integral representative.
+\end{proof}
+
+\section{Coherence of coefficient comparisons}
+
+\begin{corollary}[A smooth secondary source label]
+\label[corollary]{cal:labelled-source}
+Fix a smooth full secondary label \(\eta\) on \(X_\infty\), modulo
+the actual preceding boundaries. For the displayed source
+\([\overline E]+a_{\mathrm{GS}}(\eta)\), multiply the source norm
+of the calibrated arrow by
+\[
+ \exp\!\left(-e_{h,P}\bigl(f_*(\eta\Td(T_f))\bigr)\right)
+\]
+and its target norm by
+\[
+ \exp\!\left(-e_{hf,f^*P}(\eta\Td(T_f))\right).
+\]
+Use the specified section \(1\) for both additional frames and
+finite frame norm one. The same original arrow, with these frames,
+is an all-place isometry. These are the source evaluation of the
+independent image \eqref{arith:eq:direct-image} and the target
+evaluation of the displayed labelled input.
+\end{corollary}
+
+\begin{proof}
+Both scalars are defined on the actual smooth secondary quotient.
+Smooth fibre integration and the projection formula give their
+equality, including the constant. Thus the two endpoint norms
+have been multiplied by exactly the same function on each complex
+base. The previously calibrated arrow stays isometric, and the
+finite norms have not changed. The source factor is precisely
+the contribution of
+\(f_*(\eta\Td(T_f))-\mathcal T_f^h\) in the independent image.
+This constructs the framed evaluations for the specified
+representative. It does not identify distinct markings or remove
+a global regulator loop.
+\end{proof}
+
+\begin{corollary}[Coefficient squares after calibration]
+\label[corollary]{cal:coefficient-coherence}
+In the domain of \Cref{cal:main}, let \(\alpha:P_0\to P_1\) be
+a specified admitted coefficient comparison, and suppose its two
+evaluations \(\alpha_Y\) and \(\alpha_X\) are the original global
+rational arrows between the corresponding source and target lines.
+Then
+\[
+ \alpha_X A_{f,h,P_0}=A_{f,h,P_1}\alpha_Y
+\]
+in the rational Picard category, for the independently corrected
+metrics. More generally, finite paths of supplied characteristic
+comparisons with the same endpoints and equal full scalar norm
+labels agree in that category. The operations and denominators
+remain within \Cref{met:recipe-closure}.
+The conclusion also holds for the smooth labelled sources of
+\Cref{cal:labelled-source}, and for an already constructed controlled
+label action with the same projection identity and the same supplied
+global paths.
+\end{corollary}
+
+\begin{proof}
+Both horizontal Riemann--Roch arrows have logarithmic norm zero by
+\Cref{cal:main}. The two vertical arrows have equal logarithmic
+norms, with the full source correction included, by
+\Cref{met:coefficient-norms}. At finite places each evaluated
+comparison is the corresponding model-line isomorphism. Thus the
+two displayed global paths have the same norm at every place.
+Their ratio is an all-place isometric automorphism of a rational
+line on the proper geometrically integral generic base.
+\Cref{desc:rigidity} makes this ratio the identity. No commutativity
+of this square was needed before applying calibration; both of its
+paths had to exist as actual global arrows.
+
+For the smooth labelled source, the extra terms in the two
+coefficient-edge norms agree by the same projection formula; this
+is also the final labelled calculation in
+\Cref{met:coefficient-norms}. Both horizontal arrows remain
+isometric by \Cref{cal:labelled-source}. The ratio argument is
+therefore unchanged. For a controlled label action outside the
+smooth domain these are explicit hypotheses; no new action of
+arbitrary currents is constructed here.
+
+The identical argument applies to the asserted finite paths. A
+polynomial reassociation or reordering of the same prescribed
+substitutions has the same full label by the secondary product and
+the actual commutator primitive in \Cref{met:section}. Hence it
+satisfies the norm premise. An unrelated automorphism or a loop with
+a nonzero regulator label need not satisfy it. Such a label is not
+discarded by this conclusion. The finite denominator statement is
+\Cref{met:recipe-closure} and the finite realization in
+\Cref{desc:rigidity}.
+\end{proof}
+
+\section{Base change and finite number-field extensions}
+
+\begin{proposition}[The original base-change comparison]
+\label[proposition]{cal:base-change}
+Pull back the entire supplied chain \(\mathcal X\xrightarrow{f}
+\mathcal Y\xrightarrow{h}\mathcal B\) along a flat map
+\(a:\mathcal B'\to\mathcal B\), and suppose the resulting models
+are regular. With pulled Hermitian tangent data and the complete
+derived base-change marking, the isometry of \Cref{cal:main}
+pulls back to the isometry on \(\mathcal B'\).
+
+There is also the corresponding relative-distribution assertion:
+for a flat Cartesian square for \(f\) along
+\(\mathcal Y'\to\mathcal Y\), the original base-change comparison
+is compatible with the calibrated metrics after evaluation on a
+supplied outer family \(h':\mathcal Y'\to\mathcal B'\) in
+\(\DK\).
+This latter statement concerns evaluation of the pulled relative
+distribution; it does not identify its line with a pullback of a
+line on \(\mathcal B\) unless the whole chain is Cartesian over
+\(\mathcal B\). These formulations cover the two-tower diagrams
+used in transfer and descent.
+
+It also applies to a finite extension \(K'/K\) when the actual
+base-changed models over \(\OO_{K'}\) are regular. The extension
+map itself need not belong to \(\DK\). At each place of \(K'\)
+the norm comparison is the pullback of the one at the restricted
+place of \(K\).
+\end{proposition}
+
+\begin{proof}
+Write \(a_Y:\mathcal Y'\to\mathcal Y\) and
+\(a_X:\mathcal X'\to\mathcal X\) for the maps induced by
+\(a\). Flat model base change identifies \(La_Y^*Rf_*E\) with
+\(Rf'_*La_X^*E\). Choose the pulled complete output, its pulled
+metrics, and precisely this derived marking. The underlying
+intersection-line square is the original base-change square of
+\cite[\S2.5 and Theorem~7.8]{EF25}. The projective-bundle and
+Deligne-pairing presentations commute with the same base change,
+and the algebraic fibre degrees defining \(\gamma\) are preserved.
+Thus the raw intersection metrics and their constant frames pull
+back to the specified metrics on the new endpoints.
+
+At infinity the vertical morphism is a smooth submersion. It is
+transverse to every horizontal map in this diagram. The full
+torsion base-change law, not just its curvature identity, gives
+\(\mathcal T_{f'}^h(a_X^*E,a_Y^*H)=a_Y^*\mathcal T_f^h(E,H)\).
+Smooth fibre integration gives the corresponding equality of
+scalar corrections. At finite places the entire model-line
+square consists of isomorphisms and has unit norm by
+\Cref{met:finite-isometry}. A different complete output is
+handled by the actual comparison law and its cancelling torsion
+anomaly.
+
+For a Cartesian square only for \(f\), the same full torsion
+identity and the original algebraic base-change square hold before
+outer evaluation. Evaluate that identity on the specified new
+outer family, retaining its actual coefficients. The preceding
+calibration theorem and the structural comparison laws show that
+the resulting square is a square of isometries. No outer fibre
+integration is identified across two different outer families.
+
+For a number-field extension, \(\OO_{K'}\) is finite flat over
+\(\OO_K\). The regularity hypothesis ensures that the actual
+base-changed models are still objects of the theory; each tower
+pulls back as a tower. A complex embedding of \(K'\) restricts
+to one of \(K\), and the complex analytic fibres, term metrics,
+and marked torsion problem are literally those of the restricted
+embedding. At finite places model norms commute with extension
+of the absolute value. The preceding comparison therefore proves
+the assertion. This argument uses no decomposition of a ramified
+integer-ring tensor product into a disjoint union.
+\end{proof}
+
+\begin{proposition}[Field-extension compatibility for a general outer family]
+\label[proposition]{cal:field-compatibility}
+Let \(f:\mathcal X\to\mathcal Y\) belong to \(\DK\), and let
+\(h:\mathcal Y\to\mathcal B\) be a supplied projective faithfully
+flat pure family with smooth surjective generic morphism. Here
+\(h\) need not belong to \(\DK\). Retain a complete marked
+input and output for \(f\), its actual Hermitian tangent data,
+and an admitted finite coefficient \(P\) on \(\mathcal Y\).
+
+Let \(K'/K\) be finite. Require the actual base changes
+\(\mathcal X',\mathcal Y',\mathcal B'\) over
+\(\mathcal O_{K'}\) to be regular arithmetic models, with no
+replacement by a regular modification. Pull all data to these models,
+and use absolute values with \(|a|_w=|a|_v\) for \(a\in K\)
+and \(w\mid v\). Write \(\mathscr L_{f,h,P}\) for the source
+line of the original Riemann--Roch arrow with its independent full
+torsion factor \(\exp(e_{h,P}(\mathcal T_f^h))\), and
+\(\mathscr M_{f,h,P}\) for its corrected target. Then the
+original square
+\begin{equation}
+ \begin{matrix}
+ a_B^*\mathscr L_{f,h,P}&\xrightarrow{\ a_B^*A_{f,h,P}\ }&
+                 a_B^*\mathscr M_{f,h,P}\\
+ \big\downarrow{\scriptstyle\mathrm{BC}_{\mathscr L}}&&
+              \big\downarrow{\scriptstyle\mathrm{BC}_{\mathscr M}}\\
+ \mathscr L_{f',h',P'}&\xrightarrow{\ A_{f',h',P'}\ }&
+                 \mathscr M_{f',h',P'}
+ \end{matrix}
+ \label{cal:general-outer-field-square}
+\end{equation}
+commutes, and both vertical arrows are isometries at every place.
+Consequently the logarithmic norm defect of the bottom horizontal
+arrow is the pullback of the top defect. This is a compatibility
+statement and does not presume calibration of the horizontal arrows
+for the larger outer-family domain.
+\end{proposition}
+
+\begin{proof}
+The model map \(f\) is smooth by \cref{geo:smooth}. Thus both
+\(h\) and \(hf\) are flat pure families, and all the displayed
+intersection lines are defined. The arithmetic integer-ring extension
+is flat. If \(\mathrm{BC}:La_Y^*Rf_*E\to Rf'_*La_X^*E\)
+denotes the original complete derived base-change map and
+\(\rho:Rf_*E\to H\) is the original output marking, use
+\[
+ \rho'=(La_Y^*\rho)\circ\mathrm{BC}^{-1}
+       :Rf'_*La_X^*E\longrightarrow La_Y^*H.
+\]
+This fixes the comparison before any metric is considered. In
+particular the entire integral output and any vertical torsion are
+pulled, rather than replaced by a generic cohomology lattice.
+
+Each actual quotient projective bundle, tautological line and Deligne
+pairing in the finite characteristic recipe commutes with this model
+base change. Its canonical generic comparison preserves finite model
+norms for the extension-compatible absolute values. At a complex
+embedding of \(K'\), all analytic fibres and pulled Hermitian data
+are those of its restriction to \(K\). The Deligne norm integrals
+are consequently identical. The rank-correction scalar is the same
+geometric fibre degree, so its specified frame also has identical
+norm. This proves the corrected-line metric comparisons for both
+raw endpoints and the target in
+\eqref{cal:general-outer-field-square}.
+
+For the source correction, the full homogeneous torsion base-change
+law applies to the smooth analytic map \(f_\infty\), with the
+pulled tangent presentation and the marking \(\rho'\). It
+identifies the entire torsion classes on the corresponding complex
+fibres. Integration along \(h'\) with the pulled coefficient
+therefore equals the original scalar evaluation along \(h\).
+This includes its closed scalar component and proves that
+\(\mathrm{BC}_{\mathscr L}\) is isometric. The finite source
+norm is already the complete pulled model norm.
+
+The algebraic square is the original base-change naturality of the
+Deligne--Riemann--Roch transformation
+\cite[\S2.5 and Theorem~7.8]{EF25}, evaluated on this actual outer
+family. Its flat pure hypotheses have just been checked; the
+independent metric comparison does not supply a substitute algebraic
+arrow. Taking norms in the commuting square gives the assertion
+about the horizontal defects. A change of the complete output
+presentation is covered by its original comparison and cancelling
+full output anomaly.
+\end{proof}
+
+When \(h\in\DK\), \cref{cal:main} makes both horizontal defects
+zero. More generally, \cref{desc:extension-detection} detects the
+isometry of either specified horizontal arrow after field extension.
+No ramified integral tensor product has been identified with a
+disjoint union of Galois conjugates in this argument.

@@ -5,6 +5,8 @@ import {projectAvbHTML} from '../assets/avb-delivery-utils.mjs';
 import {loadAvbPresentation} from '../lib/avb-presentation.mjs';
 import {loadAdelicRiemannRochCollaboration} from '../lib/adelic-riemann-roch-collaboration.mjs';
 import {createAdelicRiemannRochCollaborationLinks} from '../assets/adelic-riemann-roch-collaboration-links.mjs';
+import {loadAvbMonograph} from '../lib/avb-monograph.mjs';
+import {renderAvbR9Page,avbR9Routes} from '../lib/avb-r9-pages.mjs';
 import {renderAvbLogic} from '../assets/avb-logic.mjs';
 import {renderAvbFeaturedPage,avbFeaturedRoutes} from '../lib/avb-featured-pages.mjs';
 import {renderAvbGuidePage,avbGuideRoutes} from '../lib/avb-guide-pages.mjs';
@@ -28,13 +30,16 @@ export function avbReaderWrapper({item,route,prefix,base,origin,edition,canonica
 // frozen HTML remains untouched; the main static reading pages render this TeX
 // with the same browser renderer. Nested spans are scanned, never regex-truncated.
 export function compactAvbMath(html){
- let out='',at=0;const start=/<span class="katex(?:-display)?">/g;
+ let out='',at=0;const start=/<span class="katex(?:-display)?"(?:\s+[^>]*)?>/g;
  for(;;){start.lastIndex=at;const m=start.exec(html);if(!m)break;
   const tags=/<span\b[^>]*>|<\/span>/g;tags.lastIndex=m.index;let depth=0,end;
   while(true){const t=tags.exec(html);if(!t)throw Error('Unbalanced KaTeX span');depth+=t[0].startsWith('</')?-1:1;if(!depth){end=tags.lastIndex;break;}}
   const block=html.slice(m.index,end),a=block.match(/<annotation encoding="application\/x-tex">([\s\S]*?)<\/annotation>/);
   if(!a)throw Error('KaTeX annotation missing');const display=m[0].includes('-display');
-  out+=html.slice(at,m.index)+'<span class="avb-math'+(display?' display':'')+'" data-display="'+display+'">'+esc(decode(a[1]))+'</span>';at=end;
+  // Keep the keyboard/region metadata on an accessible display wrapper. Older
+  // frozen spans without these attributes retain their exact transport form.
+  const accessibility=[...m[0].matchAll(/\s(?:tabindex|role|aria-label)="[^"]*"/g)].map(attribute=>attribute[0]).join('');
+  out+=html.slice(at,m.index)+'<span class="avb-math'+(display?' display':'')+'" data-display="'+display+'"'+accessibility+'>'+esc(decode(a[1]))+'</span>';at=end;
  }
  return out+html.slice(at);
 }
@@ -85,12 +90,14 @@ export async function deliverAvbEdition({root,output,base,origin,manifest}){
  const rawBase='https://raw.githubusercontent.com/DongKaicheng/math-research-atlas/main/content/adelic-riemann-roch/releases/'+manifest.edition+'/';
  const web=await readFile(path.join(release,'web-index.json.gz'));
  const presentation=await loadAvbPresentation(root,manifest);
+ const book=presentation.data.readerEdition?await loadAvbMonograph(root):null;
  const collaborationInventory=await loadAdelicRiemannRochCollaboration({root,base,origin});
  const collaborationLinks={...createAdelicRiemannRochCollaborationLinks(collaborationInventory),sourceManifestSHA256:index.publicManifestSHA256};
  const collaborationBytes=Buffer.from(JSON.stringify(collaborationLinks));
  const collaborationHash=hash(collaborationBytes);
  const collaboration={path:'avb-collaboration-links-'+collaborationHash.slice(0,16)+'.json',sha256:collaborationHash,bytes:collaborationBytes.length};
- const config={schema:'avb-reader-config/v1',edition:manifest.edition,projectPath:P,fixedPath:F,base,origin,rawBase,index:{path:'web-index.json.gz',sha256:hash(web),bytes:web.length},publicManifestSHA256:index.publicManifestSHA256,presentation:presentation.metadata,collaboration};
+ const readerEdition=book?{edition:book.manifest.edition,manifestSHA256:book.pointer.manifestSHA256,routes:avbR9Routes}:null;
+ const config={schema:'avb-reader-config/v1',edition:manifest.edition,projectPath:P,fixedPath:F,base,origin,rawBase,index:{path:'web-index.json.gz',sha256:hash(web),bytes:web.length},publicManifestSHA256:index.publicManifestSHA256,presentation:presentation.metadata,collaboration,...(readerEdition?{readerEdition}:{})};
  await writeFile(path.join(output,'assets',presentation.metadata.path),presentation.assetBytes);
  await writeFile(path.join(output,'assets',collaboration.path),collaborationBytes);
  await writeFile(path.join(output,'avb.js'),avbReaderBootstrap());
@@ -132,10 +139,24 @@ export async function deliverAvbEdition({root,output,base,origin,manifest}){
    const route=(current?P:F)+item.route,target=path.join(output,file(route));
    let body;
    const isStatic=(current?currentStaticRoutes:staticRoutes).has(item.route);
-   if(isStatic)body=compactAvbStaticHTML(projectAvbHTML(original,{...config,current,presentation:current?presentation.data:undefined,sourceSHA256:item.sha256,logicRenderer:renderAvbLogic,collaborationLinks:current?collaborationLinks:undefined}),origin+route);
+   const newReader=current&&book&&avbR9Routes.includes(item.route);
+   if(newReader){
+    const legacy=projectAvbHTML(original,{...config,current:true,presentation:presentation.data,sourceSHA256:item.sha256,logicRenderer:renderAvbLogic,collaborationLinks});
+    body=compactAvbStaticHTML(renderAvbR9Page(legacy,{route:item.route,base,origin,links:book.links,monographEdition:book.manifest.edition,...(item.route==='/'?{legacyOverviewHTML:legacy}:{legacyResultsHTML:legacy})}),origin+route);
+   }else if(isStatic)body=compactAvbStaticHTML(projectAvbHTML(original,{...config,current,presentation:current?presentation.data:undefined,sourceSHA256:item.sha256,logicRenderer:renderAvbLogic,collaborationLinks:current?collaborationLinks:undefined}),origin+route);
    else body=avbReaderWrapper({item,route,prefix:current?P:F,base,origin,edition:manifest.edition,canonicalOrigin:current?origin:manifest.publication.origin});
    await mkdir(path.dirname(target),{recursive:true});await writeFile(target,body);
-   rows.push({path:route,mode:isStatic?'static-tex':'verified-reader',sourceSHA256:item.sha256,transportSHA256:hash(body),bytes:Buffer.byteLength(body)});
+   rows.push({path:route,mode:newReader?'r9-reading-page':isStatic?'static-tex':'verified-reader',sourceSHA256:item.sha256,...(newReader?{monographManifestSHA256:book.pointer.manifestSHA256}:{}),transportSHA256:hash(body),bytes:Buffer.byteLength(body)});
+  }
+ }
+ if(book){
+  const source=manifest.routes.find(item=>item.route==='/'),original=await readFile(path.join(publicRoot,'index.html'),'utf8');
+  const template=projectAvbHTML(original,{...config,current:true,presentation:presentation.data,sourceSHA256:source.sha256,logicRenderer:renderAvbLogic,collaborationLinks});
+  for(const route of avbR9Routes.filter(route=>!manifest.routes.some(item=>item.route===route))){
+   const fullRoute=P+route,target=path.join(output,file(fullRoute));
+   const body=compactAvbStaticHTML(renderAvbR9Page(template,{route,base,origin,links:book.links,monographEdition:book.manifest.edition}),origin+fullRoute);
+   await mkdir(path.dirname(target),{recursive:true});await writeFile(target,body);
+   rows.push({path:fullRoute,mode:'r9-reading-page',sourceSHA256:source.sha256,monographManifestSHA256:book.pointer.manifestSHA256,transportSHA256:hash(body),bytes:Buffer.byteLength(body)});
   }
  }
  const featuredRoutes=avbFeaturedRoutes(presentation.data);
@@ -178,7 +199,7 @@ export async function deliverAvbEdition({root,output,base,origin,manifest}){
  for(const n of await readdir(path.join(publicRoot,'figures')))if(n.endsWith('.svg'))await cp(path.join(publicRoot,'figures',n),path.join(output,F.slice(1),'figures',n));
  // A compact public receipt describes the transport without replacing the
  // canonical manifest or claiming a new mathematical admission.
- const receipt={schema:'avb-pages-transport/v1',edition:manifest.edition,publicManifestSHA256:index.publicManifestSHA256,webIndexSHA256:config.index.sha256,staticRoutes:[...staticRoutes],currentStaticRoutes:[...currentStaticRoutes],featuredRoutes,guideRoutes,conceptRoutes,presentation:presentation.metadata,collaboration,routeCount:rows.length,bytes:rows.reduce((n,r)=>n+r.bytes,0),payloadLocation:rawBase,verification:'SHA-256 checked compressed chunk, decoded file, byte length and frozen HTML identity; current editorial presentation and collaboration links have separate content hashes'};
+ const receipt={schema:'avb-pages-transport/v1',edition:manifest.edition,publicManifestSHA256:index.publicManifestSHA256,webIndexSHA256:config.index.sha256,staticRoutes:[...staticRoutes],currentStaticRoutes:[...currentStaticRoutes],featuredRoutes,guideRoutes,conceptRoutes,presentation:presentation.metadata,collaboration,...(readerEdition?{readerEdition}:{}),routeCount:rows.length,bytes:rows.reduce((n,r)=>n+r.bytes,0),payloadLocation:rawBase,verification:'SHA-256 checked compressed chunk, decoded file, byte length and frozen HTML identity; current editorial presentation, R9 reader edition and collaboration links have separate content hashes'};
  await writeFile(path.join(output,'assets/avb-delivery.json'),JSON.stringify(receipt,null,2)+'\n');
  await writeFile(path.join(root,'.avb-delivery-inventory.json'),JSON.stringify(rows));
 }

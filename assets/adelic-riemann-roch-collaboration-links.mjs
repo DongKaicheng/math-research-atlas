@@ -12,6 +12,7 @@ export function createAdelicRiemannRochCollaborationLinks(inventory){
   return {
     schema:'avb-collaboration-links/v1',project,edition:inventory.edition,
     presentationRevision:inventory.presentationRevision,currentBase,
+    ...(inventory.sourceBindings?.readerEdition?{readerEdition:inventory.sourceBindings.readerEdition}:{}),
     tasks:inventory.tasks.map(task=>({
       id:task.id,title:task.title,href:task.collaborationHref,category:task.category,
       sourceId:task.sourceId,permanentId:task.permanentId,

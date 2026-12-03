@@ -1,0 +1,237 @@
+\section{The higher-rank problem}\label{sec:introduction}
+
+The intersection theory of metrized line bundles gives arithmetic degrees, heights and local curvature measures. A vector bundle of rank $r>1$ introduces two additional questions. First, can its characteristic classes be represented by local geometric objects, rather than merely by their total intersection numbers? Second, how do those objects change under an exact sequence, a change of metric, or a direct image? These questions are linked, but the existence of an intersection number does not answer the question about local representatives.
+
+This is a research programme, not a claim that the resulting theory has
+already been constructed. Its purpose is to fix the foundations, locate
+the established results, formulate the missing theorems and identify the
+dependencies of the long-term goals. The algebraic, classical, model,
+Werner and adelic sections provide the technical starting point.
+\begingroup\hypersetup{linkcolor=SectionLink}\Cref{sec:programme}\endgroup{} is the main programme: it states
+the target theory, separates problems from conjectures, and gives
+stages of work with mathematical completion criteria. The intervening
+\Cref{sec:correction-algebra} proves algebraic and numerical consequences
+of the universal correction formula, removing those parts from the
+list of open problems. \Cref{sec:pl-characteristic} proves universal
+actual forms for orthogonal sums of piecewise-linearly metrized lines,
+and a current Whitney identity for formal maximum sums of arbitrary
+ranks. The proofs and their precise remaining scope are given in
+\begingroup\hypersetup{linkcolor=SectionLink}\Cref{pl:split-proof,pl:whitney-proof,pl:remaining}\endgroup.
+The finite line presentations in
+\Cref{sec:finite-formal-presentations} supply the ordinary-open input
+for the general construction in \Cref{sec:model-characteristic}.
+There, a Gauss-support argument and an exact formal flag prove universal
+actual forms for every formal norm bundle. The weighted analytic
+hyperplane result of \Cref{sec:weighted-hyperplane} also applies without
+a formal-model hypothesis on its PL line metrics.
+\Cref{sec:formal-transgression} constructs specified secondary currents
+for exact formal sequences; \Cref{mg:formal-secondary-zero} proves
+that these currents vanish on every such sequence.
+\Cref{sec:metric-interchange,dt:double-section,sec:formal-complexes}
+provide fixed-presentation metric identities, the formal double-exact
+relation and corrected additivity for bounded exact complexes.
+The determinant energy defect in \Cref{sec:first-segre-candidate}
+remains useful for the stronger relative-energy question.
+These are deductions in this project, without a claim of literature
+priority. The proofs preserve the coefficient and test categories
+specified in their statements.
+
+\subsection{The assumed background}
+The baseline is the supplied 5 August 2025 edition of Yuan--Guo \cite{YG25}. We use its line-bundle intersection theory, its account of arithmetic Chow groups, and its adelic intersection pairing. The precise division of work is as follows.
+\begin{center}
+\small
+\begin{tabular}{p{.21\textwidth}p{.34\textwidth}p{.35\textwidth}}
+\toprule
+Baseline & Assumed material & Higher-rank supplement here\\
+\midrule
+Chapter 2, especially \S2.4 & Cycles, rational equivalence, intersection products & Projective bundles, Segre classes, resolutions and $K_0$\\
+Chapter 4 & Hermitian line bundles, intersection numbers and Deligne pairings & Chern--Weil forms and secondary characteristic classes\\
+\S\S6.1--6.3 & Currents, Green objects and arithmetic Chow groups & Arithmetic $K_0$, characteristic classes and Riemann--Roch\\
+Chapter 8 & Integrable adelic line bundles and numerical intersections & Tautological higher-rank functionals and their limitations\\
+\S\S9.1--9.3 & Berkovich metrics, Chambert--Loir measures and local variation & Higher-codimension characteristic currents and model comparisons\\
+\S11.4 & Arithmetic standard conjectures and height-pairing motivation & A separate, stronger Green-form target\\
+\bottomrule
+\end{tabular}
+\end{center}
+The heading \S6.4 in that edition does not yet contain a treatment of arithmetic Riemann--Roch; the Introduction of the book explicitly identifies it as unwritten. Thus higher-rank arithmetic $K$-theory and Riemann--Roch are supplied here, not silently assumed from the baseline.
+
+We use $d=\dim X$ for a variety over a number field and $d+1$ for the absolute dimension of a flat arithmetic model $\mathcal X$. Its complex fibres have complex dimension $d$. This distinction determines the number of factors in an arithmetic intersection.
+
+\subsection{Four different kinds of characteristic object}
+For a metrized vector bundle, the following objects have different mathematical content:
+\begin{enumerate}
+\item a characteristic \emph{form}, which can be restricted and, in its permitted category, pulled back and multiplied;
+\item a characteristic \emph{current}, which acts continuously on a specified space of compactly supported test forms;
+\item a characteristic \emph{cohomology class}, which forgets a specified family of differential boundaries;
+\item a characteristic \emph{number}, obtained by pairing with other data and integrating.
+\end{enumerate}
+A current may admit no representative in a chosen form theory. Equality of cohomology classes is weaker than equality of currents. Equality of all numbers in a selected algebraic family of tests need not imply equality on all analytic tests. Keeping these distinctions is essential both for interpreting Werner's thesis \cite{Werner24} and for interpreting Gao's supplied preprint \cite{Gao26}.
+
+The classical theory gives a useful reference point. On a regular projective arithmetic variety, the arithmetic Chern character is a rational ring isomorphism between arithmetic $K_0$ and arithmetic Chow groups. Its domain contains secondary differential-form data. The non-archimedean model theory also has secondary classes and direct-image theorems under its standing model hypotheses \cite{BGS95,GS00}; see \begingroup\hypersetup{linkcolor=SectionLink}\Cref{sec:models}\endgroup. The open analytic task is therefore not to invent the symbols $\widehat K_0$ and $\widehat{\CH}$, but to construct and compare them in the desired Berkovich form category.
+
+\subsection{The central analytic question}
+Fix a complete nontrivially valued non-archimedean field $K$. Let $X/K$ be smooth and projective, and let $E$ be a rank-$r$ algebraic vector bundle. A \emph{pseudo-metric} specifies a metric on the relevant tautological line bundle; it need not arise from a norm on $E$. Werner constructs Segre currents by fibre integration of products of first Chern currents on projective bundles. The extra condition below is a representation problem, not part of that construction.
+
+\begin{problem}[Universal representation of Segre currents]\label{pr:main-forms}
+For every such $X$ and $E$, can one choose a smooth pseudo-metric $h$ and forms
+\[
+\sigma_i(E,h)\in\A^{i,i}(X^{\an})\qquad(i\geq 0)
+\]
+such that for every analytic morphism $f:V\to X^{\an}$ from a good, Hausdorff, boundaryless, equidimensional $K$-analytic space,
+\[
+[s_i(f^*(E,h))]=[f^*\sigma_i(E,h)]?
+\]
+If the answer is negative for smooth Chambert-Loir--Ducros forms, determine a precise alternative form category and metric class for which the corresponding assertion holds.
+\end{problem}
+The universal pullback clause is substantial: representing one current on $X^{\an}$ alone is weaker. Werner's Proposition 10.7 supplies a rigorous implication from a positive answer in the smooth category to Green-current existence. It does not give Green forms on a prescribed complement or zero curvature; these are separate problems in \begingroup\hypersetup{linkcolor=SectionLink}\Cref{sec:programme}\endgroup.
+
+For formal norm metrics, the actual Mihatsch category has a positive
+answer in all ranks and dimensions. Precisely, let $V$ be good,
+Hausdorff, paracompact, boundaryless and pure-dimensional over the fixed
+complete nontrivially valued field $K$, and let $(E,h)$ be induced by
+a vector bundle on an admissible formal model of $V$.
+\Cref{mg:model-forms} gives unique closed forms
+$s_i(E,h),c_i(E,h)\in\B^{i,i}(V)$ for all $i\geq0$.
+For every allowed analytic map $f:V'\to V$, including non-strict
+sources, their pullbacks represent the defining Segre and Chern
+currents on every compact actual complementary test. Products of
+these forms represent all defined mixed characteristic expressions.
+On an ordinary neighbourhood with exact formal line quotients
+$\overline L_1,\ldots,\overline L_r$, the formulas are
+\[
+ S_E(t)=\prod_{j=1}^r(1+c_1(\overline L_j)t)^{-1},\qquad
+ C_E(t)=\prod_{j=1}^r(1+c_1(\overline L_j)t).
+\]
+In particular $c_i(E,h)=0$ for $i>r$. The proof is completed in
+\begingroup\hypersetup{linkcolor=SectionLink}\Cref{mg:model-proof}\endgroup.
+
+The main difficulty is that a formal trivializing cover consists of
+analytic domains, while the actual-form sheaf uses ordinary open
+presentations. The argument resolves this as follows.
+
+\emph{Step 1: support from a finite presentation.}
+The finite covector norm formula of
+\Cref{fp:isometric-presentation} is valid over every completed
+residue-field extension. At a support point of an actual top form,
+retain the active covectors. Their ratios give an ordinary moment
+tuple of full graded transcendence degree. In one fibre orthonormal
+basis, all its initial ratios lie in the base graded residue field
+adjoined with at most $r-1$ unit-coordinate residues. Equality of
+dimensions forces these residues to be algebraically independent.
+The point is therefore the intrinsic norm Gauss point
+(\Cref{mg:gauss-support}).
+
+\emph{Step 2: the exact line-quotient identity.}
+For an exact formal line quotient $F\twoheadrightarrow L$, its
+projective hyperplane section has norm one at those Gauss points.
+Every tested logarithmic error consequently vanishes, and
+Poincar\'e--Lelong gives
+$S_{\ker q}(t)=(1+c_1(L)t)S_F(t)$ on all actual tests
+(\Cref{mg:line-whitney}). This step requires no existing higher
+actual representatives for $F$.
+
+\emph{Step 3: ordinary flags and gluing.}
+An ordinary analytic flag is realized by exact locally free sheaves
+on a formal model of the same neighbourhood, by successively modeling
+its projective quotient sections (\Cref{mg:formal-flag}). Induction
+along its line quotients gives the displayed polynomials. Uniqueness
+of actual representatives makes different flags agree on ordinary
+overlaps. Arbitrary analytic pullbacks use the same finite
+presentations and fibre orthonormal bases; they do not require a
+formal model of the new source.
+
+Compatible flags also give strict primary Whitney for every exact
+formal sequence. Applying it to the prescribed transgression kernel,
+and using finite logarithmic insertion, proves its secondary current
+is zero (\Cref{mg:formal-whitney,mg:formal-secondary-zero}).
+The first Segre formula implies $d'd''D(h,h_0)=0$ for the earlier
+energy defect; it does not evaluate the stronger mixed energy current
+$D(h,h_0)$ itself. A broader secondary theory and the original-field
+strong Green-form problem retain their additional requirements in
+\Cref{pr:secondary,conj:strong-green}.
+
+The actual forms also supply curvature for algebraic Green currents.
+Let $X/K$ be smooth, separated and quasi-projective of pure dimension
+$n$, and let $Z$ be any rational codimension-$r$ cycle, $1\leq r\leq n$.
+\Cref{bg:green-current} constructs a full-test current
+$g_Z\in\mathcal E_{\B}^{r-1,r-1}(X^{\an})$ and a closed actual form
+$\omega_Z\in\B^{r,r}(X^{\an})$ with
+\[
+ d'd''g_Z+\delta_Z=[\omega_Z]_{\B}.
+\]
+Here $\omega_Z$ can be chosen from any finite rational Chern-character
+presentation of $[Z]$ and any formal metrics on its bundles. The
+comparison in \Cref{bg:algebraic-comparison} first treats line forms
+acting on cycle currents by rational sections on the cycle components.
+A finite recursion on projective fibre products then treats mixed
+characteristic expressions; a logarithmic rational-equivalence
+correction gives the prescribed cycle $Z$. Its proof and the finite
+formula for $g_Z$ are in
+\begingroup\hypersetup{linkcolor=SectionLink}\Cref{bg:green-section}\endgroup.
+The original-field zero-curvature and exact-complement regularity
+requirements of \Cref{conj:strong-green} remain separate.
+
+\subsection{The central adelic comparison question}
+For the quotient convention $\pi:\mathbf P_X(E)\to X$, put $\xi_E=\cO_{\mathbf P(E)}(1)$. An integrable adelic metric on $\xi_E$ defines its intersection moments. On a smooth Hermitian arithmetic model, the analogous raw classes are
+\[
+S_i^\tau(\bar E)=\pi_*\widehat c_1(\bar\xi_E)^{r-1+i}.
+\]
+They must be distinguished from the corrected arithmetic Segre classes.
+Mourougane's calculation \cite{Mourougane04} makes the difference
+explicit, and Gao uses its low-degree cancellation in the discriminant.
+\Cref{sec:correction-algebra} shows that the fixed-rank correction-free
+polynomials admit an algebraic classification and that top-degree
+numerical corrections are fixed algebraic intersection numbers. Thus
+controlled raw numerical convergence already gives corrected numerical
+convergence for Hermitian model systems. The remaining comparison
+question concerns actual representatives, coherent secondary classes,
+the intrinsic metric domain and compatibility of the operations.
+
+A controlled Riemann--Roch comparison is now available at the level of
+intersection lines and determinant degrees. Fix a smooth projective
+geometrically integral $X/K$ of dimension $d$ over a number field,
+a bundle $E$, and a specified Hermitian model presentation
+$F^\bullet$ of the relative tangent complex. Impose the simultaneous
+fixed-nef-summand control of \Cref{arr:controlled-data} on all their
+required tautological factors. For
+\[
+ P=[\ch(E)\prod_j\Td(F^j)^{(-1)^j}]_{d+1},\qquad
+ \gamma(P)=\deg_X((\mathcal DP)(c(E),c(F^j))),
+\]
+\Cref{arr:controlled-RR} gives
+\[
+ \lim_m\widehat\deg_K\Delta_m^h(E_m)
+     =\widehat\deg_K\Lambda_\tau(P)-\tfrac12\gamma(P).
+\]
+Here $\Delta_m^h$ is the independently defined homogeneous model
+determinant class, while $\Lambda_\tau(P)$ is a continuous adelic
+Deligne-pairing expression. The proof is in
+\begingroup\hypersetup{linkcolor=SectionLink}\Cref{arr:determinant}\endgroup.
+It uses the model arithmetic RR theorem after the exact closed
+correction, and continuity of each fixed Deligne line. The line-twist
+polynomial and a nonconstant maximum-metric family in every dimension
+are proved in \Cref{arr:twist-polynomial,arr:maximum-family}.
+The remaining step towards a determinant metric on
+$\det R\Gamma(X,E)$ is a coherent comparison under its fixed generic
+identifications. Separately, \Cref{prr:all-twists} proves the full-test
+primary projective formula for formal norms over the original local
+field, for all positive and negative integer twists; it assigns the
+explicit formal cohomology norms occurring in that statement.
+
+The programme consequently has two complementary outputs: local characteristic forms or currents with secondary identities, and global numerical functionals with controlled limits. A comparison between them is a theorem to prove, not a change of terminology.
+
+\subsection{Normalization and source conventions}
+The book uses $dd^c_{\mathrm{YG}}=\frac{i}{\pi}\partial\bar\partial$ and $g=-\log\|s\|$. In the classical higher-rank sections we use the standard Gillet--Soul\'e convention
+\[
+dd^c_{\mathrm{GS}}=\frac{i}{2\pi}\partial\bar\partial,
+\qquad g_{\mathrm{GS}}=-\log\|s\|^2=2g_{\mathrm{YG}}.
+\]
+Thus $dd^c_{\mathrm{GS}}g_{\mathrm{GS}}=dd^c_{\mathrm{YG}}g_{\mathrm{YG}}$; first Chern forms and arithmetic intersection numbers are unchanged. The form insertion maps satisfy $a_{\mathrm{GS}}(\eta)=a_{\mathrm{YG}}(\eta/2)$ under this identification. On $\Spec\Z$,
+\[
+\widehat{\deg}\,a_{\mathrm{GS}}(u)=u/2.
+\]
+On non-archimedean spaces we retain the fixed absolute value and the normalization $d'd''[\log|f|]=\delta_{\operatorname{div}(f)}$.
+
+For global numbers over a number field, degrees are divided by $[K:\Q]$. Local degrees and measures retain the multiplicities specified by their sources. A finite ground-field extension does not license changing the original absolute value or dropping degree factors.
+
+Throughout, a theorem attributed to a source is used in its stated setting. A proposition proved here records an explicit deduction from those inputs. A question does not presume a positive answer; the conjectures in \begingroup\hypersetup{linkcolor=SectionLink}\Cref{sec:programme}\endgroup{} are proposed formulations, not results attributed to Werner or Gao.

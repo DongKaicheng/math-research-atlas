@@ -1,0 +1,345 @@
+\chapter{Realization, boundary kernels, and finitely supported classes}
+\label[chapter]{aut:interfaces}
+
+Actual-form realization, secondary classes, and arithmetic classes
+involve different kernels. This chapter gives the criteria for a
+reconstruction to pass through each quotient, proves the
+finite-support injection under its coordinate-admission hypothesis,
+and constructs supported classes from a calibrated full anomaly.
+These results prepare the finite comparison theory of
+\Cref{cmp:section}.
+
+The full-test calculus is constructed in \Cref{test:section};
+its model-line and determinant instances are constructed in
+\Cref{wone:section}. Every boundary image below is its actual
+image, without taking a closure.
+
+\section{What smooth tests detect}
+
+\begin{lemma}[Inheritance of raw-form injectivity]
+\label[lemma]{aut:raw-injection}
+Let \(U\) be a boundaryless purely \(n\)-dimensional analytic space
+in the domain of \cite[Proposition~4.11]{MihatschDelta}. Let
+\(A_c^{r,s}(U)\) be its compactly supported smooth tests and let
+\(B_c^{r,s}(U)\) be its actual delta-form tests. Suppose the latter
+have a locally convex topology for which the natural inclusion
+\(i:A_c^{r,s}(U)\to B_c^{r,s}(U)\) is continuous. Put
+\[
+ E_B^{p,q}(U)=\operatorname{Hom}_{\rm cont}
+       (B_c^{n-p,n-q}(U),\mathbf R),\qquad
+ D_A^{p,q}(U)=\operatorname{Hom}_{\rm cont}
+       (A_c^{n-p,n-q}(U),\mathbf R).
+\]
+Assume the actual integral has already been shown to define a
+continuous functional on every full test space:
+\[
+ I_B(\alpha)(\eta)=\int_U\alpha\wedge\eta,
+ \qquad \alpha\in B^{p,q}(U),\quad
+ \eta\in B_c^{n-p,n-q}(U).
+\]
+Assume also that restriction along \(i\) is the smooth-test
+realization \(I_A\) of that proposition. Then \(I_B\) is injective.
+\end{lemma}
+
+\begin{proof}
+Continuity of \(i\) defines restriction
+\(r:E_B^{p,q}(U)\to D_A^{p,q}(U)\). By hypothesis
+\(rI_B=I_A\), and the cited proposition says that \(I_A\) is
+injective. If \(I_B(\alpha)=0\), then \(I_A(\alpha)=0\), hence
+\(\alpha=0\).
+\end{proof}
+
+The lemma requires the full-test continuous realization to exist
+first. It asserts neither injectivity of \(r\) on arbitrary currents
+nor injectivity after taking a secondary quotient. In particular,
+equality on smooth tests of two arbitrary full-test currents is not
+promoted to equality on all tests by this argument. Compatibility
+with full-test differentiation uses its own Stokes or transposition
+argument; it is not obtained by forgetting the tests.
+
+\section{Descent through secondary boundaries}
+
+\begin{proposition}[Secondary boundary criterion]
+\label[proposition]{aut:boundary-kernel}
+For \(j=0,1\), let
+\[
+ C_{2,j}\xrightarrow{\partial_j}C_{1,j}
+       \xrightarrow{D_j}C_{0,j},\qquad D_j\partial_j=0,
+ \qquad S_j=C_{1,j}/\operatorname{im}\partial_j
+\]
+be complexes of rational vector spaces. Let \(V_j\) be a space of
+actual representatives with an injective linear realization
+\(I_j:V_j\to C_{1,j}\), and put
+\[
+ R_j=I_j^{-1}(\operatorname{im}\partial_j),\qquad
+ F_j=\operatorname{im}(V_j\to S_j).
+\]
+Given a specified linear reconstruction \(P:V_0\to V_1\), there is a
+unique linear map \(P_F:F_0\to F_1\) with
+\(P_F([I_0(v)])=[I_1(Pv)]\) if and only if
+\begin{equation}
+                         P(R_0)\subset R_1.
+ \label{aut:eq:boundary-preservation}
+\end{equation}
+If such reconstructions satisfy identity and composition before
+quotienting, their descended maps do so as well.
+
+More generally, suppose a previously presented anomaly module is
+\(N_j=V_j/R_j^{\rm pres}\). Its proposed map to \(S_j\) is
+well defined if and only if \(R_j^{\rm pres}\subset R_j\), and
+is injective if and only if, in addition,
+\(R_j\subset R_j^{\rm pres}\). Thus a faithful realization of that
+presented module requires equality of these two relation spaces.
+\end{proposition}
+
+\begin{proof}
+The quotient map \(V_j\to F_j\) has kernel exactly \(R_j\).
+The universal property of a vector-space quotient proves the
+criterion and uniqueness. Identity and composition follow on
+the images of all representatives, which span \(F_j\). For the
+last assertion the realization of \(V_j/R_j^{\rm pres}\) has
+kernel \(R_j/R_j^{\rm pres}\), once it is well defined.
+\end{proof}
+
+This criterion does not require pulling an arbitrary primitive.
+Constructing a compatible map of the full admitted complexes is
+one sufficient proof, but it is stronger than the criterion.
+Conversely, pulling the representatives and their curvatures does
+not prove it. For an algebraic countermodel, take \(V_j=C_{1,j}
+=\mathbf Q\), both realizations and \(P\) equal to the identity,
+and \(D_j=0\). Set \(\operatorname{im}\partial_0=\mathbf Q\)
+and \(\operatorname{im}\partial_1=0\). Both raw realizations are
+injective and all curvatures agree, but no asserted map \(F_0=0
+\to F_1=\mathbf Q\) can send the class of each representative
+to its reconstructed class. This is a logical countermodel, not a
+claimed geometric counterexample to a particular analytic pullback.
+
+\section{Descent through arithmetic relations}
+
+\begin{proposition}[Arithmetic bridge criterion]
+\label[proposition]{aut:bridge-kernel}
+For \(j=0,1\), let \(A_j,N_j,S_j\) be abelian groups, let
+\(a_j:N_j\to A_j\) and \(\iota_j:N_j\to S_j\) be group
+homomorphisms, and assume that \(\iota_j\) is injective. Define
+\[
+ L_j=\{(a_j(n),-\iota_j(n)):n\in N_j\},\qquad
+ M_j=(A_j\oplus S_j)/L_j.
+\]
+Specified homomorphisms \(P_A:A_0\to A_1\) and
+\(P_S:S_0\to S_1\) induce the corresponding homomorphism
+\(M_0\to M_1\) if and only if
+\begin{equation}
+                 (P_A\oplus P_S)(L_0)\subset L_1.
+ \label{aut:eq:bridge-preservation}
+\end{equation}
+Equivalently, \(P_S\iota_0(N_0)\subset\iota_1(N_1)\) and the
+uniquely determined map \(P_N:N_0\to N_1\) satisfies
+\[
+ P_S\iota_0=\iota_1P_N,\qquad P_Aa_0=a_1P_N.
+\]
+The same statement holds with \(S_j\) replaced by any specified
+secondary subspace containing \(\iota_j(N_j)\).
+
+If exact sequences identify \(\ker a_j\) with the image of one
+specified global regulator \(\rho_j:K_{1,j}\to N_j\), these
+conditions imply
+\(P_N(\operatorname{im}\rho_0)\subset
+\operatorname{im}\rho_1\). Conversely, regulator-image
+preservation alone is not the bridge criterion.
+\end{proposition}
+
+\begin{proof}
+The first statement is the universal property of the quotient by
+\(L_0\). Comparing the second components of a transported relation
+gives the unique \(P_N(n)\), since \(\iota_1\) is injective.
+Comparison of the first components gives its required compatibility
+with \(a_j\). These arguments also prove the converse.
+For a regulator value \(\rho_0(k)\), the compatibility gives
+\(a_1P_N\rho_0(k)=P_Aa_0\rho_0(k)=0\), so exactness places
+it in \(\operatorname{im}\rho_1\). Preserving only this smaller
+kernel says nothing about the bridge for a general \(n\in N_0\).
+\end{proof}
+
+Here ``global regulator'' has its literal meaning. In the adelic
+application it is the image of \(K_1(X)\) formed from global
+binary complexes. Replacing it by independently chosen local
+regulator images changes the asserted groups. If an already defined
+global \(K_1\)-pullback is to be preserved, its identity
+\(P_N\rho_0=\rho_1P_{K_1}\) is a further naturality check on
+the actual binary representatives.
+
+\section{Finite-support secondary classes}
+
+\begin{lemma}[Truncating an actual boundary primitive]
+\label[lemma]{aut:finite-support}
+Let \(J\) be a set of places and let
+\(C_{2,v}\xrightarrow{\partial_v}C_{1,v}\) be fixed local
+complexes. Suppose actual global spaces satisfy
+\[
+ \bigoplus_{v\in J}C_{i,v}\ \subset\ C_{i,\rm glob}
+          \subset\ \prod_{v\in J}C_{i,v}\quad(i=1,2),
+\]
+and the global boundary is the componentwise boundary. Thus every
+finite truncation of a global primitive is admitted as an element
+of the displayed direct sum. Then the natural map
+\[
+ \frac{\bigoplus_v C_{1,v}}
+      {\partial(\bigoplus_v C_{2,v})}
+ \longrightarrow
+ \frac{C_{1,\rm glob}}{\partial C_{2,\rm glob}}
+\]
+is injective. The conclusion remains true upon restricting the
+source to any subspace of this finite-support quotient.
+\end{lemma}
+
+\begin{proof}
+Let \(T\) have finite support \(S\subset J\) and suppose
+\(T=\partial U\) for \(U\in C_{2,\rm glob}\). Retain the
+components of \(U\) in \(S\) and set every other component to
+zero. By the admission hypothesis the resulting \(U_S\) lies
+in \(\bigoplus_v C_{2,v}\). Componentwise differentiation gives
+\(\partial U_S=T\). Thus a class killed in the global quotient
+was already zero in the finite-support quotient.
+\end{proof}
+
+The admission and coordinate hypotheses are substantive. A global
+space consisting only of selected symbolic witness recipes need
+not admit their finite truncations. The lemma cannot be applied
+until the displayed inclusions are verified. It also does not
+prove faithfulness for a previously chosen infinite summable
+subcomplex, or compare different local primitive spaces. For the
+pure finite-place sector the other places are set to zero; no
+comparison of smooth and current secondary quotients at infinity
+is hidden in this argument.
+
+\section{Supported classes from full acyclic comparisons}
+
+\begin{proposition}[Finite-place supported classes from the calibrated anomaly]
+\label[proposition]{aut:supported-K0}
+Fix a finite place \(v\), put \(k=K_v\), and let
+\(R=\mathcal O_k\). Let \(\mathcal Y\) be a supplied projective
+flat \(R\)-model, with generic fibre \(Y/k\) and closed special
+fibre \(Z\). Assume that its perfect
+complexes have bounded vector-bundle representatives, that their
+derived morphisms admit bounded vector roofs, and that distinguished
+triangles are represented by chain-map cones after such replacements.
+Retain each representative's actual generic identification and
+genuine lattice term norms at \(v\). No Archimedean metric enters
+this statement. Let \(S_v(Y)\) be the fixed full finite-place
+secondary recipient.
+
+Suppose the calibrated full anomaly is defined on every finite
+generic cycle-norm construction that occurs. Assume the exact,
+acyclic, and complete-cone laws of
+\Cref{cmp:exact-diagrams,cmp:acyclic,cmp:comparison,cmp:model-zero-tensor}.
+Then there is a unique homomorphism
+\[
+ \mathfrak t_{\mathcal Y,v}:
+ K_0(\operatorname{Perf}_Z(\mathcal Y))\longrightarrow S_v(Y)
+\]
+whose value on a bounded model vector representative \(A\) is
+\(t(A_Y)\). Here \(K_0\) is presented by the isomorphism classes
+of perfect objects supported in \(Z\), with relation
+\([B]=[A]+[C]\) for each distinguished triangle
+\(A\to B\to C\to A[1]\). All secondary weights are retained.
+For the canonical generic acyclic determinant section \(s_A\),
+\[
+                     (\mathfrak t_{\mathcal Y,v}(A))_1
+                              =-\log\|s_A\|.
+\]
+The map extends to rational \(K_0\) when the recipient is a
+rational vector space.
+\end{proposition}
+
+\begin{proof}
+The generic complex is acyclic and bounded. Its cycles are locally
+free, by splitting the last surjection locally and proceeding
+downwards. Give each cycle bundle \(Z^i(A_Y)\) one admitted
+auxiliary norm \(z_i\), used consistently in its two adjacent
+cycle sequences. Its full class is the finite cycle formula
+\[
+ t(A_Y)=-\sum_i(-1)^i
+ c\bigl(0\to (Z^i(A_Y),z_i)\to A_Y^i
+                         \to (Z^{i+1}(A_Y),z_{i+1})\to0\bigr).
+\]
+Let \(r_i\) be the restriction norm from \(A_Y^i\), and let
+\(q_i\) be the quotient norm from \(A_Y^{i-1}/Z^{i-1}(A_Y)\),
+transported to \(Z^i(A_Y)\) by the actual differential. The
+sequence definition and the full cocycle cancel the auxiliary
+norms and give the equivalent formula
+\[
+                 t(A_Y)=\sum_i(-1)^i b(q_i,r_i).
+\]
+The two norms \(q_i,r_i\) need not agree for a generically acyclic
+model complex. Its actual differential, including its scalar,
+remains part of this formula.
+
+If a bounded complex is acyclic on the model, the same descending
+splitting argument takes place on the model. Its cycle sequences
+are locally split model exact sequences, and their genuine
+restriction and transported quotient norms satisfy \(q_i=r_i\).
+Every term in the last displayed sum is therefore zero. A model
+quasi-isomorphism consequently has
+cone with full class zero. The cone law, with its degreewise
+maximum-sum norm, gives equality of the full classes of its two
+endpoints. Model roofs therefore prove representative independence.
+
+Represent a distinguished triangle in the supported category by
+a chain-map cone after the stated replacements. All three generic
+complexes are acyclic. The full cone formula gives
+\(t(C_Y)=t(B_Y)-t(A_Y)\), which is precisely the defining
+\(K_0\)-relation. This proves existence; representatives give
+uniqueness. The determinant lines of the generic cycle sequences
+cancel in adjacent degrees, leaving the original canonical
+acyclic section and the stated sign. This is the weight-one
+identity of \Cref{cmp:acyclic}, where no boundary denominator
+can change its constant.
+\end{proof}
+
+This proposition reconstructs the supported map defined by the
+full finite-place acyclic anomaly. An independent localized cycle, immersion,
+deformation-to-the-normal-cone, or geometric Green realization is
+not identified with it merely by naming that other construction
+``supported realization''. Such an identification must preserve
+the full class, the original generic marking, and its closed
+components, and requires its own comparison proof.
+
+\begin{corollary}[A fixed global vertical support]
+\label[corollary]{aut:global-supported-finite}
+Let \(\mathcal Y\) be a supplied projective flat arithmetic model
+over \(\mathcal O_K\), and fix a closed subset
+\(Z\subset\mathcal Y\) with \(Z_K=\varnothing\). Suppose the
+preceding finite-place hypotheses hold on the completions. There
+is a homomorphism
+\[
+ K_0(\operatorname{Perf}_Z(\mathcal Y))
+       \longrightarrow\bigoplus_{v<\infty}S_v(Y_{K_v})
+\]
+given by the finite-place full acyclic classes of the complete
+model complexes. Its support is contained in the finite set of
+places in the image of \(Z\). Under the hypotheses of
+\Cref{aut:finite-support}, this finite secondary recipient embeds
+in the specified global secondary boundary quotient
+\(C_{1,\rm glob}/\partial C_{2,\rm glob}\), before any further
+arithmetic regulator quotient.
+\end{corollary}
+
+\begin{proof}
+Properness makes the image of \(Z\) closed in
+\(\operatorname{Spec}\mathcal O_K\); since it misses the generic
+point, it consists of finitely many places. Derived completion
+is exact on perfect triangles and preserves their bounded model
+representatives. Apply \Cref{aut:supported-K0} at these places.
+At every other place the completed model complex is acyclic on
+the model, so its full finite class is zero. This proves the
+support assertion and well-definedness. The final assertion is
+\Cref{aut:finite-support}.
+\end{proof}
+
+The generic fibre of a global arithmetic model need not have a
+closed complement. The corollary fixes a closed vertical support
+instead. It is purely a finite-place statement: independently
+chosen smooth Hermitian term metrics may give a nonzero acyclic
+class at infinity even for an integrally acyclic model complex,
+and no such term is made representative-independent in ordinary
+unmetrized model \(K_0\) here.

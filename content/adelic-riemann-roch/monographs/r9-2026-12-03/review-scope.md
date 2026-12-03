@@ -1,0 +1,11 @@
+# Scope of the R9 reader edition
+
+This edition assembles a restricted metric Riemann–Roch theory, with complete statements and proofs. Its basic objects are supplied regular arithmetic models, complete bounded Hermitian model complexes and their specified generic identifications. The determinant and characteristic intersection metrics are constructed independently, and the comparison retains the original algebraic Deligne–Riemann–Roch map.
+
+The principal model theorem applies when both morphisms in the evaluated relative diagram belong to the two-tower class. Each such morphism \(f\) admits a witness \(u\) for which \(u\) and \(f\circ u\) are finite towers of projective bundles. The evaluated source metric includes the stated full homogeneous torsion correction. Determinant calibration also has a separate domain over \(\mathbb Q\) and imaginary quadratic fields. The full statements specify the complete tangent and output data, coefficient expressions and base-change conditions.
+
+The determinant polynomial and finite-grid completion theorems concern the original coefficient lines and comparison maps. Completion requires a fixed generic system, integrable uniform limits on its finite grid, and one common finite set of varying finite places. The positive-pairing construction has its own nef-control and common-comparison-model hypotheses. The uniform estimate for all integer twists includes its polynomial weight.
+
+The book also constructs actual weight-one model curvatures, full-test Poincaré–Lelong formulas and determinant comparison functions. The higher finite-comparison theory retains explicit additional realization, normalization and global descent hypotheses. These higher inputs are not supplied by the weight-one construction or by determinant convergence.
+
+R9 is a source-reviewed reader edition. Its chapter and theorem labels identify this edition's statements and proofs. Publication does not replace the permanent AVB records or change their mathematical statuses. The general adelic-refinement conjecture [AVB-000218](https://openmath-atlas.org/projects/adelic-riemann-roch/results/AVB-000218/) remains **OPEN**. The restricted metric theorems do not assume Strong Green.

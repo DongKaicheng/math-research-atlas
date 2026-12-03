@@ -1,0 +1,336 @@
+\chapter{Independent direct images and arithmetic Riemann--Roch}
+\label[chapter]{arith:direct-images}
+
+The direct image is constructed from the integral derived image and a
+chosen analytic torsion theory. It will subsequently be compared with
+intersection lines; that comparison plays no part in its definition.
+Until the final section on immersions, let \(f:\XX\to\YY\) be a
+projective morphism of the
+supplied regular arithmetic models such that its generic-fibre morphism
+is smooth of relative dimension \(d\). Model flatness is not needed for
+this construction. In particular it applies to maps in \(\mathscr D_K\),
+and also to the smooth-generic flat model maps used in the determinant
+branch.
+
+\section{Complete outputs and tangent structures}
+
+The relative tangent perfect object is
+\(T_f=(L_{\XX/\YY})^\vee\). A choice of its Hermitian structure at
+infinity is part of the data. On the generic fibre it is the actual
+relative tangent bundle; a model-perfect presentation also retains
+information at the finite fibres. Every input is represented by a bounded
+model vector complex \(E^\bullet\). Choose a bounded model vector complex
+\(H^\bullet\) together with an actual model-derived isomorphism
+\begin{equation}
+ \rho:Rf_*E^\bullet\xrightarrow{\sim}H^\bullet,
+ \label{arith:eq:complete-output}
+\end{equation}
+and give each term of \(H^\bullet\) a smooth metric at infinity.
+Perfection and the resolution property of the supplied projective regular
+models ensure that such a presentation exists. It need not be the direct
+sum of its cohomology sheaves; those sheaves can fail to be locally free.
+The identification \(\rho\) is retained in every comparison.
+
+The determinant line of this output is
+\[
+ \det H^\bullet=\bigotimes_j(\det H^j)^{(-1)^j}.
+\]
+Its finite norm is the norm of the complete integral determinant. A model
+for the generic cohomology alone is not a replacement for this line:
+vertical torsion in the complete model complex can change the determinant
+lattice.
+
+\section{The full homogeneous torsion class}
+
+We fix the homogeneous generalized analytic torsion theory, namely the
+choice with additive genus zero. Let
+\[
+ \mathcal T_f^h(\overline E^\bullet,\overline H^\bullet;\rho)
+       \in\widetilde{\mathcal A}(Y_\infty)
+\]
+be its class in GS coordinates. The smooth-generic hypothesis makes the
+analytic morphism a submersion, so its normal wavefront set is empty and
+the class is represented by smooth forms. This class is an independently
+constructed analytic object. We use the full construction and its
+normalization, including the highest closed component, from
+\cite[\S7 and Theorem~10.7]{BFLtorsion}. The differential equation is
+\begin{equation}
+ D\mathcal T_f^h(E,H)
+     =\ch(\overline H)-f_*\bigl(\ch(\overline E)\Td(T_f)\bigr).
+ \label{arith:eq:torsion-differential}
+\end{equation}
+Here and below \(f_*\) on forms is fibre integration; its degree shift is
+\((-d,-d)\). We suppress \(\rho\) in the notation after specifying it.
+
+The comparison laws will be used in their full secondary form. If
+\(q:H\simeq H'\) is a change of output with the same input and with the
+marking induced from \(\rho\), then
+\begin{equation}
+ \mathcal T_f^h(E,H')-\mathcal T_f^h(E,H)=b(q).
+ \label{arith:eq:output-anomaly}
+\end{equation}
+For an input comparison \(q_E:E\simeq E'\), and the corresponding
+actual output comparison \(q_H:H\simeq H'\), the simultaneous law is
+\begin{equation}
+ \mathcal T_f^h(E',H')-\mathcal T_f^h(E,H)
+     =b(q_H)-f_*\bigl(b(q_E)\Td(T_f)\bigr).
+ \label{arith:eq:input-output-anomaly}
+\end{equation}
+The analogous exact-triangle law supplies additivity for complete
+complexes. The labels in these formulas are those of the actual
+comparisons, not arbitrary primitives of their differentials.
+
+In weight one the present GS class
+\(\mathcal T\) has twice the ordinary logarithmic scalar used for a
+metric correction. Thus the corrected determinant metric on the line
+\(\det H\) is
+\begin{equation}
+ \|\cdot\|_{\lambda^h_f(E)}
+       =\|\cdot\|_{\det H}
+             \exp\bigl((\mathcal T_f^h(E,H))_1/2\bigr).
+ \label{arith:eq:determinant-metric}
+\end{equation}
+This follows from \eqref{arith:eq:scalar-normalization} and the negative
+secondary label in the direct-image definition below. The higher
+components use the weight-dependent conversion of
+\Cref{norm:dictionary}, with its GS characteristic forms and
+Bott--Chern differential convention.
+
+\begin{definition}[Independent arithmetic direct image]
+\label[definition]{arith:def:direct-image}
+For \(x=[\overline E]+a_{\mathrm{GS}}(\eta)\), define
+\begin{equation}
+ F_f(x)=[\overline H]+a_{\mathrm{GS}}\left(
+        f_*(\eta\Td(T_f))-\mathcal T_f^h(E,H)\right).
+ \label{arith:eq:direct-image}
+\end{equation}
+The finite part is the complete integral derived output
+\eqref{arith:eq:complete-output}. The secondary correction in this formula
+is at infinity.
+\end{definition}
+
+\begin{proposition}[Independence and curvature]
+\label[proposition]{arith:independence}
+The rule \eqref{arith:eq:direct-image} defines an additive map
+\(F_f:A(\XX)\to A(\YY)\), independent of the auxiliary Hermitian
+presentation of the complete output. It respects the marked input
+relations and has curvature
+\begin{equation}
+ R(F_f x)=f_*\bigl(R(x)\Td(T_f)\bigr).
+ \label{arith:eq:image-curvature}
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+For an output change, the difference of the raw output classes is
+\(a_{\mathrm{GS}}(b(q))\) by
+\eqref{arith:eq:marked-comparison}. Formula
+\eqref{arith:eq:output-anomaly} subtracts exactly this class in
+\eqref{arith:eq:direct-image}. For an input comparison, substitution of
+\eqref{arith:eq:input-output-anomaly} leaves
+\(a_{\mathrm{GS}}f_*(b(q_E)\Td(T_f))\), which is precisely the image
+of its input secondary difference. The exact-triangle version gives the
+same cancellation for \eqref{arith:eq:k-relation}. Thus the rule
+descends to the arithmetic group. Additivity follows from direct-sum
+additivity of torsion and of the derived image.
+
+Applying \(R\) and then
+\eqref{arith:eq:torsion-differential} cancels \(\ch(H)\); what remains
+is \(f_*((\ch(E)+D\eta)\Td(T_f))\), as asserted.
+\end{proof}
+
+\section{Functoriality with its metric data}
+
+For a composite, the tangent structures are composed by the marked
+Hermitian cone construction. Its transitivity triangle is tightly
+metrized. In this convention the Todd form and class are multiplicative.
+A base-changed tangent structure is the pulled structure with its actual
+cotangent comparison. These conventions are part of the following
+identities.
+
+\begin{theorem}[Projection, composition, and base change]
+\label[theorem]{arith:functoriality}
+Let \(f:\XX\to\YY\) and \(g:\YY\to\ZZ\) be projective maps as
+above. In the concatenated tangent structure,
+\begin{equation}
+ F_{gf}=F_gF_f,\qquad
+ F_f(f^*y\,x)=yF_f(x).
+ \label{arith:eq:composition-projection}
+\end{equation}
+Consider a Cartesian square
+\[
+ \begin{matrix}
+ \XX'&\xrightarrow{b}&\XX\\
+ {\scriptstyle f'}\downarrow&&\downarrow{\scriptstyle f}\\
+ \YY'&\xrightarrow{a}&\YY,
+ \end{matrix}
+\]
+whose objects are supplied regular models, whose horizontal map is flat,
+and whose generic maps are in the smooth case under consideration.
+With pulled tangent structures and the original derived base-change
+marking,
+\begin{equation}
+ a^*F_f=F_{f'}b^*.
+ \label{arith:eq:base-change}
+\end{equation}
+In particular these formulas hold in every smooth Cartesian diagram
+formed by maps in \(\mathscr D_K\).
+\end{theorem}
+
+\begin{proof}
+We use the full torsion projection, transitivity, and transverse
+base-change laws of \cite[Theorem~10.7]{BFLtorsion}; the corresponding
+arithmetic construction is \cite[Definition~5.4 and Proposition~5.6]{BFLarr}.
+Here all analytic labels are smooth, so the wavefront restrictions in the
+projection formula are empty. The analytic base-change square is
+transverse because \(f_\infty\) is a submersion. The flat model square is
+Tor independent, so the original complete derived base-change map is an
+isomorphism on the models.
+
+For composition choose
+\(H=Rf_*E\) and \(J=Rg_*H\), with their actual markings. Full torsion
+transitivity reads
+\[
+ \mathcal T_{gf}^h(E,J)
+   =\mathcal T_g^h(H,J)
+       +g_*\bigl(\mathcal T_f^h(E,H)\Td(T_g)\bigr).
+\]
+Inserting it into \eqref{arith:eq:direct-image}, and using fibre Fubini
+with the product Todd form, gives \(F_{gf}=F_gF_f\), including the
+closed secondary part.
+
+For the projection formula first take a Hermitian
+bundle \(\overline G\) on \(\YY\). The actual derived projection map
+identifies the output of \(E\otimes f^*G\) with \(H\otimes G\), and
+the torsion projection law multiplies the full torsion label by
+\(\ch(G)\). This proves the formula for that coefficient. For a
+secondary coefficient \(a_{\mathrm{GS}}\nu\), the left side equals
+\[
+ a_{\mathrm{GS}}\!\left(
+       f_*(R(x)f^*\nu\,\Td(T_f))\right)
+  =a_{\mathrm{GS}}\bigl(R(F_f x)\nu\bigr),
+\]
+which is the right side by \eqref{arith:eq:secondary-laws} and
+\eqref{arith:eq:image-curvature}. These coefficients generate
+\(A(\YY)\), proving the full projection formula.
+
+For base change choose the output \(a^*H\), with pulled metrics and the
+marking furnished by \(La^*Rf_*E\simeq Rf'_*Lb^*E\). Fibre integration
+commutes with this smooth analytic base change, and full torsion
+functoriality identifies its torsion class with \(a^*\mathcal T_f^h\).
+The finite output is the same complete model complex under the displayed
+map. This proves \eqref{arith:eq:base-change} for the pulled output.
+Any other output is dealt with by the cancellation in
+\eqref{arith:eq:output-anomaly}. Thus no local-freeness assumption on
+individual cohomology sheaves, and no choice of a substitute base-change
+arrow, enters the proof.
+\end{proof}
+
+Suppose two tangent structures on the same underlying map have full
+Todd comparison \(\vartheta\), with
+\(D\vartheta=\Td(T_{f,1})-\Td(T_{f,0})\) and
+\(\widehat\Td(T_{f,1})-\widehat\Td(T_{f,0})
+=a_{\mathrm{GS}}(\vartheta)\). Here \(\vartheta\) is the actual
+normalized additive Todd comparison, including its closed component.
+The orientation-anomaly law
+and \eqref{arith:eq:commutator} give
+\begin{equation}
+ F_{f,1}(x)-F_{f,0}(x)
+       =a_{\mathrm{GS}}f_*(R(x)\vartheta).
+ \label{arith:eq:orientation-anomaly}
+\end{equation}
+Indeed, the torsion change is
+\(-f_*(\ch(E)\vartheta)\), whereas the input-label change contributes
+\(f_*(\eta D\vartheta)\); integration by parts replaces the latter by
+\(f_*((D\eta)\vartheta)\) in the secondary quotient. This formula
+transports the preceding identities to independently chosen endpoint
+metrics, with their full correction.
+
+\section{The arithmetic class theorem}
+
+Let \(P_f\) denote the geometric arithmetic Chow pushforward. It uses
+proper pushforward of the algebraic cycle and fibre integration of its
+Green current. Smoothness at infinity ensures that the resulting
+curvature is smooth. This construction is independent of analytic torsion.
+
+\begin{theorem}[Homogeneous arithmetic Riemann--Roch]
+\label[theorem]{arith:class-grr}
+For the independently defined map \(F_f\),
+\begin{equation}
+ \widehat\ch(F_f x)
+       =P_f\bigl(\widehat\ch(x)\widehat\Td(T_f)\bigr)
+       \quad (x\in A(\XX)).
+ \label{arith:eq:class-grr}
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+This is the smooth coefficient specialization of
+\cite[Theorem~6.3 and Corollary~6.4]{BFLarr}. The models are regular
+arithmetic varieties, the morphism is projective with its chosen Hermitian
+tangent perfect object, and the direct image uses the complete derived
+output. The additive genus is zero by the choice of the homogeneous
+theory. Consequently its genus term is zero and the stated identity
+holds. The theorem needs neither a two-tower witness nor a norm
+condition on a Deligne--Riemann--Roch comparison map.
+\end{proof}
+
+Under the Chern-character identification we may therefore use
+\begin{equation}
+ G_f(\xi)=P_f(\xi\,\tau_f),\qquad
+       \tau_f=\widehat\Td(T_f),
+ \label{arith:eq:todd-transfer}
+\end{equation}
+for the same transfer. The notation distinguishes this Todd-weighted
+transfer from the raw geometric map \(P_f\). It is \(G_f\), not
+\(P_f\), that corresponds to \(F_f\). In particular, it can mix
+characteristic weights.
+
+\begin{proposition}[The image of the unit]
+\label[proposition]{arith:unit-image}
+If \(f\in\mathscr D_K\), then
+\begin{equation}
+ e_f=F_f(1)=1+j_f,\qquad j_f\in A(\YY)^{>0}.
+ \label{arith:eq:unit-image}
+\end{equation}
+It is a unit, and \(F_f(f^*y)=y e_f\). The element \(j_f\) need not
+vanish.
+\end{proposition}
+
+\begin{proof}
+The original unit \(\OO_\YY\to Rf_*\OO_\XX\) is an isomorphism by
+\cref{geo:perfect-unit}. Choose this complete output with its unit
+metric. The direct-image formula gives
+\(e_f=1-a_{\mathrm{GS}}(\mathcal T_f^h(\OO,\OO))\), so its difference
+from one is purely secondary and hence has positive weight. The finite
+inverse is \eqref{arith:eq:nilpotent-inverse}. The projection formula
+with \(x=1\) gives the last identity. The derived unit is an algebraic
+isomorphism; its existence does not set the analytic torsion to zero.
+\end{proof}
+
+\section{Current-valued outputs for controlled immersions}
+
+The smooth ring above remains the domain for the main tower theory.
+An immersion requires a larger recipient at infinity. For a projective
+map of smooth complex varieties define its cone of normal directions by
+\[
+ N_f=\{(y,\xi):\ \xi\ne0,\ f(x)=y,
+                              (df_x)^t\xi=0\text{ for some }x\}.
+\]
+For an immersion this is its punctured conormal cone, while for a
+submersion it is empty. The generalized torsion of a smooth input belongs
+to the quotient of currents with wavefront in \(N_f\). The same formula
+\eqref{arith:eq:direct-image} then defines a current-coefficient
+arithmetic group-valued output, and the BFL class theorem still applies.
+A smooth form acts on such currents. Products and pullbacks involving two
+singular objects are used only under the usual wavefront transversality
+conditions in \cite[Theorem~10.7]{BFLtorsion}.
+
+For the closed immersions treated later, the conormal torsion current is
+first formed on the ambient space and then evaluated through the supplied
+smooth outer family. These are the original current and its permitted
+pushforward, with its marked normal/tangent comparison. This provides the
+analytic input for the zero-section and projective-subbundle arguments.
+It does not turn the collection of all proper-current outputs into the
+smooth arithmetic ring, nor does it provide a specified line isomorphism
+from their equality of classes.

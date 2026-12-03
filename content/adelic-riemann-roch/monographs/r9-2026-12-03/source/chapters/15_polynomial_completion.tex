@@ -1,0 +1,250 @@
+\chapter{Completion of the determinant polynomial}
+\label{sec:polynomial-completion}
+
+The finite coefficient structure of \cref{det:newton} gives a stronger
+consequence than separate convergence of a preassigned finite list of
+twists. A finite grid of controlled determinants determines the limit
+for every integral twist. The metric error has an explicit polynomial
+growth bound, including negative twists.
+
+\section{A finite grid of independent norms}
+
+Fix a generic projective morphism \(f:X\to Y\) of relative dimension
+\(d\), a complete generic perfect object \(E\), and generic lines
+\(L_1,\ldots,L_s\), where \(s\ge1\). Put \(D=d+1\) and
+\[
+ \Gamma_D=\{\gamma\in\mathbf N^s:|\gamma|\le D\}.
+\]
+Supply a sequence of model data for which the determinant theory of
+\cref{det:calibration,det:newton} applies. In particular the model
+morphisms are in one of the stated calibrated domains, the input
+metrics and Hermitian tangent presentations are actual, and complete
+perfect outputs with their markings exist. The generic identifications
+fix the determinant line
+\[
+ A_{\boldsymbol m}=\det Rf_*(E\otimes\boldsymbol L^{\boldsymbol m})
+       \qquad(\boldsymbol m\in\ZZZ^s)
+\]
+and every original Newton comparison at all stages. For the coefficient
+and diagram assertions below, also fix the generic monomial lines,
+the original Stirling comparisons and all the specified diagram arrows.
+Write
+\(A_{\boldsymbol m,k}\) for its independently constructed homogeneous
+model norm at stage \(k\). The same stage model theory applies to
+all integral powers of the supplied lines; no positivity of these
+powers is required for the stage isometries.
+
+Assume that the target characteristic lines for the finite set
+\(\{A_{\gamma,k}:\gamma\in\Gamma_D\}\) have controlled
+approximations as in \cref{lim:control}, with one common finite
+variation set. Then \cref{lim:rr-completion} makes these independent
+grid norms Cauchy and gives bounds
+\begin{equation}
+ d_v(A_{\gamma,k},A_{\gamma,l})\le E_{\gamma,v}(k,l),
+ \qquad
+ \varepsilon_v(k,l)=\max_{\gamma\in\Gamma_D}E_{\gamma,v}(k,l)
+          \longrightarrow0.
+ \label{poly:grid-error}
+\end{equation}
+The bounds \(E_{\gamma,v}\) may be taken to be the explicit
+positive-mass sums of \eqref{lim:error-bound}. More generally, the
+following result only needs independent integrable adelic limits of
+this finite grid and the estimates \eqref{poly:grid-error}, while
+retaining the same common finite set of varying places.
+
+For multiindices use
+\(\binom{\beta}{\gamma}=\prod_i\binom{\beta_i}{\gamma_i}\)
+and \(p_\beta(\boldsymbol m)=\prod_i\binom{m_i}{\beta_i}\).
+The Newton coefficient line is the fixed determinant
+\[
+ M_\beta=\det Rf_*\left(E\otimes
+                 \prod_i(L_i-\OO)^{\beta_i}\right),
+       \qquad \beta\in\Gamma_D.
+\]
+The ordered line differences mean the actual zero-differential tensor
+complexes used in \cref{det:newton}. Their split determinant maps give
+the specified stage isometry
+\begin{equation}
+ M_{\beta,k}\simeq
+       \bigotimes_{\gamma\le\beta}
+       A_{\gamma,k}^{(-1)^{|\beta|-|\gamma|}
+                                      \binom{\beta}{\gamma}}.
+ \label{poly:newton-grid}
+\end{equation}
+One can take the direct sum of the complete grid outputs, with the
+displayed multiplicities and cohomological shifts, as its output;
+the full output comparison law gives the same norm for any other
+marked complete presentation. This identity retains the vertical
+determinant lattices as well as the Archimedean correction.
+
+\section{All integral twists and the uniform growth estimate}
+\label[section]{poly:proof-subsection}
+
+\begin{theorem}[Finite-grid completion]
+\label[theorem]{poly:completion}
+Under the preceding hypotheses, the independently constructed
+sequences \(A_{\boldsymbol m,k}\) have integrable adelic limits for
+every \(\boldsymbol m\in\ZZZ^s\). They are independent of the
+model approximation whenever the finite grid limits and fixed generic
+comparison maps agree. The original Newton maps become isometries
+\begin{equation}
+ \overline A_{\boldsymbol m,\infty}\xrightarrow{\sim}
+    \bigotimes_{\beta\in\Gamma_D}
+           \overline M_{\beta,\infty}^{p_\beta(\boldsymbol m)}.
+ \label{poly:limit-newton}
+\end{equation}
+For every pair of stages and every place,
+\begin{equation}
+ \begin{split}
+ d_v(A_{\boldsymbol m,k},A_{\boldsymbol m,l})
+ &\le \sum_{\beta\in\Gamma_D}|p_\beta(\boldsymbol m)|
+          \sum_{\gamma\le\beta}
+             \binom{\beta}{\gamma}E_{\gamma,v}(k,l)\\
+ &\le \varepsilon_v(k,l)
+      \sum_{q=0}^D\frac{2^q(\|\boldsymbol m\|_1+sD)^q}{q!}.
+ \end{split}
+ \label{poly:all-twist-bound}
+\end{equation}
+In particular the normalized family satisfies
+\begin{equation}
+ \sup_{\boldsymbol m\in\ZZZ^s}
+ \frac{d_v(A_{\boldsymbol m,k},A_{\boldsymbol m,l})}
+      {(1+\|\boldsymbol m\|_1)^D}
+ \le C_{D,s}\varepsilon_v(k,l),\qquad
+ C_{D,s}=\sum_{q=0}^D\frac{(2sD)^q}{q!}.
+ \label{poly:weighted-uniform}
+\end{equation}
+The same estimates hold against the limits, using the corresponding
+grid errors against their limits.
+\end{theorem}
+
+\begin{proof}
+Formula \eqref{poly:newton-grid} and the elementary identities for
+logarithmic norm ratios show
+\[
+ d_v(M_{\beta,k},M_{\beta,l})
+    \le\sum_{\gamma\le\beta}\binom{\beta}{\gamma}
+                                      E_{\gamma,v}(k,l)
+    \le 2^{|\beta|}\varepsilon_v(k,l).
+\]
+There are only finitely many coefficients. Each converges to the
+indicated tensor product of integrable grid limits, so is integrable.
+At every stage \cref{det:newton} gives the original isometry
+\[
+ A_{\boldsymbol m,k}\longrightarrow
+       \bigotimes_{\beta\in\Gamma_D}
+                  M_{\beta,k}^{p_\beta(\boldsymbol m)}.
+\]
+For each fixed \(\boldsymbol m\), its generic arrow is unchanged
+through the model sequence. Apply \cref{lim:fixed-arrow}(i). This
+proves existence of the limit of the independent source norms,
+\eqref{poly:limit-newton}, and the first estimate in
+\eqref{poly:all-twist-bound}. It also proves approximation
+independence from the finite grid. Each assertion uses a finite
+tensor word; no common denominator for an infinite family of
+integral model representatives is needed.
+
+For every integer \(m\) and \(0\le b\le D\), the falling-product
+formula gives
+\[
+ \left|\binom mb\right|
+       \le\frac{(|m|+D)^b}{b!}.
+\]
+This bound includes negative integers. The multinomial identity
+therefore yields
+\[
+ \sum_{|\beta|=q}2^{|\beta|}|p_\beta(\boldsymbol m)|
+   \le\frac{2^q}{q!}
+            \left(\sum_i(|m_i|+D)\right)^q.
+\]
+Summing over \(0\le q\le D\) proves the second estimate.
+Since \(sD\ge1\),
+\[
+ \|\boldsymbol m\|_1+sD
+       \le sD(1+\|\boldsymbol m\|_1),
+\]
+and \((1+\|\boldsymbol m\|_1)^q\le
+(1+\|\boldsymbol m\|_1)^D\). This proves
+\eqref{poly:weighted-uniform}. Letting one stage tend to the limit,
+or applying the same finite identities to the limiting coefficient
+norms, gives the final assertion.
+\end{proof}
+
+The supremum in \eqref{poly:weighted-uniform} is a polynomially
+weighted metric estimate. It does not assert uniform unweighted
+convergence as the twist tends to infinity. The common finite-place
+variation set is retained: outside it all grid ratios are one, hence
+so are the coefficient ratios and every twist ratio by the fixed
+Newton identities.
+
+\begin{corollary}[Monomial coefficients and finite difference laws]
+\label[corollary]{poly:coefficient-limits}
+The independent monomial coefficient norms \(N_{\alpha,k}\) of
+\cref{det:monomial} also converge to integrable adelic norms. Their
+original finite Stirling comparisons remain isometric, as does
+\[
+ \overline A_{\boldsymbol m,\infty}
+       \xrightarrow{\sim}
+       \bigotimes_{|\alpha|\le D}
+             \overline N_{\alpha,\infty}^{\boldsymbol m^\alpha}.
+\]
+Every specified mixed finite difference of total order greater than
+\(D\) retains its original isometric trivialization at the limit.
+For order \(D\), the original polarization pairing is retained
+whenever that pairing's actual catalogue is controlled as well.
+The same statement holds for a prescribed finite duality or coefficient
+diagram satisfying its model-stage hypotheses, provided each endpoint
+is a finite tensor word in the completed coefficient lines or has an
+independent controlled anchor. All its generic arrows are fixed through
+the approximation.
+\end{corollary}
+
+\begin{proof}
+The inverse Stirling formula \eqref{det:inverse-stirling} is a finite
+tensor product of the Newton coefficient lines with fixed rational
+exponents. Its stage arrow is isometric, so
+\cref{lim:fixed-arrow} gives the limit of the already independently
+metrized \(N_{\alpha,k}\), identified with that tensor product.
+The forward transform and the monomial formula then pass to the
+limit. For a finite difference, only finitely many twist lines
+occur; all now converge. Its fixed stage trivialization is the
+isometry of \cref{det:polarization}, so it remains isometric.
+The order-\(D\) pairing and additional finite diagrams are treated
+by \cref{lim:finite-diagrams}, with their stated independent
+endpoint control. In a duality diagram the actual isometric vector
+identification and dualizing marking of \cref{det:serre-reflection}
+remain hypotheses.
+\end{proof}
+
+\begin{corollary}[Coefficientwise adelic degree convergence]
+\label[corollary]{poly:degree-limits}
+For a structure morphism to \(\Spec K\), write
+\(H_k(\boldsymbol m)=\widehat\deg\overline A_{\boldsymbol m,k}\)
+with the fixed number-field degree normalization. Then the exact
+polynomials \(H_k\) of total degree at most \(D\) converge
+coefficientwise to
+\[
+ H_\infty(\boldsymbol m)
+     =\sum_{\beta\in\Gamma_D}
+          p_\beta(\boldsymbol m)
+             \widehat\deg\overline M_{\beta,\infty}.
+\]
+They also converge uniformly after division by
+\((1+\|\boldsymbol m\|_1)^D\). Any supplied fixed reflection
+and its resulting centered parity survive this limit.
+\end{corollary}
+
+\begin{proof}
+The arithmetic degree difference of two metrics on one fixed line is
+a sum of their logarithmic ratios with the fixed place weights.
+Here only the common finite set and the Archimedean places vary,
+so the convergent grid norms give convergent grid degrees. The finite
+Newton and Stirling transforms give coefficientwise convergence.
+Summing \eqref{poly:weighted-uniform} with the same positive place
+weights proves the normalized uniform bound. The reflection is an
+identity of the fixed stage polynomials and passes coefficientwise
+to the limit, or follows from its retained line isometries.
+\end{proof}
+
+Thus \(\binom{s+D}{D}\) controlled grid determinants determine the
+adelic norms and degree polynomial for every integral twist.

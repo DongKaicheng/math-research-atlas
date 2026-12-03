@@ -1,0 +1,680 @@
+\chapter{Descent and finite field extension}
+\label[chapter]{desc:chapter}
+
+This chapter descends actual metrized objects and their specified
+maps. Rational lines are controlled by scalar rigidity, while
+vector bundles and displayed complexes use their original
+evaluation maps. For finite field extension, a determinant norm
+constructs rational line descent even in the presence of ramification.
+
+\section{Rational line isometries and effective descent}
+\label[section]{desc:lines}
+
+The descent of arithmetic classes and the descent of actual metrized
+objects are different constructions. We now work with line maps themselves.
+The finite model norms detect whether a generic line map extends over the
+arithmetic model, and the infinite norms control its remaining scalar.
+
+\begin{definition}[Rational metrized model lines]
+\label[definition]{desc:rational-lines}
+Let \(\XX\) be an arithmetic model. An integral metrized model line is
+an invertible model sheaf, with its finite model norms and smooth
+conjugation-compatible Hermitian metrics. Its rational Picard groupoid
+\(\mathscr P_K(\XX)\) is obtained by inverting positive tensor powers.
+An object may be represented by \(\overline L^{1/n}\).
+An arrow between two such objects is represented, after one common
+tensor power, by a generic algebraic line isomorphism that is isometric
+at every analytic point of every place. Two representatives define the
+same arrow when they agree after a further positive tensor power.
+\end{definition}
+
+The logarithmic norm of a rational arrow is the logarithmic norm of a
+representative divided by its exponent. Thus it is well defined. Tensor,
+dual and pullback use the induced norms. A rational tensor root is an
+operation in this groupoid; it does not choose a root of a scalar in a
+field. We will also use the corresponding groupoid of all rational
+algebraic arrows when discussing a specified map whose norm is still
+to be evaluated.
+
+\subsection{Finite norm detection and scalar rigidity}
+
+\begin{lemma}[Finite norms detect the model map]
+\label[lemma]{desc:model-detection}
+Let \(\XX\) be normal, integral, noetherian, projective and flat over
+\(\OO_K\). For two model lines, a line isomorphism on the whole
+generic fibre extends to a model isomorphism if and only if it is an
+isometry for all the finite model norms. The extension is unique.
+The same assertion holds for rational lines after a common representing
+tensor power.
+\end{lemma}
+
+\begin{proof}
+A model isomorphism preserves the lattice and its norm. Conversely, view
+the given map as a rational section of the quotient line. Its Cartier
+divisor is vertical, since it is invertible on the generic fibre.
+Let \(E\) be a vertical prime divisor above the finite place \(v\).
+Choose a uniformizer \(\varpi_v\in K\) of the local DVR
+\(\OO_{K,v}\), and put \(m_E=\operatorname{ord}_E(\varpi_v)>0\).
+The absolute value on \(K(X)\) given by
+\[
+ |a|_E=|\varpi_v|_v^{\operatorname{ord}_E(a)/m_E}
+\]
+extends the fixed absolute value on \(K\). Indeed every unit of
+\(\OO_{K,v}\), and its inverse, is a unit in the local ring at \(E\).
+Completion therefore embeds \(K_v\) isometrically. On an affine model
+chart meeting the generic point of \(E\), its coordinate ring maps to
+the completed valuation ring, producing an analytic point of the generic
+fibre over \(K_v\) in that chart's reduction domain.
+
+In local frames the original map is multiplication by some \(a\), and
+its norm at this point is \(|a|_E\). The isometry hypothesis gives
+\(\operatorname{ord}_E(a)=0\). This holds at every vertical height-one
+prime; horizontal orders were already zero. On every normal affine
+trivialization chart, both \(a\) and \(a^{-1}\) therefore belong to all
+height-one local rings. Their intersection is the original normal
+noetherian domain \cite[Tag 031T]{Stacks}. Thus \(a\) is a unit on
+the chart. These extensions glue as the same rational map, and density
+of the generic fibre proves uniqueness. A common tensor power reduces
+the rational assertion to this one.
+\end{proof}
+
+\begin{theorem}[All-place scalar rigidity]
+\label[theorem]{desc:rigidity}
+Let \(B\) be proper and geometrically integral over a number field
+\(K\). There is at most one rational algebraic all-place isometry
+between any two fixed rational metrized lines on \(B\).
+For a finite graph of such lines and supplied isometries, choose an
+exponent \(D\) representing all objects and edge maps integrally.
+Then every two paths with the same endpoints agree as actual maps after
+the \(D|\mu(K)|\)-th tensor power, where \(\mu(K)\) is the group of
+roots of unity in \(K\).
+\end{theorem}
+
+\begin{proof}
+Proper geometric integrality gives \(H^0(B,\OO_B)=K\)
+\cite[Tag 0366, Lemma 33.9.3(8)]{Stacks}. The ratio of two integral
+line maps is therefore a scalar in \(K^\times\), and the ratio of two
+rational maps lies in \(K^\times\otimes_\mathbb Z\QQ\).
+
+Suppose \(c\in K^\times\) has absolute value one at every place.
+The finite conditions make \(c\) an algebraic unit. For each integer
+\(a>0\), the polynomial
+\[
+ \prod_{\sigma:K\hookrightarrow\CC}(T-\sigma(c)^a)
+\]
+has integer coefficients: its coefficients are algebraic integers
+fixed by the normal closure's Galois group. The coefficient in
+codimension \(j\) has absolute value at most
+\(\binom{[K:\QQ]}j\), since each conjugate has modulus one.
+Only finitely many integer polynomials satisfy these bounds, so their
+roots form a finite set containing every power \(c^a\). Two positive
+powers coincide, proving \(c\in\mu(K)\). The converse is immediate.
+
+Every element of \(K^\times\otimes\QQ\) is represented by a single
+scalar with a denominator. Thus zero logarithms at all places make it
+torsion and therefore zero after rationalization. This proves uniqueness
+of isometries. After the representing power \(D\), every path ratio is
+an integral scalar in \(\mu(K)\). The same exponent \(|\mu(K)|\)
+kills all of them, even though a finite graph may have infinitely many
+path pairs. When the maps are model maps, the resulting equalities on
+the generic fibre are equalities on the model.
+\end{proof}
+
+The theorem applies after the indicated arrows and their full norms have
+been constructed. Its use with a comparison diagram requires the actual
+source and target identifications. Integral signs remain part of the
+original maps before the stated tensor power.
+
+\begin{proposition}[The remaining unit]
+\label[proposition]{desc:unit-obstruction}
+Suppose two rational metrized lines on \(B\) are isometric, and let
+\(\rho\) be a specified rational algebraic map between them that is
+isometric at every finite place. Its logarithmic norm at infinity is
+the full logarithm of a unique element of
+\(\OO_K^\times\otimes_\mathbb Z\QQ\). The map \(\rho\) is an
+all-place isometry exactly when that element is zero.
+\end{proposition}
+
+\begin{proof}
+Let \(\iota\) be the isometry, unique by \Cref{desc:rigidity}.
+The ratio \(\iota^{-1}\rho\) is a rational scalar. Its finite
+valuations vanish, so a representing scalar is a unit of \(\OO_K\).
+Its infinite logarithms are exactly the defect of \(\rho\).
+The injectivity of the rational full logarithm, proved above, gives both
+uniqueness and the final criterion.
+\end{proof}
+
+For \(K=\QQ\) or an imaginary quadratic field this rational unit
+group vanishes. In the imaginary quadratic case the algebraic norm of
+a unit is its positive squared complex modulus and is an integral unit,
+so the preceding proof again makes it torsion. Over
+\(\QQ(\sqrt2)\), the unit \(1+\sqrt2\) gives a finite isometry of
+the trivial model line whose two infinite norms are
+\(1+\sqrt2\) and \(\sqrt2-1\). This is why equality of metrized
+line classes, even when available, must be distinguished from the norm
+of a specified map.
+
+Even equality of curvatures does not supply the isometry assumed in
+\Cref{desc:unit-obstruction}. On the trivial model line over
+\(\Spec\mathbb Z\), change the infinite norm of \(1\) from
+\(1\) to \(e^c\), with \(c\ne0\). The algebraic identity is a
+finite isometry and both curvature forms vanish. A rational isometry
+would have to be a rationalized global unit, whose infinite logarithm
+is zero, so no such isometry exists.
+
+\subsection{Effective descent of rational lines}
+
+\begin{theorem}[Effective rational line descent]
+\label[theorem]{desc:line-descent}
+Let \(f:\XX\to\YY\) belong to \(\DK\), with projections
+\(p_1,p_2:\XX\times_\YY\XX\to\XX\). Pullback
+\[
+ f^*:\mathscr P_K(\YY)\longrightarrow\mathscr P_K(\XX)
+\]
+is fully faithful. A rational metrized model line \(\overline L\)
+belongs to its essential image precisely when an all-place rational
+isometry \(\alpha:p_1^*\overline L\simeq p_2^*\overline L\) exists.
+The latter is automatically the unique rational descent datum.
+\end{theorem}
+
+\begin{proof}
+All fibre powers are models with proper geometrically integral generic
+fibres, by \Cref{geo:closure}. On the triple product,
+\(\alpha_{23}\alpha_{12}\) and \(\alpha_{13}\) are isometries
+with the same endpoints. They agree by \Cref{desc:rigidity}, as does
+the diagonal restriction with the identity. Clear a common denominator
+\(D\) for \(L\) and \(\alpha\). By \Cref{desc:model-detection},
+the represented arrow extends to the model. A further
+\(|\mu(K)|\)-th power makes the cocycle an exact equality of
+integral model maps. Ordinary fpqc descent applies because \(f\) is
+smooth, surjective and quasi-compact. It produces a quasi-coherent sheaf
+on \(\YY\), which is an invertible sheaf by descent of finite local
+freeness \cite[Tags 023T and 05B2]{Stacks}. Denote it by \(M_N\),
+where \(N=D|\mu(K)|\). We have the original model isomorphism
+\(f^*M_N\simeq L^N\) realizing the chosen cocycle.
+
+The finite metrics on \(M_N\) are its model metrics, and the displayed
+model isomorphism preserves them. At a complex point \(y\), measure a
+vector of \((M_N)_y\) after pulling it to any point above \(y\).
+The isometric cocycle makes this independent of the chosen point.
+The complex map \(f\) is a surjective holomorphic submersion, so it
+has local holomorphic sections. Pulling the upstairs metric along such
+a section proves smoothness of this descended metric. Independence of
+the section glues the local metrics, and conjugation compatibility is
+preserved. The rational line \(\overline M_N^{1/N}\) descends
+\(\overline L\).
+
+For full faithfulness, an isometry between two pulled lines respects
+their rational descent data by \Cref{desc:rigidity}. A common
+representing power followed by \(|\mu(K)|\) makes this compatibility
+exact. \Cref{desc:model-detection} extends the arrow to the model, and
+fpqc full faithfulness descends it. Its descended map is finite-isometric
+because it is a model map and infinite-isometric by surjectivity of
+the complex fibres. Faithfulness gives uniqueness. It also proves that
+different choices of the common exponent give the same rational
+descended object and arrow.
+\end{proof}
+
+For any fixed finite construction of lines and isometric arrows,
+\Cref{desc:line-descent} descends every object and arrow once the
+required double-product comparisons exist. Tensor, dual and comparison
+diagrams then commute by faithfulness, or by \Cref{desc:rigidity}.
+This provides effective descent for finite characteristic constructions
+without replacing their originally specified maps.
+
+\section{Strict Hermitian vector bundles and complexes}
+\label[section]{desc:vectors}
+
+In higher rank an arbitrary isometry on the double product need not be
+a cocycle. The original evaluation map provides a normalization that
+works integrally and keeps the differential of a displayed complex.
+Throughout this section, the model vector bundles and all maps are
+actual, as in \Cref{geo:metrics}.
+
+\subsection{Bundles and normalized descent data}
+
+\begin{theorem}[Vector bundle descent]
+\label[theorem]{desc:vector-descent}
+For \(f\in\DK\), let \(\overline V\) be a Hermitian model vector
+bundle on \(\XX\). Suppose an actual all-place model isometry
+\[
+ \alpha:p_1^*\overline V\xrightarrow{\sim}p_2^*\overline V
+\]
+is given on \(\XX\times_\YY\XX\), with no assumed cocycle.
+Then \(W=f_*V\) is a vector bundle and its original counit
+\(\epsilon:f^*W\to V\) is an isomorphism. There is a unique smooth
+Hermitian metric on \(W\) making this counit an all-place isometry.
+Writing \(\Delta\) for the diagonal, the map
+\[
+ \beta=\alpha\circ p_1^*((\Delta^*\alpha)^{-1})
+\]
+is the exact isometric descent datum, independent of \(\alpha\).
+\end{theorem}
+
+\begin{proof}
+Choose a point \(x_0\) on any geometric fibre. Restriction of
+\(\alpha\) to \(\{x_0\}\times X_{\bar y}\) trivializes
+\(V|_{X_{\bar y}}\). The unit theorem gives
+\(R\Gamma(X_{\bar y},\OO)=k(\bar y)[0]\), so
+\Cref{geo:fibre-reconstruction} gives \(W=f_*V\), the complete
+identification \(Rf_*V=W[0]\), and the actual counit isomorphism.
+
+Put \(\pi=fp_1=fp_2\). Since \(\pi_*\OO=\OO\), pullback
+identifies all Hom groups between base bundles with those between
+their pullbacks. Conjugating \(\alpha\) by the two counits therefore
+gives \(\pi^*A\) for a unique automorphism \(A\) of \(W\):
+\[
+ \alpha=p_2^*\epsilon\,\pi^*A\,(p_1^*\epsilon)^{-1},\qquad
+ \Delta^*\alpha=\epsilon f^*A\epsilon^{-1}.
+\]
+Substitution cancels \(A\) and yields
+\[
+ \beta=p_2^*\epsilon\,(p_1^*\epsilon)^{-1}.
+\]
+This formula proves the diagonal identity and the triple-product
+cocycle by cancellation. Since \(\alpha\) and its diagonal
+restriction are isometries, so is \(\beta\).
+
+For \(w\in W_y\) at infinity, define
+\(\|w\|=\|\epsilon_x(w)\|\) at any point \(x\) over \(y\).
+The isometry of \(\beta\) makes this independent of \(x\). It is a
+positive-definite Hermitian form; norms determine the form by
+polarization. Local holomorphic sections of the submersion prove its
+smoothness and glue it, exactly as for lines. At finite places the
+counit is a model isomorphism and preserves the model lattices. This
+constructs the metric and proves uniqueness relative to the counit.
+\end{proof}
+
+The possible original comparisons \(\alpha\) are precisely the
+displayed maps arising from isometric automorphisms \(A\) downstairs.
+Their two-step cocycle path contains \(A^2\), while the direct path
+contains \(A\); hence \(\alpha\) is itself a cocycle exactly when
+\(A=1\). This normalization concerns descent data. It does not
+rescale any Riemann--Roch comparison.
+
+\begin{corollary}
+\label[corollary]{desc:full-faithful-bundles}
+Pullback by \(f\) is fully faithful on Hermitian model bundles and
+isometries. Its essential image is characterized by existence of a
+double-product isometry as in \Cref{desc:vector-descent}. For any model
+bundles \(W_1,W_2\), it also identifies all algebraic Hom groups:
+\[
+ \Hom_\YY(W_1,W_2)
+     \xrightarrow{\sim}\Hom_\XX(f^*W_1,f^*W_2).
+\]
+\end{corollary}
+
+\begin{proof}
+Use the ordinary projection formula on \(W_1^\vee\otimes W_2\)
+and \(f_*\OO=\OO\). An inverse descends with a map, and the
+inverse identities follow by faithfulness. An upstairs isometry is an
+isometry downstairs because the complex fibres are nonempty; its
+integral map already preserves finite model norms. The essential-image
+criterion is \Cref{desc:vector-descent}.
+\end{proof}
+
+\subsection{Displayed complexes and their operations}
+
+\begin{theorem}[Descent of displayed complexes]
+\label[theorem]{desc:complexes}
+Let \(E^\bullet\) be a bounded Hermitian model vector complex whose
+every term admits an actual double-product isometry. Then there is a
+bounded Hermitian model complex \(W^\bullet\), with
+\(W^i=f_*E^i\), and a strict termwise isometric chain isomorphism
+\[
+ \epsilon:f^*W^\bullet\xrightarrow{\sim}E^\bullet.
+\]
+All differentials, graded maps, chain maps and specified chain homotopies
+descend uniquely. The result is unique up to its unique isomorphism
+compatible with the displayed counit. It has the complete derived
+marking
+\[
+ W^\bullet\xrightarrow{\eta_f}Rf_*f^*W^\bullet
+          \xrightarrow{Rf_*\epsilon}Rf_*E^\bullet.
+\]
+\end{theorem}
+
+\begin{proof}
+Apply \Cref{desc:vector-descent} to each term. Conjugating the
+differential of \(E^\bullet\) by the termwise counits gives a map
+between pulled bundles, so \Cref{desc:full-faithful-bundles} descends it
+uniquely. Faithfulness descends \(d^{i+1}d^i=0\). This constructs an
+actual complex, and the counits form the stated chain isomorphism.
+Every degree of its Hom complex is a finite product of the bundle Hom
+groups just identified. The identification respects its differential,
+which uses the descended source and target differentials and the usual
+signs. Closed degree-zero elements and degree-minus-one homotopies
+therefore descend. If a strict chain comparison \(\alpha\) was
+supplied, its diagonal normalization is the canonical chain cocycle
+obtained from these counits. Finally the displayed derived marking is
+invertible by \Cref{geo:perfect-unit}; it is obtained after the strict
+complex and its metrics have been constructed.
+\end{proof}
+
+\begin{proposition}[Operations and base change]
+\label[proposition]{desc:operations}
+This strict descended category is closed under finite orthogonal sums,
+tensor products, induced duals and exterior powers of bundles; and under
+shifts, total tensor products, induced dual complexes and cones of actual
+chain maps. It commutes with any model base change of
+\Cref{geo:closure}. Successive descent along two maps in \(\DK\)
+agrees with descent along their composite whenever the first descended
+object satisfies the hypothesis for the second descent.
+\end{proposition}
+
+\begin{proof}
+Write each object as a pullback using its isometric counit. The listed
+bundle operations commute with pullback and their induced metrics. The
+complex operations use finite direct sums and the actual differentials
+with their signs. Every chain map descends, so its cone descends with
+the standard orthogonal term metrics; the map itself need not be
+isometric.
+
+For a Cartesian model square, the complete derived comparison identifies
+\(La^*Rf_*V\) with \(Rf'_*b^*V\). Both sides are in degree zero;
+the former is the bundle \(a^*W\). Its ordinary comparison
+\(a^*W\simeq f'_*b^*V\) has the pulled counit. That counit is
+isometric for the pulled smooth metric, so the uniqueness in
+\Cref{desc:vector-descent} identifies it with the descended metric.
+Apply this to the terms and use uniqueness of their differentials.
+Diagonal pullback and the normalization of \(\alpha\) commute with
+the same base change. Successive descent follows from composition of
+the original counits and from \((gf)_*=g_*f_*\). Equality of all
+finite compatibility diagrams can be checked after the faithful
+pullback.
+\end{proof}
+
+These statements concern actual bundles and smooth metrics, so arbitrary
+horizontal model maps are allowed here. The independently corrected
+arithmetic image is still governed by
+\(F_f(f^*x)=F_f(1)x\). The metric descended along the counit is the
+source metric; the unit's analytic torsion is retained in \(F_f(1)\).
+
+\begin{example}
+\label[example]{desc:boundaries}
+On \(\PP^1_\mathbb Z\to\Spec\mathbb Z\), the matrix
+\(A=\operatorname{diag}(1,-1)\) on the trivial rank-two Hermitian
+bundle gives an all-place double-product isometry but not a cocycle.
+Its diagonal normalization is the identity. Every tensor power
+\(A^{\otimes N}\) still has eigenvalues \(1\) and \(-1\), so the
+line-groupoid tensor-power argument does not replace this normalization.
+
+A distinction also remains at the level of complexes. Put
+\(M=\OO_{\PP^1}(-1)\) and consider
+\[
+ [\,\OO\oplus M\xrightarrow{(o,m)\mapsto m}M\,]
+\]
+with orthogonal metrics and the same metric on both occurrences of
+\(M\). Inclusion and projection identify it, up to actual homotopy,
+with \(\OO[0]\); the other summand is an isometric contractible
+complex. Yet its degree-one term cannot be pulled from the arithmetic
+point because its generic degree is \(-1\). Thus descent of the
+derived object does not descend this specified presentation.
+
+Finally the trivial model line with infinite norm
+\[
+ \|1\|([z_0:z_1])=
+     \exp\left(-\frac{|z_0|^2}{|z_0|^2+|z_1|^2}\right)
+\]
+has algebraically identical double pullbacks, but its nonconstant metric
+cannot be pulled from a point. This locates the isometry hypothesis
+in the object-descent theorem.
+\end{example}
+
+\section{Finite number-field extension and line norms}
+\label[section]{desc:field-extension}
+
+Let \(L/K\) be finite of degree \(m\), and write
+\(\YY_L=\YY\times_{\OO_K}\OO_L\), with projection
+\(q_\YY\). When applying the arithmetic model theory after this
+extension, we require the actual target model \(\YY_L\) to be regular.
+It suffices that \(\YY\) be smooth over \(\OO_K\). The absolute
+values are extension-compatible, so \(|a|_w=|a|_v\) for \(w\mid v\)
+and \(a\in K_v\).
+
+\subsection{Extension of complete model data}
+
+\begin{proposition}[Extension of complete model data]
+\label[proposition]{desc:field-extension-data}
+If \(f:\XX\to\YY\) belongs to \(\DK\) and \(\YY_L\) is
+regular, then \(f_L\in\mathscr D_L\), with the actual pulled
+witness. For a bounded model vector complex \(E\), the original
+flat comparison is an isomorphism
+\[
+ q_\YY^*Rf_*E\xrightarrow{\beta}Rf_{L*}q_\XX^*E.
+\]
+For a supplied marking \(u:Rf_*E\simeq H\), the extended marking
+is \((q_\YY^*u)\beta^{-1}\). Finite model norms pull back, and
+the complex fibre and all its Hermitian data are literally unchanged
+at an embedding \(\tau:L\hookrightarrow\CC\) above
+\(\sigma:K\hookrightarrow\CC\).
+\end{proposition}
+
+\begin{proof}
+The module \(\OO_L\) is finite torsion-free over the Dedekind domain
+\(\OO_K\), hence finite locally free and faithfully flat of rank
+\(m\). Towers base change with their universal bundles. Smoothness
+over the regular target gives regularity of the pulled source and all
+intermediate stages. Flatness over \(\OO_L\) and the integral generic
+fibre give integrality; the other model conditions are preserved.
+
+Flat base change gives the complete comparison
+\cite[Tag 02KH]{Stacks}. Concretely, on an affine target take a finite
+affine cover of its inverse image and the total Čech complex for all
+terms of \(E\). Tensoring with the flat base algebra gives precisely
+the Čech complex of the pulled object, with all its differentials.
+The marking therefore has the stated order. Determinants, tensor maps,
+units and composition comparisons commute with these original maps.
+
+A pulled model frame defines the pulled finite maximum norm.
+For \(\tau|_K=\sigma\), the identification
+\((Y_L)_\tau=Y_\sigma\) identifies every vector bundle, metric,
+connection and marked map. Thus a local infinite norm is copied,
+without a local multiplicative factor \(m\).
+\end{proof}
+
+For the finite characteristic lines and the specified metric
+Riemann--Roch maps, the corresponding statement is the field-extension
+case of \Cref{cal:base-change}. Its algebraic square is the original
+distribution base-change square. Model line recipes commute with this
+flat base change, while the preceding fibre identification preserves
+the complete analytic torsion class and the correcting fibre integrals.
+Thus this use of field extension retains the full local constants.
+
+The extension projection is not itself a two-tower map when \(m>1\):
+its geometric generic fibre has \(m\) points. The regularity hypothesis
+also has content. The conic \(XY=2Z^2\) is a regular flat model over
+\(\mathbb Z\), with local equation \(xy=2\) at its special node.
+After extension to \(\mathbb Z[\sqrt2]\), that equation becomes
+\(xy=\varpi^2\); its local dimension is two and its embedding dimension
+is three. The actual base change is singular.
+
+\subsection{Norm detection and normalized degree}
+
+\begin{proposition}[Detection of a specified norm]
+\label[proposition]{desc:extension-detection}
+A specified rational generic map of metrized lines is an all-place
+isometry if and only if its pulled map under finite number-field
+extension is an all-place isometry, whenever the metrics are pulled.
+\end{proposition}
+
+\begin{proof}
+An infinite embedding extends, and the complex fibre is unchanged.
+At a finite point \(y\) over \(K_v\) and a completion \(L_w\),
+the nonzero finite étale algebra
+\(\mathcal H(y)\otimes_{K_v}L_w\) has a field factor. The complete
+absolute value of \(\mathcal H(y)\) extends to that finite field,
+giving an analytic point above \(y\). Thus the finite analytic
+projection is surjective as well. The pulled norm ratio is the original
+ratio evaluated at its image, so it detects the original one.
+\end{proof}
+
+\begin{proposition}[Normalized degree]
+\label[proposition]{desc:degree}
+For a metrized invertible \(\OO_K\)-module, use the normalization
+\[
+ \widehat{\deg}_K\overline A
+ =\frac{1}{[K:\QQ]}
+ \left(\sum_{v\nmid\infty}\operatorname{ord}_v(a)\log N(v)
+              -\sum_{\sigma:K\hookrightarrow\CC}\log\|a\|_\sigma\right),
+ \qquad 0\ne a\in A_K.
+\]
+Every complex embedding is counted. Then
+\(\widehat{\deg}_L(q^*\overline A)=\widehat{\deg}_K\overline A\).
+The same identity holds for rational powers and for model intersection
+numbers whose defining metrized lines have their actual base-change
+isometry.
+\end{proposition}
+
+\begin{proof}
+Pullback multiplies the finite divisor coefficient above \(v\) by
+the ramification index, and \(\log N(w)=f(w/v)\log N(v)\).
+Since \(\sum_{w\mid v}e(w/v)f(w/v)=m\), the finite numerator is
+multiplied by \(m\). Every complex embedding has exactly \(m\)
+extensions and the norms are copied, so the infinite numerator is
+multiplied by the same number. Divide by
+\([L:\QQ]=m[K:\QQ]\). The last assertion applies this computation
+to the specified defining line, not to a sum of unverified local defects.
+\end{proof}
+
+\subsection{The determinant quotient norm through ramification}
+
+For the line results below, normality of \(\YY\) and \(\YY_L\)
+suffices; both remain integral projective flat models with geometrically
+integral generic fibres. For a model line \(M\) on \(\YY_L\), define
+\[
+ \operatorname{Nm}_q(M)=
+   \det(q_*M)\otimes\det(q_*\OO_{\YY_L})^{-1}.
+\]
+Equip this line with its model norms at finite places and, at \(\sigma\),
+the product norm under
+\[
+ (\operatorname{Nm}_qM)_\sigma
+       \simeq\bigotimes_{\tau|_K=\sigma}M_\tau.
+\]
+
+\begin{theorem}[Metrized norm]
+\label[theorem]{desc:norm}
+The determinant quotient defines a symmetric monoidal functor on rational
+metrized model lines and isometries. Its original comparison
+\(\operatorname{Nm}_q(q^*\overline A)\simeq\overline A^{\otimes m}\)
+is an isometry. If \(L/K\) is Galois with group \(G\), the original
+generic comparison extends to an actual model isomorphism
+\[
+ c_M:q^*\operatorname{Nm}_q(M)
+          \xrightarrow{\sim}\bigotimes_{g\in G}g^*M,
+\]
+and is an all-place isometry. Ramification is allowed.
+\end{theorem}
+
+\begin{proof}
+Since \(q\) is finite locally free, \(q_*M\) is a vector bundle of
+rank \(m\), so the quotient determinant is a line. A line under a
+finite morphism is trivial on the full inverse image of a sufficiently
+small base open \cite[Tag 0BCX, Lemma 31.18.1]{Stacks}. On such an
+open choose its generator \(s\) and a basis \(b_1,\ldots,b_m\) of
+the finite base algebra. The quotient determinant generator is
+\[
+ n(s)=(b_1s\wedge\cdots\wedge b_ms)
+             \otimes(b_1\wedge\cdots\wedge b_m)^{-1}.
+\]
+A change of the \(b_i\) cancels between numerator and denominator.
+Replacing \(s\) by \(us\) multiplies it by \(\det(m_u)\), where
+\(m_u\) is multiplication in the finite algebra. These are exactly
+the finite locally free norm transitions \cite[Tag 0BD2]{Stacks}.
+They give the tensor and unit comparisons, functoriality on maps, and
+arbitrary base change. For a pulled line they give the first comparison.
+Over \(\CC\) the algebra is the product indexed by embeddings; its
+norm is the product. The permutation sign occurs in both determinants
+and cancels. This proves the metric assertions so far.
+
+For the Galois assertion, on an affine open write
+\(B=A\otimes_{\OO_K}\OO_L\). For a transition unit \(u\in B^\times\),
+the generic Galois product decomposition gives
+\[
+ \operatorname{Nm}_{B/A}(u)=\prod_{g\in G}g(u)
+ \quad\hbox{in }B\otimes_{\OO_K}K.
+\]
+Flatness of the model makes \(B\) torsion-free over \(\OO_K\),
+so it injects into this generic algebra. The identity therefore holds
+in \(B\). Sending the pulled \(n(s)\) to
+\(\bigotimes_g g^*s\) has the same transition coefficients and
+glues to a model isomorphism. Generically it is the original norm
+comparison, since it has its defining effect on every such generator.
+This uses the product decomposition only after inverting finite primes;
+the ramified integral relation algebra need not be a product.
+
+The model isomorphism is finite-isometric. At a fixed embedding \(\tau\)
+of \(L\), the embeddings \(\tau g\) are exactly those above
+\(\tau|_K\). The two infinite norms are the same product.
+Finally \Cref{desc:model-detection} extends any generic all-place
+isometry after a representing power, so the construction is defined
+on the stated rational groupoid as well.
+\end{proof}
+
+On the arithmetic point this norm satisfies
+\[
+ \widehat{\deg}_K\operatorname{Nm}_{L/K}(\overline M)
+             =m\,\widehat{\deg}_L\overline M.
+\]
+Indeed its finite divisor coefficient at \(v\) is
+\(\sum_{w\mid v}f(w/v)\operatorname{ord}_w(M)\), by the valuation
+of the multiplication determinant, and its infinite logarithm is the
+sum over extending embeddings. The unnormalized degree is unchanged;
+the normalizing field degree accounts for \(m\).
+
+\begin{theorem}[Rational Galois descent]
+\label[theorem]{desc:galois-descent}
+For any finite extension in the stated normal-model domain, pullback
+\[
+ q^*:\mathscr P_K(\YY)\longrightarrow\mathscr P_L(\YY_L)
+\]
+is fully faithful. If \(L/K\) is Galois, its essential image consists
+exactly of the lines \(\overline M\) for which
+\(g^*\overline M\simeq\overline M\) by rational all-place
+isometries for every \(g\in G\). A descended line is
+\[
+ \overline A=(\operatorname{Nm}_q\overline M)^{1/m}.
+\]
+The descended line, the pullback isometry and every finite isometric
+comparison diagram are unique in the rational isometry groupoid.
+\end{theorem}
+
+\begin{proof}
+The Hom sets are thin by \Cref{desc:rigidity}. Given an isometry
+\(q^*\overline A\simeq q^*\overline B\), apply
+\Cref{desc:norm} to obtain an isometry
+\(\overline A^{\otimes m}\simeq\overline B^{\otimes m}\)
+downstairs. Dividing the tensor exponent defines a rational arrow
+\(\overline A\simeq\overline B\). Its pullback and the original
+arrow have the same endpoints and are isometries, so rigidity over
+\(L\) identifies them. This proves full faithfulness.
+
+For the essential image, a pulled line has the required Galois
+comparisons. Conversely compose the norm comparison with their tensor
+product:
+\[
+ q^*\operatorname{Nm}_q\overline M
+   \xrightarrow{\sim}\bigotimes_{g\in G}g^*\overline M
+   \xrightarrow{\sim}\overline M^{\otimes m}.
+\]
+Both maps are isometries, so rationalization gives the claimed descent.
+To realize it integrally, choose one exponent \(D\) representing
+\(M\) and the finitely many Galois arrows. They extend to model
+maps by \Cref{desc:model-detection}, and the same construction descends
+the \(mD\)-th power. A further finite root-of-unity exponent realizes
+all requested diagram equalities. Full faithfulness gives uniqueness;
+rigidity identifies the transported Galois comparisons with the
+original ones and gives their rational coherence.
+\end{proof}
+
+This proof constructs the descended line by its norm, rather than
+identifying a ramified Galois action with an integral fpqc descent
+datum. For example, the conjugation-stable lattice
+\(M=(1+i)\mathbb Z[i]\) has invariant lattice \(2\mathbb Z\), and
+\(\mathbb Z[i]\otimes_\mathbb Z M^G=2\mathbb Z[i]\) is a proper
+sublattice of \(M\). Thus this specified integral action is not
+effective integral descent. With the ordinary absolute-value infinite
+metrics, its norm is \((2)\), and \((2)^{1/2}\) gives exactly the
+rational metrized descent above. The example concerns the specified
+action, not all possible descents of its underlying free module.

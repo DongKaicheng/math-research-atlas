@@ -1,0 +1,286 @@
+\chapter{A completed determinant at the maximum metric}
+\label[chapter]{max:section}
+
+The completion theorem has a concrete non-smooth instance in which all
+integer twists can be computed. The tangent metric is part of the data
+and stays fixed in this example. This makes the distinction between a
+polynomial determinant family and a metrically self-dual family visible.
+
+Let \(f:\PP^1_{\ZZZ}\to\Spec\ZZZ\), and let
+\(\overline L_{\rm FS}=\overline{\OO}(1)\) have its standard
+Fubini--Study and model metrics. Fix the genuine quotient tangent
+metric of \Cref{pn:euler}. In relative dimension one its actual
+determinant map is an integral isometry
+\[
+ \overline T_f\simeq\overline L_{\rm FS}^{\,2}.
+\]
+This orientation is used for every input below. It is not changed when
+the input-line metric changes.
+
+For each positive integer \(k\), give the same model line \(L=\OO(1)\)
+the smooth metric
+\begin{equation}
+ \|s\|_k([z_0:z_1])=
+   \frac{|s(z_0,z_1)|}{(|z_0|^{2k}+|z_1|^{2k})^{1/(2k)}}.
+ \label{max:smooth-metric}
+\end{equation}
+Its finite metrics are the unchanged model metrics. The limiting
+continuous metric is
+\begin{equation}
+ \|s\|_{\max}([z_0:z_1])=
+       \frac{|s(z_0,z_1)|}{\max(|z_0|,|z_1|)}.
+ \label{max:maximum-metric}
+\end{equation}
+Write \(\overline L_k\) and \(\overline L_{\max}\) for these
+metrized lines. At the infinite place,
+\begin{equation}
+ 0\le\log\frac{\|s\|_{\max}}{\|s\|_k}
+       \le\frac{\log2}{2k}.
+ \label{max:uniform-input}
+\end{equation}
+The quotient is independent of the choice of a nonzero local section.
+
+\begin{lemma}[The controlled approximation and two pairing degrees]
+\label[lemma]{max:pairings}
+The lines \(\overline L_k\) are arithmetically nef on the fixed
+model and form a controlled approximation in the sense of
+\Cref{lim:control}. Put
+\[
+ h_k=\widehat\deg\langle\overline L_k,\overline L_k\rangle_f,
+ \qquad
+ j_k=\widehat\deg\langle\overline L_k,\overline L_{\rm FS}\rangle_f.
+\]
+Then
+\begin{align}
+ h_k&=\frac1{2k},
+ &h_{\max}&=0,\label{max:self-pairing}\\
+ j_k&=\frac12+\frac1{2k}\int_0^1
+                     \log(t^k+(1-t)^k)\,dt,
+ &j_{\max}&=\frac{\log2}{2}.\label{max:mixed-pairing}
+\end{align}
+In particular, if \(\delta_k=j_k-(\log2)/2\), then
+\begin{equation}
+ 0\le\delta_k\le\frac{\log2}{2k}.
+ \label{max:mixed-bound}
+\end{equation}
+All limiting pairings are the original pairings completed through
+\Cref{lim:pairing-completion}.
+\end{lemma}
+
+\begin{proof}
+The metric is smooth in each projective coordinate chart and has
+semipositive curvature. It is also the \(k\)-th root of the pullback
+of the Fubini--Study metric under the integral map
+\([z_0:z_1]\mapsto[z_0^k:z_1^k]\). Pullback and positive roots
+preserve arithmetic nefness. This elementary use of the power map is
+only a construction of the input metric: the Riemann--Roch morphism
+remains the fixed smooth projection \(f\). Its source and all
+comparison models are \(\PP^1_{\ZZZ}\), and the only varying place
+is infinity. The estimate \eqref{max:uniform-input} follows from
+\(\max(a,b)^{2k}\le a^{2k}+b^{2k}\le2\max(a,b)^{2k}\).
+It proves the required uniform Cauchy property.
+
+For the self-pairing use the actual integral unit symbol
+\(\langle z_0,z_1\rangle\). Its finite norms are one, and the
+restriction term at the zero of \(z_0\) has norm one as well.
+On the chart \(z=z_1/z_0\), write \(r=|z|\) and
+\(\omega_k=c_1(\overline L_k)\). The radial cumulative mass is
+\[
+ \int_{|z|\le r}\omega_k=\frac{r^{2k}}{1+r^{2k}}.
+\]
+Thus \(t=r^{2k}/(1+r^{2k})\) is uniform on \([0,1]\) for radial
+integration against \(\omega_k\). The Deligne norm recursion gives
+\[
+ h_k=\frac1{2k}\int_{\PP^1(\CC)}
+                    \log(1+r^{2k})\,\omega_k
+     =\frac1{2k}\int_0^1-\log(1-t)\,dt
+     =\frac1{2k}.
+\]
+The controlled pairing limit proves the first limiting value, including
+its constant. It is not inferred merely from a vanishing curvature.
+
+For the mixed pairing, put \(\omega=c_1(\overline L_{\rm FS})\).
+Its radial uniform coordinate is \(t=r^2/(1+r^2)\). The GS metric
+change from \(\overline L_{\rm FS}\) to \(\overline L_k\) is
+\[
+ u_k=\frac1k\log(1+r^{2k})-\log(1+r^2)
+     =\frac1k\log(t^k+(1-t)^k).
+\]
+The one-slot pairing anomaly and
+\(\widehat\deg\langle\overline L_{\rm FS},
+\overline L_{\rm FS}\rangle=1/2\), from
+\eqref{pn:pairing-height}, give
+\(j_k=1/2+(1/2)\int u_k\omega\).
+Uniform convergence gives
+\[
+ \int_0^1u_{\max}\,dt
+    =\int_0^1\log\max(t,1-t)\,dt=\log2-1,
+\]
+and hence \eqref{max:mixed-pairing}. The pointwise inequality
+\(0\le u_k-u_{\max}\le(\log2)/k\) gives
+\eqref{max:mixed-bound} with the GS half.
+\end{proof}
+
+\begin{theorem}[All integer determinants at the maximum metric]
+\label[theorem]{max:determinants}
+Let \(A_{m,k}=\lambda_f^h(\overline L_k^m)\) for
+\(m\in\ZZZ\), retaining the fixed tangent metric above and the
+complete integral derived output. These independently defined smooth
+determinant metrics have integrable adelic limits
+\(\overline A_{m,\max}\) with their original generic line
+identifications and Newton isometries. Their degrees are
+\begin{align}
+ H_k(m)&:=\widehat\deg A_{m,k}
+       =\frac{m^2}{4k}+m j_k+\frac16,
+       \label{max:stage-degree}\\
+ H_{\max}(m)&:=\widehat\deg\overline A_{m,\max}
+       =\frac{m\log2}{2}+\frac16.
+       \label{max:limit-degree}
+\end{align}
+For any primitive generator \(s_m\) of the integral determinant
+lattice, its finite norms are one and
+\begin{equation}
+ \|s_m\|_{\overline A_{m,\max},\infty}
+        =e^{-1/6}2^{-m/2}.
+ \label{max:generator-norm}
+\end{equation}
+For every positive integer \(k\),
+\begin{equation}
+ \sup_{m\in\ZZZ}
+ \frac{d_\infty(A_{m,k},\overline A_{m,\max})}{(1+|m|)^2}
+       =\frac1{4k}.
+ \label{max:sharp-weighted-error}
+\end{equation}
+At every finite place the corresponding distance is zero.
+\end{theorem}
+
+\begin{proof}
+Set \(\widehat x=\widehat c_1(\overline L_{\rm FS})\) and
+\(\widehat y_k=\widehat c_1(\overline L_k)\).
+Because the actual tangent bundle is the metrized line
+\(\overline L_{\rm FS}^{2}\), its arithmetic Todd expression
+through weight two is
+\[
+ \widehat{\Td}(\overline T_f)=
+                 1+\widehat x+\frac13\widehat x^2.
+\]
+For every integer \(m\), including negative integers, the homogeneous
+class theorem gives
+\[
+ \widehat c_1(A_{m,k})
+   =f_*\left(\frac{m^2}{2}\widehat y_k^{2}
+                  +m\widehat y_k\widehat x
+                  +\frac13\widehat x^2\right).
+\]
+There is no higher-rank correction in this expression: both actual
+bundle occurrences are lines. The three actual pairings have the
+controlled catalogue \(\{\overline L_k,\overline L_{\rm FS}\}\).
+The original determinant arrow is calibrated at every stage by
+\Cref{cal:main}. Therefore \Cref{lim:rr-completion} gives limits
+of the independently defined source norms, with these original arrows.
+Alternatively, controlling the three grid determinants \(m=0,1,2\)
+and applying \Cref{poly:completion} supplies all integer twists and
+their original Newton comparisons at once.
+
+Taking degrees and applying \Cref{max:pairings} proves
+\eqref{max:stage-degree} and \eqref{max:limit-degree}. The complete
+integral determinant is an invertible \(\ZZZ\)-module, hence free;
+changing a primitive generator changes it only by a sign. Its finite
+lattice norms are one. On \(\Spec\ZZZ\) its degree is exactly
+the negative logarithm of that generator's infinite norm. This proves
+\eqref{max:generator-norm} without choosing unrelated local scalars.
+
+The exact error is
+\[
+ H_k(m)-H_{\max}(m)=\frac{m^2}{4k}+m\delta_k.
+\]
+The same fixed generator identifies the metric distance with its
+absolute value. Put \(t=|m|\). By \eqref{max:mixed-bound},
+\[
+ |H_k(m)-H_{\max}(m)|
+ \le\frac1k\left(\frac{t^2}{4}+\frac{t\log2}{2}\right)
+ \le\frac{(1+t)^2}{4k},
+\]
+where the last inequality uses \(\log2<1\). Conversely the quotient
+of the exact error by \((1+|m|)^2\) tends to \(1/(4k)\) as
+\(|m|\to\infty\). The supremum is therefore precisely the value
+in \eqref{max:sharp-weighted-error}.
+\end{proof}
+
+\begin{corollary}[Degree drop and the necessary growth weight]
+\label[corollary]{max:newton}
+The completed Newton coefficient lines have degrees
+\[
+ \widehat\deg\overline M_{0,\max}=\frac16,\qquad
+ \widehat\deg\overline M_{1,\max}=\frac{\log2}{2},\qquad
+ \widehat\deg\overline M_{2,\max}=0.
+\]
+The original top-difference map identifies
+\(\overline M_{2,\max}\) isometrically with
+\(\langle\overline L_{\max},\overline L_{\max}\rangle_f\);
+the latter has its integral unit symbol of norm one.
+Although the limiting degree polynomial has degree one, for every fixed
+stage \(k\) and every real \(a<2\),
+\[
+ \sup_{m\in\ZZZ}
+ \frac{d_\infty(A_{m,k},\overline A_{m,\max})}{(1+|m|)^a}
+       =+\infty.
+\]
+Thus the quadratic weight in the general completion theorem cannot be
+replaced by the degree of the limiting polynomial.
+\end{corollary}
+
+\begin{proof}
+Take the zeroth, first and second finite differences of
+\eqref{max:limit-degree}. The original top-difference isometry is the
+one from \Cref{det:polarization}, passed to the controlled limit.
+The unit symbol and its norm were computed in \Cref{max:pairings}.
+For the last assertion the error has the nonzero leading coefficient
+\(1/(4k)\) in degree two, so division by a smaller growth power is
+unbounded. This is a statement about the actual fixed-stage metrics.
+\end{proof}
+
+\begin{remark}[The tangent metric and Serre reflection]
+\label[remark]{max:duality}
+The algebraic identity \(\omega_f\simeq L^{-2}\) does not make this
+one-parameter family metrically self-dual. The dualizing metric coupled
+to our fixed tangent metric is \(\overline L_{\rm FS}^{-2}\),
+whereas the metric on \(\overline L_{\max}^{-2}\) is different.
+The original Serre comparison passes to the controlled limits and pairs
+\(\overline L_{\max}^{m}\) with
+\(\overline L_{\max}^{-m}\otimes\overline L_{\rm FS}^{-2}\),
+not with the member \(\overline L_{\max}^{-m-2}\) of this family.
+Indeed, the displayed degrees satisfy
+\[
+ H_{\max}(m)-H_{\max}(-m-2)=(m+1)\log2.
+\]
+There is no contradiction with \Cref{det:serre-reflection}, which
+requires the actual isometric vector datum. For the proper dual input
+at stage \(k\), the weight-two expression is again
+\(\frac12m^2\widehat y_k^{\,2}+m\widehat y_k\widehat x+
+\frac13\widehat x^2\), so its degree agrees exactly as required.
+Passing to the finite pairing limits proves the same statement at the
+maximum metric.
+\end{remark}
+
+\begin{remark}[A sharper mixed-pairing error]
+\label[remark]{max:mixed-asymptotic}
+The linear coefficient converges faster than the quadratic one. With
+\(x=\log r\), the Fubini--Study radial measure is
+\(dx/(2\cosh^2x)\), and a change of variable gives
+\[
+ \delta_k=\frac1{4k^2}\int_0^\infty
+          \frac{\log(1+e^{-y})}{\cosh^2(y/(2k))}\,dy.
+\]
+Consequently
+\[
+ 0\le\delta_k\le\frac{\pi^2}{48k^2},\qquad
+ \lim_{k\to\infty}k^2\delta_k=\frac{\pi^2}{48}.
+\]
+For the constant, expand \(\log(1+e^{-y})\), integrate termwise
+using absolute summability of the resulting reciprocal squares, and
+use \(\sum_{j\ge1}(-1)^{j+1}/j^2=\pi^2/12\).
+The limit follows by dominated convergence. This refinement is not
+needed for the sharp polynomially weighted bound: its supremum is
+already forced by the nonzero quadratic coefficient at every stage.
+\end{remark}

@@ -1,0 +1,330 @@
+\chapter{Model lines and the global scalar relation}
+\label[chapter]{ml:section}
+
+On a fixed regular arithmetic model, the kernel of generic
+restriction for Hermitian line bundles can be described by vertical
+divisors, smooth Archimedean functions, and one global scalar
+relation. The finite model norms detect every vertical coefficient.
+We use this to reconstruct the Hermitian Picard sequence and to
+recover a specified model isomorphism from its finite norms, in the
+conventions of \Cref{arith:objects}.
+
+Fix a model \(\mathcal X\) over \(\mathcal O_K\) as in
+\Cref{geo:model}, with generic fibre \(X\). Write
+\[
+ V_{\mathcal X}
+   =\operatorname{Div}^{\mathrm{vert}}(\mathcal X)_{\QQ},
+ \qquad
+ A_\infty=C^\infty(X_\infty,\RR)^{F_\infty}.
+\]
+The first space consists of finite rational sums of vertical
+prime divisors. Regularity makes these divisors Cartier.
+Let \(\widehat{\Pic}(\mathcal X)_{\QQ}\) be the group of
+smooth Hermitian model line bundles, with its usual tensor
+law, rationalized over \(\QQ\). An isometry is an actual
+model-line isomorphism preserving every Archimedean metric.
+Its finite norms are the model norms. All statements about
+rational lines can equivalently be read after a common
+positive tensor power.
+
+The algebraic facts used below are the divisor description
+of invertible sheaves on a regular scheme and
+\(\Gamma(X,\mathcal O_X)=K\):
+\cite[Tags 0AG0, 0BE8, 0BE9 and 0BUG(8)]{Stacks}.
+The arithmetic convention agrees with the Hermitian Picard
+description in \cite[\S3.4.2--3.4.3]{GS90Point}.
+
+\section{Vertical divisors as actual metric data}
+
+For \(D\in V_{\mathcal X}\), the canonical rational section
+\(1_D\) of \(\mathcal O_{\mathcal X}(D)\) is nonvanishing
+on \(X\). Use it to identify the generic line with
+\(\mathcal O_X\). Its finite model potentials are
+\[
+              \phi_{D,v}=-\log\|1_D\|_v.
+\]
+They are continuous functions and vanish outside the finite
+set of places under \(D\). These assertions refer to model
+norms and require no choice of a current recipient.
+
+\begin{lemma}[Divisorial detection of model potentials]
+\label[lemma]{ml:vertical-detection}
+Write the special fibre at \(v\) as
+\(\mathcal X_v=\sum_\Gamma b_\Gamma\Gamma\), and write
+the part of \(D\) over \(v\) as
+\(\sum_\Gamma a_\Gamma\Gamma\). If \(\xi_\Gamma\)
+is the divisorial analytic point and
+\(c_v=-\log|\pi_v|_v\), then
+\begin{equation}
+ \phi_{D,v}(\xi_\Gamma)
+                  =\frac{a_\Gamma}{b_\Gamma}c_v.
+ \label{ml:divisorial-value}
+\end{equation}
+Consequently \(D\mapsto(\phi_{D,v})_{v<\infty}\) is
+injective. Moreover, \(D\) is effective if and only if all
+these potentials are nonnegative everywhere.
+\end{lemma}
+
+\begin{proof}
+At the generic point of \(\Gamma\), the local ring is a
+discrete valuation ring. If \(t_\Gamma\) is its uniformizer,
+then \(\pi_v\) is a unit times \(t_\Gamma^{b_\Gamma}\).
+The corresponding analytic valuation therefore has
+\(-\log|t_\Gamma(\xi_\Gamma)|=c_v/b_\Gamma\).
+A local model frame of \(\mathcal O(D)\) is a unit times
+\(t_\Gamma^{-a_\Gamma}\), and that frame has model norm
+one at the divisorial point. The canonical section is
+therefore of norm
+\(\exp(-a_\Gamma c_v/b_\Gamma)\), proving the formula;
+clear denominators for rational coefficients.
+
+If the potentials vanish, every \(a_\Gamma\) vanishes.
+If \(D\) is effective, its canonical section is regular
+and integral on every formal model chart, so its norm is
+at most one at every analytic point. Conversely,
+nonnegative divisorial values give nonnegative coefficients
+at every vertical prime. A Cartier divisor on a normal
+scheme with these nonnegative Weil coefficients is
+effective. This proves the last assertion.
+\end{proof}
+
+For \(a\in K^\times\) one has, in particular,
+\begin{equation}
+ \phi_{\operatorname{div}(a),v}=-\log|a|_v
+ \quad\hbox{on the whole }X_v^{\rm an}.
+ \label{ml:scalar-potential}
+\end{equation}
+Indeed multiplication by \(a\) identifies
+\(\mathcal O(\operatorname{div}(a))\) with
+\(\mathcal O_{\mathcal X}\), and carries \(1_D\) to \(a\).
+Its local coefficient at \(\Gamma\) is
+\(b_\Gamma\operatorname{ord}_v(a)\), in agreement with
+\eqref{ml:divisorial-value}.
+
+\section{The global exact sequence}
+
+For \((D,g)\in V_{\mathcal X}\oplus A_\infty\), give
+\(\mathcal O(D)\) the Archimedean metric
+\(\|1_D\|_\sigma=e^{-g_\sigma/2}\), and denote its
+Hermitian class by \(a_{\mathcal X}(D,g)\).
+Define the rational scalar relation by
+\begin{equation}
+ \rho_{\mathcal X}(a)
+    =\bigl(\operatorname{div}_{\mathcal X}(a),
+                    (-2\log|\sigma(a)|)_\sigma\bigr),
+ \qquad a\in K^\times,
+ \label{ml:regulator}
+\end{equation}
+extended \(\QQ\)-linearly to \(K^\times\otimes\QQ\).
+The infinite coordinates are constant on each complex fibre.
+
+\begin{theorem}[The exact sequence for Hermitian model lines]
+\label[theorem]{ml:exact-sequence}
+There is an exact sequence of abelian groups
+\begin{equation}
+\begin{split}
+0\longrightarrow K^\times\otimes\QQ
+ &\xrightarrow{\ \rho_{\mathcal X}\ }
+ V_{\mathcal X}\oplus A_\infty
+ \xrightarrow{\ a_{\mathcal X}\ }
+ \widehat{\Pic}(\mathcal X)_{\QQ}\\
+ &\xrightarrow{\ {\rm res}_X\ }\Pic(X)_{\QQ}
+ \longrightarrow0.
+\end{split}
+\label{ml:exact}
+\end{equation}
+Thus the kernel of generic restriction is
+\((V_{\mathcal X}\oplus A_\infty)/\im\rho_{\mathcal X}\).
+The same scalar determines its finite and infinite coordinates.
+\end{theorem}
+
+\begin{proof}
+A nonzero rational section of a line bundle on \(X\)
+determines a Cartier divisor there. Its closure is a Weil
+divisor on the regular model, hence a Cartier divisor.
+This extends the line bundle to \(\mathcal X\). Give it
+any smooth conjugation-invariant metric. Thus the final
+map is surjective.
+
+Let a Hermitian model line have trivial generic class.
+Choose a generic trivializing section. Its divisor on
+\(\mathcal X\) is vertical, and the section identifies
+the model line with \(\mathcal O(D)\). Its negative
+logarithmic squared Archimedean norm is a function
+\(g\in A_\infty\). The class is \(a_{\mathcal X}(D,g)\).
+If the generic class is only torsion, first take a
+positive tensor power and then divide; this proves the
+same statement after rationalization.
+
+Suppose now that \(a_{\mathcal X}(D,g)=0\).
+After taking a common positive tensor power there is an
+isometric model isomorphism
+\(\mathcal O(ND)\simeq\mathcal O_{\mathcal X}\).
+On the generic fibre its value on \(1_{ND}\) is an
+invertible regular function. Since \(X\) is proper and
+geometrically integral, that function is one scalar
+\(a\in K^\times\). Equality of the divisors of the two
+sections gives \(ND=\operatorname{div}(a)\), and the
+isometry gives \(Ng_\sigma=-2\log|\sigma(a)|\).
+Hence \((D,g)=N^{-1}\rho_{\mathcal X}(a)\).
+Conversely multiplication by \(a\) is precisely the
+isometric model trivialization for the data
+\(\rho_{\mathcal X}(a)\), so every such relation is in
+the kernel.
+
+Finally suppose \(\rho_{\mathcal X}(a)=0\). The vertical
+coefficients show \(\operatorname{ord}_v(a)=0\) at
+every finite place, and the infinite coordinates give
+\(|\sigma(a)|=1\) at every embedding. Thus \(a\) is an
+algebraic unit all of whose conjugates have absolute
+value one. For completeness, the monic minimal
+polynomials of its positive powers have bounded degree
+and bounded integral coefficients, since all their roots
+have absolute value one. Only finitely many such
+polynomials and roots are possible. Two powers coincide,
+so \(a\) is a root of unity. This kernel is killed by
+tensoring with \(\QQ\). Clearing a rational denominator
+proves injectivity on \(K^\times\otimes\QQ\).
+\end{proof}
+
+The divisor group in \eqref{ml:exact} is the vertical
+group of this particular model. In general it has
+separate generators for the components of a special
+fibre; replacing it by one number at each place would
+lose their metric functions. No local regulator quotient
+has been used to form \eqref{ml:exact}.
+
+\section{Recovering an actual model arrow from its finite norms}
+
+\begin{proposition}[Full faithfulness for isometric model lines]
+\label[proposition]{ml:full-faithfulness}
+Let \(\overline{\mathcal L}\) and
+\(\overline{\mathcal M}\) be Hermitian line bundles on
+the same supplied regular model \(\mathcal X\).
+A fixed generic line isomorphism
+\(\alpha:L\to M\) extends to a model-line isomorphism
+if and only if its operator norm is one at every finite
+place and every analytic point. The extension is unique.
+If its Archimedean operator norms are also one, the
+extension is an isometry.
+
+Consequently restriction with all model and Archimedean
+norms is a fully faithful functor on the groupoid of
+Hermitian model lines and isometries. The same assertion
+holds for a finite diagram of rational lines after the
+common tensor power specifying that diagram.
+\end{proposition}
+
+\begin{proof}
+An actual model isomorphism preserves the unit lattices
+on each formal chart, hence has operator norm one.
+Conversely regard \(\alpha\) as a rational section of
+\(\mathcal M\otimes\mathcal L^{-1}\). It is a nonvanishing
+regular section on the generic fibre, so its divisor
+is vertical. At a vertical generic point write it in
+model frames as a unit times \(t_\Gamma^{a_\Gamma}\).
+The negative logarithm of its norm at \(\xi_\Gamma\)
+is \(a_\Gamma c_v/b_\Gamma\). Unit finite norm therefore
+forces every \(a_\Gamma=0\).
+
+A rational section of an invertible sheaf on a normal
+Noetherian scheme, with zero divisor at all codimension-one
+points, is a global nowhere-vanishing section: on each
+trivializing affine, its coefficient and inverse belong
+to every height-one local ring, hence to the normal
+coordinate ring. This is also the proof of
+\cite[Tag 0BE8]{Stacks}. It gives the model isomorphism.
+Two extensions agreeing on the dense generic fibre are
+equal. The remaining metric assertion is its stated
+Archimedean norm condition.
+
+The proof keeps the given generic arrow. Applying it to
+the finitely many arrows of a common tensor-power
+presentation preserves their identities and compositions,
+since these identities already hold on the generic fibre.
+\end{proof}
+
+\begin{corollary}[Pullback and the global relation]
+\label[corollary]{ml:pullback}
+A morphism of the supplied regular arithmetic models
+over \(\mathcal O_K\) preserves the exact sequence
+\eqref{ml:exact}, by pullback on divisors, functions and
+line bundles, and the identity on \(K^\times\otimes\QQ\).
+For a supplied regular actual base change to a finite extension
+\(K'/K\), the corresponding assertion uses
+\(K^\times\to K'^\times\) and pullback of the same scalar
+relation.
+\end{corollary}
+
+\begin{proof}
+A vertical Cartier divisor pulls back: its local defining
+function is nonzero on the generic fibre of the integral
+source, so remains a non-zero-divisor. Model potentials
+pull back with the actual model norm. Smooth infinite
+functions and the metrics they specify pull back as well.
+Most directly,
+\(h^*\operatorname{div}(a)=\operatorname{div}(a)\)
+on the source and the infinite function is still
+\(-2\log|\sigma(a)|\). Thus the one scalar relation is
+preserved, and all arrows of the displayed sequence
+commute.
+
+Over \(K'\) use the absolute values extending the given
+ones. Put \(e=e(w/v)\) at a place \(w\) above \(v\).
+If a vertical prime \(\Gamma'\) lies above \(\Gamma\)
+in the actual finite base change, set
+\(r=\operatorname{ord}_{\Gamma'}(t_\Gamma)\).
+For the pulled-back divisor and the special-fibre
+multiplicities one then has
+\[
+ a_{\Gamma'}=r a_\Gamma,\qquad
+ e b_{\Gamma'}=r b_\Gamma,\qquad c_w=c_v/e.
+\]
+Indeed the second equality is the valuation at \(\Gamma'\)
+of \(\pi_v=u t_\Gamma^{b_\Gamma}\), using
+\(\operatorname{ord}_{\Gamma'}(\pi_v)=e b_{\Gamma'}\).
+Consequently
+\[
+ \frac{a_{\Gamma'}}{b_{\Gamma'}}c_w
+       =\frac{a_\Gamma}{b_\Gamma}c_v,
+\]
+including nonreduced special fibres. If an additional
+regular model modification is supplied after this base
+change, the first part of the proof gives compatibility
+by actual pullback of the model norm; it does not identify
+new exceptional components with old components.
+This is ordinary pullback, without a degree normalization
+of a pushforward.
+\end{proof}
+
+\section{The unit obstruction and the arithmetic point}
+
+An equality of Hermitian Picard classes still does not
+calibrate a prescribed algebraic arrow. For example take
+\(K=\QQ(\sqrt2)\) and the constant unit
+\(\varepsilon=1+\sqrt2\). Multiplication by
+\(\varepsilon\) is a model automorphism of the trivial
+line on any supplied \(\mathcal X\) over
+\(\mathcal O_K\). Its finite operator norms are one,
+whereas its two real operator norms are
+\[
+                  1+\sqrt2,\qquad \sqrt2-1.
+\]
+They are reciprocal and neither is one. Its source and
+target can be the identical metrized trivial line.
+Equality of their classes and the product formula
+therefore give no isometry for this chosen automorphism.
+This is the obstruction avoided by the integral universal
+calibration in \Cref{cal:universal-seed}.
+
+When \(\mathcal X=\Spec\ZZZ\), vertical divisors are
+\(\bigoplus_p\QQ[p]\), and
+\eqref{ml:divisorial-value} identifies \([p]\) with
+the potential \(\log p\). The exact sequence becomes
+the single-regulator presentation of \Cref{point:section}.
+Its degree is \(\sum_p a_p\log p+g_\infty/2\).
+Thus the arithmetic-point computation is the explicit
+numerical instance of this model-line construction.
+The construction remains a weight-one model theory:
+it does not identify the higher comparison ring of
+\Cref{cmp:section} with an arithmetic cycle recipient.

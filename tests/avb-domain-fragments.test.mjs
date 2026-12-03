@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {mkdtemp,mkdir,writeFile,readFile,rm} from 'node:fs/promises';
+import {mkdtemp,mkdir,writeFile,readFile,rm,cp} from 'node:fs/promises';
 import path from 'node:path';
 import os from 'node:os';
 import {createHash} from 'node:crypto';
@@ -20,8 +20,16 @@ async function fixture(t){
  const manifest=JSON.parse(manifestBytes),presentation=await loadAvbPresentation(repo,manifest),sourceBytes=await readFile(path.join(frozen,file));
  const source=path.join(root,'public',F.slice(1),file),presentationFile=path.join(dist,'assets',presentation.metadata.path);
  await put(path.join(root,'public',F.slice(1),'manifest.json'),manifestBytes);await put(source,sourceBytes);
- await put(path.join(root,'content/adelic-riemann-roch/presentation/current.json'),JSON.stringify({schema:'avb-presentation-pointer/v1',revision:presentation.data.revision}));
+ await put(path.join(root,'content/adelic-riemann-roch/presentation/current.json'),await readFile(path.join(repo,'content/adelic-riemann-roch/presentation/current.json')));
  await put(path.join(root,'content/adelic-riemann-roch/presentation',presentation.data.revision+'.json'),presentation.bytes);
+ if(presentation.data.readerEdition){
+  // The real presentation loader verifies every file in the selected reader
+  // and each bound presentation source. Supply those exact dependencies.
+  const monographs='content/adelic-riemann-roch/monographs';
+  await put(path.join(root,monographs,'current.json'),await readFile(path.join(repo,monographs,'current.json')));
+  await cp(path.join(repo,monographs,presentation.data.readerEdition.edition),path.join(root,monographs,presentation.data.readerEdition.edition),{recursive:true});
+  for(const name of Object.keys(presentation.data.readerEdition.presentationBindings))await put(path.join(root,name),await readFile(path.join(repo,name)));
+ }
  if(presentation.data.researchMap)for(const name of ['assets/avb-logic.mjs','assets/avb-guides.mjs','scripts/render-avb-logic.mjs'])await put(path.join(root,name),await readFile(path.join(repo,name)));
  await put(presentationFile,presentation.assetBytes);
  const configFile=path.join(dist,F.slice(1),'reader-config.json');

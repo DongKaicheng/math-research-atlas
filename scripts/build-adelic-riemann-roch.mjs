@@ -16,6 +16,8 @@ import {projectAvbHTML} from '../assets/avb-delivery-utils.mjs';
 import {renderAvbLogic} from '../assets/avb-logic.mjs';
 import {loadAdelicRiemannRochCollaboration} from '../lib/adelic-riemann-roch-collaboration.mjs';
 import {createAdelicRiemannRochCollaborationLinks} from '../assets/adelic-riemann-roch-collaboration-links.mjs';
+import {buildAvbMonograph} from './build-avb-monograph.mjs';
+import {avbR9Routes,avbR9Metadata,renderAvbR9Page} from '../lib/avb-r9-pages.mjs';
 
 const P='/projects/adelic-riemann-roch';
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -215,5 +217,29 @@ export async function buildAdelicRiemannRoch({root,output,base,origin,repository
   await cp(path.join(root,'node_modules/katex/dist/katex.min.js'),path.join(output,'assets/avb-katex.min.js'));
   await cp(path.join(root,'lib/avb-math.mjs'),path.join(output,'assets/avb-math.mjs'));
   if(process.env.AVB_FULL_PREVIEW!=='1')await deliverAvbEdition({root,output,base,origin,manifest});
+  if(presentation.data.readerEdition){
+    const monograph=await buildAvbMonograph({root,output,base});
+    routes.push(...monograph.routes);indexableRoutes.push(...monograph.indexableRoutes);searchIndex.push(...monograph.searchIndex);
+    if(process.env.AVB_FULL_PREVIEW==='1'){
+      const sourceRoutes={'/':'/','/theory/':'/map/','/results/':'/results/','/conjecture/':'/conjectures/','/monograph/':'/papers/'};
+      for(const route of avbR9Routes){
+        const sourceRoute=sourceRoutes[route],source=manifest.routes.find(item=>item.route===sourceRoute);
+        if(!source)throw Error('Missing frozen AVB preview shell: '+sourceRoute);
+        const raw=await readFile(path.join(fixed,filename(sourceRoute)),'utf8');
+        if(sha(raw)!==source.sha256)throw Error('AVB frozen preview shell hash mismatch: '+sourceRoute);
+        const legacy=projectAvbHTML(raw,{projectPath:P,fixedPath:F,base,origin,current:true,presentation:presentation.data,sourceSHA256:source.sha256,logicRenderer:renderAvbLogic,collaborationLinks,rawBase:'https://raw.githubusercontent.com/DongKaicheng/math-research-atlas/main/content/adelic-riemann-roch/releases/'+edition+'/'});
+        const page=renderAvbR9Page(legacy,{route,base,origin,links:monograph.book.links,monographEdition:monograph.book.manifest.edition,...(route==='/'?{legacyOverviewHTML:legacy}:route==='/results/'?{legacyResultsHTML:legacy}:{})});
+        const target=path.join(output,filename(P+route));await mkdir(path.dirname(target),{recursive:true});await writeFile(target,page);
+      }
+    }
+    for(const route of avbR9Routes){
+      const metadata=avbR9Metadata(route);
+      if(!routes.includes(P+route))routes.push(P+route);
+      if(!indexableRoutes.includes(P+route))indexableRoutes.push(P+route);
+      const previous=searchIndex.findIndex(item=>item.link===base+P+route);
+      if(previous>=0)searchIndex.splice(previous,1);
+      searchIndex.push({title:metadata.title,summary:metadata.description,keywords:['AVB','R9','adelic Riemann–Roch'],link:base+P+route,category:'research',project:'adelic-riemann-roch'});
+    }
+  }
   return {routes,indexableRoutes,searchIndex,recordCount:records.length};
 }

@@ -1,0 +1,842 @@
+\chapter{Norms of characteristic comparisons}
+\label{met:section}
+
+The characteristic intersection lines now have independently defined
+metrics. We determine the norms of their specified structural maps:
+projection, Whitney sums, tensor operations, and changes of tangent
+presentation. These formulas will make the Riemann--Roch defect
+invariant under complete input and output comparisons. The algebraic
+maps are those of Eriksson--Freixas i Montplet; the metrics are the
+Deligne metrics with the closed inverse-Segre correction.
+
+\section{Secondary classes and corrected intersections}
+
+Let \(h:Y\to B\) be smooth, surjective and projective, of relative
+dimension \(n\), between smooth quasi-projective complex varieties.
+The base need not be proper. All bundles are algebraic with smooth
+Hermitian metrics. A coefficient recipe \(Q\) is a finite rational
+characteristic expression with its actual bundle occurrences and metrics.
+Different occurrences of one bundle remain labelled. Each rank-\(r\)
+endpoint uses only \(c_1,\ldots,c_r\); the original rank maps remain
+inside the intervening finite word. One common tensor denominator is
+cleared for each finite diagram.
+
+Write \(\Lambda_h(R)\) for the original inverse-Segre intersection line.
+The corrected line and the character evaluation are
+\begin{equation}
+ \begin{aligned}
+ I_h(R)&=\Lambda_h(R)\otimes\mathbf1(-\gamma_h(R)/2),
+ &\gamma_h(R)&=\int_{Y_b}\mathcal D R(c(\overline{\mathbf V})),\\
+ \Gamma_{h,Q}(V)&=I_h([\operatorname{ch}(V)Q]_{n+1}),
+ &\|1\|_{\mathbf1(a)}&=e^{-a}.
+ \end{aligned}
+ \label{met:metric}
+\end{equation}
+Here \(\mathcal D\) is the rank-dependent closed correction of
+\Cref{sec:intersection-lines}. Explicitly, if \(C(t)=1+c_1t+\cdots+c_rt^r\)
+and \(\mathcal R_r\) is the closed Segre correction series there, then
+\[
+ \mathcal D_r=\sum_{i=1}^r
+ [t^i]\bigl(C(t)^2\mathcal R_r(-t)\bigr)\,\partial_{c_i}.
+\]
+It lowers weight by one and is zero on line occurrences. The integral
+in \eqref{met:metric} is a locally constant fibre degree.
+The two inputs from the Segre calculation are
+\begin{equation}
+ \omega(I_h(R))=[h_*R(c(\overline{\mathbf V}))]_1,\qquad
+ [I_{\mathcal h}(R)]=
+ \mathcal h_*R(\widehat c^{\,\mathrm{GS}})
+ \quad\hbox{in }\widehat{\operatorname{Pic}}(\mathcal B)_{\mathbb Q}.
+ \label{met:inputs}
+\end{equation}
+The second identity is used only on supplied regular projective flat
+arithmetic models. Its proof is the closed-correction calculation in
+\Cref{sec:intersection-lines}, using \cite[Proposition~6, Theorems~3--4]{Mourougane};
+it does not use arithmetic Riemann--Roch.
+
+Use the GS differential \(D\) and ordinary logarithms of norms, with
+\[
+ 2D\log(\mu'/\mu)=\omega(\mu)-\omega(\mu'),\qquad
+ e_{h,Q}(u)=\tfrac12\{h_*(u\,\omega(Q))\}_{(0,0)}.
+\]
+The factor \(1/2\) converts the GS secondary coordinate to the
+ordinary logarithm of a norm, as in \eqref{met:scalar-evaluation}. We use the complete normalized Bott--Chern classes,
+modulo the actual images of \(\partial\) and \(\bar\partial\).
+Their existence, holomorphic-pullback naturality, orthogonal-split
+normalization, and the full cycle/cone identities are analytic inputs.\footnote{%
+J.~I. Burgos Gil and R. Li\c{t}canu, \emph{Singular Bott--Chern classes
+and the arithmetic Grothendieck--Riemann--Roch theorem for closed
+immersions}, Documenta Math.\ 15 (2010), 73--176, Theorem~2.3,
+Proposition~2.16 and Corollary~2.19.
+\url{https://www.maths.tcd.ie/EMIS/journals/DMJDMV/vol-15/03.pdf}.}
+
+\section{Projection formulas and split sums}
+
+\begin{lemma}[The projection constant]
+\label[lemma]{met:projection}
+Let \(g:Z\to Y\) be smooth projective of relative dimension \(e\).
+For Hermitian lines \(L_0,\ldots,L_n\) on \(Y\) and
+\(M_1,\ldots,M_e\) on \(Z\), put
+\(\kappa=\int_{Z_y}\prod_jc_1(M_j)\).
+The original second projection map
+\[
+ \langle g^*L_0,\ldots,g^*L_n,M_1,\ldots,M_e\rangle_{Z/B}
+ \longrightarrow
+ \langle L_0,\ldots,L_n\rangle_{Y/B}^{\otimes\kappa}
+\]
+is an isometry, including its constant.
+\end{lemma}
+
+\begin{proof}
+This is the map fixed by the symbol rule in
+\cite[Proposition~6.10 and (6.14)]{EF24}.
+The defining metric recursion for restriction along a regular section
+\(s\) of a Hermitian line gives
+\[
+ \log\|\operatorname{res}_s\|
+   =-\int_{\text{fibre}}\log\|s\|\prod_i c_1(N_i).
+\]
+Write the \(L_i\) as differences of sufficiently ample lines with
+tensor quotient metrics, and choose successive rational sections in
+general position on each fibre. The original projection commutes with
+these restrictions. Its source restriction integral is exactly
+\[
+ \int_{Z_b}\log\|g^*s\|\,g^*\!\prod_{i=1}^nc_1(L_i)
+                         \prod_jc_1(M_j)
+ =\kappa\int_{Y_b}\log\|s\|\prod_{i=1}^nc_1(L_i).
+\]
+This is smooth fibre integration and the projection formula; the
+logarithms are locally integrable. Induct on \(n\).
+For \(n=0\), the remaining line vector \(\ell\) is constant on each
+fibre of \(g\). Its source symbol has norm \(\|\ell\|^\kappa\), and
+the prescribed symbol map sends it to \(\ell^\kappa\).
+Products over the finite base include the scheme multiplicities.
+This fixes the last constant of the recursion. For \(e=0\) the same
+calculation is the finite-flat norm convention.
+\end{proof}
+
+\begin{lemma}[The lower-degree projection trivialization]
+\label[lemma]{met:lower-projection}
+In the situation of \Cref{met:projection}, suppose \(0\leq l<e\).
+The original third projection map of
+\cite[Proposition~6.10]{EF24},
+\[
+ \langle g^*L_1,\ldots,g^*L_{n+e+1-l},M_1,\ldots,M_l
+             \rangle_{Z/B}\longrightarrow\OO_B,
+\]
+is an isometry for the unit metric on \(\OO_B\).
+The same assertion holds after expanding any admitted horizontal
+characteristic coefficients into their actual Segre factors.
+\end{lemma}
+
+\begin{proof}
+By multilinearity express the horizontal lines as differences of
+sufficiently ample lines, with tensor quotient metrics. Locally on
+\(B\), choose \(n+1\) of their sections in relative general position,
+so that their common fibrewise intersection is empty. The original
+projection map commutes with the successive restrictions by
+\cite[Proposition~6.10(2)]{EF24}. At every step its metric restriction
+integral vanishes: the logarithm and every horizontal curvature factor
+are pulled back from the restricted space in \(Y\), whereas
+\[
+ g_*\bigl(c_1(M_1)\cdots c_1(M_l)\bigr)=0
+\]
+has negative bidegree. This remains true after each horizontal
+restriction, whose inverse image still has relative dimension \(e\).
+The final empty-intersection symbol is the distinguished unit and has
+norm one. This proves the assertion with its constant. The required
+sections may be chosen near each fibre after shrinking the base;
+multilinearity then returns to the original lines and the local
+identities agree on overlaps by the original symbol construction.
+
+For horizontal characteristic coefficients, take their actual
+projective factors over \(Y\) first and base change \(g\) to that
+space. The same argument applies there, with the extra tautological
+slots included among the horizontal slots. Every term of the closed
+correction has vertical weight at most \(l\), since \(\mathcal D\)
+only lowers a weight. Its fibre degree is therefore zero as well.
+Thus the correction introduces no additional constant.
+\end{proof}
+
+For an orthogonal sum \(A\oplus C\), let
+\(\alpha_{A,C}:\Gamma_{h,Q}(A\oplus C)\to
+\Gamma_{h,Q}(A)\otimes\Gamma_{h,Q}(C)\)
+be the original character Whitney map, and write \(d_{h,Q}(A,C)\)
+for its logarithmic norm.
+
+\begin{lemma}[A polynomial containing the constant]
+\label[lemma]{met:polynomial}
+Suppose \(r,s>0\), \(A=\bigoplus_{i=1}^rL_i\) and
+\(C=\bigoplus_{i=r+1}^{r+s}L_i\), with orthogonal metrics.
+For \(k\geq1\) there are rational homogeneous polynomials
+\(U_{r,s,k-1}\) of degree \(k-1\), independent of \(h,n,Q\), such that
+\begin{equation}
+ d_{h,Q}(A,C)=\sum_{k=1}^{n+1}
+ h_*\bigl(U_{r,s,k-1}(c_1(L_i))\,\omega(Q)_{n+1-k}\bigr).
+ \label{met:universal}
+\end{equation}
+This is an equality of functions, with no unspecified locally constant
+summand.
+\end{lemma}
+
+\begin{proof}
+We follow the construction of the arrow. For \(V=L\oplus F\) of
+rank \(v\), let \(\pi:\mathbb P_q(V)\to Y\) and \(T=\mathcal O(1)\).
+The literal section
+\(\sigma:\mathcal O\to T\otimes\pi^*L^{-1}\) has divisor
+\(\mathbb P_q(F)\); the restricted quotient metric is exactly that of
+\(F\). With \(\xi=c_1(T)\) and \(\ell=\pi^*c_1(L)\), the rank-one
+Segre Whitney construction of \cite[(7.6), Proposition~7.5(2)]{EF24}
+is the finite word
+\begin{equation}
+ \xi^{v+j-1}
+ =\sum_{a=0}^{j-1}(\xi-\ell)\xi^{v+j-2-a}\ell^a
+       +\xi^{v-1}\ell^j.
+ \label{met:telescope}
+\end{equation}
+The first terms use restriction by \(\sigma\); the last uses
+Lemma~\ref{met:projection} with degree one.
+All the remaining line multilinearity, evaluation and permutation
+maps are isometries. Thus its entire norm is the sum of the displayed
+restriction integrals.
+
+At a point of \(Y\), choose holomorphic frames of the line summands
+with lengths one and first metric derivatives zero. For quotient
+coordinates \(a_i\), put \(t_i=|a_i|^2/\sum_j|a_j|^2\) and
+\(\Omega_i=c_1(L_i)\). On the whole projective fibre the total
+curvature and section norm at that base point are
+\[
+ \xi=\omega_{\mathrm{FS}}+\sum_i t_i\Omega_i,\qquad
+ \|\sigma\|^2=t_1,\qquad
+ \int_{\mathbb P^{v-1}}\omega_{\mathrm{FS}}^{v-1}=1.
+\]
+Mixed base--fibre terms vanish in these frames; horizontal curvature
+terms have been retained. The required integrals are
+\begin{equation}
+ \begin{split}
+ \int t^\alpha\omega_{\mathrm{FS}}^{v-1}
+ &=\frac{(v-1)!\prod_i\alpha_i!}{(v-1+|\alpha|)!},\\
+ \int t^\alpha\log t_1\,\omega_{\mathrm{FS}}^{v-1}
+ &=\frac{(v-1)!\prod_i\alpha_i!}{(v-1+|\alpha|)!}
+       (H_{\alpha_1}-H_{v-1+|\alpha|}).
+ \end{split}
+ \label{met:moments}
+\end{equation}
+Indeed the moment map sends normalized Fubini--Study volume to
+constant density \((v-1)!\) on the simplex. Integrating a monomial
+gives the beta integral; differentiating its first exponent gives
+the second formula, also at exponent zero by integrability of
+\(\log t_1\). Ordinary logarithms contribute
+\(\log\|\sigma\|=\tfrac12\log t_1\).
+Consequently every restriction integral is a rational polynomial in
+the \(\Omega_i\), of weight one less than the original class.
+
+Apply the literal inverse-Segre recursion
+\(c_j=\sum_{a=1}^j(-1)^{a+1}s_a c_{j-a}\), then the finite Newton
+word for \(\operatorname{ch}_k\). If \(F_V\) is the successive
+rank-one comparison for the ordered line summands, the original
+filtration compatibility gives
+\(\alpha_{A,C}=(F_A\otimes F_C)^{-1}F_{A\oplus C}\).
+This identifies the particular arrow being computed.
+Any rank map in this word is expanded by its same Whitney construction
+and rank-one cancellations, as in \cite[Proposition~7.5(4)]{EF24};
+its raw norm is included in the calculation.
+Expand every unchanged coefficient Segre occurrence on its own
+projective factor. Fubini and the primary Segre curvature identity
+push these factors to exactly \(\omega(Q)\).
+
+Finally the correcting frames contribute
+\(\tfrac12(\gamma_h(R_A)+\gamma_h(R_C)-\gamma_h(R_{A\oplus C}))\).
+Terms where \(\mathcal D\) acts on \(Q\) cancel because the induced
+orthogonal connection satisfies
+\(\operatorname{ch}(A\oplus C)=\operatorname{ch}(A)+\operatorname{ch}(C)\)
+as forms. The remainder is
+\[
+ \frac12h_*\bigl(
+  (\mathcal D_r\operatorname{ch}(A)+
+   \mathcal D_s\operatorname{ch}(C)-
+   \mathcal D_{r+s}\operatorname{ch}(A\oplus C))\,\omega(Q)\bigr),
+\]
+in fibre weight \(n\). It has the same rational polynomial form.
+All steps were exact symbol norms, so this proves
+\eqref{met:universal} including its constant.
+The weight-zero character is the discrete rank; its additive word
+only cancels identical coefficient factors and is isometric.
+\end{proof}
+
+\section{Integral tests, flag trace and complete parameters}
+
+Fix \(m=k-1\) and a multi-index \(\alpha\) with \(|\alpha|=m\).
+On the smooth arithmetic model
+\[
+ \mathcal Y_\alpha=\prod_{i=1}^{r+s}\mathbb P^{\alpha_i}_{\mathbb Z},
+ \qquad L_i=\operatorname{pr}_i^*\mathcal O(1),
+\]
+give the lines their Fubini--Study metrics; an exponent zero means a
+point with the trivial line. The original character Whitney map for
+\(\operatorname{ch}_k\) is an integral rational-line isomorphism.
+Equation~\eqref{met:inputs} and the arithmetic orthogonal Whitney
+relation give equal arithmetic Picard classes for its endpoints.
+After one tensor power, an isometry differs from this specified map
+by a unit of \(\mathbb Z\), necessarily of absolute value one.
+Hence its logarithmic norm is zero. No direct-image theorem is used.
+
+Apply \eqref{met:universal} with \(n=m,Q=1\).
+The integral over \((\mathcal Y_\alpha)_{\mathbb C}\) extracts precisely
+the coefficient of \(x^\alpha\): \(\Omega_i^{\alpha_i+1}=0\) and
+\(\int\prod_i\Omega_i^{\alpha_i}=1\). Every other monomial of total
+degree \(m\) has an exponent too large on some factor.
+Thus every \(U_{r,s,m}\) vanishes, including \(m=0\).
+The original orthogonal split map for sums of lines is isometric
+over every smooth complex family.
+
+For arbitrary \(A,C\), take
+\(p:Z=\operatorname{Flag}(A)\times_Y\operatorname{Flag}(C)\to Y\).
+If its quotient-projective stages have relative dimensions \(e_j\)
+and tautological lines \(T_j\), put
+\(\Theta=\prod_jc_1(T_j)^{e_j}\). Then \(p_*\Theta=1\).
+Expand an intersection recipe into its actual Segre factors and
+remove the flag stages by Lemma~\ref{met:projection}. This gives the
+original isometry
+\begin{equation}
+ I_{hp}(p^*R\,\Theta)\longrightarrow I_h(R).
+ \label{met:trace}
+\end{equation}
+The correction is unchanged because
+\(\mathcal D'(p^*R\,\Theta)=p^*(\mathcal D R)\Theta\);
+the inserted occurrences are lines. The Whitney square commutes by
+\cite[Proposition~7.8(3)]{EF24}. It therefore preserves the actual
+defect, with factor exactly one.
+
+On this fixed flag space, deform each successive extension in the
+filtrations to its split extension over a complete \(\mathbb P^1\).
+Concretely, push \(0\to A'\to E'\to C'\to0\) out by
+\(X:A'\to A'\otimes\mathcal O_{\mathbb P^1}(1)\).
+The middle term is locally free everywhere. In the \(Y\)-frame,
+\([1:1]\) is the original sequence and \([0:1]\) is the split one;
+the construction also exists at \([1:0]\).
+Extend the desired endpoint metrics smoothly, taking the split metric
+orthogonal. Keep every coefficient and trace-line occurrence fixed.
+
+For the split arrow of two varying bundles, use the induced direct-sum
+metric. Its endpoint characteristic forms agree on the whole parameter
+space. By \eqref{met:inputs}, its logarithmic norm is pluriharmonic.
+On each complete parameter fibre it is constant. Repeating along the
+two flags reduces the defect to the sums-of-lines case, where it is
+zero. Together with \eqref{met:trace}, this proves orthogonal
+Whitney isometry for arbitrary bundles. Properness of \(B\) is
+unnecessary; only the parameter fibre is complete.
+
+\section{Whitney comparison for characteristic polynomials}
+
+The polynomial calculus takes place in the full secondary algebra.
+For closed even primary forms \(x,y\) and diagonal secondary classes
+\(u,v\), its multiplication is
+\begin{equation}
+ (x,u)(y,v)=(xy,xv+uy+uDv),\qquad R(x,u)=x+Du.
+ \label{met:secondary-pairs}
+\end{equation}
+The identity \(uDv=vDu\) modulo actual preceding boundaries makes
+this multiplication commutative. Expansion proves associativity,
+and \(R\) is multiplicative. A polynomial \(\Phi\) in a finite
+list of changes \(x_i\mapsto x_i+Du_i\) consequently has full label
+\begin{equation}
+ B_\Phi=\int_0^1\sum_i u_i\,
+              \partial_i\Phi(x+tDu)\,dt.
+ \label{met:polynomial-change}
+\end{equation}
+Indeed, differentiate the finite polynomial
+\(\Phi((x_i,tu_i)_i)\) in the algebra
+\eqref{met:secondary-pairs}. Multiplication by \((0,u_i)\)
+multiplies \(u_i\) by the curvature of the other factor.
+Integration proves the full-class formula, including its closed
+part. For a product of two changes the label is \(xv+uy+uDv\);
+for an invertible finite expression it is
+\(-x^{-1}u(x+Du)^{-1}\). The elementary labels here are the
+specified full classes, not arbitrary differential primitives.
+
+For an actual exact sequence
+\(\tau:0\to A\to E\to C\to0\), with arbitrary metrics, let
+\(b_j=B_{\operatorname{ch}_j}(\tau)\), normalized by
+\(Db_j=\operatorname{ch}_j(A)+\operatorname{ch}_j(C)
+-\operatorname{ch}_j(E)\). Set \(x_j=\operatorname{ch}_j(E)\) and
+\(z_j=Db_j\). For a finite characteristic polynomial \(\Phi\), the
+complete secondary class is
+\begin{equation}
+ B_\Phi(\tau)=\int_0^1\sum_j b_j\,\partial_j\Phi(x+t z)\,dt.
+ \label{met:full-polynomial}
+\end{equation}
+The right side has the required differential, is natural for every
+holomorphic pullback and vanishes on orthogonally split sequences.
+The uniqueness in Burgos--Li\c{t}canu, Proposition~2.16, therefore
+identifies the full class. This checks all uniqueness hypotheses;
+the differential equation alone would leave a closed ambiguity.
+
+To use this class for the original polynomial arrow, first pass from
+the orthogonal character statement to Chern and Todd words. In every
+required finite weight range the inverse Newton formula is
+\[
+ c_t(E)=\exp\!\left(\sum_{k\geq1}(-1)^{k-1}(k-1)!
+                         \operatorname{ch}_k(E)t^k\right).
+\]
+The construction in \cite[Proposition~5.24]{EF24}, with the coherence
+of its Proposition~5.19(1) and Corollary~5.13, recovers the original
+Chern Whitney word on applying this
+inverse word. Every elementary replacement is the already isometric
+character map with the remaining factors as coefficients.
+Equivalently, induction on \(k\) uses the nonzero leading coefficient
+\((-1)^{k-1}/(k-1)!\) of \(c_k\) in \(\operatorname{ch}_k\).
+Rank truncations stay inside this finite word. The same argument
+handles the original multiplicative Todd polynomial.
+It makes no claim that the Chern character is a ring functor on the
+virtual category; see \cite[Remark~5.26]{EF24}.
+
+Now let \(W^\Phi_\tau\) be the original Whitney/Newton map from
+\(I_h(\Phi(E)Q)\) to \(I_h(\Phi(A\oplus C)Q)\), in weight \(n+1\).
+Apply it to the complete pushout deformation just constructed.
+The arbitrary-base-change structure of intersection distributions
+\cite[Definition~5.28]{EF24} identifies its point restrictions with
+the actual endpoint maps; flat base change alone would not suffice.
+On \(B\times\mathbb P^1\) put
+\[
+ u=e_{\widetilde h,Q}(B_\Phi(\widetilde\tau)),
+ \qquad F=\log\|\widetilde W^\Phi\|+u.
+\]
+The scalar \(u\) is a well-defined smooth function: a preceding
+\(\partial\)- or \(\bar\partial\)-boundary pushes to bidegree
+\((-1,0)\) or \((0,-1)\), hence to zero.
+Curvature and the full differential equation give \(DF=0\), including
+mixed parameter directions. At the split endpoint both summands
+vanish. Harmonicity on each complete parameter fibre gives
+\begin{equation}
+ \log\|W^\Phi_\tau\|=-e_{h,Q}(B_\Phi(\tau)).
+ \label{met:whitney}
+\end{equation}
+This proves the constant and the highest closed component.
+If \(Q\) contains another copy of a changing bundle, that labelled
+copy is kept pulled back throughout.
+
+For later use, write
+\[
+ \ell=\log\operatorname{Td}
+   =\tfrac12\operatorname{ch}_1-
+      \sum_{k\geq1}\frac{B_{2k}}{2k}\operatorname{ch}_{2k},
+ \qquad b_\ell=\tfrac12b_1-
+      \sum_{k\geq1}\frac{B_{2k}}{2k}b_{2k}.
+\]
+All sums have the stated finite weight truncation. Formula
+\eqref{met:full-polynomial} yields the explicit full Todd label
+\begin{equation}
+ B_{\operatorname{Td}}(\tau)=
+ \operatorname{Td}(E)
+ \sum_{j\geq0}\frac{(Db_\ell)^j}{(j+1)!}\,b_\ell.
+ \label{met:todd}
+\end{equation}
+For inverse Todd replace \(\ell\) by \(-\ell\).
+The terms with \(j>0\) cannot generally be discarded:
+in the secondary algebra \(a(b)^m=a(b(Db)^{m-1})\).
+
+\section{Tensor products, duals, and exterior powers}
+
+\begin{theorem}[Complete structural norms]
+\label[theorem]{met:full-structural}
+For a smooth projective complex family, every original Whitney,
+bounded-complex and finite polynomial comparison described here,
+between admitted endpoints, has logarithmic norm equal to the
+negative scalar evaluation of its full normalized secondary label.
+The specified induced-metric tensor, dual, first-Chern/determinant,
+exterior direct-sum and Borel--Serre words have zero label and are
+isometries. All unchanged
+factors may be retained as arbitrary admitted finite coefficients.
+\end{theorem}
+
+The Whitney assertion has been proved above. We prove the structural
+assertions next and the bounded-complex assertion in the following section.
+
+With induced tensor, dual, determinant and exterior metrics, the
+following original comparisons are isometries after evaluation
+against any fixed finite \(Q\):
+\begin{equation}
+ \begin{aligned}
+ \operatorname{ch}(E\otimes F)
+   &\longrightarrow\operatorname{ch}(E)\operatorname{ch}(F),\\
+ \Phi(E^\vee)&\longrightarrow\Phi(E)^\iota,
+       &&R_k^\iota=(-1)^kR_k,\\
+ \operatorname{Td}(E)^\iota
+   &\longrightarrow
+        \operatorname{ch}(\det E^\vee)\operatorname{Td}(E),\\
+ \operatorname{ch}(\lambda_{-1}E)
+   &\longrightarrow c_r(E^\vee)\operatorname{Td}(E^\vee)^{-1},
+       &&r=\operatorname{rk}E>0.
+ \end{aligned}
+ \label{met:structural-equations}
+\end{equation}
+These are respectively \cite[Propositions~9.1, 8.11, Theorem~9.5]{EF24}
+and \cite[Lemmas~7.11--7.12]{EF25}. The last line uses the actual finite
+alternating bundle expression \(\sum_{j=0}^r(-1)^j\Lambda^jE\).
+The first target is a product of characteristic recipes, not
+\(\Gamma_{h,Q}(E)\otimes\Gamma_{h,Q}(F)\).
+
+Here is the verification of the maps, not just their primary
+identities. Their projection compatibilities give the faithful trace
+\eqref{met:trace}, so pass to the required product of flag towers.
+Along the complete Rees pencils take the induced metrics on every
+derived tensor, dual and exterior factor. The corresponding induced
+connections satisfy the primary identities on the total parameter
+space. Their original-arrow defects are therefore pluriharmonic and
+constant on complete parameter fibres. This reduces to orthogonal
+sums of lines.
+
+Use the calibrated Whitney words to split those sums. The bimonoidal
+tensor construction then becomes the literal line multilinearity word
+for \(c_1(L\otimes M)=c_1(L)+c_1(M)\), followed by the finite identity
+\(e^{x+y}=e^xe^y\). Duality uses the isometric evaluation
+\(L\otimes L^\vee\to\mathcal O\).
+The Todd-dual word becomes
+\(\operatorname{Td}(-x)=e^{-x}\operatorname{Td}(x)\).
+Finally the standard orthonormal wedge convention splits
+\(\Lambda^j(\bigoplus L_i)\) into distinct \(j\)-fold tensor products,
+with wedge signs and no factorial factor. The Borel--Serre word is
+the product of \(1-e^x=(-x)\operatorname{Td}(-x)^{-1}\).
+Every remaining operation associates, permutes, or cancels identical
+normed line factors. Higher rank-one Chern terms cancel literally and
+\(\mathcal D_1=0\); the unit uses its section \(1\) of norm one.
+This proves \eqref{met:structural-equations}, including the units and scalars.
+The original coherence diagrams are retained because no arrow changed.
+A Koszul Euler trivialization for a section is a different arrow and
+still carries its full acyclic class.
+
+\begin{corollary}[The first Chern class and the determinant]
+\label[corollary]{met:first-chern}
+Let \(V\) have rank \(r\), and let \(L_1,\ldots,L_n\) be Hermitian
+lines on \(Y\). The original comparison
+\[
+ I_h\left(c_1(V)\prod_{j=1}^n c_1(L_j)\right)
+       \longrightarrow
+ \langle\det V,L_1,\ldots,L_n\rangle_h
+\]
+is an isometry. Its source correction degree is
+\(\kappa_r\int_{Y_b}\prod_jc_1(L_j)\), and its frame is exactly
+\(\mathbf1(-\kappa_r\int\prod_jc_1(L_j)/2)\).
+\end{corollary}
+
+\begin{proof}
+Use the faithful flag trace \eqref{met:trace}. Complete parameter
+families reduce the actual determinant and first-Chern word to the
+orthogonal sum of its tautological lines. The induced determinant
+metric is their tensor product metric. The calibrated Whitney maps
+and line multilinearity identify the two endpoint norms. The degree
+follows from \eqref{met:first-corrections}: the derivation kills
+the line occurrences and sends \(c_1(V)\) to \(\kappa_r\).
+\end{proof}
+
+\begin{lemma}[The original Chern line-twist map]
+\label[lemma]{met:line-twist}
+Let \(V\) have actual rank \(r\geq1\), let \(L\) be a Hermitian
+line, and give \(V\otimes L\) its induced tensor metric. For
+\(0\leq k\leq r\), the original map constructed in
+\cite[Proposition~8.12]{EF24}, evaluated against any admitted finite
+coefficient \(Q\), is an isometry
+\[
+ I_h(c_k(V\otimes L)Q)\longrightarrow
+ \bigotimes_{j=0}^k
+ I_h(c_j(V)c_1(L)^{k-j}Q)^{\otimes\binom{r-j}{k-j}},
+\]
+where the component of weight \(n+1\) is understood.
+The unit case \(k=0\) uses its distinguished identity.
+\end{lemma}
+
+\begin{proof}
+Use the actual projection-compatible splitting construction of
+\cite[Proposition~8.12 and Corollary~8.6]{EF24}.
+The degree-one flag trace \eqref{met:trace} preserves its defect.
+On this flag space perform the complete Rees deformations of the
+successive extensions of \(V\), keeping the line occurrence \(L\)
+and all coefficient occurrences pulled back. On every parameter
+space give the twisted bundle the induced metric. If \(x=c_1(L)\),
+the curvature matrix of the twist is the curvature matrix of \(V\)
+plus \(x\) times the identity. Expansion of its characteristic
+polynomial gives, on the entire parameter space,
+\[
+ c_k(V\otimes L)=
+ \sum_{j=0}^k\binom{r-j}{k-j}c_j(V)x^{k-j}.
+\]
+The curvature formula for the corrected lines therefore makes the
+logarithmic norm of the specified arrow pluriharmonic. It is constant
+along each complete parameter fibre.
+
+At the resulting orthogonal sum \(V=\bigoplus_{a=1}^rV_a\), the
+original construction is the calibrated Whitney word followed by
+the literal line maps
+\(c_1(V_a\otimes L)\to c_1(V_a)+c_1(L)\).
+The latter are Deligne multilinearity isometries. For a fixed product
+of \(j\) distinct root variables, its occurrences in the elementary
+symmetric polynomial of the shifted roots are counted by choosing
+\(k-j\) of the remaining \(r-j\) indices. This gives the displayed
+binomial coefficient and identifies the particular original word,
+including its rank cancellations.\footnote{%
+The coefficient printed in \cite[(8.6)]{EF24} is
+\(\binom{r-k+1}{i}\). The splitting construction in its proof gives
+\(\binom{r-k+i}{i}\), equivalently the coefficient used here with
+\(j=k-i\); the latter is also the coefficient in
+\cite[(6.7)]{EF25}. For example, rank two and \(k=2\) must include the term
+\(c_1(L)^2\). We use the stated construction with this elementary
+coefficient correction.}
+Every split factor is isometric, so the complete-parameter and
+degree-one trace arguments give norm one for the initial map.
+The case \(k=0\) is the identical coefficient line. No metric on
+a new endpoint containing \(c_k(V)\) for \(k>r\) is asserted.
+\end{proof}
+
+\section{Bounded complexes and changes of tangent presentation}
+
+We record the bounded extension with its signs. A bounded acyclic
+vector complex \(C\) has locally free cycles \(Z^i\), by descending
+induction from the last term and local splitting of surjections.
+Give \(Z^i\) its restriction metric from \(C^i\), and write
+\(\Sigma_i:0\to Z^i\to C^i\to Z^{i+1}\to0\).
+Then \(\operatorname{BC}(C)=-\sum_i(-1)^iB_{\Sigma_i}\): the cycle
+terms cancel in the differential, the restriction metrics commute
+with pullback, and the sum vanishes for an orthogonally split complex.
+Full acyclic Bott--Chern uniqueness proves the asserted equality.
+Its actual Euler map \(\varepsilon_C:\Gamma(C)\to1\) is the
+alternating product of the cycle Whitney maps and cancellations.
+Equation~\eqref{met:whitney} gives
+\[
+ \log\|\varepsilon_C\|=e_{h,Q}(\operatorname{BC}(C)).
+\]
+For a specified quasi-isomorphism \(v:E\to F\), use its actual cone,
+with terms \(F^i\oplus E^{i+1}\) and orthogonal metrics.
+The original cone/Euler square, from \cite[Corollary~4.5]{EF24},
+identifies its inverse Euler vector
+with the original comparison, hence
+\[
+ \log\|\Gamma^0(v)\|=-e_{h,Q}(\beta(v)).
+\]
+A roof \(E\xleftarrow{l}H\xrightarrow{r}F\) uses
+\(\beta(r)-\beta(l)\); the full cone and roof identities make this
+independent of a supplied common refinement.
+A specified triangle, including its third map, has
+\(B_\tau=\beta(v_0)-\beta(v_1)+\beta(v_2)\) relative to its standard
+orthogonal cone triangle. Its original Whitney map therefore has norm
+\(-e_{h,Q}(B_\tau)\). Endpoint \(K_0\)-classes alone specify none of
+these arrows.
+
+For a bounded tangent presentation put
+\(\ell(T)=\sum_i(-1)^i\log\operatorname{Td}(T^i)\) and
+\(\Theta(T)=e^{\ell(T)}\).
+For an actual marked comparison \(v:T_0\simeq T_1\), set
+\begin{equation}
+ \begin{split}
+ b(v)&=\ell(\beta(v)),\qquad Db(v)=\ell(T_1)-\ell(T_0),\\
+ \Delta(v)&=\Theta(T_0)
+       \sum_{j\geq0}\frac{(Db(v))^j}{(j+1)!}\,b(v).
+ \end{split}
+ \label{met:delta}
+\end{equation}
+The original Todd comparison \(C_v:I_h(\Theta(T_0)Q)\to
+I_h(\Theta(T_1)Q)\) satisfies
+\begin{equation}
+ \log\|C_v\|=-e_{h,Q}(\Delta(v)),\qquad
+ \Delta(wv)=\Delta(v)+\Delta(w).
+ \label{met:todd-roof}
+\end{equation}
+For the norm, expand the actual cycle/cone word just described,
+apply \eqref{met:whitney} to every Todd or inverse-Todd step, and
+hold its remaining factors as coefficients. Its additive-log label
+is the full \(\ell(\beta(v))\), by the full cycle theorem.
+Exponentiation in the secondary algebra gives
+\(e^\ell\sum_{m\geq1}b(Db)^{m-1}/m!\), exactly
+\eqref{met:delta}. This also proves the cocycle: retain the actual
+intermediate primary \(\Theta(T_1)\), use
+\(\beta(wv)=\beta(v)+\beta(w)\), and telescope the two finite
+exponentials. The identity \(uDv=vDu\) is taken in the full smooth
+secondary quotient. Thus closed terms also agree.\footnote{%
+The normalized multiplicative-genus construction is in
+J.~I. Burgos Gil, G. Freixas i Montplet and R. Li\c{t}canu,
+\emph{Hermitian structures on the derived category of coherent
+sheaves}, J. Math. Pures Appl.\ 97 (2012), 424--459,
+Sections~4--5: Lemma~4.1 and Proposition~4.6 give full acyclic
+uniqueness; Theorem~4.11 and Proposition~4.13 give the full derived
+comparison and its cocycle.
+The author preprint's (5.1)--(5.5) explicitly distinguish the additive
+difference class from its multiplicatively normalized version.
+\url{https://www.icmat.es/miembros/burgos/files/hermitian_structures.pdf}.}
+In particular \(\Delta(v)\) is the additive difference
+\(D\Delta(v)=\Theta(T_1)-\Theta(T_0)\); dividing by
+\(\Theta(T_0)\) would change the orientation convention.
+
+\begin{proposition}[A complete characteristic word]
+\label[proposition]{met:compound-word}
+Consider a specified finite word of actual bounded comparisons,
+Whitney maps and characteristic polynomial operations. Suppose
+its two evaluated endpoints are admitted expressions. Retain the
+original rank comparisons wherever its formal expansion requires
+them. The logarithmic norm of the resulting whole arrow is the
+negative scalar evaluation of the full label computed by
+\eqref{met:secondary-pairs} and \eqref{met:polynomial-change}.
+An internal, formally untruncated node need not be assigned a metric.
+\end{proposition}
+
+\begin{proof}
+Resolve the bounded roofs and cones into their actual cycle exact
+sequences. At successive boundaries of polynomial replacements
+insert the original identification with the rank-truncated
+characteristic endpoint and its inverse in the adjacent word.
+Use the full polynomial Whitney theorem with the remaining admitted
+factors held fixed. Its proof by the literal inverse-Segre and
+Newton words already includes the rank comparisons; it does not
+assign zero norm to each rank map separately.
+On composing adjacent words the inserted identifications cancel.
+Original rank and Whitney coherence identifies the composite with
+the specified whole characteristic arrow. The auxiliary cycle
+metrics cancel in the sum of their full Bott--Chern labels. The
+product algebra computes the remaining label, with the correction
+frames of its actual source and target. This is a norm statement
+between those endpoints and uses no norm on the intervening formal
+symbols.
+\end{proof}
+
+For \(f:X\to Y\), a marked change \(T_0\to T_1\) of the same tangent
+object has the independently defined homogeneous anomaly
+\[
+ \mathcal T^h_{f,1}(E,H)-\mathcal T^h_{f,0}(E,H)
+       =-f_*(\operatorname{ch}(E)\Delta(v)).
+\]
+The complete output marking is fixed here.
+Equation~\eqref{met:todd-roof}, evaluated with coefficient
+\(\operatorname{ch}(E)f^*P\), gives precisely the same logarithmic
+change on the characteristic side. The two changes cancel in the
+original orientation-naturality square. This invokes the full
+homogeneous anomaly of \cite[Proposition~7.4, Theorem~10.7]{BFLtorsion};
+it does not derive that anomaly from a curvature calculation.
+
+\section{The composition orientation and the defect}
+
+Let \(X\xrightarrow fY\xrightarrow gZ\xrightarrow hB\) be smooth
+surjective projective morphisms. Supply complete marked outputs
+\(Rf_*E\simeq H\), \(Rg_*H\simeq J\), and use their actual derived
+Fubini composite as the marking of \(R(gf)_*E\).
+For a coefficient \(P\) on \(Z\), put
+\(Q=\operatorname{Td}(T_g)g^*P\).
+If \(A_f(Q)\) denotes the original algebraic DRR arrow, oriented from
+the raw output characteristic line to its input characteristic line,
+write
+\[
+ \delta_{f;hg,Q}=\log\|A_f(Q)\|_{\mathrm{raw}}-\tau_f,\quad
+ \tau_f=e_{hg,Q}(\mathcal T_f^h(E,H)).
+\]
+Define \(\tau_g,\tau_{gf}\) similarly. The subtraction occurs because
+the independently corrected output norm has been multiplied by
+\(\exp(\tau_f)\).
+
+Let \(\Delta_T\) be \eqref{met:todd} for the actual tangent sequence
+\(0\to T_f\to T_{gf}\to f^*T_g\to0\), with its chosen metrics.
+Then
+\[
+ D\Delta_T=\operatorname{Td}(T_f)f^*\operatorname{Td}(T_g)
+                         -\operatorname{Td}(T_{gf}),\qquad
+ \chi_T=e_{hgf,(gf)^*P}(\operatorname{ch}(E)\Delta_T).
+\]
+The original Todd/projection arrow \(c_T\), from the direct
+characteristic target to the composed target, has
+\(\log\|c_T\|=-\chi_T\) by \eqref{met:whitney}.
+The actual algebraic composition square
+\cite[Definition~3.5, (3.9)]{EF25} reads
+\[
+ c_TA_{gf}(P)=A_f(Q)A_g(P).
+\]
+Its intermediate line is the particular characteristic line of \(H\)
+with coefficient \(Q\). Independently, the full homogeneous
+transitivity and tangent anomaly give
+\[
+ \mathcal T^h_{gf}(E,J)=\mathcal T^h_g(H,J)
+      +g_*\bigl(\mathcal T^h_f(E,H)\operatorname{Td}(T_g)\bigr)
+      +(gf)_*(\operatorname{ch}(E)\Delta_T),
+ \qquad \tau_{gf}=\tau_g+\tau_f+\chi_T.
+\]
+Taking norms in the original square and subtracting this identity
+proves the exact smooth-function formula
+\begin{equation}
+ \delta_{gf;h,P}(E,J)=\delta_{g;h,P}(H,J)
+       +\delta_{f;hg,\operatorname{Td}(T_g)g^*P}(E,H).
+ \label{cal:composition}
+\end{equation}
+For a finite chain, derived Fubini coherence and
+\eqref{met:todd-roof} give the same sum in every parenthesization.
+All constants are retained. Formula~\eqref{cal:composition}
+propagates a known calibration; it does not itself assert zero
+defect for arbitrary smooth projective morphisms.
+
+\section{Coefficient changes and the independent output metric}
+
+Let \(f:X\to Y\) and \(h:Y\to B\) be smooth projective maps.
+Keep a complete input \(E\), output \(H\), tangent marking, and
+the independent full torsion \(\mathcal T=\mathcal T_f^h(E,H)\).
+Write \(C_E=\ch(E)\), \(C_H=\ch(H)\), and
+\(\Theta_f=\Td(T_f)\). An original finite coefficient comparison
+\(\alpha:P_0\to P_1\), formed from the admitted operations above,
+has a specified full label \(b\) with
+\(Db=\omega(P_1)-\omega(P_0)\). Its two characteristic evaluations
+are maps between
+\[
+ L_Y(P)=I_h([\ch(H)P]_{n+1}),\qquad
+ L_X(P)=I_{hf}([\ch(E)\Theta_f f^*P]_{n+d+1}).
+\]
+Equip \(L_Y(P)\) with its independently corrected norm
+\(\mu_Y(P)=\mu_Y^{\mathrm{raw}}(P)
+\exp(e_{h,P}(\mathcal T))\), and leave \(L_X(P)\) with its
+corrected intersection norm.
+
+\begin{proposition}[Equality of the coefficient-edge norms]
+\label[proposition]{met:coefficient-norms}
+The two evaluated coefficient arrows have the same full logarithmic
+norm for these metrics. A commuting original algebraic square
+therefore transports a Riemann--Roch norm defect unchanged from
+\(P_0\) to \(P_1\).
+\end{proposition}
+
+\begin{proof}
+The structural theorem gives the raw norms
+\[
+ \log\|\alpha_Y\|_{\mathrm{raw}}
+       =-\tfrac12\{h_*(C_Hb)\}_{(0,0)},\qquad
+ \log\|\alpha_X\|_{\mathrm{raw}}
+       =-\tfrac12\{(hf)_*(C_E\Theta_f f^*b)\}_{(0,0)}.
+\]
+The change of the source-side correction adds
+\(\tfrac12\{h_*(\mathcal TDb)\}_{(0,0)}\) to the first norm.
+Their difference is
+\begin{equation}
+ \frac12\{h_*(\mathcal TDb-(D\mathcal T)b)\}_{(0,0)}.
+ \label{met:coefficient-difference}
+\end{equation}
+This is literally zero, by the actual primitive
+\begin{equation}
+ GDb-(DG)b=\frac{i}{2\pi}
+  \left(\partial(-b\bar\partial G)
+            +\bar\partial(-\partial b\,G)\right).
+ \label{met:transposition-primitive}
+\end{equation}
+Expansion verifies the signs. The identity also holds for a smooth
+form \(b\) acting on a single current \(G\). After the scalar
+pushforward the two preceding bidegrees are negative, so the
+primitives vanish. Apply it to \(G=\mathcal T\).
+This proves the equality including its constant, without replacing
+the independent torsion class by another differential primitive.
+In a commuting original algebraic square, subtract these equal
+vertical norms from the two path norms. The horizontal logarithmic
+defects agree. The existence and commutativity of the square is
+an algebraic premise of this last conclusion.
+\end{proof}
+
+The same argument applies to the controlled immersion diagrams:
+the coefficient is smooth, its action on the singular torsion
+current is defined, and the outer pushforward is smooth.
+At finite places the full comparisons on the supplied models have
+unit norm by \Cref{met:finite-isometry}. If an existing source
+label \(\eta\) is inserted, both sides acquire the corresponding
+terms from \(f_*(\eta\Theta_f)\); their equality is the
+smooth-coefficient projection formula. No product of two singular
+currents is used.
+

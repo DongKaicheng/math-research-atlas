@@ -26,6 +26,7 @@ const sourceFields = [
   'relationNote','sourceClassification','sourceStatusDetail','sourceRevision','sourceProvenance',
   'sourceMarkdown','sourceTex',
 ];
+const readerEditionFields = ['edition','status','canonicalAdmission','manifestURL','manifestSHA256','readingURL','scopeURL','PDFURL','sourceURL'];
 
 function publicValue(value) {
   if (value == null || typeof value === 'string' || typeof value === 'boolean') return value;
@@ -73,7 +74,7 @@ export async function loadCollaboratorEntry(root,origin) {
   return {id:'openmath-collaborator',release:pointer.release,sourceUrl:releaseUrl + relative,sourceSha256:sourceDigest,manifestUrl:releaseUrl + 'manifest.json',packageUrl:releaseUrl + entry.file,packageSha256:packageDigest};
 }
 
-function validateInventory(inventory) {
+function validateInventory(inventory,origin) {
   if (inventory?.schema !== 'openmath-project-collaboration/v1' || !safeId(inventory.project)) throw Error('Invalid project collaboration inventory');
   if (!inventory.title || !inventory.edition || !Array.isArray(inventory.categories) || !Array.isArray(inventory.tasks)) throw Error('Collaboration inventory needs its title, edition, categories and tasks');
   const categories = new Set(), ids = new Set(), anchors = new Set(), filenames = new Set();
@@ -97,13 +98,26 @@ function validateInventory(inventory) {
     if (!/^https?:\/\//i.test(file.url || '') || !/^[a-f0-9]{64}$/.test(file.sha256 || '') || !file.path) throw Error('Invalid collaboration source inventory binding');
     if (file.decodedSHA256 && !/^[a-f0-9]{64}$/.test(file.decodedSHA256)) throw Error('Invalid decoded source identity: ' + file.path);
   }
+  if (Object.hasOwn(inventory.sourceBindings || {},'readerEdition')) {
+    const reader = inventory.sourceBindings.readerEdition;
+    if (!reader || !safeId(reader.edition) || reader.status !== 'source-reviewed-reader-edition' || reader.canonicalAdmission !== false || !/^[a-f0-9]{64}$/.test(reader.manifestSHA256 || '')) throw Error('Invalid source-reviewed reader edition identity');
+    const fixed = new URL(origin.replace(/\/$/,'') + '/projects/' + inventory.project + '/monograph/editions/' + reader.edition + '/');
+    const exact = {manifestURL:'manifest.json',readingURL:'',scopeURL:'scope/'};
+    for (const key of ['manifestURL','readingURL','scopeURL','PDFURL','sourceURL']) {
+      let target;
+      try { target = new URL(reader[key]); } catch { throw Error('Invalid reader edition source URL: ' + key); }
+      if (target.protocol !== 'https:' || target.username || target.password || target.origin !== fixed.origin || !target.pathname.startsWith(fixed.pathname) || target.search || target.hash) throw Error('Reader source must identify the same fixed edition: ' + key);
+      const relative = target.pathname.slice(fixed.pathname.length);
+      if (Object.hasOwn(exact,key) ? relative !== exact[key] : !(key === 'PDFURL' ? /^[A-Za-z0-9_.-]+\.pdf$/ : /^[A-Za-z0-9_.-]+\.zip$/).test(relative)) throw Error('Invalid fixed reader source path: ' + key);
+    }
+  }
   if (inventory.counts?.total !== undefined && inventory.counts.total !== inventory.tasks.length) throw Error('Collaboration task count does not match the source inventory');
 }
 
 /** Current collaboration infrastructure only. Fixed mathematics and released
  * agent packages are read and bound here, never rewritten or reclassified. */
 export async function buildResearchCollaboration({root,output,base = '',origin,repository,inventory}) {
-  validateInventory(inventory);
+  validateInventory(inventory,origin);
   const agent = await loadCollaboratorEntry(root,origin);
   const route = '/projects/' + inventory.project + '/collaboration/';
   const pagePath = base + route, projectBase = base + '/projects/' + inventory.project;
@@ -122,7 +136,7 @@ export async function buildResearchCollaboration({root,output,base = '',origin,r
     counts:publicValue(inventory.counts || {total:tasks.length}),
     categoryCounts:Object.fromEntries([...categoryTasks].map(([id,entries]) => [id,entries.length])),
     coverageNote:String(inventory.coverageNote || ''),
-    sourceBindings:{edition:inventory.sourceBindings?.edition || inventory.edition,...projectFields(inventory.sourceBindings,['presentationRevision','baselineSnapshot']),...(inventory.sourceBindings?.presentationContent ? {presentationContent:projectFields(inventory.sourceBindings.presentationContent,['revision','encoding','sha256','bytes'])} : {}),files:(inventory.sourceBindings?.files || []).map(file => projectFields(file,['path','url','sha256','bytes','role','decodedSHA256','decodedBytes']))},
+    sourceBindings:{edition:inventory.sourceBindings?.edition || inventory.edition,...projectFields(inventory.sourceBindings,['presentationRevision','baselineSnapshot']),...(inventory.sourceBindings?.presentationContent ? {presentationContent:projectFields(inventory.sourceBindings.presentationContent,['revision','encoding','sha256','bytes'])} : {}),...(inventory.sourceBindings?.readerEdition ? {readerEdition:projectFields(inventory.sourceBindings.readerEdition,readerEditionFields)} : {}),files:(inventory.sourceBindings?.files || []).map(file => projectFields(file,['path','url','sha256','bytes','role','decodedSHA256','decodedBytes']))},
     agent,
     links:{page:origin + route,feedback:origin + '/feedback/',join:origin + '/join.txt',guide:origin + '/ai-and-math/collaboration/',tools:origin + '/ai-and-math/',hub:origin + '/collaborate/'},
     tasks,
@@ -136,6 +150,8 @@ export async function buildResearchCollaboration({root,output,base = '',origin,r
   const list = (heading,values) => values?.length ? `<section class="research-collab-source-section"><h4>${esc(heading)}</h4><ul>${values.map(value => `<li>${esc(formatSourceValue(value))}</li>`).join('')}</ul></section>` : '';
   const sourceContext = (heading,value) => value == null || value === '' ? '' : `<section class="research-collab-source-section"><h4>${esc(heading)}</h4><p class="research-collab-source-context">${esc(formatSourceValue(value))}</p></section>`;
   const renderHash = (hash,label = 'SHA-256') => `<details class="research-collab-hash"><summary>${esc(label)}</summary><code>${esc(hash)}</code></details>`;
+  const reader = config.sourceBindings.readerEdition;
+  const readerSection = reader ? `<section class="research-collab-source-section research-collab-reader-edition" aria-labelledby="reader-edition-title"><h2 id="reader-edition-title">Later source-reviewed reading edition</h2><p>Read ${esc(reader.edition)} for the restricted results and their exact hypotheses before continuing a historical task. The task statements and canonical admission remain those of source edition ${esc(config.edition)}.</p><p><a href="${esc(reader.readingURL)}">Read the monograph</a> · <a href="${esc(reader.scopeURL)}">Review scope</a> · <a href="${esc(reader.manifestURL)}">Exact edition manifest</a> · <a href="${esc(reader.PDFURL)}">PDF</a> · <a href="${esc(reader.sourceURL)}">LaTeX source</a></p>${renderHash(reader.manifestSHA256,'Reading edition manifest SHA-256')}</section>` : '';
   const renderSources = task => `<section class="research-collab-source-section"><h4>Fixed source files</h4><ul class="research-collab-source-files">${task.sourceFiles.map(source => `<li><a href="${esc(source.url)}">${esc(source.label)}</a>${source.locator ? `<span>${esc(source.locator)}</span>` : ''}${renderHash(source.sha256)}</li>`).join('')}</ul></section>`;
   const renderTask = task => {
     const preview = taskPreview(task);
@@ -172,7 +188,7 @@ export async function buildResearchCollaboration({root,output,base = '',origin,r
       <div><p class="eyebrow">Open mathematical research</p><h1>${esc(title)}</h1><p class="research-collab-deck">One difficult problem. Many finite research runs. A shared memory of what comes next.</p><p class="research-collab-intro">${esc(description)}</p><nav class="research-collab-hero-links" aria-label="Collaboration page sections"><a class="research-collab-button" href="#continue-research">Contribute a research run</a><a href="#research-history">Read the shared history</a><a href="#source-entries">Browse the exact sources</a></nav></div>
       <aside class="research-collab-edition" aria-label="Published source scope"><p class="eyebrow">Source edition ${esc(config.edition)}</p><dl><div><dt>${tasks.length}</dt><dd>source entries</dd></div>${categories.map(category => `<div><dt>${categoryTasks.get(category.id).length}</dt><dd>${esc(category.title)}</dd></div>`).join('')}</dl><p>Each entry keeps its source status, exact edition and mathematical scope.</p><a href="${esc(projectBase)}/editions/${esc(config.edition)}/">Read the fixed edition</a></aside>
     </header>
-
+${readerSection ? '\n    ' + readerSection + '\n' : ''}
     ${renderResearchContinuation(config,{base})}
     <details class="continuation-brief-tools"><summary>Source brief tools · prepare a focused source audit or question</summary>
     <section class="research-collab-workbench" id="contribution-workbench" data-research-workbench data-research-enhanced aria-labelledby="workbench-title" hidden>

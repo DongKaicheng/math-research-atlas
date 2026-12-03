@@ -1,0 +1,424 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>12. Explicit determinant metrics on projective space — Adelic Riemann–Roch</title><meta name="description" content="Complete statements and proofs from the restricted metric Riemann–Roch reading edition r9-2026-12-03."><link rel="canonical" href="https://openmath-atlas.org/projects/adelic-riemann-roch/monograph/editions/r9-2026-12-03/chapters/10_projective_computations/"><link rel="stylesheet" href="https://openmath-atlas.org/assets/katex.min.css"><link rel="stylesheet" href="https://openmath-atlas.org/projects/adelic-riemann-roch/monograph/editions/r9-2026-12-03/reading.css"><script defer src="https://openmath-atlas.org/assets/avb-katex.min.js"></script><script type="module" src="https://openmath-atlas.org/projects/adelic-riemann-roch/monograph/editions/r9-2026-12-03/reader.mjs"></script></head><body><a class="skip" href="#main-content">Skip to the text</a><header class="book-bar"><a href="https://openmath-atlas.org/projects/adelic-riemann-roch/">Adelic Arithmetic Riemann–Roch</a><span>R9 · r9-2026-12-03</span></header><nav class="book-nav" aria-label="Monograph navigation"><a href="https://openmath-atlas.org/projects/adelic-riemann-roch/monograph/editions/r9-2026-12-03/">Contents</a><a href="https://openmath-atlas.org/projects/adelic-riemann-roch/monograph/editions/r9-2026-12-03/AVB_Restricted_Theory.pdf">PDF</a><a href="https://openmath-atlas.org/projects/adelic-riemann-roch/monograph/editions/r9-2026-12-03/AVB_Restricted_Theory_Source.zip">LaTeX source</a><a href="https://openmath-atlas.org/projects/adelic-riemann-roch/monograph/editions/r9-2026-12-03/scope/">Scope</a><a href="https://openmath-atlas.org/projects/adelic-riemann-roch/collaboration/">Collaborate</a></nav><main id="main-content"><article><h1>12. Explicit determinant metrics on projective space</h1><p class="source-link"><a href="https://openmath-atlas.org/projects/adelic-riemann-roch/monograph/editions/r9-2026-12-03/source/chapters/10_projective_computations.tex">Exact chapter TeX</a></p><nav class="chapter-nav" aria-label="Chapter navigation"><a href="https://openmath-atlas.org/projects/adelic-riemann-roch/monograph/editions/r9-2026-12-03/chapters/09_determinants/">← Determinant polynomials and their coefficient lines</a><a href="https://openmath-atlas.org/projects/adelic-riemann-roch/monograph/editions/r9-2026-12-03/chapters/12_controlled_line_limits/">Controlled adelic limits of fixed evaluation lines →</a></nav><div id="pn:section"></div>
+<p>For standard integral projective space, the determinant coefficients can all be calculated explicitly. The calculation has two distinct corrections: the full secondary class of the Hermitian Euler sequence, and the rank correction in the intersection metric. Their difference is already visible on the projective plane.</p>
+<p>Let <span class="avb-math display" data-display="true">
+ f_n:\mathbf P_{\rm lin}(\mathbf Z^{n+1})\longrightarrow\operatorname{Spec}\mathbf Z,
+ \qquad \overline L=\overline{\mathcal O}(1),\qquad
+ \omega=c_1(\overline L),\qquad \int_{\mathbf P^n(\mathbf C)}\omega^n=1.</span> The ordered basis of <span class="avb-math" data-display="false">\mathbf Z^{n+1}</span> is orthonormal and <span class="avb-math" data-display="false">L</span> has the induced Fubini–Study metric. Every finite metric is the displayed model metric. The orientation is the actual quotient tangent bundle <span class="avb-math" data-display="false">\overline T_n</span> in the Hermitian Euler sequence <span id="pn:euler"></span><span class="avb-math display" data-display="true" data-numbered-tex="
+ \tau_n:\quad 0\longrightarrow\overline{\mathcal{O}}
+ \xrightarrow{(X_0,\ldots,X_n)}
+ \overline L^{\perp(n+1)}\longrightarrow\overline T_n
+ \longrightarrow0.
+ \tag{12.1}">
+ \tau_n:\quad 0\longrightarrow\overline{\mathcal{O}}
+ \xrightarrow{(X_0,\ldots,X_n)}
+ \overline L^{\perp(n+1)}\longrightarrow\overline T_n
+ \longrightarrow0.
+ </span> The first map has norm one, since <span class="avb-math" data-display="false">\sum_i\|X_i\|^2=1</span>. Its determinant therefore gives the actual integral isometry <span class="avb-math" data-display="false">\det\overline T_n\simeq\overline L^{n+1}</span>. For all <span class="avb-math" data-display="false">m\in\mathbf Z</span>, the metric on <span class="avb-math" data-display="false">L^m</span> is the induced tensor or dual metric and its determinant is formed from the complete integral derived image. Throughout this calculation the tangent orientation is the quotient bundle in <a class="math-reference" href="https://openmath-atlas.org/projects/adelic-riemann-roch/monograph/editions/r9-2026-12-03/chapters/10_projective_computations/#pn:euler">(12.1)</a>. The comparison with the two-term Hermitian Euler complex is given after <a href="https://openmath-atlas.org/projects/adelic-riemann-roch/monograph/editions/r9-2026-12-03/chapters/10_projective_computations/#pn:determinant">Theorem 12.2</a>, including its secondary correction.</p>
+<p>Write <span class="avb-math display" data-display="true">
+ \mathsf H_j=\sum_{a=1}^j\frac1a,\quad \mathsf H_0=0,
+ \qquad h_n=\frac12\sum_{j=1}^n\mathsf H_j,
+ \qquad t(x)=\frac{x}{1-e^{-x}}.</span> All series below are formal rational power series, truncated at the finite order indicated by the coefficient being calculated.</p>
+<p>We first compute the full Euler class and hence the framed determinant isometry. A Bernoulli series then gives the degree polynomial in every dimension. The rank correction is calculated separately in <a href="https://openmath-atlas.org/projects/adelic-riemann-roch/monograph/editions/r9-2026-12-03/chapters/10_projective_computations/#pn:rank-subsection">Section 12.5</a>; explicit low-dimensional coefficients and the positive plane twists follow.</p>
+<h2 id="pn:secondary-subsection">12.1. The full Euler secondary class</h2>
+<p>Put <span class="avb-math" data-display="false">d=n+1</span>, <span class="avb-math" data-display="false">b_{n,1}=0</span>, and, for <span class="avb-math" data-display="false">2\leq k\leq d</span>, set <span id="pn:b-coefficients"></span><span class="avb-math display" data-display="true" data-numbered-tex="
+ b_{n,k}=\sum_{j=2}^k
+             \binom{n+1-j}{k-j}\mathsf H_{j-1}.
+ \tag{12.2}">
+ b_{n,k}=\sum_{j=2}^k
+             \binom{n+1-j}{k-j}\mathsf H_{j-1}.
+ </span> Let <span class="avb-math" data-display="false">\Phi_d(c_1,\ldots,c_d)</span> be the universal Todd polynomial through weight <span class="avb-math" data-display="false">d</span>, where <span class="avb-math" data-display="false">c_j</span> has weight <span class="avb-math" data-display="false">j</span>. Define <span id="pn:secondary-polynomial"></span><span class="avb-math display" data-display="true" data-numbered-tex="
+ S_n(x)=\sum_{k=2}^{d}b_{n,k}x^{k-1}
+       \frac{\partial\Phi_d}{\partial c_k}
+       \left(\binom d1x,\binom d2x^2,\ldots,x^d\right),
+       \qquad \text{modulo }x^{n+1}.
+ \tag{12.3}">
+ S_n(x)=\sum_{k=2}^{d}b_{n,k}x^{k-1}
+       \frac{\partial\Phi_d}{\partial c_k}
+       \left(\binom d1x,\binom d2x^2,\ldots,x^d\right),
+       \qquad \text{modulo }x^{n+1}.
+ </span> For <span class="avb-math" data-display="false">n=0</span>, this sum is zero.</p>
+<div class="lemma">
+<p><strong>Lemma 12.1</strong> (Euler secondary forms, with their closed terms).  <em><span id="pn:euler-secondary"></span> In the GS normalization, the full secondary classes of <a class="math-reference" href="https://openmath-atlas.org/projects/adelic-riemann-roch/monograph/editions/r9-2026-12-03/chapters/10_projective_computations/#pn:euler">(12.1)</a> are <span id="pn:full-secondary"></span><span class="avb-math display" data-display="true" data-numbered-tex="
+ \widetilde c_1(\tau_n)=0,\qquad
+ \widetilde c_k(\tau_n)=-b_{n,k}\omega^{k-1},\qquad
+ \widetilde{\operatorname{Td}}(\tau_n)=-S_n(\omega).
+ \tag{12.4}">
+ \widetilde c_1(\tau_n)=0,\qquad
+ \widetilde c_k(\tau_n)=-b_{n,k}\omega^{k-1},\qquad
+ \widetilde{\operatorname{Td}}(\tau_n)=-S_n(\omega).
+ </span> If <span class="avb-math" data-display="false">\widehat x=\widehat c_1(\overline L)</span>, then <span id="pn:chern-classes"></span><span class="avb-math display" data-display="true" data-numbered-tex="
+ \widehat c_k(\overline T_n)
+   =\binom dk\widehat x^k
+        -a_{\mathrm{GS}}(b_{n,k}\omega^{k-1})\quad(1\leq k\leq d).
+ \tag{12.5}">
+ \widehat c_k(\overline T_n)
+   =\binom dk\widehat x^k
+        -a_{\mathrm{GS}}(b_{n,k}\omega^{k-1})\quad(1\leq k\leq d).
+ </span> At <span class="avb-math" data-display="false">k=d</span> the left side is zero, and hence <span id="pn:top-relation"></span><span class="avb-math display" data-display="true" data-numbered-tex="
+ \widehat x^{n+1}=a_{\mathrm{GS}}(2h_n\omega^n).
+ \tag{12.6}">
+ \widehat x^{n+1}=a_{\mathrm{GS}}(2h_n\omega^n).
+ </span> For <span class="avb-math" data-display="false">n=0</span>, this says <span class="avb-math" data-display="false">\widehat x=0</span>.</em></p>
+</div>
+<div class="proof">
+<p><em>Proof.</em> Untwist the Euler sequence by <span class="avb-math" data-display="false">L</span>. For <span class="avb-math display" data-display="true">
+ 0\longrightarrow\overline{\mathcal O}(-1)
+ \longrightarrow\overline{\mathcal O}^{\,d}
+ \longrightarrow\overline T_n(-1)\longrightarrow0,</span> the flat defining-bundle case of [<a href="https://openmath-atlas.org/projects/adelic-riemann-roch/monograph/editions/r9-2026-12-03/chapters/references/#bib-Mourougane">Mourougane</a> Theorem 2 and §6.2] gives the full normalized classes <span class="avb-math" data-display="false">\widetilde c_j=-\mathsf H_{j-1}\omega^{j-1}</span> for <span class="avb-math" data-display="false">j\geq2</span>, and <span class="avb-math" data-display="false">\widetilde c_1=0</span>. This formula specifies the closed terms, which the differential equation alone would not determine.</p>
+<p>For an exact Hermitian sequence of middle rank <span class="avb-math" data-display="false">d</span>, tensoring by a Hermitian line with first Chern form <span class="avb-math" data-display="false">l</span> transforms its normalized transgression by <span class="avb-math display" data-display="true">
+ \widetilde c_k(\tau\otimes L)
+   =\sum_{j=1}^k\binom{d-j}{k-j}
+                          l^{k-j}\widetilde c_j(\tau).</span> Indeed, apply the universal tensor-by-line identity to the connection family defining the transgression: the invariant polynomial identity holds at each parameter and commutes with its integration. The normalization on orthogonally split sequences is preserved, so the equality includes the full normalized class. With <span class="avb-math" data-display="false">l=\omega</span>, it gives <a class="math-reference" href="https://openmath-atlas.org/projects/adelic-riemann-roch/monograph/editions/r9-2026-12-03/chapters/10_projective_computations/#pn:b-coefficients">(12.2)</a> and the first two formulas of <a class="math-reference" href="https://openmath-atlas.org/projects/adelic-riemann-roch/monograph/editions/r9-2026-12-03/chapters/10_projective_computations/#pn:full-secondary">(12.4)</a>. The rank used here is <span class="avb-math" data-display="false">d</span>, the middle rank of the Euler sequence.</p>
+<p>Every displayed Chern secondary form is closed, and the two endpoint primary Chern forms agree in all degrees present on <span class="avb-math" data-display="false">\mathbf P^n(\mathbf C)</span>. The full product rule for secondary characteristic classes consequently reduces, for a polynomial <span class="avb-math" data-display="false">F</span>, to <span class="avb-math display" data-display="true">
+ \widetilde F(\tau_n)=
+   \sum_k \frac{\partial F}{\partial c_k}
+       \left(\binom d1\omega,\ldots,\omega^d\right)
+                 \widetilde c_k(\tau_n).</span> One proves this on monomials by successively applying the secondary product rule; all terms containing the differential of a displayed secondary form vanish. This is a property of this closed family of classes, not of the full secondary ideal. It proves the Todd formula in <a class="math-reference" href="https://openmath-atlas.org/projects/adelic-riemann-roch/monograph/editions/r9-2026-12-03/chapters/10_projective_computations/#pn:full-secondary">(12.4)</a>.</p>
+<p>Arithmetic Whitney has the convention <span class="avb-math display" data-display="true">
+ \widehat c(\overline L^{\perp d})
+ -\widehat c(\overline{\mathcal{O}})\widehat c(\overline T_n)
+       =-a_{\mathrm{GS}}(\widetilde c(\tau_n));</span> compare [<a href="https://openmath-atlas.org/projects/adelic-riemann-roch/monograph/editions/r9-2026-12-03/chapters/references/#bib-Mourougane">Mourougane</a> (8.1)]. This yields <a class="math-reference" href="https://openmath-atlas.org/projects/adelic-riemann-roch/monograph/editions/r9-2026-12-03/chapters/10_projective_computations/#pn:chern-classes">(12.5)</a>. Since <span class="avb-math" data-display="false">T_n</span> has actual rank <span class="avb-math" data-display="false">n</span>, its <span class="avb-math" data-display="false">(n+1)</span>-st Chern class vanishes. Also <span class="avb-math" data-display="false">b_{n,n+1}=\sum_{j=1}^n\mathsf H_j=2h_n</span>, proving <a class="math-reference" href="https://openmath-atlas.org/projects/adelic-riemann-roch/monograph/editions/r9-2026-12-03/chapters/10_projective_computations/#pn:top-relation">(12.6)</a>. The universal computation temporarily uses rank <span class="avb-math" data-display="false">d</span> for the actual middle bundle; it does not assign a higher-Chern metric to the rank-<span class="avb-math" data-display="false">n</span> tangent bundle. ◻</p>
+</div>
+<h2 id="the-specified-determinant-isometry">The specified determinant isometry</h2>
+<p>Let <span class="avb-math display" data-display="true">
+ P_n=\langle\overline L,\ldots,\overline L\rangle_{f_n},
+ \qquad \xi_n=\langle X_0,\ldots,X_n\rangle.</span> The <span class="avb-math" data-display="false">n+1</span> coordinates have empty common zero locus, so <span class="avb-math" data-display="false">\xi_n</span> is an integral unit frame. Its norm is <span id="pn:pairing-height"></span><span class="avb-math display" data-display="true" data-numbered-tex="
+ \log\|\xi_n\|=-h_n,
+ \qquad \widehat\deg_{\mathbf Q}P_n=h_n.
+ \tag{12.7}">
+ \log\|\xi_n\|=-h_n,
+ \qquad \widehat\deg_{\mathbf Q}P_n=h_n.
+ </span> To see this directly, the squared norm of a coordinate on <span class="avb-math" data-display="false">\mathbf P^j(\mathbf C)</span>, with measure <span class="avb-math" data-display="false">\omega^j</span>, has density <span class="avb-math" data-display="false">j(1-t)^{j-1}\,dt</span> on <span class="avb-math" data-display="false">[0,1]</span>. Differentiating the beta integral at its first exponent gives <span class="avb-math display" data-display="true">
+ \frac12\int_0^1\log(t)j(1-t)^{j-1}\,dt=-\frac12\mathsf H_j.</span> The Deligne norm recursion restricts successively to the coordinate hyperplanes, so these contributions sum to <span class="avb-math" data-display="false">-h_n</span>. This also agrees with <a class="math-reference" href="https://openmath-atlas.org/projects/adelic-riemann-roch/monograph/editions/r9-2026-12-03/chapters/10_projective_computations/#pn:top-relation">(12.6)</a> and the GS scalar degree convention.</p>
+<p>Define <span id="pn:AQ"></span><span class="avb-math display" data-display="true" data-numbered-tex="
+ A_n(m)=[x^{n+1}]e^{mx}t(x)^{n+1},\qquad
+ Q_n(m)=[x^n]e^{mx}S_n(x).
+ \tag{12.8}">
+ A_n(m)=[x^{n+1}]e^{mx}t(x)^{n+1},\qquad
+ Q_n(m)=[x^n]e^{mx}S_n(x).
+ </span> The letter <span class="avb-math" data-display="false">Q_n</span> here denotes a scalar Euler polynomial, not an auxiliary coefficient recipe. Put <span class="avb-math" data-display="false">R_{n,m}=[\operatorname{ch}(\overline L^m)\operatorname{Td}(\overline T_n)]_{n+1}</span>, retaining its actual rank-one source and rank-<span class="avb-math" data-display="false">n</span> tangent occurrences.</p>
+<div class="theorem">
+<p><strong>Theorem 12.2</strong> (The projective determinant with its Euler frame).  <em><span id="pn:determinant"></span> For every <span class="avb-math" data-display="false">n\geq0</span> and <span class="avb-math" data-display="false">m\in\mathbf Z</span>, the original determinant Riemann–Roch map followed by the original inverse Euler–Todd, unit, orthogonal splitting, line-character and multilinearity maps, with the literal indicated frame, is an all-place rational isometry <span id="pn:framed-isometry"></span><span class="avb-math display" data-display="true" data-numbered-tex="
+ \overline\lambda^{\,h}_{f_n}(L^m)\xrightarrow{\rho_{n,m}}I_{f_n}(R_{n,m})
+ \xrightarrow{\psi_{n,m}\otimes1}
+ P_n^{A_n(m)}\otimes\mathbf1(-Q_n(m)/2).
+ \tag{12.9}">
+ \overline\lambda^{\,h}_{f_n}(L^m)\xrightarrow{\rho_{n,m}}I_{f_n}(R_{n,m})
+ \xrightarrow{\psi_{n,m}\otimes1}
+ P_n^{A_n(m)}\otimes\mathbf1(-Q_n(m)/2).
+ </span> Consequently <span id="pn:degree"></span><span class="avb-math display" data-display="true" data-numbered-tex="
+ H_n^h(m):=\widehat\deg_{\mathbf Q}\overline\lambda^{\,h}_{f_n}(L^m)
+              =h_nA_n(m)-\frac12Q_n(m).
+ \tag{12.10}">
+ H_n^h(m):=\widehat\deg_{\mathbf Q}\overline\lambda^{\,h}_{f_n}(L^m)
+              =h_nA_n(m)-\frac12Q_n(m).
+ </span></em></p>
+</div>
+<div class="proof">
+<p><em>Proof.</em> The first arrow is isometric by <a href="https://openmath-atlas.org/projects/adelic-riemann-roch/monograph/editions/r9-2026-12-03/chapters/09_determinants/#det:calibration">Proposition 11.2</a>. We compute the norm of the specified second word, rather than choosing a scalar to make it isometric. By <a href="https://openmath-atlas.org/projects/adelic-riemann-roch/monograph/editions/r9-2026-12-03/chapters/05_structural_norms/#met:full-structural">Theorem 6.4</a>, <a href="https://openmath-atlas.org/projects/adelic-riemann-roch/monograph/editions/r9-2026-12-03/chapters/05_structural_norms/#met:compound-word">Proposition 6.7</a>, its only nonzero full secondary contribution is the inverse Euler–Todd comparison, whose logarithmic norm is <span class="avb-math display" data-display="true">
+ \frac12\int_{\mathbf P^n(\mathbf C)} e^{m\omega}
+           \widetilde{\operatorname{Td}}(\tau_n)=-\frac12Q_n(m).</span> The frame of <span class="avb-math" data-display="false">\mathbf1(-Q_n(m)/2)</span> has norm <span class="avb-math" data-display="false">e^{Q_n(m)/2}</span> and cancels this contribution. All the displayed algebraic maps are maps of the original integral models after clearing a finite rational power, hence preserve finite norms.</p>
+<p>There is also a direct check of the constant using arithmetic classes. In <a class="math-reference" href="https://openmath-atlas.org/projects/adelic-riemann-roch/monograph/editions/r9-2026-12-03/chapters/10_projective_computations/#pn:chern-classes">(12.5)</a>, the secondary factors are closed and <span class="avb-math" data-display="false">a_{\mathrm{GS}}(\eta)a_{\mathrm{GS}}(\theta)=a_{\mathrm{GS}}(\eta dd^c_{\mathrm{GS}}\theta)=0</span> for these particular factors. Substitution into the universal Todd polynomial is therefore exactly its first Taylor variation, giving <span id="pn:class"></span><span class="avb-math display" data-display="true" data-numbered-tex="
+ [e^{m\widehat x}\widehat{\operatorname{Td}}(\overline T_n)]_{n+1}
+  =A_n(m)\widehat x^{n+1}
+                         -a_{\mathrm{GS}}(Q_n(m)\omega^n).
+ \tag{12.11}">
+ [e^{m\widehat x}\widehat{\operatorname{Td}}(\overline T_n)]_{n+1}
+  =A_n(m)\widehat x^{n+1}
+                         -a_{\mathrm{GS}}(Q_n(m)\omega^n).
+ </span> The corrected-intersection class and homogeneous arithmetic Riemann–Roch identify this with both determinant endpoints. The GS scalar degree is one half, so the second term has degree <span class="avb-math" data-display="false">-Q_n(m)/2</span>. Over <span class="avb-math" data-display="false">\operatorname{Spec}\mathbf Z</span>, any two integral model-line isomorphisms differ by <span class="avb-math" data-display="false">\pm1</span>; hence this class calculation also calibrates the particular framed map by <a href="https://openmath-atlas.org/projects/adelic-riemann-roch/monograph/editions/r9-2026-12-03/chapters/09_determinants/#det:unit-lemma">Lemma 11.1</a>. Finally use <a class="math-reference" href="https://openmath-atlas.org/projects/adelic-riemann-roch/monograph/editions/r9-2026-12-03/chapters/10_projective_computations/#pn:pairing-height">(12.7)</a> to obtain <a class="math-reference" href="https://openmath-atlas.org/projects/adelic-riemann-roch/monograph/editions/r9-2026-12-03/chapters/10_projective_computations/#pn:degree">(12.10)</a>.</p>
+<p>For negative <span class="avb-math" data-display="false">m</span>, all steps use the prescribed dual metric on the input line and its complete derived image. No concentration of cohomology in degree zero was used. ◻</p>
+</div>
+<p>If the orientation is instead the marked Hermitian Euler complex, its arithmetic Todd class is <span class="avb-math" data-display="false">\widehat{\operatorname{Td}}(L)^{n+1}</span>. Its degree polynomial is <span class="avb-math" data-display="false">h_nA_n</span>; the difference from the genuine quotient orientation is <span class="avb-math" data-display="false">Q_n/2</span>. Agreement of the determinant tangent metrics in <a class="math-reference" href="https://openmath-atlas.org/projects/adelic-riemann-roch/monograph/editions/r9-2026-12-03/chapters/10_projective_computations/#pn:euler">(12.1)</a> does not remove this full orientation contribution.</p>
+<h2 id="pn:bernoulli-subsection">12.3. A single Bernoulli series</h2>
+<p>Let the Bernoulli numbers be defined by <span class="avb-math" data-display="false">x/(e^x-1)=\sum_{k\geq0}B_kx^k/k!</span>. Put <span id="pn:universal-series"></span><span class="avb-math display" data-display="true" data-numbered-tex="
+ E_d(x)=\left(\frac{x}{2\sinh(x/2)}\right)^d,\qquad
+ L_{
+m B}(x)=\sum_{k\geq1}
+       \frac{B_{2k}}{(2k-1)(2k)!}x^{2k-1}
+       =\frac{x}{12}-\frac{x^3}{2160}
+                         +\frac{x^5}{151200}+\cdots.
+ \tag{12.12}">
+ E_d(x)=\left(\frac{x}{2\sinh(x/2)}\right)^d,\qquad
+ L_{
+m B}(x)=\sum_{k\geq1}
+       \frac{B_{2k}}{(2k-1)(2k)!}x^{2k-1}
+       =\frac{x}{12}-\frac{x^3}{2160}
+                         +\frac{x^5}{151200}+\cdots.
+ </span> Here <span class="avb-math" data-display="false">E_d</span> is even and <span class="avb-math" data-display="false">L_{
+m B}</span> is odd. The notation <span class="avb-math" data-display="false">L_{\rm B}</span> separates this scalar series from the model line <span class="avb-math" data-display="false">L</span>.</p>
+<div class="theorem">
+<p><strong>Theorem 12.3</strong> (Universal Euler factor).  <em><span id="pn:bernoulli"></span> With <span class="avb-math" data-display="false">d=n+1</span> and <span class="avb-math" data-display="false">z=m+d/2</span>, one has <span id="pn:bernoulli-A"></span><span id="pn:bernoulli-Q"></span><span id="pn:bernoulli-H"></span><span class="avb-math display" data-display="true" data-numbered-tex="\begin{align*}
+
+ A_n(m)&amp;=[x^d]e^{zx}E_d(x),\tag{12.13}\\
+ Q_n(m)&amp;=[x^n]e^{zx}E_d(x)L_{\rm B}(x),\tag{12.14}\\
+ H_n^h(m)&amp;=[x^d]e^{zx}E_d(x)
+                           \left(h_n-\frac{xL_{\rm B}(x)}2\right).
+ \tag{12.15}
+\end{align*}">\begin{aligned}
+
+ A_n(m)&amp;=[x^d]e^{zx}E_d(x),\\
+ Q_n(m)&amp;=[x^n]e^{zx}E_d(x)L_{\rm B}(x),\\
+ H_n^h(m)&amp;=[x^d]e^{zx}E_d(x)
+                           \left(h_n-\frac{xL_{\rm B}(x)}2\right).
+ 
+\end{aligned}</span> Only the displayed finite coefficient is used in each identity.</em></p>
+</div>
+<div class="proof">
+<p><em>Proof.</em> The identity <span class="avb-math" data-display="false">t(x)=e^{x/2}x/(2\sinh(x/2))</span> proves <a class="math-reference" href="https://openmath-atlas.org/projects/adelic-riemann-roch/monograph/editions/r9-2026-12-03/chapters/10_projective_computations/#pn:bernoulli-A">(12.13)</a>. To compute the directional derivative in <a class="math-reference" href="https://openmath-atlas.org/projects/adelic-riemann-roch/monograph/editions/r9-2026-12-03/chapters/10_projective_computations/#pn:secondary-polynomial">(12.3)</a>, introduce a bookkeeping variable <span class="avb-math" data-display="false">u</span> and set <span class="avb-math display" data-display="true">
+ C(u)=(1+xu)^d,\qquad
+ B(u)=\sum_{k=2}^d b_{n,k}x^{k-1}u^k.</span> The finite sum <a class="math-reference" href="https://openmath-atlas.org/projects/adelic-riemann-roch/monograph/editions/r9-2026-12-03/chapters/10_projective_computations/#pn:b-coefficients">(12.2)</a> gives <span class="avb-math display" data-display="true">
+ \frac{B(u)}{C(u)}
+  =x^{-1}\sum_{j=2}^d\mathsf H_{j-1}
+        \left(\frac{xu}{1+xu}\right)^j
+  =u\log(1+xu)\pmod{u^{d+1}},</span> where the final equality follows from <span class="avb-math" data-display="false">\sum_{j\geq2}\mathsf H_{j-1}y^j=-y\log(1-y)/(1-y)</span>. The factor <span class="avb-math" data-display="false">x^{-1}</span> is harmless: its numerator is divisible by <span class="avb-math" data-display="false">x^2</span>, so this is a formal polynomial identity to the stated order.</p>
+<p>For power sums <span class="avb-math" data-display="false">p_j</span>, <span class="avb-math" data-display="false">\log C(u)=\sum_{j\geq1}(-1)^{j-1}p_ju^j/j</span>. Differentiate in the actual finite direction <span class="avb-math" data-display="false">\delta c_k=b_{n,k}x^{k-1}</span>. The previous equality yields <span class="avb-math display" data-display="true">
+ \delta p_1=0,\qquad
+ \delta p_j=-\frac{j}{j-1}x^{j-1}\quad(2\leq j\leq d).</span> No formula for <span class="avb-math" data-display="false">j&gt;d</span> is being asserted or needed. Now <span class="avb-math display" data-display="true">
+ \log\operatorname{Td}=\frac{p_1}{2}
+             -\sum_{k\geq1}\frac{B_{2k}}{2k(2k)!}p_{2k}.</span> Its directional derivative, through the orders used here, is <span class="avb-math" data-display="false">L_{\rm B}(x)</span>. Since <span class="avb-math" data-display="false">\operatorname{Td}</span> at <span class="avb-math" data-display="false">c_j=\binom djx^j</span> is <span class="avb-math" data-display="false">t(x)^d</span>, this proves <span class="avb-math display" data-display="true">
+ S_n(x)=t(x)^dL_{\rm B}(x)\pmod{x^{n+1}}.</span> Substitution into <a class="math-reference" href="https://openmath-atlas.org/projects/adelic-riemann-roch/monograph/editions/r9-2026-12-03/chapters/10_projective_computations/#pn:AQ">(12.8)</a> proves <a class="math-reference" href="https://openmath-atlas.org/projects/adelic-riemann-roch/monograph/editions/r9-2026-12-03/chapters/10_projective_computations/#pn:bernoulli-Q">(12.14)</a>, and <a class="math-reference" href="https://openmath-atlas.org/projects/adelic-riemann-roch/monograph/editions/r9-2026-12-03/chapters/10_projective_computations/#pn:degree">(12.10)</a> gives <a class="math-reference" href="https://openmath-atlas.org/projects/adelic-riemann-roch/monograph/editions/r9-2026-12-03/chapters/10_projective_computations/#pn:bernoulli-H">(12.15)</a>. The variation <span class="avb-math" data-display="false">\delta</span> in this argument is a finite polynomial direction for the Euler transgression. It is not the rank-correction derivation of the intersection construction. ◻</p>
+</div>
+<div class="corollary">
+<p><strong>Corollary 12.4</strong> (Centered parity and lower coefficients).  <em><span id="pn:centered"></span> The centered determinant polynomial has parity <span class="avb-math" data-display="false">n+1</span>: <span id="pn:parity"></span><span class="avb-math display" data-display="true" data-numbered-tex="
+ H_n^h(-m-n-1)=(-1)^{n+1}H_n^h(m).
+ \tag{12.16}">
+ H_n^h(-m-n-1)=(-1)^{n+1}H_n^h(m).
+ </span> The same sign holds for <span class="avb-math" data-display="false">Q_n</span>, while its degree is at most <span class="avb-math" data-display="false">n-1</span>. For <span class="avb-math" data-display="false">n\geq1</span>, with <span class="avb-math" data-display="false">z=m+(n+1)/2</span>, <span id="pn:centered-two"></span><span class="avb-math display" data-display="true" data-numbered-tex="
+ H_n^h(m)=\frac{h_n}{(n+1)!}z^{n+1}
+ -\frac{(n+1)h_n+1}{24(n-1)!}z^{n-1}
+       +R_n(z),\qquad \deg R_n\leq n-3,
+ \tag{12.17}">
+ H_n^h(m)=\frac{h_n}{(n+1)!}z^{n+1}
+ -\frac{(n+1)h_n+1}{24(n-1)!}z^{n-1}
+       +R_n(z),\qquad \deg R_n\leq n-3,
+ </span> where <span class="avb-math" data-display="false">R_n</span> has the same parity and is zero for <span class="avb-math" data-display="false">n=1,2</span>. For <span class="avb-math" data-display="false">n\geq3</span>, its next term is <span id="pn:centered-three"></span><span class="avb-math display" data-display="true" data-numbered-tex="
+ R_n(z)=
+ \frac{3d(5d+2)h_n+30d+4}{17280(n-3)!}z^{n-3}
+       +\widetilde R_n(z),\qquad
+ \deg\widetilde R_n\leq n-5,
+ \tag{12.18}">
+ R_n(z)=
+ \frac{3d(5d+2)h_n+30d+4}{17280(n-3)!}z^{n-3}
+       +\widetilde R_n(z),\qquad
+ \deg\widetilde R_n\leq n-5,
+ </span> with <span class="avb-math" data-display="false">\widetilde R_n=0</span> for <span class="avb-math" data-display="false">n=3,4</span>.</em></p>
+</div>
+<div class="proof">
+<p><em>Proof.</em> The factor multiplying <span class="avb-math" data-display="false">e^{zx}</span> in <a class="math-reference" href="https://openmath-atlas.org/projects/adelic-riemann-roch/monograph/editions/r9-2026-12-03/chapters/10_projective_computations/#pn:bernoulli-H">(12.15)</a> is even. Only powers of <span class="avb-math" data-display="false">z</span> congruent to <span class="avb-math" data-display="false">d</span> modulo two can contribute to <span class="avb-math" data-display="false">[x^d]</span>. Likewise <span class="avb-math" data-display="false">E_dL_{\rm B}</span> is odd, giving the assertion for <span class="avb-math" data-display="false">Q_n</span>. Its leading term is <span class="avb-math" data-display="false">m^{n-1}/(12(n-1)!)</span> for <span class="avb-math" data-display="false">n\geq1</span>. For the coefficients use <span class="avb-math display" data-display="true">
+ E_d(x)=1-\frac d{24}x^2
+            +\frac{d(5d+2)}{5760}x^4+O(x^6),\qquad
+ h_n-\frac{xL_{\rm B}(x)}2
+        =h_n-\frac{x^2}{24}+\frac{x^4}{4320}+O(x^6).</span> Multiplication and coefficient extraction give exactly the stated terms and remainder bounds. ◻</p>
+</div>
+<p>Equation <a class="math-reference" href="https://openmath-atlas.org/projects/adelic-riemann-roch/monograph/editions/r9-2026-12-03/chapters/10_projective_computations/#pn:parity">(12.16)</a> is an identity of the calculated scalar polynomial. An isometry between individual determinant lines under reflection requires the actual dualizing data of the determinant reflection theorem; polynomial parity alone supplies no such map.</p>
+<h2 id="pn:recurrence-subsection">12.4. Dimension recurrence and a finite algorithm</h2>
+<div class="proposition">
+<p><strong>Proposition 12.5</strong> (Backward difference in the twist).  <em><span id="pn:recurrence"></span> For <span class="avb-math" data-display="false">\Delta_-F(m)=F(m)-F(m-1)</span> and <span class="avb-math" data-display="false">n\geq1</span>, <span id="pn:AQ-recurrence"></span><span id="pn:H-recurrence"></span><span class="avb-math display" data-display="true" data-numbered-tex="\begin{align*}
+
+ \Delta_-A_n&amp;=A_{n-1},&amp;\Delta_-Q_n&amp;=Q_{n-1},\tag{12.19}\\
+ \Delta_-H_n^h&amp;=H_{n-1}^h+
+                         \frac{\mathsf H_n}{2}A_{n-1}.
+ \tag{12.20}
+\end{align*}">\begin{aligned}
+
+ \Delta_-A_n&amp;=A_{n-1},&amp;\Delta_-Q_n&amp;=Q_{n-1},\\
+ \Delta_-H_n^h&amp;=H_{n-1}^h+
+                         \frac{\mathsf H_n}{2}A_{n-1}.
+ 
+\end{aligned}</span> The initial values are <span class="avb-math" data-display="false">A_0(m)=m+1/2</span> and <span class="avb-math" data-display="false">Q_0=H_0^h=0</span>.</em></p>
+</div>
+<div class="proof">
+<p><em>Proof.</em> Multiplying either coefficient formula by <span class="avb-math" data-display="false">1-e^{-x}</span> and using <span class="avb-math" data-display="false">(1-e^{-x})t(x)=x</span> lowers its coefficient order and the exponent of <span class="avb-math" data-display="false">t</span> by one. This proves <a class="math-reference" href="https://openmath-atlas.org/projects/adelic-riemann-roch/monograph/editions/r9-2026-12-03/chapters/10_projective_computations/#pn:AQ-recurrence">(12.19)</a>. Since <span class="avb-math" data-display="false">h_n-h_{n-1}=\mathsf H_n/2</span>, formula <a class="math-reference" href="https://openmath-atlas.org/projects/adelic-riemann-roch/monograph/editions/r9-2026-12-03/chapters/10_projective_computations/#pn:degree">(12.10)</a> then proves <a class="math-reference" href="https://openmath-atlas.org/projects/adelic-riemann-roch/monograph/editions/r9-2026-12-03/chapters/10_projective_computations/#pn:H-recurrence">(12.20)</a>. ◻</p>
+</div>
+<p>The recurrence determines the polynomials up to an additive constant in each dimension. The full coefficient formula <a class="math-reference" href="https://openmath-atlas.org/projects/adelic-riemann-roch/monograph/editions/r9-2026-12-03/chapters/10_projective_computations/#pn:bernoulli-H">(12.15)</a> fixes those constants. The scalar recurrence also does not identify a hyperplane restriction arrow with any particular determinant comparison.</p>
+<p>For a computation using only rational operations, the following finite algorithm is equivalent to the universal series. Put <span class="avb-math" data-display="false">C_j=\binom dj</span>, <span class="avb-math" data-display="false">B_j=b_{n,j}</span>, and take all indices at most <span class="avb-math" data-display="false">d</span>. Newton’s identities and their derivative give <span class="avb-math display" data-display="true">\begin{aligned}
+
+ p_k&amp;=\sum_{j=1}^{k-1}(-1)^{j-1}C_jp_{k-j}
+                           +(-1)^{k-1}kC_k,\\
+ \dot p_k&amp;=\sum_{j=1}^{k-1}(-1)^{j-1}
+                   (B_jp_{k-j}+C_j\dot p_{k-j})
+                           +(-1)^{k-1}kB_k.
+\end{aligned}</span> The first sequence records the coefficient of <span class="avb-math" data-display="false">x^k</span>; the second records that of <span class="avb-math" data-display="false">x^{k-1}</span> in its Euler variation. Set <span class="avb-math display" data-display="true">
+ \ell_1=p_1/2,\quad \dot\ell_1=\dot p_1/2,\qquad
+ \ell_{2a}=-\frac{B_{2a}^{\rm Ber}p_{2a}}{2a(2a)!},\quad
+ \dot\ell_{2a}=-\frac{B_{2a}^{\rm Ber}\dot p_{2a}}{2a(2a)!},</span> and set the other odd <span class="avb-math" data-display="false">\ell_j,\dot\ell_j</span> to zero. Here <span class="avb-math" data-display="false">B_{2a}^{\rm Ber}</span> denotes the Bernoulli number, to distinguish it from the Euler-direction coefficients <span class="avb-math" data-display="false">B_j</span>. Starting with <span class="avb-math" data-display="false">t_0=1,\dot t_0=0</span>, compute <span class="avb-math display" data-display="true">\begin{aligned}
+
+ t_k&amp;=\frac1k\sum_{j=1}^k j\ell_jt_{k-j},\\
+ \dot t_k&amp;=\frac1k\sum_{j=1}^k j
+                     (\dot\ell_jt_{k-j}+\ell_j\dot t_{k-j}).
+\end{aligned}</span> These are obtained by differentiating the exponential series and its Euler variation. Finally, <span class="avb-math display" data-display="true">
+ A_n(m)=\sum_{j=0}^{d}t_j\frac{m^{d-j}}{(d-j)!},\qquad
+ Q_n(m)=\sum_{j=1}^{d}\dot t_j\frac{m^{d-j}}{(d-j)!}.</span> Every loop stops at <span class="avb-math" data-display="false">d</span>; the formulas give an exact finite algorithm for all dimensions, without a table of analytic torsion constants.</p>
+<h2 id="pn:rank-subsection">12.5. The original rank correction</h2>
+<p>The correction <span class="avb-math" data-display="false">Q_n/2</span> records the full Euler comparison. The correction already built into <span class="avb-math" data-display="false">I_{f_n}(R_{n,m})</span> is different. Let <span class="avb-math" data-display="false">\mathcal D_n</span> denote the rank derivation on the genuine rank-<span class="avb-math" data-display="false">n</span> tangent occurrence. Apply it before substituting curvature values and after imposing the actual rank truncation <span class="avb-math" data-display="false">c_j=0</span> for <span class="avb-math" data-display="false">j&gt;n</span>. If <span class="avb-math" data-display="false">\Phi^{(n)}_{\leq n+1}</span> is the Todd polynomial with that truncation, put <span id="pn:gamma"></span><span class="avb-math display" data-display="true" data-numbered-tex="
+ \gamma_n(m)=[x^n]e^{mx}
+       (\mathcal D_n\Phi^{(n)}_{\leq n+1})
+          \left(\binom{n+1}{1}x,\ldots,
+                         \binom{n+1}{n}x^n\right).
+ \tag{12.21}">
+ \gamma_n(m)=[x^n]e^{mx}
+       (\mathcal D_n\Phi^{(n)}_{\leq n+1})
+          \left(\binom{n+1}{1}x,\ldots,
+                         \binom{n+1}{n}x^n\right).
+ </span> The rank-one source occurrence has zero rank derivation. The literal correction frame and the degree of the original inverse-Segre line are therefore <span id="pn:raw-line"></span><span class="avb-math display" data-display="true" data-numbered-tex="
+ I_{f_n}(R_{n,m})=\Lambda_{f_n}(R_{n,m})
+                         \otimes\mathbf1(-\gamma_n(m)/2),
+ \qquad
+ \widehat\deg_{\mathbf Q}\Lambda_{f_n}(R_{n,m})
+                       =H_n^h(m)+\frac12\gamma_n(m).
+ \tag{12.22}">
+ I_{f_n}(R_{n,m})=\Lambda_{f_n}(R_{n,m})
+                         \otimes\mathbf1(-\gamma_n(m)/2),
+ \qquad
+ \widehat\deg_{\mathbf Q}\Lambda_{f_n}(R_{n,m})
+                       =H_n^h(m)+\frac12\gamma_n(m).
+ </span> For <span class="avb-math" data-display="false">n=0,1</span>, <span class="avb-math" data-display="false">\gamma_n=0</span>. For <span class="avb-math" data-display="false">n\geq2</span>, the linear Todd term gives <span class="avb-math display" data-display="true">
+ [m^n]\gamma_n(m)=\frac{\kappa_n}{2n!},\qquad
+ \kappa_n=\sum_{j=1}^{n-1}\mathsf H_j.</span> Thus <span class="avb-math" data-display="false">\gamma_n</span> has degree <span class="avb-math" data-display="false">n</span>, while <span class="avb-math" data-display="false">Q_n</span> has degree at most <span class="avb-math" data-display="false">n-1</span>. In particular the centered parity proved for <span class="avb-math" data-display="false">H_n^h</span> and <span class="avb-math" data-display="false">Q_n</span> does not assert the corresponding parity for the raw rank-correction polynomial.</p>
+<p>For the plane, the displayed rank-two recipe is <span class="avb-math display" data-display="true">
+ R_{2,m}=\frac{m^3x^3}{6}+\frac{m^2x^2c_1}{4}
+       +\frac{mx(c_1^2+c_2)}{12}+\frac{c_1c_2}{24}.</span> Using <span class="avb-math" data-display="false">\mathcal D_2c_1=1</span> and <span class="avb-math" data-display="false">\mathcal D_2c_2=c_1/2</span>, followed by <span class="avb-math" data-display="false">c_1=3x,c_2=3x^2</span>, gives <span id="pn:plane-gamma"></span><span class="avb-math display" data-display="true" data-numbered-tex="
+ \gamma_2(m)=\frac{m^2}{4}+\frac{5m}{8}+\frac5{16}.
+ \tag{12.23}">
+ \gamma_2(m)=\frac{m^2}{4}+\frac{5m}{8}+\frac5{16}.
+ </span> This quadratic correction cannot be substituted for the linear Euler contribution in <a class="math-reference" href="https://openmath-atlas.org/projects/adelic-riemann-roch/monograph/editions/r9-2026-12-03/chapters/10_projective_computations/#pn:degree">(12.10)</a>. In particular, the plane’s raw inverse-Segre degree is <span class="avb-math display" data-display="true">
+ \widehat\deg_{\mathbf Q}\Lambda_{f_2}(R_{2,m})
+   =\frac{5m^3}{24}+\frac{17m^2}{16}
+                   +\frac{73m}{48}+\frac9{16}.</span></p>
+<h2 id="pn:small-dimensions">12.6. The line, plane, and three-dimensional space</h2>
+<p>The preceding formulas give <span class="avb-math display" data-display="true">
+ \begin{array}{c|c|c|c}
+ n&amp;h_n&amp;A_n(m)&amp;Q_n(m)\\\hline
+ 0&amp;0&amp;m+\tfrac{1}{2}&amp;0\\[2pt]
+ 1&amp;\tfrac{1}{2}&amp;\tfrac{m^2}{2}+m+\tfrac5{12}&amp;\tfrac1{12}\\[2pt]
+ 2&amp;\tfrac54&amp;\tfrac{m^3}{6}+\tfrac{3m^2}{4}+m+\tfrac38
+                   &amp;\tfrac m{12}+\tfrac18
+ \end{array}</span> and hence <span id="pn:line-degree"></span><span id="pn:plane-degree"></span><span id="pn:three-degree"></span><span class="avb-math display" data-display="true" data-numbered-tex="\begin{align*}
+
+ H_1^h(m)&amp;=\frac{m^2}{4}+\frac m2+\frac16
+                         =\frac{(m+1)^2}{4}-\frac1{12},
+                         \tag{12.24}\\
+ H_2^h(m)&amp;=\frac{5m^3}{24}+\frac{15m^2}{16}
+                         +\frac{29m}{24}+\frac{13}{32}
+            =\frac5{24}\left(m+\frac32\right)^3
+                        -\frac{19}{96}\left(m+\frac32\right),
+                         \tag{12.25}\\
+ H_3^h(m)&amp;=\frac{13m^4}{144}+\frac{13m^3}{18}
+                   +\frac{283m^2}{144}+\frac{25m}{12}+\frac{163}{240}
+            =\frac{13}{144}(m+2)^4-\frac{29}{144}(m+2)^2
+                                            +\frac{29}{720}.
+                         \tag{12.26}
+\end{align*}">\begin{aligned}
+
+ H_1^h(m)&amp;=\frac{m^2}{4}+\frac m2+\frac16
+                         =\frac{(m+1)^2}{4}-\frac1{12},
+                         \\
+ H_2^h(m)&amp;=\frac{5m^3}{24}+\frac{15m^2}{16}
+                         +\frac{29m}{24}+\frac{13}{32}
+            =\frac5{24}\left(m+\frac32\right)^3
+                        -\frac{19}{96}\left(m+\frac32\right),
+                         \\
+ H_3^h(m)&amp;=\frac{13m^4}{144}+\frac{13m^3}{18}
+                   +\frac{283m^2}{144}+\frac{25m}{12}+\frac{163}{240}
+            =\frac{13}{144}(m+2)^4-\frac{29}{144}(m+2)^2
+                                            +\frac{29}{720}.
+                         
+\end{aligned}</span> For the last line, <span class="avb-math" data-display="false">h_3=13/6</span> and <span class="avb-math" data-display="false">Q_3(m)=m^2/24+m/6+329/2160</span>.</p>
+<p>For the projective plane the full secondary forms are <span class="avb-math display" data-display="true">
+ \widetilde c_1=0,\quad \widetilde c_2=-\omega,
+ \quad\widetilde c_3=-\frac52\omega^2,
+ \qquad
+ \widetilde{\operatorname{Td}}(\tau_2)=-\frac\omega{12}-\frac{\omega^2}{8}.</span> Thus the actual original inverse Euler–Todd word has logarithmic norm <span class="avb-math" data-display="false">-m/24-1/16</span>. Its literal correcting frame is <span class="avb-math" data-display="false">\mathbf1(-m/24-1/16)</span>, as is also seen in <a class="math-reference" href="https://openmath-atlas.org/projects/adelic-riemann-roch/monograph/editions/r9-2026-12-03/chapters/10_projective_computations/#pn:framed-isometry">(12.9)</a>. Both the linear term and the constant are fixed by the full Euler class.</p>
+<p>The plane also makes the coefficient objects explicit. Write <span class="avb-math" data-display="false">P=P_2</span>. Applying the same original Euler word to each monomial recipe, and its literal alternating determinant word to each Newton coefficient, gives the following isometries: <span class="avb-math display" data-display="true">
+\begin{array}{c|c|c}
+j&amp;N_j&amp;M_j\\\hline
+0&amp;P^{3/8}\otimes\mathbf1(-1/16)
+      &amp;P^{3/8}\otimes\mathbf1(-1/16)\\[2pt]
+1&amp;P\otimes\mathbf1(-1/24)
+      &amp;P^{23/12}\otimes\mathbf1(-1/24)\\[2pt]
+2&amp;P^{3/4}&amp;P^{5/2}\\[2pt]
+3&amp;P^{1/6}&amp;P
+\end{array}</span> These are maps of the independently defined lines in <a href="https://openmath-atlas.org/projects/adelic-riemann-roch/monograph/editions/r9-2026-12-03/chapters/09_determinants/#det:monomial">Theorem 11.5</a>, <a href="https://openmath-atlas.org/projects/adelic-riemann-roch/monograph/editions/r9-2026-12-03/chapters/09_determinants/#det:newton">Theorem 11.4</a>. The monomial degrees are <span class="avb-math" data-display="false">13/32,29/24,15/16,5/24</span>, and the Newton degrees are <span class="avb-math" data-display="false">13/32,113/48,25/8,5/4</span>. For the original separated Newton recipes the aggregate correction numbers are <span class="avb-math display" data-display="true">
+ \gamma(M_0)=\frac5{16},\quad \gamma(M_1)=\frac78,
+ \quad\gamma(M_2)=\frac12,\quad\gamma(M_3)=0.</span> To verify every row with its map, take the coefficient in <a class="math-reference" href="https://openmath-atlas.org/projects/adelic-riemann-roch/monograph/editions/r9-2026-12-03/chapters/10_projective_computations/#pn:class">(12.11)</a>, or the corresponding finite alternating tensor product of <a class="math-reference" href="https://openmath-atlas.org/projects/adelic-riemann-roch/monograph/editions/r9-2026-12-03/chapters/10_projective_computations/#pn:framed-isometry">(12.9)</a>. On exponents and frame parameters this is the forward difference at zero. Applying the same operation to <a class="math-reference" href="https://openmath-atlas.org/projects/adelic-riemann-roch/monograph/editions/r9-2026-12-03/chapters/10_projective_computations/#pn:plane-gamma">(12.23)</a> gives the displayed correction numbers. In particular the second difference has a nonzero original correction even though its final corrected expression is a pure line pairing.</p>
+<p>For the plane’s unit output at <span class="avb-math" data-display="false">m=0</span> and zero complete outputs at <span class="avb-math" data-display="false">m=-1,-2</span>, the reference determinant frame has norm one. Thus <span class="avb-math display" data-display="true">
+\begin{array}{c|c|c}
+m&amp;H_2^h(m)&amp;\tfrac{1}{2}(\mathcal T_{f_2}^h)^{(0,0)}\\\hline
+0&amp;13/32&amp;-13/32\\
+-1&amp;-7/96&amp;7/96\\
+-2&amp;7/96&amp;-7/96
+\end{array}</span> by <a class="math-reference" href="https://openmath-atlas.org/projects/adelic-riemann-roch/monograph/editions/r9-2026-12-03/chapters/09_determinants/#det:metric">(11.1)</a>. In particular <span class="avb-math" data-display="false">e_{f_2}=1+a_{\mathrm{GS}}(13/16)</span>. The output change to the actual <span class="avb-math" data-display="false">L^2</span> metric will be checked in <a href="https://openmath-atlas.org/projects/adelic-riemann-roch/monograph/editions/r9-2026-12-03/chapters/10_projective_computations/#pn:l2">Proposition 12.6</a>. On matched Bismut–Köhler data, only the weight-one part of the odd <span class="avb-math" data-display="false">R</span>-genus contributes, and <a href="https://openmath-atlas.org/projects/adelic-riemann-roch/monograph/editions/r9-2026-12-03/chapters/09_determinants/#det:genus">Proposition 11.9</a> gives <span class="avb-math display" data-display="true">
+ H_2^{\mathrm{BK}}(m)-H_2^h(m)
+   =-\frac{3R_1}{2}\left(m+\frac32\right),
+ \qquad R_1=2\zeta&#39;(-1)-\frac1{12}.</span> The quadratic and cubic coefficients, and the second and third determinant difference metrics, therefore agree in the two theories.</p>
+<p>There is a shorter independent computation in dimension one. On the chart <span class="avb-math" data-display="false">[1:z]</span>, the quotient metric gives <span class="avb-math display" data-display="true">
+ \|\partial_z\|=(1+|z|^2)^{-1}=\|X_0^2\|.</span> Wedge with the ordered basis identifies <span class="avb-math" data-display="false">\overline T_1</span> with <span class="avb-math" data-display="false">\overline L^2</span> by an actual integral isometry; the other chart has the same transition sign as the tangent frame. Both occurrences in the characteristic recipe now have rank one. The direct line-character word consequently yields the original isometry <span id="pn:line-direct"></span><span class="avb-math display" data-display="true" data-numbered-tex="
+ \overline\lambda^{\,h}_{f_1}(L^m)\longrightarrow
+ P_1^{\,m^2/2+m+1/3},\qquad m\in\mathbf Z.
+ \tag{12.27}">
+ \overline\lambda^{\,h}_{f_1}(L^m)\longrightarrow
+ P_1^{\,m^2/2+m+1/3},\qquad m\in\mathbf Z.
+ </span> Indeed <span class="avb-math" data-display="false">[e^{mx}\operatorname{Td}(2x)]_2=(m^2/2+m+1/3)x^2</span>, and no rank correction occurs. Formula <a class="math-reference" href="https://openmath-atlas.org/projects/adelic-riemann-roch/monograph/editions/r9-2026-12-03/chapters/10_projective_computations/#pn:pairing-height">(12.7)</a> gives its degree <a class="math-reference" href="https://openmath-atlas.org/projects/adelic-riemann-roch/monograph/editions/r9-2026-12-03/chapters/10_projective_computations/#pn:line-degree">(12.24)</a>. This direct word and the Euler word have different exponents: the latter uses <span class="avb-math" data-display="false">m^2/2+m+5/12</span> and the frame <span class="avb-math" data-display="false">\mathbf1(-1/24)</span>. Their full norms agree only after this frame is retained.</p>
+<p>For <span class="avb-math" data-display="false">m=0</span>, use the unit reference output with its actual adjunction marking; for <span class="avb-math" data-display="false">m=-1</span>, use the zero complete output and its canonical determinant frame. The integral cohomology assertions follow from [<a href="https://openmath-atlas.org/projects/adelic-riemann-roch/monograph/editions/r9-2026-12-03/chapters/references/#bib-Stacks">Stacks</a> Tag 01XT]. If <span class="avb-math" data-display="false">t_f^h=\frac12(\mathcal T_f^h)^{(0,0)}</span> denotes the ordinary logarithmic correction, then <a class="math-reference" href="https://openmath-atlas.org/projects/adelic-riemann-roch/monograph/editions/r9-2026-12-03/chapters/09_determinants/#det:metric">(11.1)</a> and <a class="math-reference" href="https://openmath-atlas.org/projects/adelic-riemann-roch/monograph/editions/r9-2026-12-03/chapters/10_projective_computations/#pn:line-degree">(12.24)</a> give <span id="pn:line-torsion"></span><span class="avb-math display" data-display="true" data-numbered-tex="
+ t_{f_1}^h(\mathcal O)=-\frac16,\qquad
+ t_{f_1}^h(\mathcal O(-1))=\frac1{12}.
+ \tag{12.28}">
+ t_{f_1}^h(\mathcal O)=-\frac16,\qquad
+ t_{f_1}^h(\mathcal O(-1))=\frac1{12}.
+ </span> The GS scalar representatives are twice these values. In particular, the acyclic input <span class="avb-math" data-display="false">\mathcal O(-1)</span> has homogeneous determinant frame of norm <span class="avb-math" data-display="false">e^{1/12}</span>; its algebraic unit determinant does not have the unit metric. The same computation gives the arithmetic image of the unit <span class="avb-math display" data-display="true">
+ e_{f_1}=1+a_{\mathrm{GS}}(1/3).</span> Its positive-weight term has nonzero arithmetic degree <span class="avb-math" data-display="false">1/6</span>. The three Newton lines of <a class="math-reference" href="https://openmath-atlas.org/projects/adelic-riemann-roch/monograph/editions/r9-2026-12-03/chapters/09_determinants/#det:newton-one">(11.3)</a> are, with their specified metrics, <span class="avb-math display" data-display="true">
+ M_0=P_1^{1/3},\qquad M_1=P_1^{3/2},\qquad M_2=P_1.</span> The corresponding monomial lines are <span class="avb-math" data-display="false">N_0=P_1^{1/3}</span>, <span class="avb-math" data-display="false">N_1=P_1</span>, and <span class="avb-math" data-display="false">N_2=P_1^{1/2}</span>. For <span class="avb-math" data-display="false">m\geq0</span>, the ordered monomial cohomology basis defines an integral determinant frame. For <span class="avb-math" data-display="false">m\leq-2</span>, use the dual ordered basis under the integral Serre trace and the actual identification <span class="avb-math" data-display="false">\omega_{f_1}\simeq L^{-2}</span>, in cohomological degree one; for <span class="avb-math" data-display="false">m=-1</span>, use the canonical frame of the zero output. Each resulting frame <span class="avb-math" data-display="false">q_m</span>, determined up to sign, satisfies <span class="avb-math" data-display="false">\|q_m\|_h=\exp(-H_1^h(m))</span>. This follows from <a class="math-reference" href="https://openmath-atlas.org/projects/adelic-riemann-roch/monograph/editions/r9-2026-12-03/chapters/10_projective_computations/#pn:line-direct">(12.27)</a> and the fact that integral model-line frames over <span class="avb-math" data-display="false">\mathbf Z</span> differ only by sign.</p>
+<p>For matched Kähler data, <a href="https://openmath-atlas.org/projects/adelic-riemann-roch/monograph/editions/r9-2026-12-03/chapters/09_determinants/#det:genus">Proposition 11.9</a> gives <span class="avb-math" data-display="false">J_{-R/2}=-R_1</span> in dimension one, where <span class="avb-math" data-display="false">R_1=2\zeta&#39;(-1)-1/12</span>. Hence <span id="pn:line-BK"></span><span class="avb-math display" data-display="true" data-numbered-tex="
+ H_1^{\mathrm{BK}}(m)=\frac{m^2}{4}+\frac m2
+                                   +\frac14-2\zeta&#39;(-1).
+ \tag{12.29}">
+ H_1^{\mathrm{BK}}(m)=\frac{m^2}{4}+\frac m2
+                                   +\frac14-2\zeta&#39;(-1).
+ </span> With the same two reference outputs as in <a class="math-reference" href="https://openmath-atlas.org/projects/adelic-riemann-roch/monograph/editions/r9-2026-12-03/chapters/10_projective_computations/#pn:line-torsion">(12.28)</a>, the ordinary scalar corrections are <span class="avb-math display" data-display="true">
+ t_{f_1}^{\mathrm{BK}}(\mathcal O)=2\zeta&#39;(-1)-\frac14,
+ \qquad
+ t_{f_1}^{\mathrm{BK}}(\mathcal O(-1))=2\zeta&#39;(-1).</span> This is a comparison on the same tangent, source, output, and marking. It does not identify algebraic comparisons from other metric determinant constructions whose underlying maps have not been compared.</p>
+<h2 id="pn:l2-subsection">12.7. Positive plane twists with the actual <span class="avb-math" data-display="false">L^2</span> output</h2>
+<p>For <span class="avb-math" data-display="false">m\geq0</span>, the complete derived image of <span class="avb-math" data-display="false">L^m</span> on the projective plane is the free module <span class="avb-math display" data-display="true">
+ V_m=\bigoplus_{a+b+c=m}\mathbf ZX_0^aX_1^bX_2^c</span> in degree zero, with its actual cohomology marking; again use [<a href="https://openmath-atlas.org/projects/adelic-riemann-roch/monograph/editions/r9-2026-12-03/chapters/references/#bib-Stacks">Stacks</a> Tag 01XT]. Equip it with the <span class="avb-math" data-display="false">L^2</span> metric formed using the volume <span class="avb-math" data-display="false">\omega^2/2!</span>, which has total volume <span class="avb-math" data-display="false">1/2</span>. In particular the constant section at <span class="avb-math" data-display="false">m=0</span> has norm <span class="avb-math" data-display="false">1/\sqrt2</span>. This fixes the output normalization before computing its torsion.</p>
+<div class="proposition">
+<p><strong>Proposition 12.6</strong> (The plane Gram determinant and scalar torsion).  <em><span id="pn:l2"></span> The monomials are orthogonal and <span id="pn:monomial-norm"></span><span class="avb-math display" data-display="true" data-numbered-tex="
+ \|X_0^aX_1^bX_2^c\|_{L^2}^2
+                       =\frac{a!b!c!}{(m+2)!}.
+ \tag{12.30}">
+ \|X_0^aX_1^bX_2^c\|_{L^2}^2
+                       =\frac{a!b!c!}{(m+2)!}.
+ </span> Let <span class="avb-math" data-display="false">N_m=\binom{m+2}{2}</span>, and let <span class="avb-math" data-display="false">\epsilon_m</span> be their ordered integral determinant frame. Then <span id="pn:gram-determinant"></span><span class="avb-math display" data-display="true" data-numbered-tex="
+ \log\|\epsilon_m\|_{\det L^2}
+  =\frac32\sum_{a=0}^m(m-a+1)\log(a!)
+                       -\frac{N_m}{2}\log((m+2)!).
+ \tag{12.31}">
+ \log\|\epsilon_m\|_{\det L^2}
+  =\frac32\sum_{a=0}^m(m-a+1)\log(a!)
+                       -\frac{N_m}{2}\log((m+2)!).
+ </span> For this marked output the ordinary homogeneous torsion correction is <span id="pn:l2-torsion"></span><span class="avb-math display" data-display="true" data-numbered-tex="
+ t^h_{L^2}(m)
+  =-H_2^h(m)+\frac{N_m}{2}\log((m+2)!)
+                -\frac32\sum_{a=0}^m(m-a+1)\log(a!).
+ \tag{12.32}">
+ t^h_{L^2}(m)
+  =-H_2^h(m)+\frac{N_m}{2}\log((m+2)!)
+                -\frac32\sum_{a=0}^m(m-a+1)\log(a!).
+ </span></em></p>
+</div>
+<div class="proof">
+<p><em>Proof.</em> The diagonal unitary torus acts isometrically and distinct monomials have distinct characters; this proves orthogonality. On the affine chart <span class="avb-math" data-display="false">[1:z_1:z_2]</span>, write <span class="avb-math" data-display="false">r_i=|z_i|^2</span>. Integration over the two angular variables transforms the measure into <span class="avb-math display" data-display="true">
+ \frac{dr_1\,dr_2}{(1+r_1+r_2)^3}.</span> Set <span class="avb-math" data-display="false">t_0=(1+r_1+r_2)^{-1}</span>, <span class="avb-math" data-display="false">t_i=r_it_0</span>. The measure becomes <span class="avb-math" data-display="false">dt_1dt_2</span> on the triangle <span class="avb-math" data-display="false">t_1,t_2\geq0</span>, <span class="avb-math" data-display="false">t_1+t_2\leq1</span>. The squared pointwise norm of the monomial is <span class="avb-math" data-display="false">t_0^at_1^bt_2^c</span>, so the elementary simplex beta integral is <span class="avb-math" data-display="false">a!b!c!/(m+2)!</span>. This proves <a class="math-reference" href="https://openmath-atlas.org/projects/adelic-riemann-roch/monograph/editions/r9-2026-12-03/chapters/10_projective_computations/#pn:monomial-norm">(12.30)</a>, including the volume normalization.</p>
+<p>Taking the product of these diagonal entries and then one half of its logarithm gives the determinant norm. A fixed exponent <span class="avb-math" data-display="false">a</span> occurs in each of the three coordinates <span class="avb-math" data-display="false">m-a+1</span> times; symmetry therefore gives <a class="math-reference" href="https://openmath-atlas.org/projects/adelic-riemann-roch/monograph/editions/r9-2026-12-03/chapters/10_projective_computations/#pn:gram-determinant">(12.31)</a>. The homogeneous metric has degree <span class="avb-math" data-display="false">H_2^h(m)</span>, so its norm on the same integral frame has logarithm <span class="avb-math" data-display="false">-H_2^h(m)</span>. Subtracting the reference logarithm in <a class="math-reference" href="https://openmath-atlas.org/projects/adelic-riemann-roch/monograph/editions/r9-2026-12-03/chapters/09_determinants/#det:metric">(11.1)</a> proves <a class="math-reference" href="https://openmath-atlas.org/projects/adelic-riemann-roch/monograph/editions/r9-2026-12-03/chapters/10_projective_computations/#pn:l2-torsion">(12.32)</a>. ◻</p>
+</div>
+<p>For example, <span class="avb-math display" data-display="true">
+ \begin{aligned}
+ t^h_{L^2}(0)&amp;=\tfrac{1}{2}\log2-\tfrac{13}{32},\\
+ t^h_{L^2}(1)&amp;=\tfrac32\log6-\tfrac{265}{96},\\
+ t^h_{L^2}(2)&amp;=\tfrac32\log288-\tfrac{791}{96}.
+ \end{aligned}</span> The determinant polynomial <a class="math-reference" href="https://openmath-atlas.org/projects/adelic-riemann-roch/monograph/editions/r9-2026-12-03/chapters/10_projective_computations/#pn:plane-degree">(12.25)</a> holds for every integer twist. The reference <span class="avb-math" data-display="false">L^2</span> formula just proved is stated for <span class="avb-math" data-display="false">m\geq0</span>, where this degree-zero output and its Gram matrix are the actual complete output. Extending it to negative twists would require the corresponding complete cohomological output and its specified metric; the polynomial alone does not supply that reference metric.</p>
+<div class="remark">
+<p><em>Remark 12.7</em> (Numerical source normalization).  The derivation uses full Euler classes and homogeneous arithmetic Riemann–Roch, not a table of torsion values. There is a local discrepancy in the computational appendix of [<a href="https://openmath-atlas.org/projects/adelic-riemann-roch/monograph/editions/r9-2026-12-03/chapters/references/#bib-BFLarr">BFLarr</a>]: the coefficient definition on printed page 557 gives <span class="avb-math" data-display="false">\alpha_{1,0}=[x^2]t(x)^2=5/12</span>, whereas the next page’s displayed formula assigns <span class="avb-math" data-display="false">\alpha_{1,0}=1</span>. These two displayed formulas cannot both hold. The preceding, untabulated secondary formula gives <span class="avb-math" data-display="false">\beta_{1,m}=-1/12</span>, and <span class="avb-math" data-display="false">\frac12(\alpha_{1,m}+\beta_{1,m})</span> agrees with <a class="math-reference" href="https://openmath-atlas.org/projects/adelic-riemann-roch/monograph/editions/r9-2026-12-03/chapters/10_projective_computations/#pn:line-degree">(12.24)</a>. This observation is confined to those specific formulas; it makes no claim to replace the general analytic theory or to identify an independently chosen determinant map.</p>
+</div>
+<nav class="chapter-nav" aria-label="Chapter navigation"><a href="https://openmath-atlas.org/projects/adelic-riemann-roch/monograph/editions/r9-2026-12-03/chapters/09_determinants/">← Determinant polynomials and their coefficient lines</a><a href="https://openmath-atlas.org/projects/adelic-riemann-roch/monograph/editions/r9-2026-12-03/chapters/12_controlled_line_limits/">Controlled adelic limits of fixed evaluation lines →</a></nav></article><footer><p>Source-reviewed reader edition. Canonical AVB records retain their existing status; <a href="https://openmath-atlas.org/projects/adelic-riemann-roch/results/AVB-000218/">AVB-000218 remains OPEN</a>.</p><p><a href="https://openmath-atlas.org/feedback/?project=adelic-riemann-roch&version=r9-2026-12-03&page=https%3A%2F%2Fopenmath-atlas.org%2Fprojects%2Fadelic-riemann-roch%2Fmonograph%2Feditions%2Fr9-2026-12-03%2Fchapters%2F10_projective_computations%2F">Discuss this exact edition and page</a> · <a href="https://openmath-atlas.org/projects/adelic-riemann-roch/monograph/editions/r9-2026-12-03/manifest.json">Edition manifest</a></p></footer></main></body></html>

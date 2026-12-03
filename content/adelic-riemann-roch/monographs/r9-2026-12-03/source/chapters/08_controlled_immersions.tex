@@ -1,0 +1,780 @@
+\chapter{Projective subbundle immersions and zero sections}
+\label{imm:section}
+
+We now consider Riemann--Roch for embeddings of projective subbundles.
+The source and ambient projective bundle remain smooth over the outer
+base, so their characteristic lines carry the metrics already
+constructed.  The subbundle description gives a Koszul resolution and
+a complete Rees deformation.  These two constructions reduce the
+metric comparison for the immersion to the smooth theorem.
+
+Let $h:\XX\to\mathcal B$ belong to $\DK$, with relative dimension $n$,
+and let
+\begin{equation}
+ 0\longrightarrow U\longrightarrow V\longrightarrow W\longrightarrow0
+ \label{imm:bundle-sequence}
+\end{equation}
+be an exact sequence of model vector bundles.  Assume $u=\rk U\geq1$
+and $w=\rk W\geq1$.  Use the convention that $\PP_{\mathrm{lin}}(V)$
+parametrizes lines in $V$, and write
+\[
+ S=\PP_{\mathrm{lin}}(U),\qquad A=\PP_{\mathrm{lin}}(V),\qquad
+ p:S\to\XX,\quad q:A\to\XX,\quad i:S\hookrightarrow A.
+\]
+Put $a=u-1$ and $b=u+w-1$.  The normal bundle and the tangent object
+of the immersion have their specified algebraic identifications
+\begin{equation}
+ N_i=p^*W\otimes\OO_S(1),\qquad T_i=N_i[-1].
+ \label{imm:normal}
+\end{equation}
+Choose smooth Hermitian structures at infinity, with the full comparison
+class for any subsequent change of the marked tangent structure.
+The finite-place metrics are model metrics.  Both $hp$ and $hq$ are
+smooth morphisms in $\DK$.
+
+\begin{theorem}[Riemann--Roch for an actual projective subbundle]
+\label[theorem]{imm:linear}
+Let $E$ be a bounded model-vector complex on $S$, and let $H$ be a
+bounded model-vector complex on $A$ with a specified identification
+$Ri_*E\simeq H$.  For every admitted finite characteristic recipe $Q$
+on $A$, the original map
+\begin{equation}
+ A_i(E;Q):
+ I_{hq}\bigl([\ch(H)Q]_{n+b+1}\bigr)
+ \longrightarrow
+ I_{hp}\bigl([\ch(E)\Td(-N_i)i^*Q]_{n+a+1}\bigr)
+ \label{imm:rr-map}
+\end{equation}
+is an all-place rational isometry when its source norm is multiplied by
+\begin{equation}
+ \exp\!\left(\frac12
+   \bigl[(hq)_*(\mathcal T_i^h(E,H)\,\omega(Q))\bigr]^{(0,0)}\right).
+ \label{imm:correction}
+\end{equation}
+Here $\mathcal T_i^h$ is the independently constructed homogeneous
+singular torsion class in the Gillet--Soul\'e convention.  All source,
+output and coefficient metrics are arbitrary smooth metrics.  The
+assertion retains the actual complete output marking, every
+occurrence-dependent correction of $I$, and each full marked tangent
+comparison.
+More generally, let $B_i\simeq T_i$ be a displayed bounded vector
+presentation with its specified derived marking and arbitrary smooth
+Hermitian metrics.  Then replace the occurrence $\Td(-N_i)$ in
+\eqref{imm:rr-map} by $\Td(B_i)$, expanded in the actual terms of
+$B_i$, and use the torsion class for that same marked Hermitian tangent
+presentation in \eqref{imm:correction}.  The comparison from the normal
+presentation to $B_i$ is the original marked characteristic comparison
+with its full secondary label; it is part of the assertion and is not
+assumed to be an unframed isometry.
+\end{theorem}
+
+The characteristic recipes here are the finite expressions used in
+the smooth theorem: each occurrence is an actual bundle, or a term of
+a displayed bounded vector complex, and a rank-$r$ occurrence uses
+$c_j$ only for $j\leq r$.  A previously constructed tensor, dual,
+exterior or symmetric bundle can itself be an occurrence.  Character,
+Todd and inverse series are truncated at the weights required by the
+whole finite construction.
+
+The proof first makes the norm defect additive in the input.  A
+projective diagonal resolution reduces the input to extendable
+complexes and the coefficients to bundles of sufficient rank.
+Composition with the ambient projection proves the split case, after
+a finite cancellation in model $K$-theory.  A degree-one flag trace and
+a simultaneous Rees deformation then give the general case.  The
+argument is completed in \Cref{imm:proof}.
+
+\section{The smooth scalar defect of a regular immersion}
+\label{imm:defect-subsection}
+
+The projection of the universal line in $q^*V$ to $q^*W$ is a section
+$\sigma$ of
+\[
+ M=q^*W\otimes\OO_A(1).
+\]
+Its zero scheme is $S$.  Indeed, locally split
+\eqref{imm:bundle-sequence} and work in a projective coordinate chart
+meeting $S$.  The equations are the $w$ coordinates normal to the linear
+subspace; they form a regular sequence over the coefficient ring.
+Their differentials give \eqref{imm:normal}.  The construction is valid
+on the entire arithmetic model.  For an extended input $E=i^*F$ there
+is a complete global output
+\begin{equation}
+ H=K(M^\vee,\sigma)\otimes F,
+ \label{imm:koszul-output}
+\end{equation}
+with its Koszul differential and augmentation.  For a general perfect
+$E$, regularity of the immersion makes $Ri_*E$ perfect, and the
+resolution property of the projective regular model supplies a bounded
+vector representative.
+
+For any smooth outer family $v$, abbreviate scalar evaluation by
+\[
+ e_v(G)=\frac12[v_*G]^{(0,0)}.
+\]
+Let $C_E=\ch(\overline E)$, $C_H=\ch(\overline H)$ and
+$\Theta_i=\Td(-\overline N_i)$ denote ordinary Chern--Weil forms.
+The full torsion differential is
+\begin{equation}
+ \ddc\mathcal T_i^h=C_H-i_*(C_E\Theta_i).
+ \label{imm:torsion-differential}
+\end{equation}
+Write $\delta_i(E;Q)$ for the logarithmic norm of
+\eqref{imm:rr-map}, with \eqref{imm:correction} already included.
+
+\begin{lemma}[Full defect identities]
+\label[lemma]{imm:defect}
+The function $\delta_i(E;Q)$ is smooth at every complex embedding.  It
+is independent of the source metric and the choice and metric of the
+complete output, and is additive on actual model exact triangles.
+For fixed $Q$ and orientation it therefore factors through
+$K_0(S)_\QQ$.  It satisfies the following further properties.
+
+If a specified original coefficient comparison $Q_0\to Q_1$ has full
+smooth label $c$ and a commuting original square with $A_i$, then
+$\delta_i(E;Q_0)=\delta_i(E;Q_1)$.  For a displayed finite rational
+virtual model complex $F$ on $A$, the original projection square gives
+\begin{equation}
+ \delta_i(E;\ch(F)Q)=\delta_i(E\otimes i^*F;Q).
+ \label{imm:projection}
+\end{equation}
+Finally, on an entire smooth parameter family of these data,
+\begin{equation}
+ \ddc\delta_i(E;Q)=0.
+ \label{imm:harmonic}
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+The wavefront of $\mathcal T_i^h$ is contained in the nonzero conormal
+set of $i$.  If a covector $\eta$ on $\mathcal B_\sigma$ pulls back
+under $hq$ to that conormal, then
+\[
+ d(hq)^t\eta\circ di=d(hp)^t\eta=0.
+\]
+Since $hp$ is a submersion, $\eta=0$.  The pushforward wavefront is
+therefore empty.  Multiplication by a smooth characteristic or comparison
+form preserves the allowed conormal bound, so all scalar evaluations
+in the assertion are smooth.  This is the current pushforward criterion
+of \cite[\S2]{BFLtorsion}; only products of a current with a smooth form
+are used.
+
+Let an actual triangle of inputs have full character label $b_E$,
+and let its actual output triangle have label $b_H$.  The full triangle
+anomaly, with these marked triangles, is
+\[
+ \mathcal T_i^h(E')+\mathcal T_i^h(E'')-\mathcal T_i^h(E)
+      =b_H-i_*(b_E\Theta_i).
+\]
+The original characteristic comparisons on the two smooth outer
+families have logarithmic norms
+$-e_{hq}(b_H\omega(Q))$ and
+$-e_{hp}(b_E\Theta_i i^*\omega(Q))$, by
+\cref{met:full-structural}.  The change of the independent correction
+is their difference, so the defects add.  The single-label input and
+output anomaly formulas give metric and presentation independence.
+These are the full identities of
+\cite[Propositions 7.4 and 7.6]{BFLtorsion}, including their closed
+components.  Thus passage to ordinary $K_0$ is justified only after
+these cancellations.
+
+For the given coefficient comparison, the discrepancy between the two
+corrected vertical norms is
+\begin{equation}
+ e_{hq}\bigl(\mathcal T_i^h\ddc c
+                     -(\ddc\mathcal T_i^h)c\bigr)=0.
+ \label{imm:coefficient-balance}
+\end{equation}
+To see the literal scalar vanishing, write
+$\ddc=\kappa\partial\bar\partial$, where
+$\kappa=i/(2\pi)$.  For a diagonal current $G$ and a smooth diagonal
+form $c$ the Leibniz rule gives
+\[
+ G\ddc c-(\ddc G)c
+ =\kappa\{\partial(-c\bar\partial G)
+                      +\bar\partial(-\partial c\,G)\}.
+\]
+The mixed first derivatives cancel.  The two primitives which could
+contribute after scalar pushforward have bidegrees $(-1,0)$ and
+$(0,-1)$, and vanish.  This proves
+\eqref{imm:coefficient-balance}.  Taking norms in the stipulated
+commuting square proves coefficient transport; the calculation itself
+does not construct that square.
+
+The projection statement follows by combining the original tensor
+projection square
+\cite[Definition 3.4, Corollary 5.6 and Theorem 7.8]{EF25}
+with the full torsion projection formula
+\cite[Definition 7.1(iv)]{BFLtorsion} and the induced tensor norm
+calculus.  Finite sums and shifts give the displayed virtual inputs.
+Finally, \eqref{imm:torsion-differential} cancels exactly the curvature
+of the two endpoints after the change \eqref{imm:correction}.
+This proves \eqref{imm:harmonic} on the whole parameter base, including
+mixed parameter directions.
+\end{proof}
+
+\section{The projective diagonal and extendable inputs}
+\label{imm:diagonal-subsection}
+
+The source of an immersion need not extend to the ambient projective
+bundle.  The following finite resolution supplies extendable generators
+without imposing such an extension on the original input.
+
+\begin{lemma}[A projective diagonal word]
+\label[lemma]{imm:diagonal}
+Let $v:P=\PP_{\mathrm{lin}}(T)\to X$ be an actual model projective
+bundle of relative dimension $r$.  Put
+$C=v^*T/\OO_P(-1)$.  For a perfect complex $F$ on $P$, there is an
+actual finite sequence of distinguished triangles ending in $F$, with
+graded objects
+\begin{equation}
+ \OO_P(-j)\otimes v^*G_j[j],\qquad
+ G_j=Rv_*(F\otimes\Lambda^jC^\vee),\quad 0\leq j\leq r.
+ \label{imm:diagonal-graded}
+\end{equation}
+Each $G_j$ is perfect.  In particular $K_0(P)_\QQ$ is generated by
+$v^*G\otimes\OO_P(k)$ with $G$ a bounded model-vector complex.
+\end{lemma}
+
+\begin{proof}
+On $P\times_XP$ with projections $\pi_1,\pi_2$, consider the section
+$\pi_1^*\OO(-1)\to\pi_2^*C$.  Its zero scheme is the diagonal.
+On matching affine charts its equations are the coordinate differences,
+a regular sequence over any coefficient ring.  Thus its Koszul
+resolution of $\OO_\Delta$ has terms
+\[
+ K_\Delta^{-j}=\pi_1^*\OO(-j)\otimes\pi_2^*\Lambda^jC^\vee.
+\]
+Tensor with $\pi_2^*F$ and apply $R\pi_{1*}$ to the finite filtration
+by degrees at least $-j$.  Derived projection and flat base change
+identify the graded pieces with \eqref{imm:diagonal-graded}.
+The augmentation identifies the last object with
+$R\pi_{1*}\Delta_*F=F$.  Proper flat finite presentation of $v$
+preserves perfectness in this situation
+\cite[Tag 0A1H]{Stacks}.  Bounded vector presentations and finite roofs
+exist on the projective models
+\cite[Tags 0F8F--0F8H]{Stacks}.  Their actual Euler words give the
+claimed $K_0$ generation.  The positive shift $[j]$ contributes the
+sign $(-1)^j$; no direct-sum decomposition of $F$ in the derived
+category is asserted.
+\end{proof}
+
+Applied on $S$, every generator $p^*G\otimes\OO_S(k)$ is the
+restriction of $q^*G\otimes\OO_A(k)$.  Applied on $A$, the same
+construction reduces characteristic coefficients, with an additional
+rank precaution.
+
+\begin{lemma}[Rank-admissible coefficient reduction]
+\label[lemma]{imm:coefficients}
+Fix $D_0=n+b+1$ before choosing auxiliary flags.  For each admitted
+finite recipe $Q$ on $A$, there is a specified formal Chern-category
+morphism
+\begin{equation}
+ \alpha_Q:Q\longrightarrow Q_{\mathrm{red}},
+ \label{imm:coefficient-arrow}
+\end{equation}
+where $Q_{\mathrm{red}}$ uses actual bundles
+$q^*B_\lambda\otimes\OO_A(k_\lambda)$ with
+$\rk B_\lambda\geq D_0$, and only non-trace weights at most $D_0$.
+Both endpoints are admitted.  Its full compound-word norm gives
+\begin{equation}
+ \delta_i(E;Q)=\delta_i(E;Q_{\mathrm{red}}).
+ \label{imm:coefficient-reduction}
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Apply \cref{imm:diagonal} separately to every actual bundle occurrence
+of $Q$.  A displayed bounded occurrence is first expanded by its actual
+Euler word.  Choose bounded vector presentations $G_j^\bullet$ for
+the objects in \eqref{imm:diagonal-graded}.  The resulting virtual
+comparison has terms
+\[
+ \sum_{j,l}(-1)^{j+l}
+       [q^*G_j^l\otimes\OO_A(-j)].
+\]
+For each actual term $B=G_j^l$, append the actual split exact sequence
+\begin{equation}
+ 0\longrightarrow B\longrightarrow B\oplus\OO_\XX^{D_0}
+    \longrightarrow\OO_\XX^{D_0}\longrightarrow0.
+ \label{imm:padding}
+\end{equation}
+After pullback and the same tautological twist, retain both its positive
+and its negative term.  Each has rank at least $D_0$.
+Apply the total Chern functor to this particular virtual word, and then
+take the finite characteristic polynomial required by $Q$.  This
+constructs \eqref{imm:coefficient-arrow}; every new Chern index is at
+most $D_0$, and hence at most the actual rank of its occurrence.
+The two padding terms have not been canceled by a formal identity
+$c(\OO^{D_0})=1$.
+
+The full norm is computed by \cref{met:compound-word}.  More
+explicitly, an acyclic vector cone has locally free cycles, by descending
+induction from its last term.  Its Euler map is therefore a finite word
+of actual cycle exact sequences.  Use the full Whitney norm on each
+such word, with admitted endpoints.  At an internal characteristic
+boundary the original rank-normalization map and its inverse cancel
+in the concatenation.  No metric is assigned to a formal intermediate
+$c_j(B)$ with $j>\rk B$.  The compound map from $Q$ to
+$Q_{\mathrm{red}}$ has the full secondary label computed by this
+concatenation; auxiliary cycle metrics cancel.  The orthogonal padding
+sequences have zero normalized labels.  This uses rank comparisons to
+compute the characteristic-edge norm, whereas naturality of the
+Riemann--Roch map uses the single formal arrow
+\eqref{imm:coefficient-arrow}.  Its original square commutes, so
+\cref{imm:defect} gives \eqref{imm:coefficient-reduction}.
+
+Later a flag trace of pure weight $e$ will be inserted.  Its labelled
+occurrences are lines, on which the correction derivation is zero.
+Consequently extracting total weight $D_0+e$ still selects exactly
+non-trace weights at most $D_0$.  The rank correction lowers that
+selected weight by one and cannot revive a discarded term.  The
+padding bound therefore remains the one fixed before the flags.
+\end{proof}
+
+\section{Finite cancellation on the original model}
+\label{imm:cancellation-subsection}
+
+Composition with a smooth projective projection first gives a
+comparison with its Todd coefficient.  To remove that coefficient,
+we need an inverse represented by a finite virtual expression on the
+same model.  The following lemma provides it.
+
+\begin{lemma}[A finite inverse in model $K$-theory]
+\label[lemma]{imm:finite-inverse}
+Let $Z$ be projective over $\Spec\OO_K$, and let $M_1,\ldots,M_t$
+be actual line bundles on $Z$.  The ideal generated by
+$[M_j]-1$ in $K_0(Z)$ is nilpotent.  In particular every finite
+rational polynomial in these classes with constant term $1$ has a
+finite rational virtual line expression as inverse.
+\end{lemma}
+
+\begin{proof}
+Choose an ample line $L$ such that $L$ and all $L\otimes M_j$ are
+generated by finite tuples of sections
+\cite[Tag 01Q3]{Stacks}.  A generating $m$-tuple for a line $B$
+gives an exact nowhere-zero Koszul complex, so
+$(1-[B]^{-1})^m=0$, equivalently $([B]-1)^m=0$.
+Put $x=[L]-1$ and $y_j=[L\otimes M_j]-1$.  If $x^c=0$ and
+$y_j^{c_j}=0$, then the ideal $J=(x,y_1,\ldots,y_t)$ satisfies
+\[
+ J^N=0,\qquad N=1+(c-1)+\sum_j(c_j-1).
+\]
+Every monomial of degree $N$ contains a forbidden exponent.  Moreover
+$[M_j]-1=(y_j-x)(1+x)^{-1}$, and the inverse of $1+x$ is finite.
+Thus a polynomial $\Gamma$ of the stated type has $\Gamma-1\in J$
+and
+\[
+ \Gamma^{-1}=\sum_{k=0}^{N-1}(-1)^k(\Gamma-1)^k.
+\]
+All relations occur on the original model.  No completion of $K_0$
+is involved.
+\end{proof}
+
+Suppose now that $U$ and $W$ are sums of model lines and that
+$V=U\oplus W$ through the specified inclusion, with orthogonal
+metrics.  Give $T_p$ and $T_q$ their genuine Euler-quotient metrics.
+At a line $\ell\subset U$, the decomposition
+\[
+ \Hom(\ell,V/\ell)=\Hom(\ell,U/\ell)\mathbin{\perp}
+                         \Hom(\ell,W)
+\]
+shows that the actual tangent sequence
+$0\to T_p\to i^*T_q\to N_i\to0$ is orthogonally split.
+Its transitivity comparison is tight.
+
+\begin{lemma}[The split calibration]
+\label[lemma]{imm:split}
+For this orthogonally split pair, $\delta_i(E;1)=0$ for every $E$.
+The same holds for displayed character coefficients and for every
+finite polynomial in first Chern classes of actual auxiliary model
+lines on $A$.
+\end{lemma}
+
+\begin{proof}
+Choose a complete output $J$ for $Rp_*E\simeq Rq_*H$, with the
+original Fubini marking.  General projective composition for the
+original algebraic maps and the full homogeneous torsion theorem give
+\[
+ \mathcal T_p^h(E,J)=\mathcal T_q^h(H,J)
+       +q_*(\mathcal T_i^h(E,H)\Td(T_q)).
+\]
+The tangent comparison is tight by the preceding calculation.
+Taking norms in the original composition square gives
+\begin{equation}
+ \delta_p(E;1)=\delta_q(H;1)+\delta_i(E;\Td(T_q)).
+ \label{imm:weighted}
+\end{equation}
+Both projective-bundle terms vanish by \cref{cal:projective}; when
+$u=1$, the first is the tight identity case.  Thus the last term is
+zero.  This uses general projective composition
+\cite[Definition 3.5 and Theorem 7.8]{EF25} and
+\cite[Definition 7.1(v)]{BFLtorsion}, whose scope includes the inner
+regular immersion.
+
+Write $V=\bigoplus_\alpha L_\alpha$ and
+$M_\alpha=q^*L_\alpha\otimes\OO_A(1)$.  The inverse Euler Whitney
+map, the unit-Todd map and the split-sum map form the original word
+\begin{equation}
+ \Td(T_q)\longrightarrow\prod_\alpha\Td(M_\alpha).
+ \label{imm:euler-word}
+\end{equation}
+Its full Euler secondary class is retained.  For a sufficiently large
+finite cutoff $D$, put
+\[
+ g_D(y)=1+\sum_{k=1}^D\frac{(-1)^{k-1}}{k(k+1)}y^k,
+ \qquad \Gamma=\prod_\alpha g_D([M_\alpha]-1).
+\]
+The power-series identity
+$g(e^x-1)=x/(1-e^{-x})$ gives the finite line-character word
+\begin{equation}
+ \prod_\alpha\Td(M_\alpha)\longrightarrow\ch(\Gamma).
+ \label{imm:line-character-word}
+\end{equation}
+The displayed virtual line terms carry their induced metrics.
+
+We verify the original coefficient squares for
+\eqref{imm:euler-word} and \eqref{imm:line-character-word} before
+using them.  First take an extendable input $E=i^*F$.
+By \cite[Construction 5.1 and Proposition 5.5]{EF25}, its original
+Riemann--Roch map is the regular-section word: tensor projection,
+the Koszul output \eqref{imm:koszul-output}, Borel--Serre, top-Chern
+restriction and the normal Todd identification.  Here $M$ is the sum
+of the lines coming from the $W$ summands.  Every partial zero locus
+is
+\[
+ \PP_{\mathrm{lin}}\left(U\oplus
+                 \bigoplus_{\text{remaining }\alpha\text{ in }W}
+                                   L_\alpha\right),
+\]
+so every successive restriction is flat over the outer base.
+Borel--Serre decomposes into its rank-one words
+\cite[Theorem 9.5]{EF24}.  Whitney, rank, projection and restriction
+commute by \cite[Propositions 7.7--7.8]{EF24}; their compatibility
+with the tensor-character and Borel--Serre maps is recorded in
+\cite[\S2.4.7]{EF25}.  Auxiliary line slots, including lines from $U$
+and lines unrelated to the normal bundle, are covered by
+\cite[Proposition 7.7(1)]{EF24}.
+
+The unit-Todd map has a concrete distribution-level description.
+Use the norm-one section $1$ of $\OO$, remove higher rank-one Chern
+terms by the original rank maps, and trivialize $c_1(\OO)$ by the
+empty restriction.  Restricting the section $1$ still gives $1$.
+For the remaining Deligne symbols, multiplication or inversion in
+another line slot commutes with restriction because the restricted
+sections have the same product or inverse.  Thus both paths in each
+square are the same original finite word.  This proves the required
+unit and line squares, including their constants; it is not an
+identification inferred from equality of characteristic forms.
+
+The full compound norm theorem \cref{met:compound-word} applies to
+\eqref{imm:euler-word}; the line word
+\eqref{imm:line-character-word} has normalized zero label.  Apply
+\cref{imm:defect} to their original squares and then
+\eqref{imm:projection}.  Equation \eqref{imm:weighted} gives
+\[
+ 0=\delta_i(i^*F;\ch(\Gamma))
+   =\delta_i(i^*(F\otimes\Gamma);1).
+\]
+The inverse of $\Gamma$ exists on the ambient model by
+\cref{imm:finite-inverse}.  Substitute the finite virtual input
+$F\Gamma^{-1}$ and use the already established ordinary
+$K_0$-additivity.  This proves unit calibration for all extendable
+inputs, and \cref{imm:diagonal} then proves it for every input.
+Character coefficients follow from \eqref{imm:projection}.
+
+For a polynomial $R$ in the first Chern classes of actual auxiliary
+lines, substitute the finite logarithm word
+\[
+ \ell_D([L]-1),\qquad
+ \ell_D(y)=\sum_{k=1}^D\frac{(-1)^{k-1}}k y^k.
+\]
+The identity $\ell_D(e^x-1)=x$ in the retained weights converts $R$
+to a displayed character word.  Its original square is the same
+split Koszul square just checked, and its full normalized label is
+zero by the induced line norm calculus.  This proves the assertion
+for extendable inputs; ordinary $K_0$ generation proves it for all
+inputs.
+\end{proof}
+
+\section{A degree-one trace and a complete deformation}
+\label{imm:deformation-subsection}
+
+The split calculation applies after passage to flag bundles and
+deformation to the associated graded.  We first identify the trace
+which recovers the original defect, then construct one parameter
+family for both the subbundle pair and its coefficients.
+
+Take a simultaneous complete flag tower $v:X'\to\XX$ for $U$, $W$
+and the finitely many bundles $B_\lambda$ in
+\cref{imm:coefficients}.  If its projective stages have relative
+dimensions $e_j$ and positive tautological lines $A_j$, set
+\begin{equation}
+ e=\sum_j e_j,\qquad \theta=\prod_jc_1(A_j)^{e_j},
+ \qquad v_*\omega(\theta)=1.
+ \label{imm:trace-coefficient}
+\end{equation}
+The last equality is a literal smooth fibre integral, obtained by
+the degree-one identity at each projective stage.  Let $S',A',i',p',q'$
+be the pulled projective configuration, and $v_S,v_A$ its projections.
+
+\begin{lemma}[Faithful intersection trace]
+\label[lemma]{imm:trace}
+For an extended input $E=i^*F$ and every unchanged admitted $Q$,
+\begin{equation}
+ \delta_i(E;Q)=\delta_{i'}\bigl(v_S^*E;
+                       v_A^*Q\,q'^*\theta\bigr).
+ \label{imm:trace-identity}
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Choose the actual Koszul output of $F$.  Smooth pullback sends its
+section, differential and augmentation to the corresponding pulled
+objects.  Projection commutes with top-Chern restriction, rank and
+Whitney in the original regular-section word by
+\cite[Proposition 7.8]{EF24}; the tensor-character and Borel--Serre
+steps have the same compatibility by \cite[\S2.4.7]{EF25}.
+The two zero schemes remain flat over $\mathcal B$.  Pasting these
+squares supplies the original internal trace square, at each
+projective stage.  Output naturality gives it for the initially
+specified $H$.
+
+The two characteristic trace maps are isometries by
+\cref{met:projection}.  Their correction frames are unchanged:
+for either endpoint recipe $R$,
+\[
+ \mathcal D(v^*R\theta)=v^*(\mathcal DR)\theta,
+\]
+since all new occurrences are lines.  Equation
+\eqref{imm:trace-coefficient} therefore identifies the full
+$\gamma$ constants.  Smooth $v_A$ is transverse to the immersion,
+so the full torsion pulls back to $v_A^*\mathcal T_i^h$.
+Current projection and \eqref{imm:trace-coefficient} identify the
+two independent scalar corrections.  Taking norms in the actual
+square proves \eqref{imm:trace-identity}.  This is a degree-one
+intersection trace; it has no Todd factor of the flag map.
+\end{proof}
+
+On $X'$ concatenate the flag of $U'=v^*U$ with the inverse images
+of the flag of $W'=v^*W$.  This gives an increasing filtration by
+actual subbundles
+\[
+ 0=F_0\subset F_1\subset\cdots\subset F_{u+w}=V',
+ \qquad F_u=U',
+\]
+whose quotients $L_j=F_j/F_{j-1}$ are lines.
+
+\begin{lemma}[A complete family of subbundle pairs]
+\label[lemma]{imm:rees}
+There is an actual exact sequence on $X'\times\PP^1$
+\[
+ 0\longrightarrow\widetilde U\longrightarrow\widetilde V
+                  \longrightarrow\widetilde W\longrightarrow0
+\]
+whose infinity endpoint is the original pulled sequence and whose
+zero endpoint is
+\[
+ 0\to\bigoplus_{j\leq u}L_j
+   \to\bigoplus_{j\leq u+w}L_j
+   \to\bigoplus_{j>u}L_j\to0.
+\]
+The endpoint identifications are actual model maps.  Simultaneously,
+each flagged coefficient bundle has a complete Rees family, split at
+zero and original at infinity.
+\end{lemma}
+
+\begin{proof}
+On the affine parameter chart define the positive Rees lattices
+\[
+ R_V=\sum_{j=1}^{u+w}t^jF_j[t]\subset V'[t,t^{-1}],
+ \qquad
+ R_U=\sum_{j=1}^{u}t^jF_j[t]\subset U'[t,t^{-1}].
+\]
+In an adapted local frame $e_j$, the vectors $t^je_j$ form a basis of
+$R_V$, and the first $u$ span $R_U$.  Thus the quotient is locally
+free.  Adapted changes of frame have coefficients $t^{j-i}$ only
+when $i\leq j$, so the modules glue.  Modulo $t$, the map
+$F_j/F_{j-1}\to R_V/tR_V$ taking $[v]$ to $[t^jv]$ is well-defined;
+the adapted basis proves that these maps give the asserted split
+endpoint and identify its first $u$ summands with the subbundle.
+After inverting $t$, the given inclusions identify the sequence with
+the original one.  Glue by these identifications to the constant
+original sequence on the infinity chart.  This constructs a sequence
+of vector bundles on the complete parameter line.  The same
+construction on each coefficient filtration gives the remaining
+families, all with this single parameter.
+\end{proof}
+
+Choose smooth metrics on these families with orthogonal split values
+at zero and convenient prescribed values at infinity.  Positive
+Hermitian interpolation, followed by conjugation averaging, supplies
+such extensions.  Use the induced submetric on $\widetilde U$ and
+quotient metric on $\widetilde W$.  Form the projective pair
+\[
+ \widetilde S=\PP_{\mathrm{lin}}(\widetilde U)
+ \hookrightarrow
+ \widetilde A=\PP_{\mathrm{lin}}(\widetilde V)
+\]
+over $X'\times\PP^1$ and hence over $\mathcal B\times\PP^1$.
+Both outer families remain smooth projective, and the normal is
+$\widetilde p^*\widetilde W\otimes\OO_{\widetilde S}(1)$.
+For an input generator $p^*G\otimes\OO_S(k)$, keep $v^*G$ constant
+in the parameter and use
+$\widetilde q^*v^*G\otimes\OO_{\widetilde A}(k)$ as its ambient
+extension.  Its global Koszul complex is one complete output with
+its actual augmentation.  The recipe $Q_{\mathrm{red}}$ extends
+by the same finite expression in
+$\widetilde q^*\widetilde B_\lambda\otimes
+\OO_{\widetilde A}(k_\lambda)$; the trace lines in $\theta$ stay
+constant.  Complexes eliminated by the diagonal word have already
+been replaced by their actual vector terms, so no undefined
+parameter deformation of their differentials is used.
+
+\section{Proof of the immersion theorem and its consequences}
+\label{imm:proof}
+
+\begin{proof}[Proof of \cref{imm:linear}]
+It suffices first to work at a complex embedding and with an input
+generator $E=p^*G\otimes\OO_S(k)$, by
+\cref{imm:defect,imm:diagonal}.  Reduce $Q$ by
+\cref{imm:coefficients}, then apply \cref{imm:trace} to the extended
+input.  The resulting defect is the infinity value of the complete
+family just constructed.  By \cref{imm:defect}, its logarithmic norm
+is a smooth pluriharmonic function on
+$\mathcal B_\sigma\times\PP^1(\CC)$.  On each compact parameter
+fibre it is harmonic and hence constant.  Thus its zero and infinity
+values agree, including the constant term.
+
+At zero all normal and padded coefficient bundles are actual
+orthogonal sums of lines.  A complete Whitney/rank/unit word changes
+the admitted coefficient endpoint to a polynomial in first Chern
+classes of the summand lines.  The full compound-word theorem
+\cref{met:compound-word} gives its normalized zero label; no
+unadmitted intermediate expression is assigned a metric.  The
+original square with the immersion map is the split regular-section
+square proved in \cref{imm:split}.  Every partial normal zero locus
+is still a projective bundle.  Consequently \cref{imm:defect}
+transports the defect to that of the line polynomial, which vanishes
+by \cref{imm:split}.  The zero endpoint, and therefore the infinity
+endpoint and the original defect, is zero.
+
+The trace has pure weight $e$ and zero line derivation.  Accordingly
+the coefficient reduction throughout the family retains the original
+non-trace cutoff $D_0=n+b+1$ and both terms of every padding
+sequence.  A line-character expansion at zero may use the finite
+bound $D_0+e$; this does not enlarge the higher-rank recipe.
+Ordinary $K_0$-additivity now proves the assertion for every input.
+
+The endpoint identifications used above are genuine outer base
+changes from $\mathcal B\times\PP^1$.  The global Koszul output
+restricts to the endpoint Koszul outputs.  The endpoint inclusions
+preserve all projective normal directions, so they are transverse
+to the immersion and the full torsion pullback identifies the actual
+endpoint corrections.  This supplies equality of the endpoint maps,
+not merely equality of their curvature equations.
+
+Metric changes of coefficient occurrences have their actual identity
+comparison and full labels, so \cref{imm:defect} restores arbitrary
+coefficient metrics.  For a marked orientation change with complete
+Todd label $\Delta$, oriented by
+$\ddc\Delta=\Theta_{i,1}-\Theta_{i,0}$, the torsion anomaly is
+\[
+ \mathcal T_{i,1}^h-\mathcal T_{i,0}^h=-i_*(C_E\Delta).
+\]
+Its scalar change equals the logarithmic norm of the original target
+Todd edge, $-e_{hp}(C_E\Delta i^*\omega(Q))$.  Thus the defect is
+unchanged.  Full source and output changes were already handled in
+\cref{imm:defect}.
+
+At a finite place the original rational map is defined on the supplied
+model between the two flat pure outer pairing families.  After one
+finite tensor denominator is cleared, it is a model-line isomorphism.
+Such a map preserves model norms.  This proves the assertion at every
+finite place and completes the theorem.
+\end{proof}
+
+\begin{corollary}[Zero sections with arbitrary actual normal bundle]
+\label[corollary]{imm:zero-section}
+Let $N$ be an actual rank-$r$ model vector bundle, $r\geq1$, on
+$\XX$, and let $s:\XX\hookrightarrow
+P=\PP_{\mathrm{lin}}(\OO\oplus N)$ be the unit-summand section.
+For $p:P\to\XX$ and $h:\XX\to\mathcal B$ in $\DK$, the original
+map
+\[
+ I_{hp}([\ch(H)Q]_{n+r+1})
+ \longrightarrow I_h([\ch(E)\Td(-N)s^*Q]_{n+1})
+\]
+is an all-place isometry after the source correction
+$\exp(e_{hp}(\mathcal T_s^h(E,H)\omega(Q)))$, for every complete
+$H\simeq Rs_*E$ and every admitted finite $Q$.
+\end{corollary}
+
+\begin{proof}
+Take $U=\OO$, $V=\OO\oplus N$, $W=N$ in
+\cref{imm:linear}.  Then $\PP_{\mathrm{lin}}(U)=\XX$, its normal is
+$N$, and both the original map and correction specialize to the
+ones displayed.  If $r=0$, the section is the identity and the
+assertion is its tight normalization.
+\end{proof}
+
+\begin{proposition}[Composition along an actual subbundle flag]
+\label[proposition]{imm:flag-composition}
+Let $U_0\subset U_1\subset U_2$ be actual subbundles, with
+$\rk U_0>0$ and positive-rank successive quotients.  The original
+Riemann--Roch composition square for
+$P_0\xrightarrow{i_{01}}P_1\xrightarrow{i_{12}}P_2$, where
+$P_j=\PP_{\mathrm{lin}}(U_j)$, has the prescribed full metric norms.
+Its Todd comparison becomes an isometry when its full correction
+frame is included.  The statement iterates along any finite actual
+subbundle flag.
+\end{proposition}
+
+\begin{proof}
+The actual quotient sequence gives the normal transitivity sequence
+\[
+ 0\to N_{01}\to N_{02}\to i_{01}^*N_{12}\to0,
+ \qquad N_{ab}=p_a^*(U_b/U_a)\otimes\OO_{P_a}(1).
+\]
+An adapted local basis identifies its maps with the normal-coordinate
+maps of the composite.  Put $\Theta_{ab}=\Td(-\overline N_{ab})$.
+Let $\Delta$ be the full comparison from the composite induced
+tangent structure to the chosen genuine $-N_{02}$, in the direction
+\[
+ \ddc\Delta=\Theta_{02}-\Theta_{01}i_{01}^*\Theta_{12}.
+\]
+With complete outputs $H\simeq Ri_{01*}E$ and
+$J\simeq Ri_{12*}H$, carrying the actual Fubini marking, full
+transitivity followed by orientation anomaly gives
+\begin{equation}
+ \mathcal T_{02}^h=\mathcal T_{12}^h
+       +(i_{12})_*(\mathcal T_{01}^h\Theta_{12})
+       -(i_{02})_*(C_E\Delta).
+ \label{imm:flag-torsion}
+\end{equation}
+The only current products are with smooth forms.  Their scalar pushes
+are smooth by the same conormal calculation as in \cref{imm:defect}.
+The last term, after multiplication by $Q$ and scalar pushforward,
+is precisely the full norm of the original target Todd comparison.
+Taking norms in the original composition square therefore yields
+\[
+ \delta_{i_{02}}(E;Q)=\delta_{i_{12}}(H;Q)
+  +\delta_{i_{01}}(E;\Theta_{12}i_{12}^*Q).
+\]
+All three defects vanish by \cref{imm:linear}.  The unframed Todd
+edge retains its norm $-e_{hp_0}(C_E\Delta i_{02}^*\omega(Q))$,
+which need not be zero.  For a longer flag, the actual normal
+transitivity diagrams and original associativity identify the
+comparison words; their full labels telescope.  Only finitely many
+rational denominators occur in any such diagram.
+\end{proof}
+
+All these assertions commute with admitted outer base changes: the
+pulled models and complete markings are supplied, the two outer
+families remain flat, and the linear projective normal directions
+ensure the required transverse current pullback.  The extension in
+this section is thereby closed under actual subbundle flags and
+includes all projective unit sections.  Its proof uses the published
+complex singular torsion theory at infinity and the ordinary
+model-line maps at finite places.  The determinant applications in
+the next chapter do not require the immersion argument proved here.

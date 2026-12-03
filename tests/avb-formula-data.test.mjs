@@ -5,6 +5,7 @@ import {createHash} from 'node:crypto';
 import path from 'node:path';
 import katex from 'katex';
 import {validateAvbReadingData} from '../lib/avb-presentation.mjs';
+import {loadAvbMonograph} from '../lib/avb-monograph.mjs';
 
 const root=path.resolve(import.meta.dirname,'..');
 const directory=path.join(root,'content/adelic-riemann-roch/presentation');
@@ -20,7 +21,9 @@ const records=[reader.conjecture,...reader.definitions,...reader.constructions,.
 const decode=value=>value.replaceAll('&lt;','<').replaceAll('&gt;','>').replaceAll('&quot;','"').replaceAll('&#39;',"'").replaceAll('&amp;','&');
 
 test('Formula reading adds exposition while retaining every existing mathematical record and source binding',()=>{
- const projection=value=>Object.fromEntries(Object.entries(value).filter(([key])=>!['revision','formulaReader'].includes(key)));
+ // The formula layer and the separately tested R9 publication binding are
+ // additions; every preceding mathematical field remains byte-value equal.
+ const projection=value=>Object.fromEntries(Object.entries(value).filter(([key])=>!['revision','formulaReader','readerEdition'].includes(key)));
  assert.deepEqual(projection(data),projection(previous));
  validateAvbReadingData(data,manifest);
  assert.equal(reader.definitions.length,5);
@@ -28,6 +31,22 @@ test('Formula reading adds exposition while retaining every existing mathematica
  assert.equal(reader.results.length,13);
  assert.equal(reader.comparisons.length,6);
  assert.equal(reader.plan.length,11);
+});
+
+test('The R9 reader binding preserves the preceding formula edition and identifies exact reviewed sources',async()=>{
+ const preceding=JSON.parse(await readFile(path.join(directory,'2026-11-30.4.json'),'utf8'));
+ const {revision,readerEdition,...retained}=data;
+ const {revision:precedingRevision,...precedingMathematics}=preceding;
+ assert.notEqual(revision,precedingRevision);
+ assert.deepEqual(retained,precedingMathematics,'Adding the reading edition must preserve the complete preceding formula presentation');
+ const book=await loadAvbMonograph(root);
+ assert.equal(book.manifest.canonicalEdition,data.sourceEdition);
+ const sources=['lib/avb-r9-pages.mjs','assets/avb-r9-navigation.mjs','assets/avb-r9.css'];
+ const bindings=Object.fromEntries(await Promise.all(sources.map(async file=>[file,hash(await readFile(path.join(root,file)))])));
+ assert.deepEqual(readerEdition,{
+  schema:'avb-r9-reader/v1',edition:book.manifest.edition,manifestSHA256:book.pointer.manifestSHA256,
+  canonicalAdmission:false,presentationBindings:bindings,
+ },'The new reading layer must bind the verified monograph and every presentation source');
 });
 
 test('Every displayed formula compiles without undefined commands or silent KaTeX errors',()=>{
