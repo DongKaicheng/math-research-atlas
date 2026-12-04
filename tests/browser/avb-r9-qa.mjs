@@ -90,10 +90,10 @@ async function withPage(fn,width=390,javaScriptEnabled=true){
   finally{await Promise.all(responseAudits.slice(auditStart));await context.close();}
 }
 
-async function settle(page){
+async function settle(page,{waitForNetworkIdle=true}={}){
   await page.waitForFunction(()=>[...document.querySelectorAll('.avb-math')].every(node=>node.querySelector('math')||node.classList.contains('avb-retained-tex')||node.classList.contains('math-error')),null,{timeout:45000});
   await page.evaluate(async()=>{document.body.getBoundingClientRect();await document.fonts.ready;await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));});
-  await page.waitForLoadState('networkidle',{timeout:45000});
+  if(waitForNetworkIdle)await page.waitForLoadState('networkidle',{timeout:45000});
 }
 
 async function go(page,route,{kind='r9'}={}){
@@ -104,9 +104,14 @@ async function go(page,route,{kind='r9'}={}){
     await page.waitForSelector('main[data-avb-reading-edition]');
     assert.equal(await page.locator('main').getAttribute('data-avb-reading-edition'),book.edition);
   }else if(kind==='collaboration'){
-    await page.waitForFunction(()=>document.querySelector('[data-research-task-select]')&&!document.querySelector('[data-research-workbench]').hidden&&document.querySelector('[data-research-continuation]')?.dataset.initialized==='true');
+    await page.waitForFunction(()=>{
+      const download=document.querySelector('[data-continuation-download]');
+      return document.querySelector('[data-research-task-select]')&&!document.querySelector('[data-research-workbench]').hidden&&
+        document.querySelector('[data-research-continuation]')?.dataset.initialized==='true'&&download&&!download.disabled;
+    });
   }else await page.waitForSelector('main article');
-  await settle(page);
+  // The collaboration workbench signals that its inventory and controls are ready.
+  await settle(page,{waitForNetworkIdle:kind!=='collaboration'});
   assert.equal(await page.locator('.katex-error,.math-error').count(),0,'Rendered mathematics contains an error');
 }
 
