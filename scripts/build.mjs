@@ -268,12 +268,12 @@ const bundles=await Promise.all(projectFiles.map(async f=>JSON.parse(await readF
 if(new Set(bundles.map(x=>x.project.id)).size!==bundles.length)throw Error('Duplicate project ID');
 if(bundles.some(x=>x.schemaVersion!==1||!Array.isArray(x.entries)))throw Error('Invalid project bundle');
 const foundationsRelease=await loadFoundationsRelease(root);
-const foundationsCurrent=foundationsRelease?.update?.current ?? foundationsRelease?.current;
+const foundationsCurrent=foundationsRelease?.bookVersion?.pointer ?? foundationsRelease?.update?.current ?? foundationsRelease?.current;
 if(foundationsCurrent){
   const project=bundles.find(bundle=>bundle.project.id==='foundations');
   if(!project||project.revision!==0)throw Error('Unexpected Foundations project baseline');
   Object.assign(project,{revision:foundationsCurrent.revision,edition:foundationsCurrent.edition,
-    publishedAt:foundationsCurrent.releaseDate+'T00:00:00Z',changeSummary:foundationsCurrent.changeSummary});
+    publishedAt:foundationsCurrent.revision===3 ? foundationsCurrent.publishedAt : foundationsCurrent.releaseDate+'T00:00:00Z',changeSummary:foundationsCurrent.changeSummary});
 }
 const histories=new Map();
 for(const current of bundles){
@@ -418,7 +418,7 @@ for(const bundle of bundles){
   await save(route,isCurrentFoundations ? foundationsHome({release:foundationsRelease,title:p.title,description:searchSummary,
     history:histories.get(p.id),url,canonical,redirect:legacyRedirect,brand}) : loadPage(p.title,searchSummary,content,route,'',legacyRedirect));
   for(const snapshot of histories.get(p.id)){
-    if (isCurrentFoundations && snapshot.revision === 1) continue;
+    if (isCurrentFoundations && [1,2].includes(snapshot.revision)) continue;
     const versionRoute='/projects/'+p.id+'/versions/'+snapshot.revision+'/';
     const old=snapshot.project;
     const oldEntries=snapshot.entries.map(e=>`<li class="entry-row"><strong>${esc(e.id)} · ${esc(e.kind)} · ${esc(e.status)}</strong><h3>${esc(e.title)}</h3><div class="prose-math">${markdown(e.statement)}</div>${e.proof?`<h4>Proof</h4><div class="prose-math">${markdown(e.proof)}</div>`:''}</li>`).join('');
@@ -521,7 +521,7 @@ await save('/maintenance/',loadPage('Publication and maintenance','How feedback,
 const updates=`<main id="main-content" class="wrap index-page simple-track-index">
 ${breadcrumbs([['Updates']])}
 ${heading(brand.toUpperCase(),'Updates','Changes to published projects. Old versions remain available.')}
-<div class="simple-project-list">${bundles.filter(x=>x.revision>0).map(x=>`<a href="${url('/projects/'+x.project.id+'/')}"><div><span class="micro">${x.edition?'Edition '+esc(x.edition):'Version '+x.revision} · ${esc(x.publishedAt.slice(0,10))}</span><h3>${esc(x.project.title)}</h3><p>${esc(x.changeSummary)}</p></div></a>`).join('')||'<p class="simple-track-empty">No updates yet.</p>'}</div>
+<div class="simple-project-list">${bundles.filter(x=>x.revision>0 && x.publishedAt).map(x=>`<a href="${url('/projects/'+x.project.id+'/')}"><div><span class="micro">${x.edition?'Edition '+esc(x.edition):'Version '+x.revision} · ${esc(x.publishedAt.slice(0,10))}</span><h3>${esc(x.project.title)}</h3><p>${esc(x.changeSummary)}</p></div></a>`).join('')||'<p class="simple-track-empty">No updates yet.</p>'}</div>
 <div class="agent-update-note"><span class="micro">TOOLS · ${esc(agentManifest.release.slice(0,10))}</span><a href="${url('/ai-and-math/')}">Mathematical agents: ${hasOpenCollaboration?'open collaboration release':'logical diagram release'} ${externalArrow}</a><p>${hasOpenCollaboration?'Two new MIT-licensed skills join the three preserved tool snapshots. Local contribution packages use the existing discussion and review process.':'Three fixed ZIP snapshots with source-bound logical diagram tools.'}</p><p><a href="${url('/ai-and-math/#openmath-research-agent')}">OpenMath Research Agent v${esc(runtimeVersion)}</a> · Executable research continuation with source-bound checkpoints.</p></div>
 <p class="discussion-note">Every publication also has a Git commit and change history in <a href="${gh}/commits/main">GitHub</a>.</p>
 </main>`;
@@ -575,7 +575,7 @@ const sitemapXML=paths=>'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="
 await writeFile(path.join(output,'sitemap.xml'),sitemapXML([...coreRoutes,...indexableRoutes.filter(p=>!coreRoutes.includes(p))]));
 await writeFile(path.join(output,'sitemap-core.xml'),sitemapXML(coreRoutes));
 await writeFile(path.join(output,'robots.txt'),`User-agent: *\nAllow: /\nSitemap: ${canonical('/sitemap.xml')}\nSitemap: ${canonical('/sitemap-core.xml')}\n`);
-const updateItems=bundles.filter(b=>b.revision>0).map(b=>`<item><title>${xml(b.project.title)}</title><link>${xml(canonical('/projects/'+b.project.id+'/'))}</link><description>${xml(b.changeSummary)}</description><pubDate>${new Date(b.publishedAt).toUTCString()}</pubDate></item>`).join('');
+const updateItems=bundles.filter(b=>b.revision>0 && b.publishedAt).map(b=>`<item><title>${xml(b.project.title)}</title><link>${xml(canonical('/projects/'+b.project.id+'/'))}</link><description>${xml(b.changeSummary)}</description><pubDate>${new Date(b.publishedAt).toUTCString()}</pubDate></item>`).join('');
 await writeFile(path.join(output,'feed.xml'),`<?xml version="1.0"?><rss version="2.0"><channel><title>${xml(brand)} updates</title><link>${xml(canonical('/'))}</link><description>Changes to published mathematical research</description>${updateItems}</channel></rss>`);
 await writeFile(path.join(output,'404.html'),loadPage('Page not found','This page could not be found.',`<main id="main-content" class="wrap index-page">${heading('NOT FOUND','Page not found','The link may be outdated.')}<p><a class="button button-dark" href="${url('/')}">Return to the atlas</a></p></main>`,'/404.html','<meta name="robots" content="noindex,follow">'));
 await compressCurrentSourceReadings({root,output,base,origin});

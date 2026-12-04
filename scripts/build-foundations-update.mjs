@@ -1,3 +1,4 @@
+import {FoundationsPageRegistry} from './foundations-page-registry.mjs';
 import {createHash} from 'node:crypto';
 import {readFile} from 'node:fs/promises';
 import path from 'node:path';
@@ -6,8 +7,9 @@ import {contentsRoute, coverageRoute, escape, foundationsFeedback, foundationsPd
 import {readingText} from './build-foundations-dependencies.mjs';
 import {linkProofParagraphs} from './build-foundations-web.mjs';
 import {currentFoundationsLogicPages, proofMapArgumentHref} from './build-foundations-logic.mjs';
-import {closureGroup, coverageGroups, statusLabels, tagRoute} from './foundations-tag-register.mjs';
+import {closureGroup, coverageGroups, statusLabels, tagRoute, foundationsSealedReadingBinding} from './foundations-tag-register.mjs';
 import activeReaderLocators from '../content/foundations/active-reading-locators-1174.json' with {type:'json'};
+import appendixIReading from '../content/foundations/active-appendix-i-supplement.json' with {type:'json'};
 
 const edition = 'sealed-1174';
 const fixed = project + 'editions/' + edition + '/';
@@ -15,6 +17,7 @@ const oldFixed = project + 'editions/sealed-1097/';
 const readerPath = fixed + 'reader-en.pdf';
 const idPattern = /^NAG-\d{6}$/;
 const chapterRoute = slug => project+'chapters/'+slug+'/';
+const appendixIRoute = chapterRoute('appendix-i');
 const resultAnchor = id => 'result-'+id;
 const proofAnchor = id => resultAnchor(id)+'-proof';
 const labels = {
@@ -77,10 +80,15 @@ export async function loadFoundationsUpdate(directory, pointer, previous) {
   for (const entry of Object.values(data.scopeRecords)) if (entry.reader) checkReader(entry.reader);
   for (const reader of [...Object.values(data.inheritedReaders),...Object.values(data.chapterReaders)]) checkReader(reader);
   checkDependencyCycles(data,previous.graph);
+  // Preserve exact source bindings before any established presentation-only
+  // retained-clause links are projected into the in-memory proof HTML.
+  const sealedReadingBindings=Object.fromEntries(Object.values(data.records)
+    .filter(record=>record.statement && record.proof)
+    .map(record=>[record.id,foundationsSealedReadingBinding(record,edition)]));
   for (const record of Object.values(data.records)) {
     if (record.proof) record.proof = proofWithScopedLinks(record,data);
   }
-  return {current:pointer, data, pdf, additions:new Set(additions), fixed, readerPath};
+  return {current:pointer, data, pdf, additions:new Set(additions), fixed, readerPath,sealedReadingBindings};
 }
 
 function checkDependencyCycles(data,previous) {
@@ -363,6 +371,11 @@ function currentFixedTestCitation(html) {
 // These links follow the seal 1174 PDF annotations on pages 1213–1214 and 2155–2156.
 // Its HTML export resolved the unqualified labels against other source blocks.
 function currentReadingLinks(record) {
+  if (record.id==='NAG-002737') {
+    const scope='In the standard reduced product model the mixed measure is concentrated at the common breakpoint. '+
+      'Chamberwise ordinary Hessians omit its atomic mass.';
+    return {...record,scope};
+  }
   const tag = id => link(tagRoute(id),id);
   const contextHref = chapterRoute('10')+'#f8nm:native-placement-review';
   if (record.id === 'NAG-003103') {
@@ -524,14 +537,66 @@ const sealedTagCitations = new Map([
     ['For logarithms, frozen makes each fixed compact top test',
       'For logarithms, frozen '+printedTag(frozenLogarithmicPairing,'NAG-002806')+' makes each fixed compact top test'],
   ]]], // p. 2224
+  ['NAG-003156',['proof','002970 002970 002973 003106',[
+    ['The measure in is finite', 'The measure in '+tagStatement('NAG-002970')+' is finite'],
+    ['ordinary-open zero-extension compatibility of\ngive',
+      'ordinary-open zero-extension compatibility of '+tagStatement('NAG-002970')+'\ngive'],
+    ['</a> in applies to\n', '</a> in '+tagStatement('NAG-002973')+' applies to\n'],
+    ['the continuous closed-immersion pullback as in',
+      'the continuous closed-immersion pullback '+
+        link(tagRoute('NAG-003106')+'#scope-CLAUSE_3ANAG-003106_3Aclosed_pullback_only',
+          'NAG-003106 (closed-pullback clause)')+' as in'],
+  ],{
+    macro:'NAG',
+    sourceSha256:'c1b16494f9c7b9d576675007a680e9902af6bc245652f78a2621c89527e6300c',
+    texSha256:'2ae80b8fc0602038d4b8a13b7820c19173ced8a4a223912ecbbd33beb211d773',
+    htmlSha256:'73f36cc15e7cb40e1f5b0bb73248c03488ebf6fa0c54b412c192041ad8e5eaf4',
+  }]], // Necessary continuous-multiplier input; the retained pullback clause is exact.
+  ['NAG-003161',['proof','002473 002424 002577 002424 002428 002473',[
+    ['the factorization of cutoff stages in gives',
+      'the factorization of cutoff stages in '+tagStatement('NAG-002473')+' gives'],
+    ['The ordinary differential identities of imply',
+      'The ordinary differential identities of '+tagStatement('NAG-002424')+' imply'],
+    ['after zero extension. By ,',
+      'after zero extension. By '+printedTag('fsevenInteriorDisplay.1','NAG-002577')+','],
+    ['so gives\n', 'so '+tagStatement('NAG-002424')+' gives\n'],
+    ['supplied by , and set', 'supplied by '+link(cartierPartition,'NAG-002428')+', and set'],
+    ['Thus the finite sum is continuous by ,',
+      'Thus the finite sum is continuous by '+tagStatement('NAG-002473')+','],
+  ],{
+    macro:'NAG',
+    sourceSha256:'e88880a17b1a5aeeca27266762466f348372fb493b6ca3c17c9da2901e56fdac',
+    texSha256:'e88880a17b1a5aeeca27266762466f348372fb493b6ca3c17c9da2901e56fdac',
+    htmlSha256:'80230d36d336a2bb4cd7e4690d92bcde36d83122fd7570a2707be35a3a5df368',
+  }]], // Exact sealed first Chern-current proof; active citation repair only.
+]);
+
+const sealedStatementTagCitations = new Map([
+  ['NAG-003156',['statement','002970',[
+    ['is the exact frozen native top-form measure of . Then',
+      'is the exact frozen native top-form measure of '+tagStatement('NAG-002970')+'. Then'],
+  ],{
+    macro:'NAG',
+    sourceSha256:'07b5b2e1fed6bbf233a725c8d8139962cfd6a948f7f7036caa46f6bdc92e14de',
+    texSha256:'07b5b2e1fed6bbf233a725c8d8139962cfd6a948f7f7036caa46f6bdc92e14de',
+    htmlSha256:'c46dc25247f5b7377d0baf8d08735b7df9c0df1bf41e69e3d3405a4d99638a8f',
+  }]],
 ]);
 
 function restoreSealedTagCitations(record, binding, html) {
-  const entry=sealedTagCitations.get(record.id);
+  const entry=(binding===record.statement ? sealedStatementTagCitations.get(record.id) : undefined)
+    ?? sealedTagCitations.get(record.id);
   if (!entry) return html;
-  const [part,commands,replacements]=entry;
+  const [part,commands,replacements,exactSource]=entry;
   if (binding!==record[part]) return html;
-  const actual=[...binding.tex.matchAll(/\\tagg\{([A-Z0-9-]+)\}/g)].map(match=>match[1]);
+  if (exactSource) {
+    const digest=value=>createHash('sha256').update(value).digest('hex');
+    requireFact(exactSource.macro==='NAG' && binding.sourceSha256===exactSource.sourceSha256 &&
+      digest(binding.tex)===exactSource.texSha256 && digest(binding.html)===exactSource.htmlSha256,
+      'sealed citation proof source changed for '+record.id);
+  }
+  const commandPattern=exactSource ? /\\NAG\{([A-Z0-9-]+)\}/g : /\\tagg\{([A-Z0-9-]+)\}/g;
+  const actual=[...binding.tex.matchAll(commandPattern)].map(match=>match[1]);
   requireFact(actual.join(' ')===commands,'sealed Tag citation sequence changed for '+record.id);
   for (const [before,after] of replacements) {
     requireFact(html.split(before).length===2,'sealed Tag citation context changed for '+record.id);
@@ -540,12 +605,515 @@ function restoreSealedTagCitations(record, binding, html) {
   return html;
 }
 
+const appendixIReaderRevisions = new Map([
+  [
+    "NAG-002589:proof",
+    {
+      "part": "proof",
+      "sourceSha256": "38304ebfe30b6314aa58a35df412b0a4e9bda5d9d2d69320fdcbd96e21d17a04",
+      "htmlSha256": "c2003dad1dcbfe8108e3e6a4903e0765994584fb846361f1be92f7b4dddb2328",
+      "revisions": [
+        {
+          "before": "is surjective by . Since",
+          "after": "is surjective by <a href=\"/r/NAG-002294/\">Proposition 5.35.4</a>. Since",
+          "count": 1
+        },
+        {
+          "before": "The actual finite base-change theorem gives its algebra",
+          "after": "The finite base-change <a href=\"/r/NAG-001702/\">Proposition 2.33.19</a> gives its algebra",
+          "count": 1
+        },
+        {
+          "before": "The monomial Gauss-field theorem gives",
+          "after": "The monomial Gauss-field <a href=\"/r/NAG-002298/\">Proposition 5.36.1</a> gives",
+          "count": 1
+        },
+        {
+          "before": "Finite module tensors are already complete by .",
+          "after": "Finite module tensors are already complete by <a href=\"/r/NAG-001565/\">Proposition 1.18.7</a>.",
+          "count": 1
+        },
+        {
+          "before": "interior, and interior composes by and . The domain-interior theorem",
+          "after": "interior by <a href=\"/r/NAG-001701/\">Theorem 2.33.18</a>, and interior composes by <a href=\"/r/NAG-001704/\">Proposition 2.33.21</a>. The domain-interior <a href=\"/r/NAG-001628/\">Theorem 2.44.3</a>",
+          "count": 1
+        },
+        {
+          "before": "is pure by . Its moment image lies in",
+          "after": "is pure by <a href=\"/r/NAG-002293/\">Theorem 5.35.3</a>. Its moment image lies in",
+          "count": 1
+        },
+        {
+          "before": "Thus applies to the entire fibre in",
+          "after": "Thus <a href=\"/r/NAG-002362/\">Theorem 5.40.2</a> applies to the entire fibre in",
+          "count": 1
+        },
+        {
+          "before": "Actual domain base change identifies its algebra",
+          "after": "Actual domain base change <a href=\"/r/NAG-001846/\">Theorem 2.36.9</a> identifies its algebra",
+          "count": 1
+        },
+        {
+          "before": "follows from the positive generic rank in .",
+          "after": "follows from the positive generic rank in <a href=\"/r/NAG-002294/\">Proposition 5.35.4</a>.",
+          "count": 1
+        },
+        {
+          "before": "obtained agrees with the pointed support in .",
+          "after": "obtained agrees with the pointed support in <a href=\"/r/NAG-002455/\">Theorem 5.55.8</a>.",
+          "count": 1
+        }
+      ]
+    }
+  ],
+  [
+    "NAG-003211:proof",
+    {
+      "part": "proof",
+      "sourceSha256": "8533557292074bf43cf8b480203550ab45550e9dde7b70c5e5d90b96b0b9697f",
+      "htmlSha256": "aaaffd1e8f1855670e073178fefd3542ce9a0c39d92e3aaba297e04139cbce84",
+      "revisions": [
+        {
+          "before": "<code>f9cand:finite-calibration</code>",
+          "after": "Theorem C.1.9",
+          "count": 1
+        }
+      ]
+    }
+  ],
+  [
+    "NAG-002811:proof",
+    {
+      "part": "proof",
+      "sourceSha256": "37694237a1e39109adc3d96b6c27aa1b7443874ee498dcfd465cf537d7447fd0",
+      "htmlSha256": "0877e4f140c03eb9434eb36d6da9bb90bb42fd0531d3d08c19b57a19379b8eaa",
+      "revisions": [
+        {
+          "before": "<a href=\"/projects/foundations/editions/sealed-1174/reader-en.pdf#nameddest=equation.C.1.15\">[eq:green]</a>",
+          "after": "the stated R-GREEN identity",
+          "count": 1
+        },
+        {
+          "before": "<a href=\"/projects/foundations/editions/sealed-1174/reader-en.pdf#nameddest=equation.C.1.16\">[eq:sign]</a>",
+          "after": "the product-chain boundary term",
+          "count": 1
+        }
+      ]
+    }
+  ],
+  [
+    "NAG-002983:proof",
+    {
+      "part": "proof",
+      "sourceSha256": "cc70b791fa4440b4207f15795e8f7998f856d2f29594d34d61a6bd356db72b64",
+      "htmlSha256": "4e74d0b12301ee83eb9d98c4d1b22a11adc8c5106e507535aa933c421666c101",
+      "revisions": [
+        {
+          "before": "The invoked ZP conclusion supplies its pure dimension when nonempty;\nthis is the only pending geometric step in H1.",
+          "after": "The zero-space-purity conclusion of <a href=\"/r/NAG-002949/\">Theorem C.2.15</a> supplies the pure dimension of each nonempty zero space, completing H1.",
+          "count": 1
+        }
+      ]
+    }
+  ],
+  [
+    "NAG-003100:proof",
+    {
+      "part": "proof",
+      "sourceSha256": "af5748f64aaebe517725cb8bdc3ba5219ae9d750d6f5759afe2636db7b8dd3b1",
+      "htmlSha256": "f72efa8f10a980e1f86e0eebf35f5eac48d6b1c6fc92850282180201384fc24f",
+      "revisions": [
+        {
+          "before": "the finitely many factor zeros",
+          "after": "the union of the zero spaces of the finitely many factors",
+          "count": 1
+        }
+      ]
+    }
+  ],
+  [
+    "NAG-003208:proof",
+    {
+      "part": "proof",
+      "sourceSha256": "d263b1f1f5408c0d2051a96bae1333c6a4c791c3e71f15e28f0fa670e54fbe98",
+      "htmlSha256": "ce4bc25eff25e3eea3ee07a03e423841257c07cec24f38b2c5d742e25496a584",
+      "revisions": [
+        {
+          "before": "<a href=\"/projects/foundations/editions/sealed-1174/reader-en.pdf#nameddest=foundations.nag003132.original\">model independence</a>",
+          "after": "<a href=\"/r/NAG-003132/\">Theorem C.1.108</a>",
+          "count": 2
+        }
+      ]
+    }
+  ],
+  [
+    "NAG-002737:statement",
+    {
+      "part": "statement",
+      "sourceSha256": "ee2c6abb79f2dcd39eda60b11d73f2aacdc67771a48311b752e479f4b90a3db3",
+      "htmlSha256": "3f94a5896ef24d63d1bbaaa513ba6e13128f2c955eef2949882e1328e636a92b",
+      "revisions": [
+        {
+          "before": "\\overline{\\mathbf R}^{,d}",
+          "after": "\\overline{\\mathbf R}^{d}",
+          "count": 1
+        }
+      ]
+    }
+  ],
+  [
+    "NAG-003154:proof",
+    {
+      "part": "proof",
+      "sourceSha256": "9854edc71b440b9b9eef1faa328358a70159938ebe59ed5b00e6989d150a187e",
+      "htmlSha256": "8746c891a655bd6e8a81d4ee08b32aa50d82dfbe5865ba06340f2275a40071d5",
+      "revisions": [
+        {
+          "before": "closed-immersion support conclusion of ,",
+          "after": "closed-immersion support conclusion of <a href=\"/r/NAG-002966/\">NAG-002966</a>,",
+          "count": 1
+        },
+        {
+          "before": "by zero using .",
+          "after": "by zero using <a href=\"/r/NAG-003135/\">NAG-003135</a>.",
+          "count": 1
+        }
+      ]
+    }
+  ],
+  [
+    "NAG-003179:statement",
+    {
+      "part": "statement",
+      "sourceSha256": "4933f71a61cd3323c00c4c09063a9e955096e0a6046c85a8f00f90628bec61e7",
+      "htmlSha256": "146045caf740ce29313c0694cab2263b87b1beda0f7d635d5197e6d4d279433f",
+      "revisions": [
+        {
+          "before": "using the frozen top-form measure of .",
+          "after": "using the frozen top-form measure of <a href=\"/r/NAG-002970/\">NAG-002970</a>.",
+          "count": 1
+        }
+      ]
+    }
+  ],
+  [
+    "NAG-003179:proof",
+    {
+      "part": "proof",
+      "sourceSha256": "c0f6e937b9b94e7d921e5cc3cdd3e696f9a023d3c7dc581afbfa7d1c9e0e481f",
+      "htmlSha256": "af3cfb14f812ef2a2354cee38b49f049095f75beb96d3a7996c8791658366fc9",
+      "revisions": [
+        {
+          "before": "on its compact top tests. By ,",
+          "after": "on its compact top tests. By <a href=\"/r/NAG-003135/\">NAG-003135</a>,",
+          "count": 1
+        },
+        {
+          "before": "actual top-form measures in .",
+          "after": "actual top-form measures in <a href=\"/r/NAG-002970/\">NAG-002970</a>.",
+          "count": 1
+        },
+        {
+          "before": "the exact interior Stokes theorem to",
+          "after": "the exact interior Stokes theorem <a href=\"/r/NAG-002577/\">NAG-002577</a> to",
+          "count": 1
+        },
+        {
+          "before": "The component purity part of applies",
+          "after": "The component purity part of <a href=\"/r/NAG-002966/\">NAG-002966</a> applies",
+          "count": 1
+        },
+        {
+          "before": "closed-pullback clause applies",
+          "after": "closed-pullback clause of <a href=\"/r/NAG-003106/\">NAG-003106</a> applies",
+          "count": 1
+        },
+        {
+          "before": "[eq:measure-split]</a> of on the zero",
+          "after": "[eq:measure-split]</a> of <a href=\"/r/NAG-002973/\">NAG-002973</a> on the zero",
+          "count": 1
+        },
+        {
+          "before": "ordinary-open locality of ,",
+          "after": "ordinary-open locality of <a href=\"/r/NAG-002970/\">NAG-002970</a>,",
+          "count": 1
+        },
+        {
+          "before": "Radon property by the comparison in .",
+          "after": "Radon property by the comparison in <a href=\"/r/NAG-002973/\">NAG-002973</a>.",
+          "count": 1
+        }
+      ]
+    }
+  ],
+  [
+    "NAG-003194:proof",
+    {
+      "part": "proof",
+      "sourceSha256": "2e35098701b97402bd307e7a8f4f9386639890c9338eb8eade795adbc7def701",
+      "htmlSha256": "6c0edb9580348cd926fe1e9ea36b3b6ac89a76f994b7dc09971b6ab881d79f41",
+      "revisions": [
+        {
+          "before": "the torus is good Hausdorff by , .",
+          "after": "the torus is good Hausdorff by <a href=\"/r/NAG-001707/\">NAG-001707</a> and <a href=\"/r/NAG-001713/\">NAG-001713</a>.",
+          "count": 1
+        },
+        {
+          "before": "\nby , and their aff",
+          "after": "\nby <a href=\"/r/NAG-002294/\">NAG-002294</a>, and their aff",
+          "count": 1
+        },
+        {
+          "before": "affinoid domains are pure by .",
+          "after": "affinoid domains are pure by <a href=\"/r/NAG-002293/\">NAG-002293</a>.",
+          "count": 1
+        },
+        {
+          "before": "the compatibility of the general interior\ndefinition in gives",
+          "after": "the compatibility of the general interior\ndefinition in <a href=\"/r/NAG-001630/\">NAG-001630</a> gives",
+          "count": 1
+        },
+        {
+          "before": "Thus gives weight one",
+          "after": "Thus <a href=\"/r/NAG-002362/\">NAG-002362</a> gives weight one",
+          "count": 1
+        },
+        {
+          "before": "with the convention of .",
+          "after": "with the convention of <a href=\"/r/NAG-002389/\">NAG-002389</a>.",
+          "count": 1
+        },
+        {
+          "before": "iterated integration from ,",
+          "after": "iterated integration from <a href=\"/r/NAG-002389/\">NAG-002389</a>,",
+          "count": 1
+        }
+      ]
+    }
+  ],
+  [
+    "NAG-002673:proof",
+    {
+      "part": "proof",
+      "sourceSha256": "f4c5b911314177e23397381c2798bbed3772972dbca68f5b645691295ff5f90e",
+      "htmlSha256": "8421f1cd3515c3e397d5b2b880f326e44a85266bd3d3c513146b5bd70f2298c5",
+      "revisions": [
+        {
+          "before": "and sheaf theorem therefore give",
+          "after": "and sheaf theorem <a href=\"/r/NAG-002424/\">NAG-002424</a> therefore give",
+          "count": 1
+        }
+      ]
+    }
+  ],
+  [
+    "NAG-002917:proof",
+    {
+      "part": "proof",
+      "sourceSha256": "5297b229cb256edb77ac84734bdb2add4da6cce308a6f6ffe8522bcc53a39bd5",
+      "htmlSha256": "a78adcc4fae49d17520a610582094ab91eb161a64b5fafc7e4ba314dcce075da",
+      "revisions": [
+        {
+          "before": "The actual fibre theorem ,\nthe Gauss residual dimension , the tower formula , and the Abhyankar\nmaximum give",
+          "after": "The actual fibre theorem <a href=\"/r/NAG-001692/\">NAG-001692</a>, the Gauss residual dimension formula <a href=\"/r/NAG-001588/\">NAG-001588</a>, the tower formula <a href=\"/r/NAG-001586/\">NAG-001586</a>, and the Abhyankar maximum <a href=\"/r/NAG-001591/\">NAG-001591</a> give",
+          "count": 1
+        },
+        {
+          "before": "The exact inputs are , , , , , , and .",
+          "after": "The exact inputs are <a href=\"/r/NAG-001557/\">NAG-001557</a>, <a href=\"/r/NAG-001664/\">NAG-001664</a>, <a href=\"/r/NAG-001451/\">NAG-001451</a>, <a href=\"/r/NAG-001657/\">NAG-001657</a>, <a href=\"/r/NAG-001483/\">NAG-001483</a>, <a href=\"/r/NAG-001735/\">NAG-001735</a>, and <a href=\"/r/NAG-001694/\">NAG-001694</a>.",
+          "count": 1
+        },
+        {
+          "before": "the pointed upper bound gives an ordinary affinoid",
+          "after": "the pointed upper bound <a href=\"/r/NAG-002454/\">NAG-002454</a> gives an ordinary affinoid",
+          "count": 1
+        },
+        {
+          "before": "\nby . Their germs",
+          "after": "\nby <a href=\"/r/NAG-002358/\">NAG-002358</a>. Their germs",
+          "count": 1
+        },
+        {
+          "before": "The restriction clause of identifies",
+          "after": "The restriction clause of <a href=\"/r/NAG-002362/\">NAG-002362</a> identifies",
+          "count": 1
+        }
+      ]
+    }
+  ],
+  [
+    "NAG-002922:proof",
+    {
+      "part": "proof",
+      "sourceSha256": "8018ccce1e620ec1ddb96d31babb5e32a8de69f50339a18270e2e85507ad0b15",
+      "htmlSha256": "9cc2e131bce58e0901afd5dd2e95953f7b73a1ac61548f12643d5bd13d13fd6f",
+      "revisions": [
+        {
+          "before": "The finite full-fibre theorem and the module normalization apply",
+          "after": "The finite full-fibre theorem <a href=\"/r/NAG-002306/\">NAG-002306</a> and the module normalization <a href=\"/r/NAG-002362/\">NAG-002362</a> apply",
+          "count": 1
+        },
+        {
+          "before": "fibre theorem identifies its residue fields",
+          "after": "fibre theorem <a href=\"/r/NAG-001692/\">NAG-001692</a> identifies its residue fields",
+          "count": 1
+        },
+        {
+          "before": "The generic-length equality is exactly . Finite tensor comparison\n",
+          "after": "The generic-length equality is <a href=\"/r/NAG-002360/\">NAG-002360</a>. Finite tensor comparison <a href=\"/r/NAG-001565/\">NAG-001565</a>\n",
+          "count": 1
+        },
+        {
+          "before": "is affinoid, by and , and is pure of dimension",
+          "after": "is affinoid by <a href=\"/r/NAG-001576/\">NAG-001576</a> and <a href=\"/r/NAG-001577/\">NAG-001577</a>, and is pure of dimension",
+          "count": 1
+        },
+        {
+          "before": "The domain-interior equality and the composition rule",
+          "after": "The domain-interior equality <a href=\"/r/NAG-001630/\">NAG-001630</a> and the composition rule <a href=\"/r/NAG-001704/\">NAG-001704</a>",
+          "count": 1
+        },
+        {
+          "before": "The frozen now gives a closed rectangular target neighbourhood",
+          "after": "<a href=\"/r/NAG-002295/\">Theorem 5.35.5</a> now gives a closed rectangular target neighbourhood",
+          "count": 1
+        },
+        {
+          "before": "Finite analytic base change restricts",
+          "after": "Finite analytic base change <a href=\"/r/NAG-001702/\">NAG-001702</a> restricts",
+          "count": 1
+        }
+      ]
+    }
+  ],
+  [
+    "NAG-002924:proof",
+    {
+      "part": "proof",
+      "sourceSha256": "aec2386a32dbf69bca34c378259c071743b43ddd9e019ca3869f7f3564fb7ee7",
+      "htmlSha256": "6249b924a721d69a039791f2cde901973f51ba6450fcc8e63aa0b1526d5a1135",
+      "revisions": [
+        {
+          "before": "The Laurent presentation and identify",
+          "after": "The Laurent presentation <a href=\"/r/NAG-001553/\">NAG-001553</a> and the free-polyradius case <a href=\"/r/NAG-001548/\">NAG-001548</a> identify",
+          "count": 1
+        },
+        {
+          "before": "by . The Abhyankar maximum gives",
+          "after": "by <a href=\"/r/NAG-001588/\">NAG-001588</a>. The Abhyankar maximum <a href=\"/r/NAG-001591/\">NAG-001591</a> gives",
+          "count": 1
+        },
+        {
+          "before": "\nwould give a",
+          "after": "\n<a href=\"/r/NAG-002455/\">Theorem 5.55.8</a> would give a",
+          "count": 1
+        },
+        {
+          "before": "exact original-field identities of .",
+          "after": "exact original-field identities of <a href=\"/r/NAG-002298/\">NAG-002298</a>.",
+          "count": 1
+        },
+        {
+          "before": "for absolute interior underlying .",
+          "after": "for absolute interior underlying <a href=\"/r/NAG-001704/\">NAG-001704</a>.",
+          "count": 1
+        },
+        {
+          "before": "domain, by , with singleton moment image",
+          "after": "domain by <a href=\"/r/NAG-002293/\">NAG-002293</a>, with singleton moment image",
+          "count": 1
+        },
+        {
+          "before": "by ; for the uncut source",
+          "after": "by <a href=\"/r/NAG-002298/\">NAG-002298</a>; for the uncut source",
+          "count": 1
+        },
+        {
+          "before": "Domain-interior equality says",
+          "after": "Domain-interior equality <a href=\"/r/NAG-001630/\">NAG-001630</a> says",
+          "count": 1
+        },
+        {
+          "before": "everywhere relatively inner by ;",
+          "after": "everywhere relatively inner by <a href=\"/r/NAG-001701/\">NAG-001701</a>;",
+          "count": 1
+        },
+        {
+          "before": "do not change this germ, by .",
+          "after": "do not change this germ by <a href=\"/r/NAG-001631/\">NAG-001631</a>.",
+          "count": 1
+        }
+      ]
+    }
+  ],
+  [
+    "NAG-002714:statement",
+    {
+      "part": "statement",
+      "sourceSha256": "0a04e23845acd59f6d0b4f9857d76576d7abce7c3fa14cfc32603ea183d61fa3",
+      "htmlSha256": "c097daceb11ec36b0d92a5820eb0010af09d5541b4e096c293209c631124dc55",
+      "revisions": [
+        {
+          "before": "independently reviewed .",
+          "after": "independently reviewed <a href=\"/r/NAG-902030/\">Definition I.1.9</a>.",
+          "count": 1
+        },
+        {
+          "before": "the reviewed and apply.",
+          "after": "the reviewed <a href=\"/r/NAG-002621/\">Lemma I.1.10</a> and <a href=\"/r/NAG-002624/\">Theorem I.1.11</a> apply.",
+          "count": 1
+        }
+      ]
+    }
+  ],
+  [
+    "NAG-002714:proof",
+    {
+      "part": "proof",
+      "sourceSha256": "f922277def637582c01f61dfc2ddc952e978bdf0290e50f31501db9fe77206c8",
+      "htmlSha256": "734f3943b265d6c80a469700a2127ac287b7783c9afe2af5ac7243ec56795efb",
+      "revisions": [
+        {
+          "before": "is precisely the frozen theorem .",
+          "after": "is precisely <a href=\"/r/NAG-002353/\">Theorem 5.38.6</a>.",
+          "count": 1
+        },
+        {
+          "before": "by . All those inequalities",
+          "after": "by <a href=\"/r/NAG-002293/\">NAG-002293</a>. All those inequalities",
+          "count": 1
+        },
+        {
+          "before": "the frozen polyannulus-degree theorem gives",
+          "after": "<a href=\"/r/NAG-002294/\">Proposition 5.35.4</a> gives",
+          "count": 1
+        }
+      ]
+    }
+  ]
+]);
+
+function reviseAppendixIReaderText(record, binding) {
+  const part=binding===record.statement ? 'statement' : 'proof';
+  const change=appendixIReaderRevisions.get(record.id+':'+part);
+  if (!change || binding!==record[change.part]) return binding;
+  requireFact(binding.sourceSha256===change.sourceSha256 && digest(binding.html)===change.htmlSha256,
+    'Appendix I reading source changed for '+record.id);
+  let html=binding.html;
+  for (const {before,after,count} of change.revisions) {
+    requireFact(html.split(before).length===count+1,'Appendix I reading phrase changed for '+record.id);
+    html=html.replaceAll(before,()=>after);
+  }
+  return {...binding,html};
+}
+
 function currentReaderText(record, binding) {
   if (!binding) return binding;
   const appendix=isLateAppendixRecord(record);
   // The logarithmic excision supplement also cites the sealed Appendix I text.
   if (!appendix && record?.id!=='NAG-002565') return earlyReaderText(record,binding);
-  let citations=restoreReaderReferences(binding,(destination,label,equation)=>{
+  const revised=reviseAppendixIReaderText(record,binding);
+  let citations=restoreReaderReferences(revised,(destination,label,equation)=>{
     const caption=appendixCitationCaptions.get(readerCitationKey(destination,label));
     return caption?.startsWith('(')===equation ? caption : '';
   });
@@ -658,12 +1226,13 @@ export function createFoundationsReadingUpdate(update, release, registry) {
     }
     readerOnly.set(id,{reader,onWeb});
   }
-  return {update,replacements,superseded,additional,placements,byChapter,readerOnly};
+  const appendixISupplement = bindAppendixISupplement(update, additional.get(appendixIRoute) ?? [], registry);
+  return {update,replacements,superseded,additional,placements,byChapter,readerOnly,appendixISupplement};
 }
 
-export function currentChapterRecord(record, source = '', hasNativeAnchor = false) {
+export function currentChapterRecord(record, source = '', hasNativeAnchor = false, standaloneReading = '', displayTitle) {
   record=currentReadingLinks(record);
-  const heading='<h3>'+escape(titleOf(record))+'</h3>';
+  const heading='<h3>'+escape(displayTitle ?? titleOf(record))+'</h3>';
   const tools='<p class="book-result-link">'+link(tagRoute(record.id),record.id)+' <small>'+
     escape(disposition(record))+'</small> · '+printed(record.reader)+'</p>';
   if (record.custody) {
@@ -678,8 +1247,74 @@ export function currentChapterRecord(record, source = '', hasNativeAnchor = fals
     (record.historical ? '<p>'+printed(record.historical,'Original printed statement')+'</p>' : '') :
     typesetReaderText(currentReaderText(record,record.statement).html)+
     '<details class="proof" id="'+proofId+'"><summary>Proof</summary>'+typesetReaderText(currentReaderText(record,record.proof).html)+'</details>';
-  return '<section class="chapter-current-result sealed-record" id="'+resultAnchor(record.id)+'">'+anchor+heading+tools+
+  return '<section class="chapter-current-result sealed-record" id="'+resultAnchor(record.id)+'">'+anchor+heading+tools+standaloneReading+
     (!record.erratum && record.scope ? '<p class="book-note">'+escape(record.scope)+'</p>' : '')+mathematics+'</section>';
+}
+
+function bindAppendixISupplement(update, additional, registry) {
+  const {schema,readerSha256,rows}=appendixIReading;
+  requireFact(schema==='foundations-appendix-i-supplement/v1' &&
+    readerSha256===update.data.reader.sha256 && rows.length===60, 'invalid Appendix I supplement source');
+  const chapterIds=new Set(additional.map(record=>record.id));
+  const used=new Set();
+  const bindings=rows.map((row,index)=>{
+    const {number,kind,reader,id,alternateId,scope,statement,proof}=row;
+    const source=update.data.records[id];
+    const scoped=update.data.scopeRecords[scope];
+    requireFact(number==='I.2.'+(index+13) &&
+      /^(Theorem|Proposition|Lemma|Definition|Corollary)$/.test(kind) &&
+      registry.tags.has(id) && (!alternateId || registry.tags.has(alternateId)),
+      'invalid Appendix I occurrence '+number);
+    const passage=Boolean(scope || number==='I.2.72');
+    if (passage) {
+      requireFact(Array.isArray(statement) && statement.length && (scoped || source?.erratum),
+        'missing Appendix I statement '+number);
+      const original=scoped?.reader ?? source.narrowReaders?.find(a=>a.destination===reader.destination);
+      // The definition and the lemma share one existing support record.
+      const sameSupport=number==='I.2.67' && scoped?.reader.destination==='lemma.I.2.68' &&
+        reader.destination==='definition.I.2.67' && original.page===reader.page;
+      requireFact(sameSupport || (original?.page===reader.page && original.destination===reader.destination),
+        'invalid Appendix I scoped destination '+number);
+      requireFact(Boolean(scoped?.proof || proof?.length || kind==='Definition'),
+        'missing Appendix I argument '+number);
+    } else {
+      requireFact(source?.statement && source.proof && source.reader.page===reader.page &&
+        source.reader.destination===reader.destination && !used.has(id),
+        'invalid Appendix I source record '+number);
+      used.add(id);
+    }
+    return {...row,source,scoped,passage,anchor:passage ? 'appendix-'+number : resultAnchor(id)};
+  });
+  requireFact([...chapterIds].every(id=>used.has(id)), 'Appendix I reading loses a registered result');
+  return bindings;
+}
+
+export function renderAppendixISupplement(reading, route, paragraphs) {
+  if (route!==appendixIRoute || !reading?.appendixISupplement.length) return '';
+  return reading.appendixISupplement.map(row=>{
+    const context=(row.section ? '<h3>'+escape(row.section)+'</h3>' : '')+paragraphs(row.context);
+    const title=row.kind+' '+row.number+' ('+(row.title ?? titleOf(row.source))+')';
+    if (!row.passage) return context+currentChapterRecord(row.source,'',false,'',title);
+    const proof=row.scoped?.proof ? typesetReaderText(row.scoped.proof.html) : row.proof ? paragraphs(row.proof) : '';
+    const source=[link(tagRoute(row.id),row.id),
+      row.alternateId && link(tagRoute(row.alternateId),row.alternateId),printed(row.reader)].filter(Boolean).join(' · ');
+    const argument=proof ? '<details class="proof" id="'+row.anchor+'-proof"><summary>Proof</summary>'+proof+'</details>' : '';
+    return context+'<section class="chapter-current-result sealed-record" id="'+row.anchor+'"><h3>'+escape(title)+
+      '</h3><p class="book-result-link">'+source+'</p>'+paragraphs(row.statement)+argument+'</section>';
+  }).join('');
+}
+
+export function appendixISupplementTagReadings(reading, paragraphs) {
+  const byTag=new Map();
+  for (const row of reading?.appendixISupplement ?? []) {
+    const occurrence=link(appendixIRoute+'#'+row.anchor,'Appendix '+row.number);
+    for (const id of [row.id,row.alternateId].filter(Boolean)) {
+      const prior=byTag.get(id) ?? '';
+      const context=!row.passage ? paragraphs(row.context) : '';
+      byTag.set(id,prior+'<p>'+occurrence+'</p>'+context);
+    }
+  }
+  return byTag;
 }
 
 export const historicalReadingAnchors = oldAnchors;
@@ -690,6 +1325,9 @@ export function currentProofTitle(record) {
 }
 
 export function additionalChapterSection(reading, route) {
+  if (route===appendixIRoute && reading?.appendixISupplement.length) {
+    return {id:'local-analytic-arguments', title:'Further analytic and model comparisons'};
+  }
   if (!reading?.additional.get(route)?.length) return null;
   return {id:'local-analytic-arguments', title:route.includes('f8-reader-t4-di') ?
     'Logarithmic excision on a finite graph' : 'Local analytic arguments'};
@@ -800,6 +1438,8 @@ export function applyFoundationsCoverage(update, coverage, registry) {
     const summary=record.scope || text.slice(0,480) || row.summary;
     Object.assign(row,{title:titleOf(record),status:record.status,coverage:disposition(record),summary,
       body:[record.scope,text].filter(Boolean).join(' ').slice(0,1100) || row.body});
+    const reading=registry.tagLocations[record.id];
+    if (reading?.sealedReadingBinding) row.body=reading.readingEntry.statement.join(' ').slice(0,480);
     if (record.status==='closed') {
       delete row.gap;
       row.types=[];
@@ -923,64 +1563,72 @@ export function buildFoundationsUpdate(update, native, oldRelease) {
   const currentData=currentScopePresentation(data,oldRelease,graph,logicRoute);
   const changedScopes=new Set(Object.entries(currentData.scopeRecords)
     .filter(([key,entry])=>entry!==data.scopeRecords[key]).map(([,entry])=>entry.id));
-  const active=new Map();
-  const frozen=new Map();
+  const active=new FoundationsPageRegistry();
+  const frozen=new FoundationsPageRegistry();
   for (const record of records) {
     const route=tagRoute(record.id);
-    const oldPage=native.pages.get(route);
+    // Capture the original definition before the active overlay replaces this route.
+    const original=native.pages.getRenderer(route);
     const location=native.reading.placements.get(record.id);
     const legacyGap=Object.hasOwn(oldRelease.graph.gaps,record.id);
-    const recordPage=tagPage(record,data,oldPage,location,legacyGap);
-    const currentRecord=currentReadingLinks(record);
-    if (currentRecord===record) {
-      const proof=restoreEarlyProofBookmarks(record,currentReaderText(record,record.proof),oldPage);
-      const statement=currentReaderText(record,record.statement);
-      const activePage=proof===record.proof && statement===record.statement && !changedScopes.has(record.id)
-        ? recordPage : tagPage({...record,proof,statement},currentData,oldPage,location,legacyGap);
-      active.set(route,activePage);
-    } else {
-      const proof=currentReaderText(record,currentRecord.proof);
-      const statement=currentReaderText(record,currentRecord.statement);
-      // The exact proofs have the same paragraph boundaries as the native proofs.
-      const anchoredRecord={...currentRecord,statement,proof:{...proof,html:linkProofParagraphs(proof.html)}};
-      active.set(route,tagPage(anchoredRecord,currentData,oldPage,location,legacyGap));
-    }
     const fixedTag=fixed+route.slice(1);
-    frozen.set(fixedTag,recordPage.replace('rel="canonical" href="'+route+'"','rel="canonical" href="'+fixedTag+'"')
-      .replace(foundationsFeedback(route,data.edition,record.id),foundationsFeedback(fixedTag,data.edition,record.id)));
+    const renderRecord=()=>{
+      const oldPage=original();
+      const recordPage=tagPage(record,data,oldPage,location,legacyGap);
+      const currentRecord=currentReadingLinks(record);
+      let activePage;
+      if (currentRecord===record) {
+        const proof=restoreEarlyProofBookmarks(record,currentReaderText(record,record.proof),oldPage);
+        const statement=currentReaderText(record,record.statement);
+        activePage=proof===record.proof && statement===record.statement && !changedScopes.has(record.id)
+          ? recordPage : tagPage({...record,proof,statement},currentData,oldPage,location,legacyGap);
+      } else {
+        const proof=currentReaderText(record,currentRecord.proof);
+        const statement=currentReaderText(record,currentRecord.statement);
+        // The exact proofs have the same paragraph boundaries as the native proofs.
+        const anchoredRecord={...currentRecord,statement,proof:{...proof,html:linkProofParagraphs(proof.html)}};
+        activePage=tagPage(anchoredRecord,currentData,oldPage,location,legacyGap);
+      }
+      return {active:activePage,frozen:recordPage.replace('rel="canonical" href="'+route+'"','rel="canonical" href="'+fixedTag+'"')
+        .replace(foundationsFeedback(route,data.edition,record.id),foundationsFeedback(fixedTag,data.edition,record.id))};
+    };
+    active.defer(route,()=>renderRecord().active);
+    frozen.defer(fixedTag,()=>renderRecord().frozen);
   }
   for (const [id, inheritedReader] of Object.entries(data.inheritedReaders)) {
     const reader=native.reading.recoveredReaders.get(id) ?? inheritedReader;
     const route=tagRoute(id);
-    const page=native.pages.get(route);
+    const original=native.pages.getRenderer(route);
     const exportReceipt=native.reading.readerOnly.get(id);
     const textKind=native.reading.textArguments.get(id)?.kind;
     const printLabel=textKind ? 'Read the '+textKind+' in the English PDF (p. '+reader.page+')' :
       'Statement and proof in the English PDF (p. '+reader.page+')';
-    const receipt=exportReceipt && !exportReceipt.onWeb
-      ? '<p'+(page?.includes('id="foundations-exact-proof"') ? '' : ' id="foundations-exact-proof"')+'>'+
-        printed(reader,'Read the example and its argument in the English PDF')+'</p>'
-      : printed(reader,printLabel);
-    if (page && !active.has(route)) active.set(route,page.replace('<section id="citation"',
-      '<div class="book-note">'+receipt+'</div><section id="citation"'));
+    if (original && !active.has(route)) active.defer(route,()=>{
+      const page=original();
+      const receipt=exportReceipt && !exportReceipt.onWeb
+        ? '<p'+(page.includes('id="foundations-exact-proof"') ? '' : ' id="foundations-exact-proof"')+'>'+
+          printed(reader,'Read the example and its argument in the English PDF')+'</p>'
+        : printed(reader,printLabel);
+      return page.replace('<section id="citation"','<div class="book-note">'+receipt+'</div><section id="citation"');
+    });
   }
   for (const id of new Set(Object.values(data.scopeRecords).map(record=>record.id))) {
     const route=tagRoute(id);
-    const page=active.get(route) ?? native.pages.get(route);
-    if (data.records[id] || !page) continue;
+    const original=active.getRenderer(route) ?? native.pages.getRenderer(route);
+    if (data.records[id] || !original) continue;
     const scopes=extraScopes(id,currentData);
-    if (scopes) active.set(route,page.replace('</main>',scopes+'</main>'));
+    if (scopes) active.defer(route,()=>original().replace('</main>',scopes+'</main>'));
   }
   for (const id of inheritedProofReferences.keys()) {
     const route=tagRoute(id);
-    const page=active.get(route) ?? native.pages.get(route);
-    requireFact(page,'unavailable retained Tag page '+id);
-    active.set(route,linkInheritedProofReferences(page,id,currentData));
+    const original=active.getRenderer(route) ?? native.pages.getRenderer(route);
+    requireFact(original,'unavailable retained Tag page '+id);
+    active.defer(route,()=>linkInheritedProofReferences(original(),id,currentData));
   }
   const pdfRoutes=[contentsRoute,project+'reader/'];
   for (const route of pdfRoutes) {
-    const page=native.pages.get(route);
-    active.set(route,page.replace('</header>','<p class="page-actions">'+link(fixed,'Fixed edition')+
+    const original=native.pages.getRenderer(route);
+    active.defer(route,()=>original().replace('</header>','<p class="page-actions">'+link(fixed,'Fixed edition')+
       ' · '+link(fixed+'logic/','Proof map')+'</p></header>'));
   }
   const audit=auditSection(data.historicalAudit);
@@ -988,18 +1636,21 @@ export function buildFoundationsUpdate(update, native, oldRelease) {
     [...native.reading.readerOnly].map(([id,binding])=>'<li>'+link(tagRoute(id),id)+' · '+
       (binding.onWeb ? link(tagRoute(id)+'#foundations-exact-proof','Web proof')+' · ' : '')+printed(binding.reader)+'</li>').join('')+'</ul></section>';
   const coverage=items(records.filter(record=>record.status==='partial'));
-  const currentCoverage=native.pages.get(coverageRoute);
+  const renderCoverage=native.pages.getRenderer(coverageRoute);
   const earlierGaps=Object.entries(oldRelease.graph.gaps).filter(([id])=>update.additions.has(id));
   const oldGroups=[...new Set(earlierGaps.map(([,gap])=>gap.chapter))];
-  const oldLocations=oldGroups.filter(chapter=>!currentCoverage.includes('id="gaps-'+chapter+'"'))
-    .map(chapter=>'<span id="gaps-'+escape(chapter)+'"></span>').join('');
-  const nowSelected='<details><summary>Previously open Tags now accepted</summary>'+oldLocations+'<ul>'+
-    earlierGaps.map(([id])=>'<li id="open-'+id+'">'+link(tagRoute(id),id)+'</li>').join('')+'</ul></details>';
   const counts='<section id="accepted-result-counts"><h2>Accepted results in seal 1174</h2>'+
     countsParagraph(data.counts,update.additions.size)+'</section>';
-  active.set(coverageRoute,currentCoverage.replace('</header>','</header>'+counts+
-    '<section id="original-scope"><h2>Five original claims with restrictions or a remaining gap</h2>'+coverage+'</section>')
-    .replace('</main>',nowSelected+holds+audit+'</main>'));
+  active.defer(coverageRoute,()=>{
+    const currentCoverage=renderCoverage();
+    const oldLocations=oldGroups.filter(chapter=>!currentCoverage.includes('id="gaps-'+chapter+'"'))
+      .map(chapter=>'<span id="gaps-'+escape(chapter)+'"></span>').join('');
+    const nowSelected='<details><summary>Previously open Tags now accepted</summary>'+oldLocations+'<ul>'+
+      earlierGaps.map(([id])=>'<li id="open-'+id+'">'+link(tagRoute(id),id)+'</li>').join('')+'</ul></details>';
+    return currentCoverage.replace('</header>','</header>'+counts+
+      '<section id="original-scope"><h2>Five original claims with restrictions or a remaining gap</h2>'+coverage+'</section>')
+      .replace('</main>',nowSelected+holds+audit+'</main>');
+  });
   frozen.set(fixed,overview(update,records,oldRelease.graph.chapters));
   frozen.set(fixed+'coverage/',foundationsShell(fixed+'coverage/','Seal 1174 coverage',
     '<h1>Coverage and remaining obligations</h1>'+counts+'<section><h2>Five original claims with restrictions or a remaining gap</h2>'+coverage+'</section>'+holds+audit,
