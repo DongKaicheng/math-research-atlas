@@ -1,3 +1,4 @@
+import {compactSearchText} from '../lib/avb-search-vocabulary.mjs';
 import {compactAvbStaticHTML} from './deliver-avb-edition.mjs';
 import {cp, mkdir, readFile, writeFile} from 'node:fs/promises';
 import path from 'node:path';
@@ -107,11 +108,12 @@ export async function buildSharedEditions({root, output, base, origin, loadPage,
     const unit=books.guide.topics.find(t=>t.slug===slug);
     return '<section id="'+id+'"><h2>'+a(topicRoute(unit),unit.title)+'</h2><p>'+esc(unit.overview)+'</p></section>';
   }).join('');
-  await page(applicationsRoute,'Worked applications','Read the calculations in their mathematical setting.', '<div id="applications">'+cases+'</div><section id="structural-obstructions"><h2>Structural obstructions</h2><p>'+a(guidePath+'/#structural-obstructions','Energy, characteristic periods and failure of actual return')+'</p></section><p>'+a(guidePath+'/#applications','Complete guide and references')+' · '+a(P+'/collaboration/?problem=arithmetic-point-computation#task-arithmetic-point-computation','Audit the arithmetic-point calculation')+'</p>');
+  await page(applicationsRoute,'Worked applications','At the arithmetic point the product formula makes the degree independent of the rational section. On the arithmetic projective line with its standard metrics, the Euler–Todd correction contributes −1/24 to the determinant degree at twist zero.', '<div id="applications">'+cases+'</div><section id="structural-obstructions"><h2>Structural obstructions</h2><p>'+a(guidePath+'/#structural-obstructions','Energy, characteristic periods and failure of actual return')+'</p></section><p>'+a(guidePath+'/#applications','Complete guide and references')+' · '+a(P+'/collaboration/?problem=arithmetic-point-computation#task-arithmetic-point-computation','Audit the arithmetic-point calculation')+'</p>');
   const groups=[...new Set(rows.map(x=>x.source+' · '+x.edition))];
   await page(searchRoute,'Search the two monographs and the permanent records','Search the reading text, source labels, permanent numbers or chapter titles. Each result opens its named edition.', 
     '<label for="joint-query">Search</label><input type="search" id="joint-query" autocomplete="off"><label for="joint-source">Source and edition</label><select id="joint-source"><option value="">All editions</option>'+groups.map(g=>'<option>'+esc(g)+'</option>').join('')+'</select><p role="status" id="joint-count"></p><ol id="joint-results"></ol><noscript>'+a(P+'/results/catalogue/','Permanent record catalogue')+' · '+a(localPath+'/','Local reader')+' · '+a(book.manifest.fixedPath+'/','Adelic reader')+' · '+a(guidePath+'/','Common guide')+'</noscript>',
     '<link rel="preload" as="fetch" crossorigin="anonymous" id="joint-index" href="'+base+searchRoute+'records.json"><script defer src="'+base+'/assets/avb-integration-search.js"></script>');
+  for(const row of rows)if(typeof row.text==='string')row.text=compactSearchText(row);
   await writeFile(path.join(output,searchRoute.slice(1),'records.json'),JSON.stringify(rows));
   return {routes:routeList,indexableRoutes:routeList,searchIndex};
 }
