@@ -6,6 +6,8 @@ import {sourceSupportSha256,validateProgramme} from '../packages/research-agent/
 
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
 const release=process.argv[2];
+const reuseSelections=process.argv[3]==='--reuse-frozen-selections';
+if(process.argv.length>3 && (!reuseSelections || process.argv.length!==4))throw Error('Unexpected freeze option');
 if(!/^[0-9]{4}-[0-9]{2}-[0-9]{2}-[a-z0-9-]+$/.test(release??'')) throw Error('Usage: node scripts/freeze-research-programmes.mjs YYYY-MM-DD-name');
 const directory=path.join(root,'public/collaboration/releases',release);
 try {await access(directory);throw Error('A research context release is immutable; select a new release.');} catch(error){if(error.code!=='ENOENT')throw error;}
@@ -20,9 +22,11 @@ for(const project of RESEARCH_PROJECTS) {
   if(inventory.project!==project)throw Error('Built source inventory mismatch');
   const context=contextProjection(inventory),contextBytes=jsonBytes(context);
   const previous=previousRegistry.projects?.[project];
+  const previousSelection=previousRegistry.selection_releases?.[project]??previousRegistry.release;
+  if(!/^[0-9]{4}-[0-9]{2}-[0-9]{2}-[a-z0-9-]+$/.test(previousSelection))throw Error('Unsafe previous release selection: '+project);
   if(previous?.context_sha256===sha256(contextBytes)){
     // Exact reuse keeps other projects' checkpoint support hashes stable.
-    const oldDirectory=path.join(root,'public/collaboration/releases',previousRegistry.release,project);
+    const oldDirectory=path.join(root,'public/collaboration/releases',previousSelection,project);
     const bytes=await readFile(path.join(oldDirectory,'programme.json'));
     if(sha256(bytes)!==previous.sha256)throw Error('Previous research programme differs from its registry: '+project);
     const programme=JSON.parse(bytes);validateProgramme(programme);
@@ -37,14 +41,14 @@ for(const project of RESEARCH_PROJECTS) {
       const exact=await readFile(path.join(root,'public',new URL(source.url).pathname.slice(1)));
       if(exact.length!==source.byte_length||sha256(exact)!==source.sha256)throw Error('Previous research source differs: '+project+'/'+source.id);
     }
-    prepared.push({project,programme,bytes,contextBytes:oldContext,copies:[],reused:true});
+    prepared.push({project,programme,bytes,contextBytes:oldContext,copies:[],reused:true,previousSelection});
     continue;
   }
   const fixed=`${origin}/collaboration/releases/${release}/${project}/`;
   const sources=[{id:'source-context',url:fixed+'context.json',sha256:sha256(contextBytes),byte_length:contextBytes.length,media_type:'application/json'}];
   const priorTex=new Map();
   if(project==='adelic-riemann-roch' && previous){
-    const previousPath=path.join(root,'public/collaboration/releases',previousRegistry.release,project,'programme.json');
+    const previousPath=path.join(root,'public/collaboration/releases',previousSelection,project,'programme.json');
     const priorBytes=await readFile(previousPath);
     if(sha256(priorBytes)!==previous.sha256)throw Error('Previous research programme differs from its registry: '+project);
     const programme=JSON.parse(priorBytes);
@@ -83,10 +87,11 @@ for(const project of RESEARCH_PROJECTS) {
   programme.source_support_sha256=sourceSupportSha256(programme);validateProgramme(programme);
   prepared.push({project,programme,bytes:jsonBytes(programme),contextBytes,copies,reused:false});
 }
-for(const item of prepared){const dir=path.join(directory,item.project);await mkdir(dir,{recursive:true});await writeFile(path.join(dir,'context.json'),item.contextBytes);if(item.copies.length)await mkdir(path.join(dir,'sources'));for(const f of item.copies)await writeFile(path.join(dir,'sources',f.name),f.bytes);await writeFile(path.join(dir,'programme.json'),item.bytes);}
+for(const item of prepared){if(reuseSelections&&item.reused)continue;const dir=path.join(directory,item.project);await mkdir(dir,{recursive:true});await writeFile(path.join(dir,'context.json'),item.contextBytes);if(item.copies.length)await mkdir(path.join(dir,'sources'));for(const f of item.copies)await writeFile(path.join(dir,'sources',f.name),f.bytes);await writeFile(path.join(dir,'programme.json'),item.bytes);}
+await mkdir(directory,{recursive:true});
 await writeFile(path.join(directory,'README.md'),`# Research programme selection ${release}
 
-This directory selects immutable source-bound programmes. Its registry release may contain programmes with different original \`context_release\` values. When a project's exact context hash is unchanged, its existing programme and context bytes are reused without changing their source URLs, source-support hash or original context release. This keeps that project's existing checkpoints bound to the same sources. No duplicate source copies are created for reused programmes.
+This directory selects immutable source-bound programmes. Its registry release may contain programmes with different original \`context_release\` values. When a project's exact context hash is unchanged, its existing programme and context bytes are reused without changing their source URLs, source-support hash or original context release. This keeps that project's existing checkpoints bound to the same sources. No duplicate source copies are created for reused programmes. When present, the registry’s \`selection_releases\` gives the original directory for each fully reused selection.
 
 Changed contexts receive a new source-bound programme. Existing content-addressed AVB TeX sources keep their immutable URLs when their bytes match the fixed edition. All referenced bytes are verified before this selection is written. Mathematical editions, permanent identities and acceptance statuses retain their existing authority.
 
@@ -95,5 +100,10 @@ Changed contexts receive a new source-bound programme. Existing content-addresse
 ${prepared.map(item=>`| ${item.project} | ${item.reused?'Exact immutable reuse':'New context'} | ${item.programme.context_release??'Recorded in the original programme'} |`).join('\n')}
 `);
 const registry={...previousRegistry,release,projects:Object.fromEntries(prepared.map(p=>[p.project,{programme_id:p.programme.programme_id,sha256:sha256(p.bytes),context_sha256:sha256(p.contextBytes)}]))};
+delete registry.selection_releases;
+if(reuseSelections){
+  const selected=prepared.filter(item=>item.reused).map(item=>[item.project,item.previousSelection]);
+  if(selected.length)registry.selection_releases=Object.fromEntries(selected);
+}
 await writeFile(path.join(root,'content/research-programmes.json'),jsonBytes(registry));
 console.log(JSON.stringify({release,projects:prepared.map(p=>({project:p.project,reused:p.reused,context_release:p.programme.context_release,source_support_sha256:p.programme.source_support_sha256,source_bytes:p.programme.source_refs.reduce((n,s)=>n+s.byte_length,0)}))},null,2));

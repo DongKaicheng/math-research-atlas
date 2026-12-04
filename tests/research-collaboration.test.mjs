@@ -1,3 +1,4 @@
+import {createHash} from 'node:crypto';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
@@ -77,8 +78,16 @@ for (const project of projects) {
     assert.equal(config.title,projectCard.project.title);
     assert.equal(config.edition,projectCard.edition);
     assert.ok(html.includes('<h1>Collaborate on ' + escapeHTML(config.title) + '</h1>'));
-    const embedded = element(html,'id','research-collaboration-data').match(/^[^>]*>([\s\S]*)<\/script>$/)?.[1];
-    assert.deepEqual(JSON.parse(embedded),config);
+    const source=element(html,'id','research-collaboration-data');
+    if(project==='adelic-riemann-roch'){
+      const bytes=await readFile(path.join(dist,'projects',project,'collaboration/tasks.json'));
+      assert.ok(source.includes('data-integrity="sha256-'+createHash('sha256').update(bytes).digest('base64')+'"'));
+      assert.ok(source.includes('data-src="tasks.json?v='+createHash('sha256').update(bytes).digest('hex').slice(0,16)+'"'));
+      assert.deepEqual(JSON.parse(bytes),config);
+    }else{
+      const embedded=source.match(/^[^>]*>([\s\S]*)<\/script>$/)?.[1];
+      assert.deepEqual(JSON.parse(embedded),config);
+    }
     const cards = [...html.matchAll(/\bdata-research-task="([^"]+)"/g)].map(match => decode(match[1]));
     assert.deepEqual(cards.sort(),config.tasks.map(task => task.id).sort());
     assert.equal(new Set(config.tasks.map(task => task.anchor)).size,config.tasks.length);

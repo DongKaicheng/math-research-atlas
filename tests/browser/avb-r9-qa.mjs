@@ -413,6 +413,7 @@ try{
       // of 64 downloads that trips Chromium's per-frame download limiter.
       await withPage(async page=>{
         await go(page,P+'/collaboration/',{kind:'collaboration'});await verifyNavigation(page,'/collaboration/');
+        await page.waitForFunction(()=>document.getElementById('research-collaboration-data')?.textContent.length>0);
         const actual=await page.locator('#research-collaboration-data').evaluate(node=>JSON.parse(node.textContent));
         assert.deepEqual(actual.tasks,collaboration.tasks);assert.equal(await page.locator('[data-research-task]').count(),35);
         const tools=page.locator('details.continuation-brief-tools');await tools.locator(':scope > summary').click();

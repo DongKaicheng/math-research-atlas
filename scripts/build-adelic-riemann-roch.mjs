@@ -235,7 +235,7 @@ export async function buildAdelicRiemannRoch({root,output,base,origin,repository
         const target=path.join(output,filename(P+route));await mkdir(path.dirname(target),{recursive:true});await writeFile(target,page);
       }
     }
-    const shared = await buildSharedEditions({root,output,base,loadPage,book:monograph.book,sections,records});
+    const shared = await buildSharedEditions({root,output,base,origin,loadPage,book:monograph.book,sections,records});
     routes.push(...shared.routes);indexableRoutes.push(...shared.indexableRoutes);searchIndex.push(...shared.searchIndex);
     for(const route of avbR9Routes){
       const metadata=avbR9Metadata(route);

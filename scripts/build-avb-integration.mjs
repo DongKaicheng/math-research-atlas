@@ -1,3 +1,4 @@
+import {compactAvbStaticHTML} from './deliver-avb-edition.mjs';
 import {cp, mkdir, readFile, writeFile} from 'node:fs/promises';
 import path from 'node:path';
 import {createHash} from 'node:crypto';
@@ -9,7 +10,7 @@ import {renderAvbR9Navigation} from '../assets/avb-r9-navigation.mjs';
 const esc = value => String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const clean = value => value.replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim();
 
-export async function buildSharedEditions({root, output, base, loadPage, book, sections, records}) {
+export async function buildSharedEditions({root, output, base, origin, loadPage, book, sections, records}) {
   const collection=JSON.parse(await readFile(path.join(root,'content/adelic-riemann-roch/reader-collection.json'),'utf8'));
   if(collection.editions.find(entry=>entry.path===book.manifest.fixedPath)?.manifestSHA256!==book.pointer.manifestSHA256)throw Error('Collection and R9 pointer disagree');
   for(const [file,expected] of Object.entries(collection.readerSources)){
@@ -91,7 +92,8 @@ export async function buildSharedEditions({root, output, base, loadPage, book, s
       const article='<main id="main-content" class="wrap avb-page avb-r9-page">'+breadcrumb+nav+'<article class="avb-article avb-r9-article avb-atlas-topic">'+renderTheoryUnit({base},code,unit)+'</article></main>';
       const target=path.join(output,route.slice(1));
       await mkdir(target,{recursive:true});
-      await writeFile(path.join(target,'index.html'),loadPage(unit.title,unit.overview,article,route,topicAssets));
+      const html=loadPage(unit.title,unit.overview,article,route,topicAssets);
+      await writeFile(path.join(target,'index.html'),compactAvbStaticHTML(html,new URL(base+route,origin).href));
       routeList.push(route);
       searchIndex.push({title:unit.title,summary:unit.overview,keywords:[volume.short,volume.edition,'Theory'],link:base+route,category:'research',project:'adelic-riemann-roch'});
       topicRows.push({source:volume.name,edition:volume.edition,identity:'Theory and proof diagram',label:unit.title,title:unit.overview,text:unit.statement,href:route});
