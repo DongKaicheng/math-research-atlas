@@ -20,9 +20,9 @@ const ORIGIN=env.AVB_QA_ORIGIN||'https://openmath-atlas.org';
 const P='/projects/adelic-riemann-roch';
 const WIDTHS=[1440,390,320];
 const BOOK_WIDTHS=[1440,390];
-const ROUTES=['/','/theory/','/results/','/conjecture/','/monograph/'];
-const NAV=['Overview','Theory','Results','Conjecture','Monographs','Collaborate'];
-const NAV_ROUTES=['/','/theory/','/results/','/conjecture/','/monograph/','/collaboration/'];
+const ROUTES=['/','/theory/','/conjecture/','/monograph/'];
+const NAV=['Overview','Theory','Conjecture','Monographs','Collaborate'];
+const NAV_ROUTES=['/','/theory/','/conjecture/','/monograph/','/collaboration/'];
 const sha=bytes=>createHash('sha256').update(bytes).digest('hex');
 const fileFor=route=>route.replace(/^\//,'')+(route.endsWith('/')?'index.html':'');
 const idSelector=id=>'[id='+JSON.stringify(id)+']';
@@ -115,7 +115,7 @@ async function geometry(page,{bookPage=false}={}){
     const visible=node=>node.getClientRects().length>0&&getComputedStyle(node).visibility!=='hidden'&&![...function*(n){for(;n;n=n.parentElement)yield n;}(node)].some(n=>n.tagName==='DETAILS'&&!n.open&&!n.querySelector(':scope > summary')?.contains(node));
     const allIDs=[...document.querySelectorAll('[id]')].map(n=>n.id),seen=new Set();
     const duplicateIDs=allIDs.filter(id=>seen.has(id)||!seen.add(id));
-    const formulas=[...document.querySelectorAll(bookPage?'.avb-math.display':'.avb-r9-article > :not(.avb-r9-legacy) .katex-display')].filter(visible).map(node=>{
+    const formulas=[...document.querySelectorAll(bookPage?'.avb-math.display':'.avb-r9-article > :not(.avb-r9-legacy) .katex-display,.avb-atlas-equation')].filter(visible).map(node=>{
       const box=node.getBoundingClientRect(),focus=node.closest('[tabindex]');return {left:box.left,right:box.right,width:box.width,clientWidth:node.clientWidth,scrollWidth:node.scrollWidth,overflowX:getComputedStyle(node).overflowX,tabindex:focus?.getAttribute('tabindex')??null};
     });
     // Diagnose genuine page overflow without mistaking a locally scrollable
@@ -311,7 +311,7 @@ try{
   assert.equal(readerBinding.manifestURL,ORIGIN+book.fixedPath+'/manifest.json');assert.equal(readerBinding.readingURL,ORIGIN+book.fixedPath+'/');assert.equal(readerBinding.scopeURL,ORIGIN+book.fixedPath+'/scope/');
   assert.equal(readerBinding.PDFURL,ORIGIN+book.fixedPath+'/AVB_Restricted_Theory.pdf');assert.equal(readerBinding.sourceURL,ORIGIN+book.fixedPath+'/AVB_Restricted_Theory_Source.zip');
   report.monographEdition=book.edition;report.monographManifestSHA256=pointer.manifestSHA256;
-  report.expectedCheckCount=1+WIDTHS.length*ROUTES.length+2+2+BOOK_WIDTHS.length*bookPages.length+1;
+  report.expectedCheckCount=1+WIDTHS.length*ROUTES.length+WIDTHS.length+2+2+BOOK_WIDTHS.length*bookPages.length+1;
   const module=await import(pathToFileURL(path.resolve(env.AVB_PLAYWRIGHT_MODULE)).href);
   const chromium=module.chromium||module.default?.chromium;assert.ok(chromium);
   browser=await chromium.launch({headless:true,args:['--no-proxy-server']});report.browserVersion=browser.version();
@@ -319,14 +319,14 @@ try{
   await check('Local candidate identity and exact served bytes',()=>withPage(async(_page,context)=>{
     const health=await context.request.get(ORIGIN+'/__avb_r9_qa_origin');assert.equal(health.status(),200);
     assert.deepEqual(await health.json(),{source:env.AVB_SOURCE_REF,candidateOnly:true});
-    const paths=[...ROUTES.map(route=>P+route),P+'/collaboration/tasks.json',book.fixedPath+'/manifest.json',book.fixedPath+'/reading.css',book.fixedPath+'/reader.mjs',book.fixedPath+'/AVB_Restricted_Theory.pdf',book.fixedPath+'/AVB_Restricted_Theory_Source.zip',...['avb-r9.css','avb-results-overview.css','avb-results-gallery.css','avb-theory-index.css','avb-r9-navigation.mjs','avb-delivery-utils.mjs','adelic-riemann-roch.js','research-collaboration.js','research-continuation.js'].map(name=>'/assets/'+name)];
+    const paths=[...ROUTES.map(route=>P+route),P+'/results/',P+'/collaboration/tasks.json',book.fixedPath+'/manifest.json',book.fixedPath+'/reading.css',book.fixedPath+'/reader.mjs',book.fixedPath+'/AVB_Restricted_Theory.pdf',book.fixedPath+'/AVB_Restricted_Theory_Source.zip',...['avb-r9.css','avb-theory-atlas.css','avb-theory-atlas.js','avb-results-overview.css','avb-results-gallery.css','avb-theory-index.css','avb-r9-navigation.mjs','avb-delivery-utils.mjs','adelic-riemann-roch.js','research-collaboration.js','research-continuation.js'].map(name=>'/assets/'+name)];
     const identities=[];
     for(const route of paths){
       const response=await context.request.get(ORIGIN+route,{timeout:60000});assert.equal(response.status(),200,route);
       assert.equal(response.headers()['x-avb-qa-source'],env.AVB_SOURCE_REF,'A source resource came from the public site');
       const actual=await response.body(),expected=await readFile(path.join(DIST,fileFor(route)));
       assert.equal(sha(actual),sha(expected),'Server changed candidate bytes: '+route);
-      if([P+'/',P+'/theory/',P+'/results/'].includes(route)){
+      if([P+'/',P+'/theory/'].includes(route)){
         assert.match(actual.toString('utf8'),/<math(?:\s|>)/,'The primary mathematics must be present in the delivered HTML: '+route);
       }
       identities.push({route,sha256:sha(actual),bytes:actual.length});
@@ -348,22 +348,11 @@ try{
         assert.ok(await page.locator('#shared-reading-paths').isVisible());
       }
       if(route==='/'||route==='/theory/'){
-        const map=page.locator('#arithmetic-dependencies');
-        assert.ok(await map.isVisible(),'The mathematical dependency diagram must be available in the main reading view');
-        assert.ok(await map.locator('a[href]').count()>1,'Readers need routes from the diagram to its mathematical sources');
-      }
-      if(route==='/results/'){
-        const local=page.locator('#local-results');
-        assert.ok(await local.locator('.katex-display').first().isVisible(),'The projection formula belongs in the visible statement');
-        const properProof=local.locator('a[href$="#proof-r10pmp:proper-projection"]');
-        assert.ok(await properProof.isVisible(),'The exact local proof must be reachable from the result');
-        const rr=page.locator('#result-metric-rr');
-        assert.ok(await rr.locator('a[href$="#cal:proof-subsection"]').isVisible(),'The two-tower proof link must remain visible');
-        const scope=local.locator('details').first();
-        await scope.locator('summary').focus();
-        await page.keyboard.press('Enter');
-        assert.ok(await scope.evaluate(element=>element.open),'The actual-return hypotheses must open with the keyboard');
-        assert.ok(await scope.locator('a[href$="#proof-r10pmp:return-projection"]').isVisible());
+        for(const source of ['NA','R9','guide']){
+          const volume=page.locator('#book-'+source);
+          assert.ok(await volume.isVisible());
+          assert.ok(await volume.locator('.avb-atlas-topics a').count()>1,'Missing topic routes for '+source);
+        }
       }
       const feedback=page.locator('.avb-r9-reading-footer a').filter({hasText:'Discuss or report'});
       const query=new URL(await feedback.getAttribute('href'),page.url()).searchParams;
@@ -372,7 +361,33 @@ try{
     },width));
   }
 
+  for(const width of WIDTHS)await check('Independent theory diagrams and source reading-'+width,()=>withPage(async page=>{
+    for(const slug of ['proper-projection-and-return','finite-grid-completion','point-and-regulator']){
+      await go(page,P+'/theory/'+slug+'/',{kind:'topic'});
+      await verifyNavigation(page,'/theory/');await geometry(page);
+      const graph=page.locator('#proof-diagram .avb-proof-svg:visible');
+      assert.equal(await graph.count(),1);
+      assert.ok(await graph.locator('a[href]').count()>=3);
+      assert.ok(await graph.locator('.edges path title').count()>=2);
+      assert.ok(await page.locator('.avb-atlas-equation math').first().isVisible());
+      const inference=page.locator('#proof-diagram details');
+      await inference.locator('summary').focus();await page.keyboard.press('Enter');
+      assert.ok(await inference.locator('ol li').first().isVisible());
+      if(slug!=='point-and-regulator'){
+        const source=page.locator('.avb-source-result').first();
+        await source.locator('summary').focus();await page.keyboard.press('Enter');
+        await source.locator('[data-avb-statement][data-loaded="true"]').waitFor();
+        assert.equal(await source.locator('.katex-error,.math-error').count(),0);
+      }
+      await graph.scrollIntoViewIfNeeded();await shot(page,slug+'-diagram-'+width);
+    }
+  },width));
+
   for(const width of [1440,390])await check('Previous result fragments and diagrams-'+width,()=>withPage(async page=>{
+    await page.goto(ORIGIN+P+'/results/?qa=root',{waitUntil:'domcontentloaded'});
+    await page.waitForURL(ORIGIN+P+'/theory/?qa=root');
+    await page.goto(ORIGIN+P+'/results/?qa=proper#local-results',{waitUntil:'domcontentloaded'});
+    await page.waitForURL(ORIGIN+P+'/theory/proper-projection-and-return/?qa=proper');
     await go(page,P+'/results/#theorem-routes');
     const target=page.locator('#theorem-routes');assert.equal(await target.count(),1);assert.equal(await target.isVisible(),true);
     await page.waitForFunction(()=>document.getElementById('legacy-results')?.open===true);

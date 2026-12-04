@@ -60,6 +60,10 @@ test('A new source context retains deployed services, unchanged project checkpoi
   const avbTasks='dist/projects/adelic-riemann-roch/collaboration/tasks.json';
   const changed=JSON.parse(await readFile(path.join(fixture,avbTasks),'utf8'));
   changed.presentationRevision='fixture-avb-updated';
+  const freshTex=Buffer.from('% An additional fixed-edition source.\n');
+  const freshFile={path:'sources/extra.tex',bytes:freshTex.length,sha256:sha256(freshTex),url:'https://openmath-atlas.org/projects/adelic-riemann-roch/editions/v1.0.0/sources/extra.tex',role:'Additional test source'};
+  await write('public/projects/adelic-riemann-roch/editions/v1.0.0/'+freshFile.path,freshTex);
+  changed.sourceBindings.files.push(freshFile);
   await write(avbTasks,jsonBytes(changed));
   const secondRelease='2099-01-03-avb-context-regression';
   execFileSync(process.execPath,[command,secondRelease],{cwd:fixture,encoding:'utf8',timeout:10000});
@@ -78,7 +82,13 @@ test('A new source context retains deployed services, unchanged project checkpoi
       assert.notEqual(after.entry.sha256,before.entry.sha256);
       assert.notEqual(after.programme.source_support_sha256,before.programme.source_support_sha256);
       assert.equal(after.programme.context_release,secondRelease);
-      assert.ok(after.programme.source_refs.every(source=>source.url.includes('/'+secondRelease+'/')));
+      const oldTex=before.programme.source_refs.find(source=>source.media_type==='text/x-tex');
+      const reusedTex=after.programme.source_refs.find(source=>source.sha256===oldTex.sha256);
+      const freshRef=after.programme.source_refs.find(source=>source.sha256===freshFile.sha256);
+      assert.deepEqual(reusedTex,oldTex);
+      assert.ok(freshRef.url.includes('/'+secondRelease+'/'));
+      assert.ok(after.programme.source_refs.find(source=>source.id==='source-context').url.includes('/'+secondRelease+'/'));
+      assert.deepEqual(await readdir(path.join(newDir,'sources')),[freshFile.sha256+'.tex']);
     }else{
       assert.deepEqual(after.entry,before.entry,'Unchanged projects retain exact registry hashes');
       assert.deepEqual(after.bytes,before.bytes,'Unchanged programmes retain exact original bytes');
