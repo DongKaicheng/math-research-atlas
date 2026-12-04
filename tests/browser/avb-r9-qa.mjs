@@ -433,7 +433,16 @@ try{
     assert.equal(await formula.count(),1);
     await formula.focus();
     await page.keyboard.press('ArrowRight');
-    await page.waitForFunction(()=>document.activeElement.matches('.avb-inline-equation') && document.activeElement.scrollLeft>0);
+    // With page scripts disabled Chromium may suspend page-side animation-frame
+    // polling. Observe the native key event from the automation process.
+    let position;
+    for (let attempt=0;attempt<40;attempt++){
+      position=await formula.evaluate(node=>({focused:document.activeElement===node,offset:node.scrollLeft,
+        client:node.clientWidth,content:node.scrollWidth}));
+      if(position.focused && position.offset>0)break;
+      await new Promise(resolve=>setTimeout(resolve,50));
+    }
+    assert.ok(position.focused && position.offset>0,'The focused equation did not scroll: '+JSON.stringify(position));
     const layout=await formula.evaluate(node=>{
       node.scrollLeft=node.scrollWidth;
       return {end:node.scrollLeft,range:node.scrollWidth-node.clientWidth,pageWidth:document.documentElement.scrollWidth};
