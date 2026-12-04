@@ -1,6 +1,7 @@
 export const project = '/projects/foundations/';
 export const contentsRoute = project + 'contents/';
 export const coverageRoute = project + 'coverage/';
+export const collaborationRoute = project + 'collaboration/';
 export const guideRoute = project + 'guide/';
 export const searchRoute = project + 'search/';
 
@@ -12,10 +13,11 @@ const navigation = [
   [searchRoute,'Search'], ['/feedback/?project=foundations','Feedback'],
 ];
 
-export function foundationsShell(route,title,body,{url = path=>path, canonical = route, description, extra = '', layout = ''} = {}) {
+export function foundationsShell(route,title,body,{url = path=>path, canonical = route, description, extra = '', layout = '', currentNavigation = false} = {}) {
   const styles = url('/assets/foundations-native.css');
   const script = url('/assets/foundations-interface.js');
-  const nav = navigation.map(([href,label]) => `<a href="${escape(url(href))}"${href === route ? ' aria-current="page"' : ''}>${label}</a>`).join('');
+  const links = currentNavigation ? [...navigation, [collaborationRoute,'Collaboration']] : navigation;
+  const nav = links.map(([href,label]) => `<a href="${escape(url(href))}"${href === route ? ' aria-current="page"' : ''}>${label}</a>`).join('');
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
   <title>${escape(title)} · OpenMath Foundations</title><link rel="canonical" href="${escape(canonical)}">
   ${description ? `<meta name="description" content="${escape(description)}">` : ''}

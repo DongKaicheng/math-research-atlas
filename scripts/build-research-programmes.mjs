@@ -19,7 +19,7 @@ function contextDifferences(expected,actual,location='$',differences=[]) {
   return differences;
 }
 
-export async function buildResearchProgrammes({root,output,base=''}) {
+export async function buildResearchProgrammes({root,output,base='',foundationsProgramme}) {
   const {registry,programmes}=await loadResearchProgrammeRelease(root);
   const agentPath=base+'/agents/research-agent/v'+registry.agent_version+'/';
   const directory={schema_version:'openmath-research-directory/v1',release:registry.release,agent:{version:registry.agent_version,package_url:agentPath+'openmath-research-agent.zip',readme_url:agentPath+'README.md',manifest_url:agentPath+'manifest.json',source_url:'https://github.com/DongKaicheng/math-research-atlas/tree/main/packages/research-agent'},notebook:registry.notebook,programmes:[]};
@@ -46,6 +46,7 @@ export async function buildResearchProgrammes({root,output,base=''}) {
     await writeFile(path.join(target,'research-state.json'),jsonBytes(state));
     directory.programmes.push({project_id:programme.project_id,programme_id:programme.programme_id,title:programme.title,edition:programme.edition,source_support_sha256:programme.source_support_sha256,manifest_url:base+'/projects/'+programme.project_id+'/collaboration/programme.json',state_url:base+'/projects/'+programme.project_id+'/collaboration/research-state.json'});
   }
+  if(foundationsProgramme) directory.programmes.push(foundationsProgramme);
   await writeFile(path.join(output,'collaboration/research-programmes.json'),jsonBytes(directory));
   return directory;
 }

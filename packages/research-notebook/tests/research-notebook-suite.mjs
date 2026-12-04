@@ -36,6 +36,31 @@ test('hosted programme fetch uses Worker-compatible manual redirects and rejects
   const expected=fixture().programme;assert.deepEqual(await loadPublishedResearchProgramme('bedford-taylor',async()=>Response.json(expected)),expected);
 });
 
+test('Foundations checkpoints use their own source, token and history',async()=>{
+  const project='foundations';
+  const bundle=fixture({project});
+  const published=await loadPublishedResearchProgramme(project,async url=>{
+    assert.equal(url,'https://openmath-atlas.org/projects/foundations/collaboration/programme.json');
+    return Response.json(bundle.programme);
+  });
+  assert.equal(published.programme_id,'foundations-research');
+  const x=setup();
+  try {
+    const token=await x.notebook.createToken(alice,{project_id:project});
+    const principal=await x.notebook.authenticateToken(token.token,project);
+    await assert.rejects(x.notebook.authenticateToken(token.token,'strong-green'),isStatus(401));
+    await assert.rejects(x.notebook.append(principal,submission(bundle,'no-consent',{public_consent:false})),isStatus(400));
+    const receipt=await x.notebook.append(principal,submission(bundle));
+    assert.equal(receipt.project_id,project);
+    assert.equal(receipt.mathematical_authority,'exploration_only');
+    assert.equal((await x.notebook.state(project)).checkpoint_count,1);
+    assert.equal((await x.notebook.state('strong-green')).checkpoint_count,0);
+    assert.equal(x.db.sqlite.prepare('SELECT COUNT(*) AS n FROM revisions').get().n,0);
+  } finally {
+    x.db.close();
+  }
+});
+
 test('empty public state is explicit; append survives a new service instance and contains no private identity',async()=>{
   const x=setup();const before=await x.notebook.state('bedford-taylor');assert.equal(before.status,'waiting_for_contributor');assert.equal(before.checkpoint_count,0);assert.equal(before.source_support_sha256,fixture().programme.source_support_sha256);
   const b=fixture(),r=await x.notebook.append(alice,submission(b));assert.equal(r.schema_version,'openmath-research-receipt/v1');assert.equal(r.bundle_sha256,b.digest_sha256);assert.equal(r.duplicate,false);

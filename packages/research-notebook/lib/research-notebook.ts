@@ -1,7 +1,7 @@
 import {canonicalJSON,digest,sha256,validateBundle,validateProgramme} from './research-agent-protocol/protocol.mjs';
 import {HttpError} from './http';
 
-export const NOTEBOOK_PROJECTS=['bedford-taylor','strong-green','adelic-riemann-roch'] as const;
+export const NOTEBOOK_PROJECTS=['bedford-taylor','strong-green','adelic-riemann-roch','foundations'] as const;
 export const NOTEBOOK_LIMITS={bundleBytes:2*1024*1024,checkpoints:50,objects:256,writesPerHour:30};
 export const NOTEBOOK_ORIGIN='https://kaicheng-math-atlas.spectacularsheep.chatgpt.site';
 export const ATLAS_ORIGIN='https://openmath-atlas.org';

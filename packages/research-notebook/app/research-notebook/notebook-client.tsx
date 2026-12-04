@@ -1,6 +1,6 @@
 'use client';
 import {useEffect,useState} from 'react';
-const projects=[['bedford-taylor','Bedford–Taylor'],['strong-green','Beilinson–Bloch / Strong Green'],['adelic-riemann-roch','Adelic vector bundles / Riemann–Roch']];
+const projects=[['bedford-taylor','Bedford–Taylor'],['strong-green','Beilinson–Bloch / Strong Green'],['adelic-riemann-roch','Adelic vector bundles / Riemann–Roch'],['foundations','Non-Archimedean Foundations']];
 const API='/api/research/v1';
 async function jsonRequest(url:string,init?:RequestInit):Promise<any>{const response=await fetch(url,{cache:'no-store',...init});const value:any=await response.json();if(!response.ok)throw new Error(value.error??'The request could not be completed.');return value;}
 const post=(url:string,value:unknown)=>jsonRequest(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(value)});

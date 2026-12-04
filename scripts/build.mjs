@@ -8,6 +8,7 @@ import {marked, Renderer} from 'marked';
 import {buildStrongGreen} from './build-strong-green.mjs';
 import {buildResearchCollaborations} from './build-research-collaborations.mjs';
 import {buildResearchProgrammes} from './build-research-programmes.mjs';
+import {buildFoundationsCollaboration} from './build-foundations-collaboration.mjs';
 import {buildFoundationsRelease,loadFoundationsRelease} from './build-foundations.mjs';
 import {foundationsContentsRoute,foundationsHome} from './build-foundations-reader.mjs';
 import {foundationsShell} from './foundations-layout.mjs';
@@ -334,7 +335,7 @@ ${foundationsCurrent?`<a class="home-project-search" href="${url('/search/')}?pr
 <section aria-labelledby="home-agents-title">
 <h2 id="home-agents-title">${agentCountLabel} research skills and one executable agent</h2>
 <p>Use your own assistant and a finite budget to continue a shared investigation. Download the research runtime and supporting tools for source review, publication and exposition.</p>
-<div class="home-resource-links"><a href="${url('/projects/bedford-taylor/collaboration/')}">Bedford–Taylor collaboration ${externalArrow}</a><a href="${url('/projects/strong-green/collaboration/')}">Beilinson–Bloch collaboration ${externalArrow}</a><a href="${url('/projects/adelic-riemann-roch/collaboration/')}">Adelic Riemann–Roch collaboration ${externalArrow}</a><a href="${url('/ai-and-math/#openmath-research-agent')}">OpenMath Research Agent ${externalArrow}</a><a href="${url('/ai-and-math/')}">Explore AI &amp; Math ${externalArrow}</a></div>
+<div class="home-resource-links"><a href="${url('/projects/foundations/collaboration/')}">Foundations collaboration ${externalArrow}</a><a href="${url('/projects/bedford-taylor/collaboration/')}">Bedford–Taylor collaboration ${externalArrow}</a><a href="${url('/projects/strong-green/collaboration/')}">Beilinson–Bloch collaboration ${externalArrow}</a><a href="${url('/projects/adelic-riemann-roch/collaboration/')}">Adelic Riemann–Roch collaboration ${externalArrow}</a><a href="${url('/ai-and-math/#openmath-research-agent')}">OpenMath Research Agent ${externalArrow}</a><a href="${url('/ai-and-math/')}">Explore AI &amp; Math ${externalArrow}</a></div>
 </section>
 </div>
 </main>`;
@@ -481,7 +482,7 @@ for(const page of communityPages){
 const acknowledgements=await buildAcknowledgements({root,bundles,repository,url,origin,esc,breadcrumbs});
 for(const page of acknowledgements.pages){
   await save(page.route,foundationsCurrent && page.foundationsBody ? foundationsShell(page.route,page.title,page.foundationsBody,
-    {url,canonical:canonical(page.route),description:page.description,layout:'guide-page'}) :
+    {url,canonical:canonical(page.route),description:page.description,layout:'guide-page',currentNavigation:Boolean(foundationsRelease?.bookVersion)}) :
     loadPage(page.title,page.description,page.html,page.route,`<link rel="stylesheet" href="${url('/assets/acknowledgements.css')}">`));
 }
 
@@ -542,9 +543,12 @@ await cp(path.join(root,'public'),output,{recursive:true});
 const strongGreen=await buildStrongGreen({root,output,base,origin,repository});
 const bedfordTaylor=await buildBedfordTaylor({root,output,base,origin,repository});
 const foundationsEdition=await buildFoundationsRelease({release:foundationsRelease,output,url,origin,base});
+const foundationsCollaboration=foundationsRelease?.bookVersion ? await buildFoundationsCollaboration({
+  root,output,base,url,origin,rows:foundationsEdition.rows,book:foundationsRelease.bookVersion,
+}) : null;
 const adelicRiemannRoch=await buildAdelicRiemannRoch({root,output,base,origin,repository,loadPage});
-const researchCollaborations=await buildResearchCollaborations({root,output,base,origin,repository,loadPage,strongGreen});
-await buildResearchProgrammes({root,output,base});
+const researchCollaborations=await buildResearchCollaborations({root,output,base,origin,repository,loadPage,strongGreen,foundationsCollaboration});
+await buildResearchProgrammes({root,output,base,foundationsProgramme:foundationsCollaboration?.programmeEntry});
 const searchIndex=[...bundles.map(b=>({title:b.project.title,summary:b.project.summary,keywords:b.project.keywords,link:url('/projects/'+b.project.id+'/'),category:b.project.category,body:[b.project.motivation,b.project.programme].join(' ')})),
   ...entries.map(({entry:e,project:p})=>({title:e.title,summary:e.summary,keywords:p.keywords,link:url('/r/'+e.id+'/'),category:e.kind,body:[e.statement,e.proof,e.motivation].filter(Boolean).join(' ')})),
   ...agentDetails.map(a=>({title:a.title,summary:a.summary,keywords:['agent','skill','logical diagrams','AI & Math'],link:url('/ai-and-math/#'+a.id),category:'tools',body:a.role})),
@@ -552,7 +556,7 @@ const searchIndex=[...bundles.map(b=>({title:b.project.title,summary:b.project.s
   {title:'Open mathematical collaboration',summary:collaborationDescription,keywords:['collaboration','agent','research task','contribution','join'],link:url(collaborationRoute),category:'participation',body:collaborationSource},
   ...communityPages.filter(p=>!p.noindex).map(p=>({title:p.title,summary:p.description,keywords:['contribute','new project','project manager','AI management'],link:url(p.route),category:'participation',body:p.description})),
   ...acknowledgements.searchIndex,
-  ...bedfordTaylor.searchIndex,...strongGreen.searchIndex,...foundationsEdition.rows,...adelicRiemannRoch.searchIndex,...researchCollaborations.searchIndex];
+  ...bedfordTaylor.searchIndex,...strongGreen.searchIndex,...foundationsEdition.rows,...(foundationsCollaboration ? [foundationsCollaboration.search] : []),...adelicRiemannRoch.searchIndex,...researchCollaborations.searchIndex];
 await writeFile(path.join(output,'search-index.json'),JSON.stringify(searchIndex));
 await cp(path.join(root,'assets'),path.join(output,'assets'),{recursive:true});
 if(foundationsCurrent){
@@ -564,7 +568,7 @@ await cp(katexCss,path.join(output,'assets','katex.min.css'));
 await cp(path.join(root,'node_modules','katex','dist','fonts'),path.join(output,'assets','fonts'),{recursive:true});
 await writeFile(path.join(output,'.nojekyll'),'');
 
-const routes=['/','/about/','/manifesto/','/foundations/','/research/','/ai-and-math/',collaborationRoute,'/feedback/','/feedback/guide/','/updates/','/search/','/maintenance/',...communityPages.map(p=>p.route),...acknowledgements.pages.map(p=>p.route),...bedfordTaylor.routes,...strongGreen.routes,...foundationsEdition.routes,...adelicRiemannRoch.routes,...researchCollaborations.routes,
+const routes=['/','/about/','/manifesto/','/foundations/','/research/','/ai-and-math/',collaborationRoute,'/feedback/','/feedback/guide/','/updates/','/search/','/maintenance/',...communityPages.map(p=>p.route),...acknowledgements.pages.map(p=>p.route),...bedfordTaylor.routes,...strongGreen.routes,...foundationsEdition.routes,...(foundationsCollaboration ? [foundationsCollaboration.route] : []),...adelicRiemannRoch.routes,...researchCollaborations.routes,
  ...bundles.map(b=>'/projects/'+b.project.id+'/'),...entries.map(x=>'/r/'+x.entry.id+'/'),
  ...bundles.flatMap(b=>histories.get(b.project.id).map(s=>'/projects/'+b.project.id+'/versions/'+s.revision+'/'))];
 const xml=s=>esc(s).replace(/'/g,'&apos;');

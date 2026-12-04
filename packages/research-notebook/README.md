@@ -29,7 +29,7 @@ uses transactions for receipts, admission, rate limits and branch-head changes.
 It stores inert bundle bytes in object storage before committing public records.
 
 Set the canonical atlas and notebook origins in the core when reusing the service.
-The three project allowlist and `<project>-research` programme identity are
+The explicit project allowlist and `<project>-research` programme identity are
 intentional source scopes. A submitted manifest cannot choose another source
 host or grant authority. Preserve or deliberately review these contracts when
 adding a project. Keep the host's editorial and administration tables separate.

@@ -1,4 +1,5 @@
-import {contentsRoute, coverageRoute, escape, foundationsPdfLink, foundationsSearchForm, foundationsShell, link, project} from './foundations-layout.mjs';
+import {collaborationRoute, contentsRoute, coverageRoute, escape, foundationsPdfLink, foundationsSearchForm, foundationsShell, link, project} from './foundations-layout.mjs';
+import {companionRoute,indexedDownloadRoute} from './foundations-reading-companion.mjs';
 import {bookDownload} from './foundations-book-version.mjs';
 
 export const foundationsContentsRoute = contentsRoute;
@@ -20,7 +21,7 @@ export function foundationsHome({release, title, description, history, url, cano
       <h1>${escape(title)}</h1>
       <p class="page-lead">An open reference for definitions, theorems and proofs in non-Archimedean geometry.</p>
       ${foundationsSearchForm({id:'foundations-query',url})}
-      ${foundationsPdfLink(reader)}
+      ${book ? '<p class="reader-download">'+link(url(indexedDownloadRoute),'Download the indexed English PDF')+' · '+link(url(companionRoute),'Reading companion')+'</p>'+foundationsPdfLink(reader).replace('Download the English PDF','Original version 3 PDF') : foundationsPdfLink(reader)}
       ${book ? '<p>'+link(url(book.root),book.pointer.state==='candidate'?'Version 3 release candidate':'Version 3 and offline HTML source')+'</p>' : ''}
     </header>
     <div class="home-information">
@@ -31,7 +32,7 @@ export function foundationsHome({release, title, description, history, url, cano
           ${link(url((release.update.fixed)+'logic/'),'Proof map')}</p>` : ''}
       </section>
       <section aria-labelledby="ai-disclosure"><h2 id="ai-disclosure">AI disclosure</h2>
-        <p>AI generated most of the mathematical content in this project. We welcome readers to use AI to develop and check proofs for ${link(url(coverageRoute),'open NAG Tags')}.</p>
+        <p>AI generated most of the mathematical content in this project. We welcome readers to use AI to develop and check proofs for ${link(url(book ? collaborationRoute+'#open' : coverageRoute),'open NAG Tags')}.</p>
         <p>For a proposed proof, include the Tag, the exact hypotheses, an argument for the missing step and any references. Please say how you used AI.</p>
       </section>
       <section id="feedback"><h2>Feedback and corrections</h2>
@@ -43,6 +44,6 @@ export function foundationsHome({release, title, description, history, url, cano
       <span>${link(url(fixed),'Fixed edition')}</span>
       ${earlier ? `<span>${earlier}</span>` : ''}
       <span>${link(url(project+'acknowledgements/'),'Acknowledgements')}</span>
-    </footer>`,{url,canonical:canonical(project),description,layout:'foundations-home',extra:
+    </footer>`,{url,canonical:canonical(project),description,layout:'foundations-home',currentNavigation:Boolean(book),extra:
       `<meta property="og:site_name" content="${escape(brand)}">`+'<script type="application/ld+json">'+schema+'</script>'+redirect});
 }

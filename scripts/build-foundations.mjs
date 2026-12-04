@@ -11,6 +11,7 @@ import {bindReviewedProofs, createProofDependencies} from './build-foundations-d
 import {restoreFoundationsPdfCaptions} from './foundations-reading-editor.mjs';
 import {link, searchRoute} from './foundations-layout.mjs';
 import {tagRoute} from './foundations-tag-register.mjs';
+import {companionRoute,indexedDownloadRoute} from './foundations-reading-companion.mjs';
 
 const edition = 'sealed-1097';
 const editionManifest = 'ca3238c1f7a5f15f97bc2d976133e07796c0a0839796731772af0f86109a0b2d';
@@ -276,11 +277,21 @@ export async function buildFoundationsRelease({release, output, url, origin, bas
     await mkdir(path.dirname(dest),{recursive:true});
     await writeFile(dest,bytes);
   }
+  const collaborationTags=new Set((native?.rows ?? []).filter(row=>['open','partial','conditional','comparison','pending'].includes(row.status)).map(row=>row.id));
   const presentations=new Set();
   async function emitCurrent(route,page) {
+    if (release.bookVersion && [publicHome+'contents/',publicHome+'guide/',publicHome+'reader/'].includes(route)) {
+      const entry = '<p class="reader-download">'+link(indexedDownloadRoute,'Download the indexed English PDF')+' · '+link(companionRoute,'Reading companion and bibliography')+'</p>';
+      page = page.replace(/(<header class="page-intro">[\s\S]*?)<\/header>/, (_, intro) => intro+entry+'</header>');
+    }
     const rendered=renderFoundationsPage(page,url,origin,null);
     const reading=release.bookVersion ? projectBookFeedback(rendered,route,release.bookVersion,url) : rendered;
-    const delivery=prepareMathPresentation(reading,url);
+    const tag=route.match(/^\/r\/(NAG-\d{6})\/$/)?.[1];
+    const contextual=release.bookVersion && collaborationTags.has(tag)
+      ? reading.replace(/(<nav class="tag-actions page-actions"[^>]*>[\s\S]*?)(<\/nav>)/,
+        (_,links,close)=>links+'<a href="'+url(publicHome+'collaboration/#'+tag)+'">Collaborate on this Tag</a>'+close)
+      : reading;
+    const delivery=prepareMathPresentation(contextual,url);
     if(delivery.resource && !presentations.has(delivery.resource)){
       await emit(delivery.resource,delivery.bytes);
       presentations.add(delivery.resource);
@@ -352,6 +363,6 @@ export async function buildFoundationsRelease({release, output, url, origin, bas
     routes:[...fixed.values(),versionRoute,...editionRoutes,...active,...retired.keys()],
     // The reader root retains saved bookmarks but shares the contents canonical.
     // Search is a utility page; its individual results have permanent Tag URLs.
-    indexableRoutes:active.filter(route=>route!==foundationsBookRoute&&route!==searchRoute),
+    indexableRoutes:[...active.filter(route=>route!==foundationsBookRoute&&route!==searchRoute),...(release.bookVersion?[companionRoute]:[])],
   };
 }
