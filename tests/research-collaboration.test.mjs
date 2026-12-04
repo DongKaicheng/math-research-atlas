@@ -84,6 +84,7 @@ for (const project of projects) {
       assert.ok(source.includes('data-integrity="sha256-'+createHash('sha256').update(bytes).digest('base64')+'"'));
       assert.ok(source.includes('data-src="tasks.json?v='+createHash('sha256').update(bytes).digest('hex').slice(0,16)+'"'));
       assert.deepEqual(JSON.parse(bytes),config);
+      assert.equal([...html.matchAll(/<a\b[^>]*data-continuation-source="[^"]+"[^>]*>/g)].filter(m=>m[0].includes('data-research-enhanced hidden')).length,config.tasks.length);
     }else{
       const embedded=source.match(/^[^>]*>([\s\S]*)<\/script>$/)?.[1];
       assert.deepEqual(JSON.parse(embedded),config);

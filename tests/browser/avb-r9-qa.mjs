@@ -383,6 +383,28 @@ try{
     }
   },width));
 
+  await check('Selecting a source after a delayed collaboration inventory',()=>withPage(async page=>{
+    const task=collaboration.tasks[0];
+    const inventoryPath=P+'/collaboration/tasks.json';
+    let releaseInventory;
+    const wait=new Promise(resolve=>{releaseInventory=resolve;});
+    await page.route(url=>url.pathname===inventoryPath,async route=>{await wait;await route.fallback();});
+    const pending=page.waitForRequest(request=>new URL(request.url()).pathname===inventoryPath);
+    const action=page.locator('[data-continuation-source="'+task.id+'"]');
+    try{
+      await page.goto(ORIGIN+P+'/collaboration/',{waitUntil:'domcontentloaded'});
+      await pending;
+      assert.equal(await action.isVisible(),false);
+      const card=page.locator('[data-research-task="'+task.id+'"]');
+      assert.ok(await card.getByRole('link',{name:'Read in context'}).isVisible());
+      assert.equal(await card.locator('a[download]').count(),1);
+      assert.equal(await card.locator('a').filter({hasText:'Discuss this source'}).count(),1);
+    }finally{releaseInventory();}
+    await action.waitFor({state:'visible'});
+    await action.click();
+    assert.equal(await page.locator('[data-continuation-focus]').inputValue(),task.id);
+    assert.equal(new URL(page.url()).searchParams.get('problem'),task.id);
+  }));
   for(const width of [1440,390])await check('Previous result fragments and diagrams-'+width,()=>withPage(async page=>{
     await page.goto(ORIGIN+P+'/results/?qa=root',{waitUntil:'domcontentloaded'});
     await page.waitForURL(ORIGIN+P+'/theory/?qa=root');
