@@ -425,6 +425,24 @@ try{
     },width,javaScriptEnabled));
   }
 
+  await check('Long inline homotopy formula scrolls with the keyboard at 320px',()=>withPage(async page=>{
+    const response=await page.goto(ORIGIN+P+'/local-theory/read/chapters/common_geometric_recipient/');
+    assert.equal(response.status(),200);
+    await page.evaluate(()=>document.fonts.ready);
+    const formula=page.locator('.avb-inline-equation').filter({hasText:'α−N'});
+    assert.equal(await formula.count(),1);
+    await formula.focus();
+    await page.keyboard.press('ArrowRight');
+    await page.waitForFunction(()=>document.activeElement.matches('.avb-inline-equation') && document.activeElement.scrollLeft>0);
+    const layout=await formula.evaluate(node=>{
+      node.scrollLeft=node.scrollWidth;
+      return {end:node.scrollLeft,range:node.scrollWidth-node.clientWidth,pageWidth:document.documentElement.scrollWidth};
+    });
+    assert.ok(layout.range>0 && Math.abs(layout.end-layout.range)<=1);
+    assert.ok(layout.pageWidth<=322);
+    return layout;
+  },320,false));
+
   await check('Equation numbers and original annotations in an expanded R9 statement',()=>withPage(async page=>{
     await go(page,P+'/theory/arithmetic-point-lattices/',{kind:'topic'});
     const box=page.locator(idSelector('statement-point:quotient'));
