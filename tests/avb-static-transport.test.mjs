@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {compactAvbStaticHTML,compactAvbMath} from '../scripts/deliver-avb-edition.mjs';
 import katex from 'katex';
+import {renderReaderFormula} from '../lib/avb-reader-formula.mjs';
 
 const P='/projects/adelic-riemann-roch';
 const decode=s=>s.replaceAll('&quot;','"').replaceAll('&#39;',"'").replaceAll('&lt;','<').replaceAll('&gt;','>').replaceAll('&amp;','&');
@@ -12,6 +13,11 @@ test('Accessible display mathematics remains display mathematics after transport
  const rendered=katex.renderToString(tex,{displayMode:true,throwOnError:true});
  const accessible=rendered.replace('<span class="katex-display">','<span class="katex-display" tabindex="0" role="region" aria-label="Mathematical formula; scroll horizontally if needed">');
  const compact=compactAvbMath(accessible);
+ for (const display of [false,true]) {
+  const foreground=renderReaderFormula(tex, display);
+  assert.ok(foreground.includes('<math'));
+  assert.equal(compactAvbMath(foreground+rendered), foreground+compactAvbMath(rendered));
+ }
  assert.equal(compact,'<span class="avb-math display" data-display="true" tabindex="0" role="region" aria-label="Mathematical formula; scroll horizontally if needed">'+tex+'</span>');
  assert.equal(compactAvbMath(rendered),'<span class="avb-math display" data-display="true">'+tex+'</span>');
  assert.equal(compactAvbMath(katex.renderToString(tex)), '<span class="avb-math" data-display="false">'+tex+'</span>');

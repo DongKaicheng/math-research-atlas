@@ -1,0 +1,382 @@
+\section{A fixed determinant line and the expected adelic isomorphism}
+\label{sec:determinant-structure}
+
+The degree formula of \Cref{arr:controlled-RR} leaves a question about
+identifications of lines. There is now a precise algebraic input for this
+question. The Deligne--Riemann--Roch isomorphism of Eriksson and Freixas i
+Montplet gives a natural isomorphism
+\[
+ \rho_f:\lambda_f(E)\longrightarrow
+       \langle\ch(E)\Td(T_f)\rangle_{X/S}
+\]
+of rational lines for an lci morphism satisfying their condition
+$(C_d)$, with base-change compatibility and bounded denominators
+\cite[Theorem~7.9]{EF25}. Here $(C_d)$ means locally projective,
+faithfully flat of finite presentation and pure relative dimension $d$.
+Their relative theorem is an isomorphism of line distributions and includes
+composition \cite[Theorem~7.8]{EF25}. These are existing algebraic
+results. The metric question concerns their realization with the prescribed
+local norms and secondary data.
+
+\subsection{A rigidity lemma for rational metrized lines}
+\label{drr:rigidity-section}
+
+Let $\Sigma_K$ be the set of embeddings of a number field $K$ into $\C$;
+vectors indexed by $\Sigma_K$ will be invariant under conjugation.
+For such a real vector $b$, write $\mathbf1_K(b)$ for the trivial
+rational adelic line with unit finite norms and
+$\|1\|_\sigma=e^{-b_\sigma}$. Thus
+$\widehat\deg_K\mathbf1_K(b)=[K:\Q]^{-1}\sum_\sigma b_\sigma$.
+
+\begin{lemma}[Continuous unit-valued metric discrepancies]
+\label{drr:unit-rigidity}
+Let $L$ and $M$ be rational line bundles on $\Spec\mathcal O_K$, and
+let $\rho:L\longrightarrow M$ be a fixed isomorphism of rational line
+bundles. On these lines let $h_L(u)$ and $h_M(u)$ be continuous families
+of archimedean norms, indexed by a connected topological space $U$.
+Use their fixed model norms at all finite places. Suppose that, for every
+$u\in U$,
+\[
+ [L,h_L(u)]=[M,h_M(u)]\quad\text{in }
+                  \widehat\Pic(\mathcal O_K)_\Q.
+\]
+Then
+\[
+ b_\sigma(u)=\log\frac{\|\rho(s)\|_{M,u,\sigma}}
+                         {\|s\|_{L,u,\sigma}}
+\]
+is independent of $u$ and of the nonzero generic section $s$. Its vector
+$b$ belongs to the rational span of the logarithms of
+$\mathcal O_K^\times$, has sum zero, and satisfies
+\[
+ (L,h_L(u))\xrightarrow[\rho]{\ \sim\ }
+ (M,h_M(u))\otimes\mathbf1_K(b)
+\]
+isometrically for all $u$. The line $\mathbf1_K(b)$ is trivial as a
+rational arithmetic Picard class. If $K$ has only one archimedean place,
+then $b=0$.
+\end{lemma}
+\begin{proof}
+Clear the denominators of $L,M$ and $\rho$. The ratio of two norms on
+a one-dimensional space is independent of its nonzero section. Equality
+in the rational arithmetic Picard group means that, after a further
+positive tensor power $N$ which may depend on $u$, there is an isometry
+between the resulting integral metrized lines. Its ratio to $\rho^N$
+is an automorphism of an integral line bundle, hence an element
+$a\in\mathcal O_K^\times$. Consequently
+\[
+ N b_\sigma(u)=-\log|\sigma(a)|.
+\]
+Thus the image of the continuous map $b:U\to\R^{\Sigma_K}$ is contained
+in the countable set of rational multiples of logarithmic unit vectors.
+A connected subset of a finite-dimensional real vector space contained
+in a countable set is a point: if two coordinates differed, projection
+to that coordinate would contain a nondegenerate interval. Hence $b$
+is constant. The product formula gives $\sum_\sigma b_\sigma=0$.
+Multiplying the norm on $M$ by $e^{-b_\sigma}$ proves the displayed
+isometry. The same unit $a$ after a tensor power trivializes
+$\mathbf1_K(b)$ isometrically. At one archimedean place the sum-zero
+condition and conjugation invariance force its sole value to vanish.
+\end{proof}
+
+\subsection{Actual homogeneous determinant norms}
+\label{drr:metric-section}
+
+In this subsection $T_1^h$ is the scalar component of homogeneous
+torsion in the Deligne-complex normalization of \cite{BFLGT14}.
+An additive scalar $\eta$ changes a determinant norm by $e^{-\eta}$;
+its Gillet--Soul\'e Green scalar is $2\eta$. The corresponding
+degree-one character of a Hermitian determinant with Gram matrix $H$
+is $-\tfrac12\log\det H=-\log\|\det\|$, as in
+\cite[p.~557]{BFL14}.
+
+\begin{proposition}[The homogeneous norm on a fixed determinant]
+\label{drr:actual-metric}
+Let $X/\C$ be smooth projective, let $E$ be a vector bundle, and fix
+a bounded complex $F^\bullet$ of vector bundles with a specified
+quasi-isomorphism $F^\bullet\simeq T_X$. Equip $E$ and the terms
+$F^j$ with smooth Hermitian metrics, and use this complex as the
+Hermitian tangent structure of $f:X\to\Spec\C$. Put
+$D=R\Gamma(X,E)$ and $\lambda=\det D$. For an auxiliary Hermitian
+structure $Q$ on $D$, including its specified derived identification,
+the formula
+\[
+ \|s\|_h=\|s\|_{\det Q}\exp(T_1^h(f,E,Q))\qquad(s\in\lambda)
+\]
+defines a positive norm on the fixed line $\lambda$, independent of
+the auxiliary representative and its metrics. It depends only on the
+specified complex geometric data and Hermitian tangent structure,
+and is continuous along every smooth path of metrics on $E,F^j$
+with the differentials and quasi-isomorphism fixed.
+
+On a regular arithmetic model carrying these generic data, give
+the integral determinant $\det R\Gamma(\mathcal X,E_{\mathcal X})$
+these norms at all embeddings. Its rational Hermitian Picard class
+is the degree-one homogeneous arithmetic direct image of
+\cite[Definition~5.4]{BFL14}, including the finite cohomological
+torsion contribution.
+\end{proposition}
+\begin{proof}
+All auxiliary determinant norms are transported to $\det D$ by
+their specified derived maps. The degree-one Bott--Chern class of
+the derived identity from $Q'$ to $Q$ is
+\[
+ \widetilde{\ch}_1(Q',Q)
+       =\log\frac{\|s\|_{\det Q'}}{\|s\|_{\det Q}}.
+\]
+For vector spaces this is the determinant calculation of a metric
+change. For finite complexes it follows by alternating determinants
+and the canonical trivialization of an acyclic cone. This is the
+point calculation in \cite[Theorem~2.34, pp.~16--17; Proposition~4.6,
+Theorem~4.11 and Notation~4.15, pp.~38--40]{BFLH11}; the theorem
+numbers here refer to that precise preprint version. The output
+anomaly formula \cite[Proposition~7.4(iii), p.~503]{BFLGT14} gives
+\[
+ T_1^h(f,E,Q')=T_1^h(f,E,Q)-\widetilde{\ch}_1(Q',Q).
+\]
+Substitution cancels the two changes for each actual vector $s$.
+The same calculation applies to different resolutions, because
+their specified maps give an identity on $D$ with an acyclic-cone
+Hermitian class. Equivalently, the relation in
+\cite[Definition~10.1, Lemma~10.3, Definition~10.4 and (10.6),
+pp.~520--522]{BFLGT14} identifies $(Q,-T^h(f,E,Q))$ under these
+changes on the fixed underlying derived object. On a point its
+tight comparisons preserve the corrected determinant norm. Thus
+this is independence on a line, not only of an arithmetic class.
+
+For continuity keep $Q$ fixed. Let $E_t$ and $f_t$ denote a smooth
+path of the input and tangent metrics. The input and tangent
+anomalies in \cite[Proposition~7.4(i)--(ii)]{BFLGT14} give
+\begin{align*}
+ T^h(f_t,E_t,Q)-T^h(f_0,E_0,Q)
+ ={}&f_0^{\flat}\bigl(\widetilde{\ch}(E_t,E_0)\bigr)\\
+ &+f_t^{\flat}\bigl(\ch(E_t)
+                  \widetilde{\Td}_m(f_t,f_0)\bigr),
+\end{align*}
+where $f_t^{\flat}(\alpha)=f_*(\alpha\Td(f_t))$.
+Take the scalar component. These are integrals on compact $X$ of
+finite-degree characteristic forms and Bott--Chern transgressions.
+Continuous representatives can be chosen by the fixed projective-line
+transgression construction of \cite[Theorem~2.3, Definitions~2.9
+and~2.11, (2.10) and (2.15), pp.~89--92]{BL10}. Its bundles and
+differentials are fixed along the path; its metric gluing uses a
+fixed partition of unity and its integral a fixed logarithmic kernel.
+On a compact parameter interval positivity gives a uniform lower
+bound on metric eigenvalues in a finite set of local frames. The
+induced projections, inverses and finite-order curvature coefficients
+therefore vary smoothly and are uniformly bounded. The logarithmic
+kernel on $\mathbf P^1$ is integrable, so dominated convergence
+proves continuity of these integrals. For the tangent complex, apply
+this argument to the additive genus $\log\Td$; the finite-degree
+operations converting it to $\widetilde{\Td}_m$ are given in
+\cite[Theorem~5.1 and (5.3)--(5.4), p.~42]{BFLH11}.
+The norm formula now proves the asserted continuity. Its analytic
+inputs contain no arithmetic model.
+
+Finally \cite[Definition~5.4, pp.~544--545]{BFL14} constructs the
+arithmetic direct image using an integral locally free representative
+of $R\Gamma(\mathcal X,E_{\mathcal X})$, with the scalar correction
+$-T_1^h$ at infinity. The norm just constructed is exactly that
+degree-one correction. Taking the integral determinant before
+base change retains its finite torsion; no replacement by the
+determinant of torsion-free cohomology has occurred.
+\end{proof}
+
+\subsection{Convergence under fixed generic identifications}
+\label{drr:limit-section}
+
+Keep all the hypotheses of \Cref{arr:controlled-RR}: in particular the
+regular flat projective models, the fixed generic bundles and the fixed
+quasi-isomorphism $F^\bullet\simeq T_X$, the actual Hermitian model
+tangent structures, and simultaneous fixed-nef-summand control. Use
+the specified generic identifications, including that of the tangent
+quasi-isomorphism. Write
+\[
+ P=\left[\ch(E)\prod_j\Td(F^j)^{(-1)^j}\right]_{d+1},\qquad
+ \gamma(P)=\deg_X((\mathcal DP)(c(E),c(F^j))).
+\]
+The generic line $\lambda_X(E)=\det R\Gamma(X,E)$ has its canonical
+base-change identifications with every model determinant. We equip each
+of those determinants with the actual homogeneous norm described above.
+
+\begin{theorem}[Controlled convergence on the determinant line]
+\label{drr:fixed-line-limit}
+For these data the model homogeneous norms converge on the fixed
+rational line $\lambda_X(E)$ at every place, and define an integrable
+adelic norm $\overline\lambda_X^{\,h}(E)$. The limit is independent of
+the controlled system with the same generic presentation, including its
+quasi-isomorphism, and the same limiting metrized tautological data.
+
+The algebraic Deligne--Riemann--Roch map, followed by the canonical
+Segre expansion of its intersection line, gives a fixed rational
+isomorphism
+\[
+ \rho:\lambda_X(E)\longrightarrow\Lambda_\tau(P).
+\]
+There is a conjugation-invariant vector $b\in
+\Q\log|\mathcal O_K^\times|$, independent of all smooth Hermitian
+metrics on the fixed generic data and of the integral model, such that
+this map induces an isometry
+\begin{equation}\label{drr:fixed-line-isometry}
+ \overline\lambda_X^{\,h}(E)\simeq
+ \Lambda_\tau(P)\otimes\mathbf1_K(-\gamma(P)/2)
+                        \otimes\mathbf1_K(b).
+\end{equation}
+Here the scalar $-\gamma(P)/2$ means the same value at every embedding.
+The vector $b$ is determined by one smooth reference metric. It vanishes
+when $K$ has only one archimedean place. Its sum is zero in general, so
+the degree formula remains exactly \eqref{arr:limit-RR}.
+\end{theorem}
+\begin{proof}
+We first identify the algebraic lines, including their model lattices.
+A regular flat projective model of the fixed smooth integral generic
+fibre has pure relative dimension $d$. Since its source and
+$\Spec\mathcal O_K$ are regular, its projective embedding into a
+projective space over $\mathcal O_K$ is a regular immersion; hence the
+structure morphism is lci. It is faithfully flat and of finite
+presentation. Theorem~7.9 of \cite{EF25} therefore applies. Use the
+given quasi-isomorphism of the model tangent complex, not only its
+class in $K_0$, in the source's virtual category.
+
+The intersection line in that theorem is the line in the present
+construction with its algebraic identifications. Indeed,
+\cite[Section~7.1, (7.2)--(7.3), Lemma~7.2 and Definition~7.3]{EF24}
+defines a Segre monomial using one projective factor for every
+occurrence, with the tautological line repeated $r-1+i$ times, and
+defines the Chern monomials by the inverse Segre recurrence. Its
+canonical removal of degree-zero factors and its line-slot
+identification give precisely our fixed expression for
+$\Lambda_\tau(P)$. The tensor ordering and polynomial expansions are
+compared by those canonical maps. Rational coefficients are handled
+by clearing denominators. Thus on each model there is an integral
+rational-line isomorphism $\rho_m$ from its determinant to its raw
+intersection line. The closed correction line has unit finite norms.
+Consequently $\rho_m$ is an isometry at every finite place also for
+the corrected line $\mathcal I_m(P)$.
+
+Base-change compatibility of the algebraic DRR map and of these
+intersection-line comparisons identifies every $(\rho_m)_K$ with the
+single displayed map $\rho$. This uses the fixed generic tangent
+quasi-isomorphism throughout. In particular, the finite-place norms
+on the fixed determinant are transported from the corrected
+intersection norms without any varying scalar.
+
+Now fix one of the integral models, and let $U$ be the space of all
+smooth conjugation-invariant positive Hermitian metrics on $E$ and
+the finitely many terms $F^j$ on its complex generic fibres. It is
+path-connected: linear interpolation of positive Hermitian forms
+provides paths. Every point of $U$ is permitted as a Hermitian metric
+on this same model. The homogeneous determinant norm is continuous
+on these paths by \Cref{drr:actual-metric}; the corrected intersection
+norm is continuous by the finite Deligne construction and its
+smooth metric variation formula. The number $\gamma(P)$ is constant.
+For every such point, the arithmetic Picard-class identity
+\eqref{arr:model-RR} holds by the finite model calculation: the
+raw Deligne line has first Chern class $f_*P(\widehat c^\tau)$;
+\Cref{ca:universal-derivation} corrects this to
+$f_*P(\widehat c^{\rm GS})$ by the constant $-\gamma(P)/2$;
+and \cite[Corollary~6.4]{BFL14} identifies the latter with the
+homogeneous determinant class. This is the model calculation in
+the proof of \Cref{arr:controlled-RR}; approximation positivity
+is not needed along this smooth comparison path. The fixed
+isomorphism $\rho_m$ therefore satisfies \Cref{drr:unit-rigidity}.
+Its norm discrepancy is a constant vector $b$.
+
+The archimedean homogeneous determinant norm and the intersection
+norm depend only on the fixed complex generic data with their
+Hermitian metrics. This is the generic dependence in
+\Cref{drr:actual-metric} for the determinant, and the defining
+Deligne metric for the intersection line. Their map $\rho$ is also
+fixed. The same function of the metric data therefore describes
+every integral model. The constant $b$ obtained using one model
+applies to the entire controlled system, and to any other such
+system with the same generic data.
+
+By \Cref{arr:intersection-line,arr:model-comparison},
+$\mathcal I_m(P)$ converges on its fixed generic line to
+$\mathcal I_{\rm ad}(P)$. Transport by $\rho$ and multiply by the
+single fixed unit line $\mathbf1_K(b)$. This gives convergence of
+the actual determinant norms at every place and proves
+\eqref{drr:fixed-line-isometry}. The limit is adelic and integrable
+because the intersection limit is, and only a fixed conjugation-invariant
+archimedean scalar vector has been added. The same argument compares
+two systems with identical limiting tautological data. The final
+degree assertion follows from $\sum_\sigma b_\sigma=0$.
+\end{proof}
+
+For $K=\Q$ in the family of \Cref{arr:maximum-family}, the single
+archimedean discrepancy is zero. If $d=r=1$ and $k=q=0$, let $e$
+be an integral generator of the fixed determinant lattice. Its finite
+norms are one and its homogeneous archimedean norm is
+$\|e\|_p=\exp(-5/(24p))$, hence tends to one. The raw expression
+still requires the closed $5/24$ degree correction. This gives a
+fixed-line norm statement in this example, in addition to its degree
+calculation.
+
+The vector $b$ is a metric normalization on a fixed algebraic DRR map,
+not a new numerical RR term. A choice of rational unit removes it
+after a tensor power, but the proof does not identify that unit with
+$1$. In particular it does not prove a canonical homogeneous
+isometry for every number field. Changing the Hermitian tangent
+presentation requires a separate secondary comparison. This is a
+specific remaining step, even though convergence for a fixed
+presentation is now established.
+
+\subsection{The expected relative structure}
+\label{drr:relative-target}
+
+Put $S=\Spec K$ for a number field $K$, and let $X,Y$ be smooth
+projective geometrically integral $K$-varieties with a smooth projective
+morphism $f:X\to Y$. Thus both structure maps to $S$ satisfy the
+pure-dimensional conditions for algebraic line distributions. The natural
+target of RR is an adelic refinement of the line-distribution
+isomorphism
+\[
+ [\widehat\ch(Rf_*^{\,h}\overline E)]_{Y/S}
+   \ \simeq\ f_*[\widehat\ch(\overline E)
+                        \widehat\Td(\overline T_f)]_{X/S}.
+\]
+Here the hats and the direct image on the left are proposed structures,
+to be constructed on an explicitly controlled category. Evaluation on
+additional Chern polynomials should give metrized intersection lines;
+evaluation over $\Spec K$ in total degree $d+1$ should give
+\eqref{drr:fixed-line-isometry}. This formulation retains isomorphisms
+and their composition, in addition to equality of characteristic
+classes. It is modelled on the existing algebraic line distributions
+of \cite{EF24,EF25}, rather than on an assumed ring of all currents.
+
+\begin{conjecture}[An adelic refinement with normalized secondary data]
+\label{drr:adelic-refinement}
+There is a category of controlled adelically metrized perfect complexes
+and oriented smooth projective morphisms over number fields which
+contains the fixed-presentation systems of
+\Cref{arr:controlled-data,drr:fixed-line-limit}, and on which the
+algebraic line-distribution DRR isomorphism admits a metrized refinement.
+Its metric on determinants is independently obtained from the limiting
+model homogeneous direct image. Its local secondary data have full
+actual-test coefficients at the non-archimedean places, retain the
+determinant norms of model complexes with vertical homology, and satisfy
+the curvature equation and composition identities specified in
+\Cref{srr:primitive,srr:composition}. The refinement is compatible
+with exact triangles, the prescribed tangent-complex comparisons,
+base change whenever the local operations are defined, and the
+controlled topology. The resulting diagrams of isometries commute
+after a consistent normalization of the unit discrepancies.
+\end{conjecture}
+
+The first missing construction is a choice of local primitives with
+these normalization and coherence properties. The finite primitive
+construction in \Cref{srr:primitive} proves existence for a specified
+rational-equivalence witness; it does not select this extra data. Likewise the closed
+rank-change corrections form a coherent algebraic transport, but
+nonclosed Bott--Chern data must still be included in metric and tangent
+comparisons. For a generalized analytic torsion theory with additive
+genus $S$, the archimedean model formula instead has the explicitly
+subtracted term
+\[
+ a\!\left(f_*\bigl(\ch(E_\C)\Td(T_{f,\C})S(T_{f,\C})\bigr)\right)
+\]
+in the conventions of \cite[Theorem~6.3]{BFL14}. The homogeneous choice
+is $S=0$. A Quillen refinement must retain its own genus and the
+normalization map; it cannot be obtained by merely renaming the
+homogeneous norm.

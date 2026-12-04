@@ -54,7 +54,8 @@ test('Every local page, paper, source, anchor, and stylesheet URL resolves',asyn
   const htmlFiles=all.filter(f=>f.endsWith('.html'));
   for(const file of htmlFiles){
     const text=await anchorDocument(file,await readFile(path.join(root,file),'utf8'));
-    const values=[...text.matchAll(/\bid="([^"]+)"/g)].map(m=>m[1]);
+    // Copy each anchor so its substring cannot keep the entire rendered document in memory.
+    const values=Array.from(text.matchAll(/\bid="([^"]+)"/g), match=>Buffer.from(match[1],'utf8').toString('utf8'));
     assert.equal(new Set(values).size,values.length,'Duplicate HTML anchor in '+file);
     ids.set(file,new Set(values));
   }

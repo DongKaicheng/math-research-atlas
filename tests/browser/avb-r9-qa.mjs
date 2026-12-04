@@ -319,13 +319,17 @@ try{
   await check('Local candidate identity and exact served bytes',()=>withPage(async(_page,context)=>{
     const health=await context.request.get(ORIGIN+'/__avb_r9_qa_origin');assert.equal(health.status(),200);
     assert.deepEqual(await health.json(),{source:env.AVB_SOURCE_REF,candidateOnly:true});
-    const paths=[...ROUTES.map(route=>P+route),P+'/collaboration/tasks.json',book.fixedPath+'/manifest.json',book.fixedPath+'/reading.css',book.fixedPath+'/reader.mjs',book.fixedPath+'/AVB_Restricted_Theory.pdf',book.fixedPath+'/AVB_Restricted_Theory_Source.zip',...['avb-r9.css','avb-r9-navigation.mjs','avb-delivery-utils.mjs','adelic-riemann-roch.js','research-collaboration.js','research-continuation.js'].map(name=>'/assets/'+name)];
+    const paths=[...ROUTES.map(route=>P+route),P+'/collaboration/tasks.json',book.fixedPath+'/manifest.json',book.fixedPath+'/reading.css',book.fixedPath+'/reader.mjs',book.fixedPath+'/AVB_Restricted_Theory.pdf',book.fixedPath+'/AVB_Restricted_Theory_Source.zip',...['avb-r9.css','avb-results-overview.css','avb-results-gallery.css','avb-theory-index.css','avb-r9-navigation.mjs','avb-delivery-utils.mjs','adelic-riemann-roch.js','research-collaboration.js','research-continuation.js'].map(name=>'/assets/'+name)];
     const identities=[];
     for(const route of paths){
       const response=await context.request.get(ORIGIN+route,{timeout:60000});assert.equal(response.status(),200,route);
       assert.equal(response.headers()['x-avb-qa-source'],env.AVB_SOURCE_REF,'A source resource came from the public site');
       const actual=await response.body(),expected=await readFile(path.join(DIST,fileFor(route)));
-      assert.equal(sha(actual),sha(expected),'Server changed candidate bytes: '+route);identities.push({route,sha256:sha(actual),bytes:actual.length});
+      assert.equal(sha(actual),sha(expected),'Server changed candidate bytes: '+route);
+      if([P+'/',P+'/theory/',P+'/results/'].includes(route)){
+        assert.match(actual.toString('utf8'),/<math(?:\s|>)/,'The primary mathematics must be present in the delivered HTML: '+route);
+      }
+      identities.push({route,sha256:sha(actual),bytes:actual.length});
     }
     return identities;
   }),{critical:true});
@@ -342,6 +346,24 @@ try{
         assert.ok(await page.getByRole('heading',{name:'Analytic Arakelov Geometry and Adelic Riemann–Roch',exact:true}).isVisible());
         assert.ok(await page.locator('#shared-results').isVisible());
         assert.ok(await page.locator('#shared-reading-paths').isVisible());
+      }
+      if(route==='/'||route==='/theory/'){
+        const map=page.locator('#arithmetic-dependencies');
+        assert.ok(await map.isVisible(),'The mathematical dependency diagram must be available in the main reading view');
+        assert.ok(await map.locator('a[href]').count()>1,'Readers need routes from the diagram to its mathematical sources');
+      }
+      if(route==='/results/'){
+        const local=page.locator('#local-results');
+        assert.ok(await local.locator('.katex-display').first().isVisible(),'The projection formula belongs in the visible statement');
+        const properProof=local.locator('a[href$="#proof-r10pmp:proper-projection"]');
+        assert.ok(await properProof.isVisible(),'The exact local proof must be reachable from the result');
+        const rr=page.locator('#result-metric-rr');
+        assert.ok(await rr.locator('a[href$="#cal:proof-subsection"]').isVisible(),'The two-tower proof link must remain visible');
+        const scope=local.locator('details').first();
+        await scope.locator('summary').focus();
+        await page.keyboard.press('Enter');
+        assert.ok(await scope.evaluate(element=>element.open),'The actual-return hypotheses must open with the keyboard');
+        assert.ok(await scope.locator('a[href$="#proof-r10pmp:return-projection"]').isVisible());
       }
       const feedback=page.locator('.avb-r9-reading-footer a').filter({hasText:'Discuss or report'});
       const query=new URL(await feedback.getAttribute('href'),page.url()).searchParams;

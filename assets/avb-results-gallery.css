@@ -1,0 +1,202 @@
+/* Current Results reader. Fixed editions retain their own stylesheets. */
+.avb-r9-article > .avb-result-heading {
+  border-bottom: 1px solid #a9b8ac;
+  padding: 0 0 .55rem;
+}
+
+.avb-r9-article > .avb-result-heading h1 {
+  font-size: clamp(2.3rem, 4.5vw, 3.6rem);
+  margin: 0 0 .55rem;
+}
+
+.avb-result-gallery {
+  --results-ink: #214534;
+  --results-rule: #cdd8cf;
+  --results-tint: #f0f5ef;
+  --results-warm: #78542e;
+}
+
+.avb-result-gallery .avb-result-main {
+  padding: clamp(1.5rem, 3vw, 2.6rem) 0;
+  border-bottom: 1px solid var(--results-rule);
+}
+
+.avb-result-main > p {
+  max-width: 69ch;
+}
+
+.avb-r9-article .avb-result-main > h2 {
+  color: var(--results-ink);
+  font-size: clamp(1.65rem, 3.1vw, 2.4rem);
+  line-height: 1.16;
+  margin: 0 0 1.05rem;
+}
+
+.avb-r9-page .avb-r9-article .avb-result-context,
+.avb-result-recipient > span:not(.katex),
+.avb-result-side {
+  font: 650 .69rem/1.35 system-ui, sans-serif;
+  letter-spacing: .075em;
+  text-transform: uppercase;
+  color: #445c4e;
+}
+
+.avb-r9-page .avb-r9-article .avb-result-context {
+  margin: 0 0 .5rem;
+}
+
+.avb-result-panel {
+  padding: .8rem clamp(.75rem, 2.4vw, 1.65rem);
+  background: var(--results-tint);
+  border-left: 3px solid #49745a;
+  color: #193a28;
+}
+
+.avb-result-equation {
+  max-width: 100%;
+  min-width: 0;
+}
+
+.avb-r9-page .avb-r9-article .avb-result-equation .katex-display {
+  margin: .15em 0;
+  padding: .3em .1em;
+  max-width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: thin;
+}
+
+.avb-r9-page .avb-r9-article .avb-result-equation .katex {
+  font-size: 1.14em;
+  text-align: left;
+}
+
+.avb-result-equation .katex-display:focus-visible,
+.avb-result-detail summary:focus-visible {
+  outline: 2px solid #78542e;
+  outline-offset: -2px;
+}
+
+.avb-result-recipient {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: .25rem .65rem;
+  margin-top: .55rem;
+  padding-top: .55rem;
+  border-top: 1px solid var(--results-rule);
+  font-size: .87rem;
+}
+
+.avb-result-recipient > .katex {
+  margin-right: .7rem;
+}
+
+.avb-result-evaluation > div {
+  display: grid;
+  grid-template-columns: 4.2em minmax(0, 1fr);
+  align-items: center;
+  gap: .55rem;
+}
+
+.avb-r9-page .avb-r9-article .avb-result-arrow {
+  margin: .08rem 0 .08rem 4.75em;
+  color: #38614b;
+  font-size: .9em;
+}
+
+.avb-result-detail {
+  border-top: 1px solid var(--results-rule);
+  border-bottom: 1px solid var(--results-rule);
+  padding: .55rem 0;
+  margin: .85rem 0;
+}
+
+.avb-result-detail summary {
+  font: 600 .86rem/1.5 system-ui, sans-serif;
+  color: var(--results-ink);
+  cursor: pointer;
+}
+
+.avb-result-detail > div {
+  padding: 0 .6rem;
+  font-size: .94em;
+}
+
+.avb-result-sources,
+.avb-result-related {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .35rem 1.35rem;
+  font: 600 .84rem/1.5 system-ui, sans-serif;
+}
+
+.avb-result-sources > a:first-child {
+  text-decoration-thickness: 1.5px;
+}
+
+.avb-result-related {
+  border-top: 1px solid var(--results-rule);
+  margin-top: 1.1rem;
+  padding-top: .8rem;
+  font-weight: 450;
+}
+
+.avb-result-examples {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 18.5rem), 1fr));
+  gap: .9rem;
+}
+
+.avb-result-examples > section {
+  min-width: 0;
+  padding: 1.15rem;
+  color: #443a2e;
+  background: #f8f4ec;
+  border-top: 2px solid #bda17e;
+}
+
+.avb-r9-page .avb-r9-article .avb-result-examples h3,
+.avb-r9-page .avb-r9-article .avb-result-examples a {
+  color: var(--results-warm);
+}
+
+.avb-r9-page .avb-r9-article .avb-result-examples p {
+  font-size: .93em;
+  line-height: 1.6;
+}
+
+.avb-r9-page .avb-r9-article .avb-result-examples .katex-display > .katex {
+  font-size: 1em;
+}
+
+@media (min-width: 761px) {
+  .avb-r9-page .avb-r9-article #local-results > .avb-result-panel .katex-display > .katex {
+    font-size: 1.55em;
+  }
+}
+
+@media (max-width: 680px) {
+  .avb-result-evaluation > div {
+    grid-template-columns: 1fr;
+    gap: .1rem;
+  }
+  .avb-r9-page .avb-r9-article .avb-result-arrow {
+    margin: .2rem 0 .5rem;
+  }
+  .avb-result-recipient {
+    display: grid;
+    grid-template-columns: max-content minmax(0, 1fr);
+  }
+  .avb-r9-page .avb-r9-article .avb-result-equation .katex {
+    font-size: 1.02em;
+  }
+}
+
+@media print {
+  .avb-result-panel,
+  .avb-result-examples > section {
+    break-inside: avoid;
+    background: transparent;
+  }
+}
