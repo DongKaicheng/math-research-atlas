@@ -79,3 +79,10 @@ test('A formula-local definition cannot affect a subsequent reader formula',()=>
  assert.deepEqual(macros,{});
  assert.throws(()=>renderReaderFormula(String.raw`\atlaslocal`,false,{macros}));
 });
+
+test('The projective quotient convention uses the source-defined symmetric algebra operator',()=>{
+ const expression=String.raw`P_q(F)=\Proj_X\Sym F`;
+ const reading=renderReaderFormula(expression);
+ assert.match(reading,/<mi mathvariant="normal">Sym<\/mi>/);
+ assert.ok(reading.includes(expression));
+});
