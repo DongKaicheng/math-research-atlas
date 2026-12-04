@@ -1,8 +1,8 @@
 import {link} from './foundations-layout.mjs';
 import {tagRoute} from './foundations-tag-register.mjs';
 
-const numberedStatement = /(<div class="(?:definition|lemma|proposition|theorem|corollary|construction|example|question|remark)">\s*<p><strong>[^<]+\.<\/strong>)((?:\s*<a href="\/r\/NAG-\d{6}\/">NAG-\d{6}<\/a>)*)\s*\.(?=\s|<)/g;
-const numberedRemark = /(<div class="remark">\s*<p><em>Remark) \d+(?:\.\d+)+(<\/em>)([\s\S]*?)(?=<\/p>)/g;
+const numberedStatement = /(<div class="(?:definition|lemma|proposition|theorem|corollary|construction|example|question|remark)">\s*<p>(?:<span id="proof-paragraph-[1-9]\d*"><\/span>)?<strong>[^<]+\.<\/strong>)((?:\s*<a href="\/r\/NAG-\d{6}\/">NAG-\d{6}<\/a>)*)\s*\.(?=\s|<)/g;
+const numberedRemark = /(<div class="remark">\s*<p>(?:<span id="proof-paragraph-[1-9]\d*"><\/span>)?<em>Remark) \d+(?:\.\d+)+(<\/em>)([\s\S]*?)(?=<\/p>)/g;
 const sourceAnchor = /\bid="(label-[0-9a-f]+)"/g;
 const referenceMarkup = /(?<linkOpen><a\b[^>]*href="(?<href>[^"]+)"[^>]*>)(?<caption>[\s\S]*?)<\/a>|<span class="upright"><code>(?<upright>[\w.:-]+)<\/code><\/span>|<code>(?<code>[\w.:-]+)<\/code>|(?<noteOpen><p>(?:<em>)?<em>Proof input\.<\/em>\s+)(?<note>[\w.:-]+)(?<noteEnd>(?:<\/em>)?<\/p>)/g;
 const rawCaption = /^(?:<span class="upright">)?(?:<code>)?([\w.:-]+)(?:<\/code>)?(?:<\/span>)?$/;
