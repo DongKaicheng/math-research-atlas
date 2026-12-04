@@ -34,9 +34,14 @@ import {normalizeAvbMath,avbMathMacros} from './avb-math.mjs';
     for(const node of nodes){
       if(renderedMath.has(node)||node.querySelector('math'))continue;
       renderedMath.add(node);
-      const tex=normalizeAvbMath(node.textContent);
+      const sourceTex=node.textContent;
+      const tex=normalizeAvbMath(sourceTex);
       try {window.katex.render(tex,node,{displayMode:node.dataset.display==='true',throwOnError:true,strict:'ignore',trust:false,maxExpand:1500,macros:{...avbMathMacros}});}
-      catch {node.classList.add('avb-retained-tex');node.title='Exact source notation; see the TeX download.';}
+      catch {
+        node.textContent=sourceTex;
+        node.classList.add('avb-retained-tex');
+        node.title='Exact source notation; see the TeX download.';
+      }
     }
   }
   renderMath();
