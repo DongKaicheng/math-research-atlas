@@ -1,8 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
+import {createHash} from 'node:crypto';
+import {gunzipSync} from 'node:zlib';
 import path from 'node:path';
 import {runInNewContext} from 'node:vm';
+import {escape} from '../scripts/foundations-layout.mjs';
+import {presentationResource,restoreMathPresentation} from '../scripts/foundations-math-delivery.mjs';
 import {restoreFoundationsNumberedLinks, restoreFoundationsPdfCaptions} from '../scripts/foundations-reading-editor.mjs';
 
 const dist = path.resolve(import.meta.dirname, '../dist');
@@ -10,14 +14,39 @@ const base = (process.env.SITE_BASE_PATH ?? '/math-research-atlas').replace(/\/$
 const project = '/projects/foundations/';
 const fixed = project + 'editions/sealed-1097/';
 const current = JSON.parse(await readFile(new URL('../content/foundations/current.json',import.meta.url),'utf8'));
-const selected = project + 'editions/' + current.edition + '/';
-const update = current.revision===2
+const bookVersion = current.revision===3 ? JSON.parse(await readFile(new URL('../content/foundations/releases/version-3/edition.json',import.meta.url),'utf8')) : null;
+const selected = project + 'editions/' + (bookVersion?.proofSeal ?? current.edition) + '/';
+const update = current.revision>=2
   ? JSON.parse(await readFile(new URL('../content/foundations/releases/sealed-1174/data.json',import.meta.url),'utf8'))
   : null;
 const updated = id => update?.records[id];
+const bodyTags = update
+  ? JSON.parse(await readFile(new URL('../content/foundations/body-tag-registrations.json',import.meta.url),'utf8')).items : [];
+const activeTagCount=1712+bodyTags.length;
 const local = route => base + route;
 const read = file => readFile(path.join(dist, file.slice(1)), 'utf8');
 const graph = async () => JSON.parse(await read(fixed + 'logic/data.json'));
+
+test('Current correction links identify the reading revision and preserve individual Tag context', {skip:!bookVersion}, async()=>{
+  const correction=/<a\b[^>]*href="([^"]*\/feedback\/\?[^"]+)"[^>]*>Send a correction<\/a>/g;
+  const check=async(route,edition,entry,projected)=>{
+    const html=await read(route+'index.html');
+    const found=[...html.matchAll(correction)];
+    assert.equal(found.length,1,route);
+    const href=new URL(found[0][1].replaceAll('&amp;','&'),'https://atlas.test');
+    assert.equal(href.pathname,local('/feedback/'),route);
+    assert.deepEqual([...href.searchParams],[['project','foundations'],['version',edition],['page',route],...(entry?[['entry',entry]]:[])],route);
+    assert.equal(found[0][0].includes('data-feedback-source-edition="'+bookVersion.proofSeal+'"'),projected,route);
+  };
+  for(const slug of Object.keys(update.chapterReaders))await check(project+'chapters/'+slug+'/',current.edition,null,true);
+  for(const id of Object.keys(update.records)){
+    await check('/r/'+id+'/',current.edition,id,true);
+    await check(selected+'r/'+id+'/',bookVersion.proofSeal,id,false);
+  }
+  const other=await read('/r/NAG-900135/index.html');
+  assert.equal([...other.matchAll(correction)].length,0);
+  assert.ok(other.includes('href="'+local('/feedback/?project=foundations')+'"'));
+});
 
 test('The Foundations homepage has uniform project navigation and exact feedback context', async () => {
   const page = await read(project + 'index.html');
@@ -43,11 +72,35 @@ test('The Foundations homepage has uniform project navigation and exact feedback
 
 test('The homepage and contents offer the fixed English PDF, and the homepage discloses the role of AI',async()=>{
   const page = await read(project+'index.html');
-  const pdf = selected+'reader-en.pdf';
+  const fixedBook=bookVersion ? project+'editions/'+bookVersion.edition+'/' : null;
+  const raw=bookVersion?.delivery?.commit;
+  const assetHref=(file,revision)=>raw?'https://raw.githubusercontent.com/DongKaicheng/math-research-atlas/'+raw+'/content/foundations/releases/version-'+revision+'/'+file:
+    local(project+'editions/version-'+revision+'/'+file);
+  const assetBytes=async(file,revision)=>raw ? readFile(new URL('../content/foundations/releases/version-'+revision+'/'+file,import.meta.url)):
+    readFile(path.join(dist,'projects/foundations/editions/version-'+revision,file));
+  const pdfHref = bookVersion ? assetHref(bookVersion.downloads[0].file,3) : local(selected+'reader-en.pdf');
   for (const html of [page,await read(project+'contents/index.html'),await read(project+'reader/index.html')]) {
-    assert.ok(html.includes(`href="${local(pdf)}" download="Non-Archimedean-Geometry-Foundations.pdf"`));
+    assert.ok(html.includes(`href="${pdfHref}" download="Non-Archimedean-Geometry-Foundations.pdf"`));
   }
-  assert.match(await read(pdf),/^%PDF-/);
+  if(bookVersion)assert.equal((await assetBytes(bookVersion.downloads[0].file,3)).subarray(0,5).toString(),'%PDF-');
+  else assert.match(await read(selected+'reader-en.pdf'),/^%PDF-/);
+  if(bookVersion){
+    const versionPage=await read(fixedBook+'index.html');
+    assert.ok((await read(project+'versions/3/index.html')).includes(local(fixedBook)));
+    assert.ok(versionPage.includes(current.state==='candidate'?'Release candidate':'Published '+current.publishedAt.slice(0,10)));
+    assert.ok(versionPage.includes(local(selected+'reader-en.pdf')));
+    for(const row of bookVersion.downloads){
+      const bytes=await assetBytes(row.file,3);
+      assert.ok(versionPage.includes(assetHref(row.file,3)));
+      assert.equal(bytes.length,row.bytes);
+      assert.equal(createHash('sha256').update(bytes).digest('hex'),row.sha256);
+      if(raw)await assert.rejects(readFile(path.join(dist,fixedBook.slice(1),row.file)),{code:'ENOENT'});
+    }
+    const v2=project+'editions/version-2/',historical=JSON.parse(await read(v2+'archive.json')).snapshot;
+    assert.ok((await read(v2+'index.html')).includes(assetHref(historical.file,2)));
+    assert.equal(createHash('sha256').update(await assetBytes(historical.file,2)).digest('hex'),historical.sha256);
+    if(raw)await assert.rejects(readFile(path.join(dist,v2.slice(1),historical.file)),{code:'ENOENT'});
+  }
   assert.match(page,/Banach and affinoid algebras, and Berkovich analytic spaces/);
   assert.match(page,/AI generated most of the mathematical content in this project/);
   assert.ok(page.includes(`href="${local(project+'coverage/')}"`));
@@ -141,7 +194,7 @@ test('The web edition preserves exact source and proof links', async () => {
   assert.match(reader, /Table of contents/);
   assert.doesNotMatch(reader, /web-reader-sheet|<canvas|pdfjs/);
   const index = JSON.parse(await read(project + 'reader/tags.json'));
-  assert.equal(Object.keys(index.tags).length,update ? 1712 : 1662);
+  assert.equal(Object.keys(index.tags).length,update ? activeTagCount : 1662);
   const href = index.tags['NAG-002462'];
   assert.equal(href,index.destinations['theorem.5.56.6']);
   assert.match(href, /\/chapters\/5\/#label-/);
@@ -209,7 +262,7 @@ test('Former diagram routes forward readers to current content', async () => {
 
 test('Every permanent Tag gives its closure status and gap type where applicable', async () => {
   const rows = JSON.parse(await read('/search-index.json')).filter(row=>row.project==='foundations');
-  assert.equal(rows.length,1712);
+  assert.equal(rows.length,activeTagCount);
   assert.equal(new Set(rows.map(row=>row.id)).size,rows.length);
   const data = await graph();
   let historical = 0;
@@ -245,7 +298,7 @@ test('Every permanent Tag gives its closure status and gap type where applicable
 test('The chapter tables reconcile all registered Tags and the fixed historical subset', async () => {
   const data=await graph();
   const overview=await read(project+'coverage/index.html');
-  assert.match(overview,/1,712 permanent Tags/);
+  assert.ok(overview.includes(activeTagCount.toLocaleString('en-US')+' permanent Tags'));
   assert.doesNotMatch(overview.replace(/editions\/sealed-1174\/logic\//g,''),diagramMarkup);
   const locators=JSON.parse(await read(project+'reader/tags.json')).tags;
   const slugs=Object.keys(data.chapters);
@@ -280,7 +333,7 @@ test('The chapter tables reconcile all registered Tags and the fixed historical 
     total += ids.length;
     for (const [id] of entries) assert.ok(overview.includes(`id="open-${id}"`),id);
   }
-  assert.equal(total,1712);
+  assert.equal(total,activeTagCount);
 });
 
 test('The Delta and harmonic findings use one canonical Tag per statement or comparison', async () => {
@@ -334,12 +387,17 @@ test('Proofs retain exact paragraph locators in the text',async()=>{
 
 test('The old result URLs are aliases and the proposition uses a permanent Tag',async()=>{
   const chapter=await read(project+'chapters/11/index.html');
-  const route=chapter.match(/href="([^"]*\/r\/NAG-9\d{5}\/)"[^>]*>NAG-9\d{5}<\/a>\s*<small[^>]*>[^<]*<\/small><\/p>\s*<div class="proposition">\s*<p><strong>Proposition 11\.4\.1\./)?.[1];
+  const anchor='label-6e65773a646973747269627574696f6e5f616666696e655f6b65726e656c';
+  const owner=chapter.split('data-statement-bookmark="'+anchor+'"')[1]?.split('</div>')[0] ?? '';
+  const route=owner.match(/<a href="([^"]*\/r\/NAG-900113\/)">NAG-900113<\/a>/)?.[1];
+  assert.ok(owner.includes('Proposition 11.4.1 · Distributions with zero Hessian are affine'));
+  assert.match(owner,/Proof review pending/);
   assert.ok(route);
   const result=await read(route.slice(base.length)+'index.html');
   assert.match(result,/<strong>Proposition 11\.4\.1\.<\/strong>/);
   const alias=await read(project+'proof-tags/p-e3fb034c75ff/index.html');
   assert.match(alias,/noindex,follow/);
+  assert.ok(alias.includes('href="'+local('/r/NAG-900498/#foundations-exact-proof')+'"'));
   assert.doesNotMatch(alias,diagramMarkup);
 });
 
@@ -415,27 +473,35 @@ test('Section 10.1 links the exact consumers and distinguishes its two local pro
     assert.match(tag,/<section id="foundations-exact-proof"/);
   }
   assert.ok(section.includes('href="'+local('/r/NAG-002473/')+'">002473</a>'));
-  assert.ok(section.includes('href="#finite-localization-lemma.">finite cutoff lemma</a>'));
-  for (const [label,id,paragraph] of [
-    ['proof lines 240–254 of F8NM','NAG-003103',1], ['as in lines 240–245','NAG-003103',1],
-    ['lines 372–381','NAG-003106',4], ['lines 259–285','NAG-003103',2],
+  assert.ok(section.includes('href="#finite-localization-lemma.">finite localization lemma</a>'));
+  for (const [caption,id,paragraph] of [
+    ['proof','NAG-003103',1], ['localized proof','NAG-003103',1],
+    ['degree-zero positive transpose sign','NAG-003106',4],
+    ['frame gluing and Stokes calculation','NAG-003103',2],
   ]) {
     const href=local('/r/'+id+'/#proof-paragraph-'+paragraph);
-    assert.ok(section.includes('href="'+href+'">'+label+'</a>'),label);
+    assert.ok(section.includes('<a href="'+href+'">'+caption+'</a>'),caption);
+    const proof=await read('/r/'+id+'/index.html');
+    assert.equal(proof.split('id="proof-paragraph-'+paragraph+'"').length,2,id);
   }
-  const comparison=local(selected+'reader-en.pdf#nameddest=section*.398');
-  assert.equal(section.split('href="'+comparison+'">finite-refinement scalar comparison</a>').length,3);
+  const calibrated=local('/r/NAG-002983/');
+  const reduction=local('/r/NAG-002899/');
+  assert.ok(section.includes('The relevant calibrated-product input is Tag <a href="'+calibrated+'">NAG-002983</a>, in the precise scalar reduction of Tag <a href="'+reduction+'">NAG-002899</a>'));
   assert.doesNotMatch(section,/nonauthor interface-fit receipt|still separate from canonical admission/);
   for (const [name,id] of [
     ['F8CR-S','002966'], ['F8CR-N','002967'], ['F8CR-I','002976'], ['F8CR-C','002979'],
     ['F8CR-P','002981'], ['F8MG-O','002999'], ['F8MG-T','003002'],
   ]) {
-    assert.ok(section.includes('href="'+local('/r/NAG-'+id+'/')+'">'+name+'</a>'),name);
+    assert.ok(section.includes('href="'+local('/r/NAG-'+id+'/')+'">NAG-'+id+'</a>'),name);
   }
-  for (const digest of [
-    '34cea90b0be25d9bcbc565721888844e328453d64137a13c9bf79097495005af',
-    'b211ebdb9ad232a3f66d7e80feac6be31857f66a1415c91a034b599ca615aa2b',
-  ]) assert.ok(section.includes('<code>'+digest+'</code>'));
+  // The source-bound editorial corrections replace two empty native hash
+  // displays with mathematical headings. The digests remain on PDF pp. 1211–12.
+  for (const heading of ['Component reduction and scalar identities.','Continuity on the reduced components.']) {
+    assert.ok(section.includes('<p>'+heading+'</p>'),heading);
+  }
+  const reader=await readFile(path.join(dist,selected.slice(1),'reader-en.pdf'));
+  assert.equal(createHash('sha256').update(reader).digest('hex'),
+    'c8ea494eb514aff4af81fa5de449af04d5f78247c4c7e6f6a04682fc54bf46d5');
   for (const [proof,title,oldId,destination] of [
     ['024199762ed7','Finite localization lemma','proof.','section*.62'],
     ['17d7eff8a70f','Logarithmic clipping on bounded ordinary tests','proof.-1','section*.65'],
@@ -448,6 +514,422 @@ test('Section 10.1 links the exact consumers and distinguishes its two local pro
     const former=await read(project+'proof-tags/p-'+proof+'/index.html');
     assert.ok(former.includes(local(route)+'#'+anchor));
   }
+});
+
+test('The Chapter 23 relocated scalar fibre statement links its exact permanent Tag', {skip:!bodyTags.some(({id})=>id==='NAG-901549')}, async () => {
+  const route=project+'chapters/23/';
+  const chapter=await read(route+'index.html');
+  const anchor='body-c23-full-finite-scalar-fibre';
+  const proofStart=chapter.indexOf('data-source-block="035:83"');
+  const nextBlock=chapter.indexOf('data-source-block="035:84"',proofStart);
+  assert.ok(proofStart>=0 && nextBlock>proofStart);
+  const proof=chapter.slice(proofStart,nextBlock);
+  assert.equal(chapter.split(`id="${anchor}"`).length,2);
+  assert.ok(proof.includes(`<p class="book-result-link" id="${anchor}"><a href="${local('/r/NAG-901549/')}">NAG-901549</a>`));
+  const tag=await read('/r/NAG-901549/index.html');
+  assert.ok(tag.includes(`href="${local(route)}#${anchor}">Read in chapter</a>`));
+});
+
+test('Body registrations reconcile both directions without adding accepted proofs', {skip:!update}, async () => {
+  const indexed=JSON.parse(await read(project+'reader/tags.json')).tags;
+  const alphabet=JSON.parse(gunzipSync(await readFile(new URL('../content/foundations/native/index.json.gz',import.meta.url))));
+  const native=new Map();
+  const chapters=new Map();
+  const search=JSON.parse(await read('/search-index.json'));
+  const oldGraph=await graph();
+  for (const entry of bodyTags) {
+    const {id,anchor,kind,statement,proof,number,inlineArgument,reader}=entry;
+    if (!native.has(entry.chapter)) {
+      const file=new URL('../content/foundations/native/'+entry.chapter+'.json.gz',import.meta.url);
+      const source=JSON.parse(gunzipSync(await readFile(file)));
+      native.set(entry.chapter,source);
+      chapters.set(entry.chapter,await read(source.route+'index.html'));
+    }
+    const chapter=native.get(entry.chapter);
+    const rendered=chapters.get(entry.chapter);
+    const href=local(chapter.route)+'#'+anchor;
+    const tag=await read('/r/'+id+'/index.html');
+    const tagHref=local('/r/'+id+'/');
+    assert.equal(indexed[id],href,id);
+    assert.equal(rendered.split('id="'+anchor+'"').length,2,id);
+    const bookmark=rendered.match(new RegExp('<p[^>]+id="'+anchor+'"[^>]*>[\\s\\S]*?</p>'))?.[0];
+    assert.ok(bookmark?.includes('href="'+tagHref+'">'+id+'</a>'),id);
+    assert.ok(tag.includes('href="'+href+'">Read in chapter</a>'),id);
+    assert.ok(tag.includes('data-closure="'+(kind==='definition' ? 'definition' : 'pending')+'"'),id);
+    assert.ok(!oldGraph.arguments[id] && !update.records[id] && !update.selected.includes(id),id);
+    assert.equal(search.filter(row=>row.id===id && row.link===tagHref).length,1,id);
+    const digest=range=>createHash('sha256').update(chapter.blocks.slice(range[0],range[1]+1).join('')).digest('hex');
+    assert.equal(digest(statement),entry.statementSha256,id);
+    if (number) assert.ok(tag.includes(', '+number+'.</p>'),id);
+    if (reader) assert.ok(tag.includes(local(selected+'reader-en.pdf#nameddest='+encodeURIComponent(reader.destination))),id);
+    if (proof) {
+      assert.equal(digest(proof),entry.proofSha256,id);
+      const key=createHash('sha256').update([alphabet.sourcePdfSha256,chapter.route,proof[0]].join('\n')).digest('hex').slice(0,12);
+      const fragment='manuscript-proof-'+key;
+      const proofHref=local(chapter.route)+'#'+fragment;
+      assert.ok(tag.includes('id="foundations-exact-proof"') && tag.includes('href="'+proofHref+'">Proof in chapter</a>'),id);
+      const chapterProof=rendered.match(new RegExp('<div[^>]+id="'+fragment+'"[^>]*>[\\s\\S]*?</div>'))?.[0];
+      assert.ok(chapterProof?.includes('href="'+tagHref+'#foundations-exact-proof">'+id+'</a>'),id);
+      const old=await read(project+'proof-tags/p-'+key+'/index.html');
+      assert.ok(old.includes('href="'+proofHref+'"'),id);
+      assert.doesNotMatch(old,/data-proof-bookmark=/,id);
+    } else {
+      assert.equal(tag.includes('id="foundations-exact-proof"'),Boolean(inlineArgument),id);
+    }
+  }
+});
+
+test('The verbatim Appendix I interior passage links to its existing Tag', {skip:!update}, async () => {
+  const route=project+'chapters/appendix-i/';
+  const id='NAG-002856';
+  const fragment='label-7766693a696e746572696f7263616c63756c7573';
+  const page=await read(route+'index.html');
+  const passage=page.slice(page.indexOf('id="interior-on-the-actual-charts."'),page.indexOf('id="foundations.nag-002857.original"'));
+  assert.ok(passage.includes('href="'+local('/r/'+id+'/')+'">'+id+'</a>'));
+  assert.ok(passage.includes('id="'+fragment+'"'));
+  const tag=await read('/r/'+id+'/index.html');
+  assert.ok(tag.includes('href="'+local(route)+'#'+fragment+'">Read in chapter</a>'));
+  assert.ok(tag.includes('data-closure="closed"'));
+});
+
+test('Named CLD25 citations in the body retain their direct external sources', {skip:!update}, async () => {
+  const source='https://arxiv.org/pdf/1204.6277v2#page=';
+  for (const [slug,expected] of [
+    ['11',[[201,1]]],
+    ['14',[[172,1],[220,1],[222,1],[223,3]]],
+    ['appendix-a',[[201,2],[220,1],[222,1],[223,3]]],
+  ]) {
+    const chapter=await read(project+'chapters/'+slug+'/index.html');
+    for (const [page,count] of expected) assert.equal(chapter.split('href="'+source+page+'"').length-1,count,slug+':'+page);
+  }
+  const tag=await read('/r/NAG-900519/index.html');
+  assert.ok(tag.includes('href="'+source+'223"'));
+  const clipping=await read('/r/NAG-900509/index.html');
+  assert.ok(clipping.includes('finite localization lemma <a href="'+local('/r/NAG-900508/')+'">NAG-900508</a> supplies'));
+  for (const id of ['NAG-003103','NAG-003106']) assert.ok(clipping.includes(local('/r/'+id+'/')));
+});
+
+test('Active prose edits preserve source mathematics and anchors', {skip:!update}, async () => {
+  const {bindActiveProseEdits,proseParts}=await import('../scripts/foundations-prose-edits.mjs');
+  const data=JSON.parse(await readFile(new URL('../content/foundations/active-prose-edits.json',import.meta.url),'utf8'));
+  const byKey=new Map();
+  const chapters=new Set([...data.items.map(({chapter})=>chapter),
+    ...(data.formulaCorrections ?? []).flatMap(edit=>[edit.chapter,...edit.evidence.map(({chapter})=>chapter)]),
+    ...(data.structuralReadings ?? []).map(({chapter})=>chapter),
+    ...(data.fragmentCorrections ?? []).map(({chapter})=>chapter)]);
+  for (const chapter of chapters) {
+    const raw=await readFile(new URL('../content/foundations/native/'+chapter+'.json.gz',import.meta.url));
+    byKey.set(chapter,JSON.parse(gunzipSync(raw)));
+  }
+  // Exact reference href/label corrections have their own source/target tests.
+  data.referenceCorrections=[];
+  const native={byKey,sourcePdfSha256:data.nativeSourcePdfSha256};
+  const fixtures={replacements:new Map(),superseded:new Map()};
+  const edited=bindActiveProseEdits(data,native,fixtures);
+  // Ordinary text edits preserve every markup and MathML part. The combined
+  // projection also exercises the separately registered source-bound edits.
+  const {schema,nativeSourcePdfSha256,items}=data;
+  const proseOnly=bindActiveProseEdits({schema,nativeSourcePdfSha256,items},native,fixtures);
+  for (const {chapter,block,changes} of data.items) {
+    const before=byKey.get(chapter).blocks[block], after=edited.get(chapter).blocks[block];
+    assert.notEqual(after,before,chapter+':'+block);
+    assert.deepEqual(proseParts(proseOnly.get(chapter).blocks[block]).filter((_,i)=>i%2),proseParts(before).filter((_,i)=>i%2));
+    for (const [index,edit] of changes.entries()) {
+      assert.ok(before.includes(edit.before));
+      // A later declared correction can refine an earlier replacement in the
+      // same text node. Check its final wording, not the intermediate wording.
+      let finalWording=escape(edit.after);
+      for (const later of changes.slice(index+1)) {
+        finalWording=finalWording.replace(later.before,()=>escape(later.after));
+      }
+      assert.ok(after.includes(finalWording),chapter+':'+block+' final prose replacement');
+    }
+  }
+  const bad=structuredClone(data);
+  bad.items[0].sourceSha256='wrong';
+  assert.throws(()=>bindActiveProseEdits(bad,native,fixtures),/Unbound active Foundations prose block/);
+});
+
+test('Active prose edits appear on the chapter and live Tag routes', {skip:!update}, async () => {
+  const chapter=await read(project+'chapters/2/index.html');
+  const tag=await read('/r/NAG-000626/index.html');
+  for (const page of [chapter,tag]) {
+    assert.ok(page.includes('The map is continuous, with compact source and Hausdorff target.'));
+    assert.doesNotMatch(page,/Finally, the map is continuous, its source is compact and its target is Hausdorff\./);
+  }
+  const location=JSON.parse(await read(project+'reader/tags.json')).tags['NAG-000626'];
+  assert.ok(location.startsWith(local(project+'chapters/2/#')));
+  assert.ok(tag.includes('href="'+location+'">Read in chapter</a>'));
+  const search=JSON.parse(await read('/search-index.json'));
+  assert.equal(search.find(row=>row.id==='NAG-000626')?.link,local('/r/NAG-000626/'));
+});
+
+test('The point-spike counterexample retains its old exact Appendix A reference', {skip:!update}, async () => {
+  const appendix=await read(project+'chapters/appendix-a/index.html');
+  const old=project+'chapters/11/#label-72656d3a726570726573656e746174697665';
+  const tagRoute='/r/NAG-900543/';
+  assert.ok(appendix.includes('href="'+local(old)+'">Remark 11.2.9</a> (<a href="'+local(tagRoute)+'">NAG-900543</a>)'));
+  const counterexample=await read(tagRoute+'index.html');
+  assert.match(counterexample,/data-closure="pending"/);
+  assert.match(counterexample,/id="foundations-exact-proof"/);
+  assert.match(counterexample,/arxiv.org\/pdf\/1204\.6277v2#page=201/);
+});
+
+test('Source-bound reading entries are titled, rendered and searchable without changing status', {skip:!update}, async () => {
+  const search=JSON.parse(await read('/search-index.json'));
+  for (const [id,title,kind,anchor,status,number=1] of [
+    ['NAG-900631','Spectral radius at most one with unbounded powers','Counterexample','spectral-radius-unbounded-powers','pending'],
+    ['NAG-900632','Banach coefficient series at a fixed radius','Definition','banach-coefficient-series','definition'],
+    ['NAG-900633','Power bounds at a radius in the value group','Corollary','power-bounds-value-group-radius','pending'],
+    ['NAG-900634','Distinguished order at a maximal residue point','Definition','distinguished-order-maximal-residue-point','definition'],
+    ['NAG-900635','Free polyradii and weighted coefficient spaces','Definition','free-polyradii-and-weighted-coefficients','definition'],
+    ['NAG-900636','A one-point affinoid of analytic dimension one','Example','one-point-affinoid-analytic-dimension','pending',2],
+    ['NAG-900637','Geometric regularity at a point of an analytic space','Definition','geometric-regularity-analytic-point','definition',2],
+    ['NAG-900638','Quasi-smoothness at the boundary of a closed disc','Example','closed-disc-quasi-smooth-boundary','pending',2],
+    ['NAG-900639','Laurent coefficient modules and the three relation maps','Definition','elementary-laurent-coefficient-modules','definition',2],
+    ['NAG-900640','Two-radius Laurent and bivariate coefficient spaces','Definition','two-radius-laurent-coefficient-spaces','definition',2],
+    ['NAG-900641','A single maximal-adic filtration need not be separated','Counterexample','single-maximal-adic-filtration-not-separated','pending',2],
+    ['NAG-900642','The Laurent recurrence for a bounded operator','Definition','laurent-recurrence-bounded-operator','definition',2],
+    ['NAG-900643','A finite coefficient diagram as a presheaf','Lemma','finite-coefficient-diagram-presheaf','pending',2],
+    ['NAG-900644','Standard rational families and joint presentations','Definition','standard-rational-families-joint-presentations','definition',2],
+    ['NAG-900645','Maximal residue points need not be dense under trivial valuation','Counterexample','trivially-valued-maximal-points-not-dense','pending',2],
+    ['NAG-900646','The strict perturbation bound for a rational tuple is sharp','Counterexample','rational-tuple-strict-bound-sharp','pending',2],
+    ['NAG-900647','A strict-test domain presentation is a categorical epimorphism','Proposition','strict-test-domain-epimorphism','pending',2],
+    ['NAG-900648','Rational domains separating a rational family from the complement of its enlargement','Lemma','rational-separation-of-enlarged-family','pending',2],
+    ['NAG-900649','The reduction prime of a point over a trivially valued field','Lemma','trivially-valued-bounded-point-reduction-prime','pending',2],
+    ['NAG-900650','Restriction between nested rational presentations','Lemma','nested-arbitrary-radius-rational-restriction','pending',2],
+    ['NAG-900651','The projective seminorm and separated completed tensor over a field','Definition','projective-seminorm-normed-field-tensor','definition',2],
+    ['NAG-900652','The relative separated completed tensor of affinoid algebras','Definition','relative-affinoid-completed-projective-tensor','definition',2],
+    ['NAG-900653','Compact subsets of an affine analytification lie in one bounded piece','Lemma','bounded-piece-contains-compact-analytic-subset','pending',2],
+    ['NAG-900654','An affinoid support condition gives a power of the ideal that annihilates a finite module','Lemma','affinoid-support-ideal-power-annihilates-module','pending',2],
+    ['NAG-900656','Bounded differentials of a finite monic presentation','Lemma','bounded-differentials-finite-monic-presentation','pending',2],
+    ['NAG-900657','Tensor exactness in a short exact sequence with flat quotient','Lemma','tensor-exactness-flat-quotient','pending',2],
+    ['NAG-900658','A finite extension of a fraction field has a finite integral model','Lemma','finite-integral-model-fraction-field-extension','pending',2],
+    ['NAG-900659','Intersection of Frobenius fraction fields over cofinite coefficient subfields','Lemma','intersection-frobenius-fraction-fields-cofinite-p-basis','pending',2],
+    ['NAG-900660','A unit certificate gives a uniform lower bound for a rational denominator','Lemma','rational-unit-certificate-denominator-bound','pending',2],
+    ['NAG-900661','Pullback of a quasi-net under a continuous map','Lemma','continuous-pullback-quasi-net','pending',2],
+    ['NAG-900662','A contractive monomial contraction for a proper negative support','Lemma','contractive-monomial-cech-homotopy','pending',2],
+    ['NAG-900663','The vanishing locus of fibres of a finite affinoid module','Lemma','finite-affinoid-module-zero-fibre-locus','pending',2],
+    ['NAG-900664','A bounded Banach module action has an equivalent contractive norm','Lemma','equivalent-contractive-banach-module-norm','pending',2],
+    ['NAG-900665','A norm-strict free coefficient presentation of a contractive Banach module','Lemma','norm-strict-free-coefficient-presentation','pending',2],
+    ['NAG-900666','Bounded two-sided Laurent splitting for close free coordinates','Lemma','bounded-two-sided-laurent-splitting-close-coordinates','pending',2],
+    ['NAG-900667','Fibre products of good analytic spaces are good','Lemma','good-analytic-fibre-products','pending',2],
+    ['NAG-900668','Cotangent space of a local algebra with rational residue field','Lemma','rational-residue-augmentation-cotangent-space','pending',2],
+    ['NAG-900669','Stability of a power basis under small perturbations','Lemma','stability-of-a-power-basis','pending',2],
+    ['NAG-900670','Density of the separable closure among algebraic elements','Lemma','separable-elements-dense-in-algebraic-closure','pending',2],
+    ['NAG-900671','Flat base change of the residue-field Tor test','Lemma','flat-base-change-residue-tor','pending',2],
+    ['NAG-900672','Dominant term on an outer Gauss collar','Lemma','dominant-term-on-an-outer-gauss-collar','pending',2],
+    ['NAG-900673','The unit generates a rank-one finite free algebra','Lemma','unit-generates-a-rank-one-algebra','pending',2],
+    ['NAG-900674','Admissible formal models and their two fibres','Definition','admissible-formal-models-and-their-fibres','definition',3],
+    ['NAG-900677','Rational model metrics and their weights','Definition','rational-model-metrics-and-weights','definition',3],
+    ['NAG-900678','A finite-dimensional algebra has finitely many maximal ideals','Lemma','finite-dimensional-algebra-maximal-ideals','pending',3],
+    ['NAG-900679','The graded reduction of a valued field is a domain','Lemma','graded-reduction-of-a-field-is-a-domain','pending',3],
+    ['NAG-900680','Localizing a coefficient ring with a uniform gap','Lemma','unit-localization-preserves-coefficient-gap','pending',3],
+    ['NAG-900681','Descent of a basis of finitely supported vectors','Lemma','descent-of-finitely-supported-residual-basis','pending',3],
+    ['NAG-900682','Topologically finite type over a valuation ring','Definition','topologically-finite-type-over-valuation-ring','definition',3],
+    ['NAG-900683','A single scalar detects torsion over a rank-one valuation ring','Lemma','single-scalar-detects-valuation-torsion','pending',3],
+    ['NAG-900684','An integral element is a polynomial in its inverse','Lemma','integral-element-polynomial-in-inverse','pending',3],
+    ['NAG-900685','Extending an absolute value to a finite normal extension before completion','Lemma','extend-absolute-value-before-completion','pending',3],
+    ['NAG-900686','Finite-type coverings and quasi-paracompactness','Definition','finite-type-coverings-and-quasi-paracompactness','definition',3],
+    ['NAG-900687','Projective Gauss scalar extension in an orthogonal basis','Lemma','projective-gauss-scalar-coefficients','pending',3],
+    ['NAG-900688','The weighted coefficient condition in two stages','Lemma','weighted-c0-condition-in-two-stages','pending',3],
+    ['NAG-900689','Small perturbations preserve bounded lifts by generators','Lemma','small-perturbations-preserve-bounded-generators','pending',3],
+    ['NAG-900690','Graded valuation spaces and affine birational spaces','Definition','graded-valuation-and-birational-spaces','definition',3],
+    ['NAG-900691','A homogeneous prime for an ordered grading is prime','Lemma','homogeneous-prime-for-an-ordered-grading','pending',3],
+    ['NAG-900692','The graded reduction of a pointed affinoid chart','Definition','graded-reduction-of-a-pointed-affinoid-chart','definition',3],
+    ['NAG-900693','Separated and proper maps of graded birational spaces','Definition','separated-and-proper-graded-birational-maps','definition',3],
+    ['NAG-900694','Descending an isomorphism between spaces locally homeomorphic to a base','Lemma','descent-of-local-homeomorphism-isomorphism','pending',3],
+    ['NAG-900695','Adjoining an approximately orthogonal Banach coordinate','Lemma','approximate-orthogonal-banach-coordinate','pending',3],
+    ['NAG-900696','Coefficient subalgebras in a first Frobenius root field','Lemma','coefficient-subalgebra-in-frobenius-root-field','pending',3],
+    ['NAG-900697','A reduced finite-dimensional algebra is a product of fields','Lemma','reduced-finite-dimensional-algebra-product-of-fields','pending',3],
+    ['NAG-900698','Iterated and simultaneous Gauss completions','Lemma','iterated-and-simultaneous-gauss-completions','pending',3],
+    ['NAG-900699','The total-degree valuation at the affine origin','Example','total-degree-valuation-at-affine-origin','pending',3],
+    ['NAG-900700','Bounded coordinate derivations on a free Gauss field','Lemma','bounded-coordinate-derivations-on-free-gauss-field','pending',3],
+    ['NAG-900701','Integral normal form for a semistable monomial relation','Lemma','integral-normal-form-for-semistable-monomial-relation','pending',3],
+    ['NAG-900702','Flatness under successive module tensor products','Lemma','flatness-under-successive-module-tensor-products','pending',3],
+    ['NAG-900703','The Gauss point of a centred disc','Definition','gauss-point-of-a-centred-disc','definition',4],
+    ['NAG-900704','Spherical completeness','Definition','spherical-completeness','definition',4],
+    ['NAG-900705','A type IV point has an immediate completed residue field','Lemma','type-iv-point-has-immediate-residue-field','pending',4],
+    ['NAG-900706','Convergence at a Gauss point can fail for the path metric','Counterexample','gauss-point-convergence-and-path-metric','pending',4],
+    ['NAG-900707','The radial skeleton of a closed annulus','Definition','radial-skeleton-of-a-closed-annulus','definition',4],
+    ['NAG-900708','Length and tangent index of a monomial annulus map','Lemma','length-and-tangent-index-of-monomial-annulus-map','pending',4],
+    ['NAG-900709','A valuation ring dominating a DVR in its fraction field','Lemma','valuation-ring-dominating-dvr-in-fraction-field','pending',4],
+    ['NAG-900710','Fixed algebra and factor transitivity after Galois base change','Lemma','fixed-algebra-and-factor-transitivity','pending',4],
+    ['NAG-900711','Two-point linearization for bounded restricted series','Lemma','two-point-linearization-for-bounded-series','pending',4],
+    ['NAG-900712','Finite relations for a chosen finite algebra generating set','Lemma','finite-relations-for-chosen-algebra-generators','pending',4],
+    ['NAG-900713','A torsion enlargement of a rank-one ordered group has rank one','Lemma','rank-one-for-torsion-overgroup','pending',4],
+    ['NAG-900714','Laurent expansion inside a disc centred away from zero','Lemma','laurent-expansion-away-from-zero','pending',4],
+    ['NAG-900715','Curve models with Hausdorff analytic generic fibre','Definition','curve-model-with-hausdorff-generic-fibre','definition',4],
+    ['NAG-900716','Recognizing a one-point compactification','Lemma','recognizing-a-one-point-compactification','pending',4],
+    ['NAG-900717','Reduced finite-type algebras after finite separable extension','Lemma','reducedness-after-finite-separable-extension','pending',4],
+    ['NAG-900718','Preimages of closures under open maps','Lemma','preimages-of-closures-under-open-maps','pending',4],
+    ['NAG-900719','Metric graph quotients and inverted edges','Lemma','metric-graph-quotients-and-inverted-edges','pending',4],
+    ['NAG-900720','An integral function isolating a Shilov component point','Lemma','integral-separator-at-a-shilov-component-point','pending',4],
+    ['NAG-900721','Formal implicit solution over the valuation ring','Lemma','formal-implicit-solution-over-the-valuation-ring','pending',4],
+    ['NAG-900723','Nodal curve models for vertex insertion','Definition','nodal-curve-model-for-vertex-insertion','definition',4],
+    ['NAG-900724','The Fitting ideal centre of a split node blowup','Lemma','fitting-ideal-centre-of-a-split-node-blowup','pending',4],
+    ['NAG-900725','A diameter blowup separates marked points in one smooth tube','Lemma','diameter-blowup-separates-marked-points-in-one-tube','pending',4],
+    ['NAG-900726','Outgoing directions from punctured open neighborhoods','Definition','outgoing-directions-from-punctured-open-neighborhoods','definition',4],
+    ['NAG-900727','Split nodal models over a complete discrete valuation ring','Definition','split-nodal-model-over-a-complete-dvr','definition',4],
+    ['NAG-900728','Contact orders of smooth sections under point blowup','Lemma','contact-orders-of-smooth-sections-under-point-blowup','pending',4],
+    ['NAG-900729','Support and multiplicity of a rationalized residue field','Lemma','support-and-multiplicity-of-a-rationalized-residue-field','pending',4],
+    ['NAG-900730','Lifting residual functions to analytic unit germs','Lemma','lifting-residual-functions-to-analytic-unit-germs','pending',4],
+    ['NAG-900731','Split nodal models and markings over a rank-one valuation ring','Definition','split-nodal-models-and-markings-over-a-rank-one-ring','definition',4],
+    ['NAG-900732','An ideal common to all sections in a smooth marked cluster','Lemma','common-ideal-of-a-smooth-marked-cluster','pending',4],
+    ['NAG-900733','Simultaneous blowup of finitely many disjoint centres','Lemma','simultaneous-blowup-of-disjoint-centres','pending',4],
+    ['NAG-900734','Fractional inversion of a centred Gauss point','Lemma','fractional-inversion-of-a-centred-gauss-point','pending',4],
+    ['NAG-900735','The centre of a finite metric tree','Lemma','centre-of-a-finite-metric-tree','pending',4],
+    ['NAG-900736','Discriminant and parameter of the Deuring pencil','Lemma','discriminant-and-parameter-of-the-deuring-pencil','pending',4],
+    ['NAG-900737','The Laurent intersection for a nodal equation','Lemma','laurent-intersection-for-a-nodal-equation','pending',4],
+    ['NAG-900738','Generic labels extend across a normal flat model','Lemma','generic-labels-extend-across-a-normal-flat-model','pending',4],
+    ['NAG-900739','Finiteness of nodal points on a pointed formal curve','Lemma','finiteness-of-nodal-points-on-a-pointed-formal-curve','pending',4],
+    ['NAG-900740','Closed subsets of a pure finite-type curve','Lemma','closed-subsets-of-a-pure-finite-type-curve','pending',4],
+    ['NAG-900741','Gauss intervals in an open disc or annulus','Lemma','gauss-intervals-in-an-open-disc-or-annulus','pending',4],
+    ['NAG-900742','A smooth projective elliptic tail over the valuation ring','Lemma','smooth-projective-elliptic-tail-over-the-valuation-ring','pending',4],
+    ['NAG-900743','Finite unramified lifts of the residue field','Definition','finite-unramified-lifts-of-the-residue-field','definition',4],
+    ['NAG-900744','Fixed modules for integral unramified Galois descent','Lemma','fixed-modules-for-integral-unramified-galois-descent','pending',4],
+    ['NAG-900745','Descent of constancy on fibres after a field extension','Lemma','descent-of-constancy-on-fibres-after-field-extension','pending',4],
+    ['NAG-900746','The affine ideal of the generic graph closure','Lemma','affine-ideal-of-the-generic-graph-closure','pending',4],
+    ['NAG-900747','Unramified marking data','Definition','unramified-marking-data','definition',4],
+    ['NAG-900748','Splitting a finite étale marking over the valuation ring','Lemma','splitting-a-finite-etale-marking-over-the-valuation-ring','pending',4],
+    ['NAG-900749','Admissible original-field vertex sets','Definition','admissible-original-field-vertex-sets','definition',4],
+    ['NAG-900750','Prime spectra after a purely inseparable field extension','Lemma','prime-spectra-after-a-purely-inseparable-field-extension','pending',4],
+    ['NAG-900751','Local commutation of elementary graph prunings','Lemma','local-commutation-of-elementary-graph-prunings','pending',4],
+    ['NAG-900752','Integral étale Gauss charts','Definition','integral-etale-gauss-charts','definition',4],
+    ['NAG-900753','An integral power basis from a primitive residue element','Lemma','integral-power-basis-from-a-primitive-residue-element','pending',4],
+    ['NAG-900754','Newton lifting of a matrix idempotent','Lemma','newton-lifting-of-a-matrix-idempotent','pending',4],
+    ['NAG-900755','An isomorphism of complete modules from reduction modulo pi','Lemma','isomorphism-of-complete-modules-from-reduction-modulo-pi','pending',4],
+    ['NAG-900756','A transcendental residue induces the unit Gauss norm','Lemma','transcendental-residue-induces-the-unit-gauss-norm','pending',4],
+    ['NAG-900757','The unit Gauss field','Definition','unit-gauss-field','definition',4],
+    ['NAG-900758','A small Artin–Schreier correction','Lemma','small-artin-schreier-correction','pending',4],
+    ['NAG-900759','Lifting a residue embedding between unramified extensions','Lemma','lifting-a-residue-embedding-between-unramified-extensions','pending',4],
+    ['NAG-900760','A regular differential on the cubic with constant term one','Lemma','regular-differential-on-the-cubic-with-constant-term-one','pending',4],
+  ]) {
+    const href='/r/'+id+'/';
+    const page=await read(href+'index.html');
+    const chapter=await read(project+'chapters/'+number+'/index.html');
+    assert.ok(chapter.includes('id="body-'+anchor+'"'));
+    assert.ok(chapter.includes('href="'+local(href)+'">'+id+'</a>'));
+    assert.ok(chapter.includes(kind+' · '+title));
+    assert.ok(page.includes('href="'+local(project+'chapters/'+number+'/#body-'+anchor)+'">Read in chapter</a>'));
+    assert.ok(page.includes('data-closure="'+status+'"'));
+    const standard=page.match(/book-standard-statement[\s\S]+?Manuscript source/)?.[0];
+    assert.ok(standard,id);
+    if (id==='NAG-900704') assert.match(standard,/totally ordered by inclusion/);
+    else assert.match(standard,/<math/,id);
+    assert.ok(search.some(row=>row.id===id && row.link===local(href) && row.title===title));
+  }
+  const conventions=await read('/r/NAG-900655/index.html');
+  const anchor='body-quasi-finite-etale-smooth-ordinary-neighbourhoods';
+  const chapter=await read(project+'chapters/2/index.html');
+  assert.ok(chapter.includes('id="'+anchor+'"'));
+  assert.ok(chapter.includes('href="'+local('/r/NAG-900655/')+'">NAG-900655</a>'));
+  assert.ok(conventions.includes('href="'+local(project+'chapters/2/#'+anchor)+'">Read in chapter</a>'));
+  assert.match(conventions,/data-closure="definition"/);
+  assert.match(conventions,/book-standard-statement[\s\S]+?coherent sheaf of relative differentials/);
+  assert.ok(search.some(row=>row.id==='NAG-900655' && row.link===local('/r/NAG-900655/')));
+  const chech=await read('/r/NAG-900551/index.html');
+  const display=chech.match(/<span class="book-equation" role="group" aria-label="Displayed formula" tabindex="0">[\s\S]*?<\/annotation>/)?.[0];
+  assert.ok(display?.includes('C^p=\\prod_'));
+  const retained=await read('/r/NAG-900511/index.html');
+  assert.match(retained,/data-closure="pending"/);
+  assert.match(retained,/id="foundations-exact-proof"[\s\S]+?<h2>Argument<\/h2>[\s\S]+?Manuscript source/);
+});
+
+test('Independent proof passages preserve the enclosing theorem and its proof return', {skip:!update}, async () => {
+  const route=project+'chapters/2/';
+  const chapter=await read(route+'index.html');
+  for (const [parent,child,proof,anchor,sourceLead] of [
+    ['NAG-001515','NAG-900648','manuscript-proof-52ef9e49bdb5','body-rational-separation-of-enlarged-family','Choose presentations'],
+    ['NAG-001544','NAG-900649','manuscript-proof-edc688880e55','body-trivially-valued-bounded-point-reduction-prime','We now compare the two spectra carefully']
+  ]) {
+    const theorem=await read('/r/'+parent+'/index.html');
+    const passage=await read('/r/'+child+'/index.html');
+    assert.ok(theorem.includes('href="'+local(route+'#'+proof)+'">Proof in chapter</a>'));
+    assert.equal(chapter.split('id="'+proof+'"').length,2);
+    assert.match(theorem,/data-closure="closed"/);
+    assert.match(passage,/data-closure="pending"/);
+    const fragment=chapter.split('id="'+anchor+'"');
+    assert.equal(fragment.length,2);
+    assert.ok(fragment[0].indexOf('id="'+proof+'"')>=0);
+    assert.ok(fragment[1].split('</div><p>')[1]?.startsWith(sourceLead));
+    assert.ok(passage.split('<h2>Manuscript source</h2>')[1]?.includes(sourceLead));
+  }
+});
+
+test('Body repetitions return to one canonical Tag and their exact source occurrences', {skip:!update}, async () => {
+  const routes=[
+    [1,'body-repeat-radius-field-dimension','NAG-900636'],
+    [2,'body-repeat-finite-module-sheaf','NAG-001385'],
+    [2,'body-repeat-ordinary-local-ring','NAG-001698'],
+    [2,'body-repeat-completion-of-stalk','NAG-001698'],
+    [2,'body-repeat-equal-radius-normal-form','NAG-001415'],
+    [2,'body-repeat-intermediate-radius-gluing','NAG-001417'],
+    [2,'body-repeat-weighted-c0','NAG-001414'],
+    [2,'body-repeat-normalized-cech-complex','NAG-900551'],
+    [2,'body-repeat-laurent-finite-module-tensors','NAG-001422'],
+    [2,'body-repeat-rational-joint-presentation','NAG-900644'],
+    [2,'body-repeat-fixed-rational-pretopology','NAG-001477'],
+    [2,'body-repeat-smooth-normality-ascent','NAG-001796'],
+    [2,'body-repeat-coefficient-extension-finite-products','NAG-001826'],
+    [2,'body-repeat-intermediate-rational-neighbourhood-bounds','NAG-001641'],
+    [2,'body-repeat-forward-interior-affinoid-target','NAG-001810'],
+    [2,'body-repeat-bijectivity-zero-fibre-locus','NAG-900663'],
+    [2,'body-repeat-flat-quotient-extension','NAG-900657'],
+    [2,'body-repeat-support-via-completed-residue-field','NAG-900663'],
+    [2,'body-repeat-flat-base-change-residue-tor','NAG-900671'],
+    [2,'body-repeat-closed-fibre-injection-projection-chart','NAG-001819'],
+    [2,'body-repeat-inner-flatness-charzero-or-rational','NAG-001823'],
+    [3,'body-repeat-admissible-blowup-generic-invariance','NAG-001922'],
+    [3,'body-repeat-completion-preserves-values-and-residues','NAG-001586'],
+    [3,'body-repeat-semistable-simplex-gauss-fields','NAG-002016'],
+    [3,'body-repeat-graded-one-free-radius','NAG-001910'],
+    [3,'body-repeat-model-metrics-supplied-atlases','NAG-000176'],
+    [3,'body-repeat-pi-torsion-free-model','NAG-900683'],
+    [3,'body-repeat-blowup-generic-invariance-supplied-atlases','NAG-001945'],
+    [3,'body-repeat-supplied-atlas-formal-open-traces','NAG-001944'],
+    [3,'body-repeat-faithfulness-for-supplied-arrows','NAG-001944'],
+    [3,'body-repeat-formal-generic-fibre-finite-incidence','NAG-001944'],
+    [3,'body-repeat-value-group-index-finite-extension','NAG-001596'],
+    [3,'body-repeat-graded-finiteness-fixed-absolute-presentation','NAG-001959'],
+    [3,'body-repeat-tube-of-a-special-fibre-stratum','NAG-001798'],
+    [3,'body-repeat-valuation-centres-under-proper-modification','NAG-001986'],
+    [3,'body-repeat-forward-absolute-graded-evaluation','NAG-001962'],
+    [3,'body-repeat-reverse-absolute-finite-admissibility','NAG-001959'],
+    [3,'body-repeat-reverse-absolute-graded-evaluation','NAG-001962'],
+    [3,'body-repeat-relative-graded-evaluation','NAG-001962'],
+    [3,'body-repeat-strict-ordinary-graded-chart-construction','NAG-001985'],
+    [3,'body-repeat-compact-common-model-generic-atlases','NAG-001988'],
+    [3,'body-repeat-pointed-reduction-supplied-compact-model','NAG-001988'],
+    [3,'body-repeat-annulus-circle-shilov-boundaries','NAG-001800'],
+    [3,'body-repeat-analytic-and-shilov-curve-boundary','NAG-001638'],
+    [4,'body-repeat-open-annulus-radial-homotopy','NAG-002032'],
+    [4,'body-repeat-gauss-norm-in-rational-degree-criterion','NAG-900756'],
+    [4,'body-repeat-gauss-norm-in-separating-germ','NAG-900756'],
+    [4,'body-repeat-unramified-extension-convention','NAG-900743'],
+    [4,'body-repeat-fibre-constancy-for-algebraic-domination','NAG-900745'],
+    [4,'body-repeat-separable-reducedness-for-bounded-sections','NAG-900717'],
+    [4,'body-repeat-flat-quotient-tensoring-for-etale-pinching','NAG-900657'],
+    [4,'body-repeat-extend-clopen-generic-pieces','NAG-900738'],
+    [4,'body-repeat-intrinsic-outgoing-directions-in-characteristic-zero','NAG-900726'],
+    [4,'body-repeat-open-quotient-closure-in-characteristic-zero','NAG-900718'],
+    [4,'body-repeat-graph-inversion-in-characteristic-zero','NAG-900719'],
+    [4,'body-repeat-semistable-simplex-vertical-coordinates','NAG-002016'],
+    [4,'body-repeat-descent-factors-absolute-value','NAG-002025'],
+  ];
+  for (const [number,fragment,id] of routes) {
+    const chapter=project+'chapters/'+number+'/';
+    const route='/r/'+id+'/';
+    const page=await read(chapter+'index.html');
+    const tag=await read(route+'index.html');
+    const entry=page.split('id="'+fragment+'"');
+    assert.equal(entry.length,2);
+    assert.ok(entry[1].startsWith('><a href="'+local(route)+'">See Tag '+id+'</a>'));
+    assert.ok(tag.includes('href="'+local(chapter+'#'+fragment)+'"'), id+' must return to '+fragment);
+    assert.ok(tag.includes('>Read in chapter</a>'));
+  }
+  const fixed=await read(project+'editions/sealed-1174/r/NAG-001796/index.html');
+  assert.doesNotMatch(fixed,/body-repeat-smooth-normality-ascent/);
 });
 
 test('Section 10.1 proof citations follow the public seal 1174 source', {skip:!update}, async () => {
@@ -564,7 +1046,7 @@ test('Chapters 2 and 5 display the exact compiled section numbers and retain the
   for (const [chapter,number,id,title,savedAnchor] of [
     ['2','2.27','fnd:strictggsection','Gerritzen–Grauert in the strict category','label-666e643a737472696374676773656374696f6e'],
     ['2','2.54','fnd:etaleresiduereconstruction','Simple roots and finite étale germs','label-666e643a6574616c65726573696475657265636f6e737472756374696f6e'],
-    ['5','5.24','the-faces-of-an-étalesemistable-chart','The faces of an étalesemistable chart','the-faces-of-an-étalesemistable-chart'],
+    ['5','5.24','the-faces-of-an-étalesemistable-chart','The faces of an étale semistable chart','the-faces-of-an-étalesemistable-chart'],
   ]) {
     const route=project+'chapters/'+chapter+'/';
     const page=await read(route+'index.html');
@@ -697,10 +1179,10 @@ test('Chapter proof indexes disclose the valid scope of sealed errata', {skip:!u
 test('Chapter 6 distinguishes the open purity theorem from its projection lemma', {skip:!update}, async () => {
   const chapter=await read(project+'chapters/6/index.html');
   const section=chapter.split('id="new:affinoid_tropical_purity"')[1].split('id="new:matroidal_models"')[0];
-  assert.match(section,/The proof strategy is useful beyond the dimension theorem/);
+  assert.match(section,/The proposed proof would turn a tropical projection into a finite morphism of affinoid spaces and then read dimension at a Shilov boundary point/);
   const note='source-proof-obligation-125';
   assert.equal(section.split('id="'+note+'"').length,2);
-  assert.ok(section.includes('href="#'+note+'">open proof obligation for Theorem 6.10.2</a>'));
+  assert.ok(section.includes('href="#'+note+'">the RC2 obligation stated in Theorem 6.10.2</a>'));
   assert.ok(section.includes('href="'+local(project+'chapters/appendix-a/#ref-GRPL')+'">[GRPL]</a>'));
   assert.match(section,/Open proof obligation \(RC2\)/);
   assert.doesNotMatch(section,/The proof above expands/);
@@ -989,7 +1471,7 @@ test('Signed-measure equation numbers label their original formulas on both acti
       assert.equal(page.split(anchor).length,2,reader+sourceLabel);
       assert.equal(page.split(caption).length,2,reader+number);
       const formula=page.split(anchor)[1].split(caption)[0];
-      assert.match(formula,/^\s*<span class="book-equation">/);
+      assert.match(formula,/^\s*<span class="book-equation" data-source-equation-caption>/);
       assert.equal(formula.split('encoding="application/x-tex"').length,2);
     }
     assert.ok(page.includes('href="'+local(route+'#label-65713a6d656173757265')+'">(8.4.1)</a>'));
@@ -1012,7 +1494,10 @@ test('Chapter 8 offers the exact expanded pending argument under its existing Ta
     assert.ok(body.includes(title),title);
   }
   assert.match(body,/the native Lagerberg involution/);
-  assert.doesNotMatch(body,/A uniform scalar bound from the fixed moment image/);
+  assert.ok(body.includes('<h3 class="unnumbered" id="f7candidate:fixed-image-bound">A uniform scalar bound from the fixed moment image</h3>'));
+  assert.ok(body.includes('id="proof-paragraph-24"'));
+  assert.ok(body.includes('absolute normal masses commute with projection'));
+  assert.doesNotMatch(body,/A Green identity and its use/);
   const marker=chapter.split('aria-label="Tag links for this proof">').find(block=>block.startsWith(
     '<a href="'+local('/r/'+id+'/#foundations-exact-proof')+'">'+id+'</a>'));
   assert.match(marker?.slice(0,270) ?? '',/Proof review pending[\s\S]*We give the proof first/);
@@ -1069,13 +1554,13 @@ test('Chapter 7–14 direct statement bookmarks reveal their unchanged status', 
 
 test('Chapter 7–14 Tags retain the source context that sets their exact scope', {skip:!update}, async () => {
   for (const [id,words] of [
-    ['NAG-900041','fixed form dominating every symmetric coefficient matrix'],
+    ['NAG-900041','compare symmetric coefficient matrices with the identity matrix'],
     ['NAG-900044','Order the exterior coordinates'],
     ['NAG-900048','be open and star-shaped about'],
     ['NAG-900049','Only the primed slots are scaled in this formula.'],
     ['NAG-900051','are restrictions of smooth ambient superforms'],
     ['NAG-900251','even nonnegative function'],
-    ['NAG-900252','be represented on a common refinement of their charts'],
+    ['NAG-900252','intersect their ordinary presentation neighbourhoods and concatenate their unit coordinates'],
     ['NAG-900266','The Euclidean estimate below is not asserted on an arbitrary analytic space'],
     ['NAG-900267','The Euclidean estimate below is not asserted on an arbitrary analytic space'],
     ['NAG-900278','parameterized by lattice length'],
@@ -1187,7 +1672,7 @@ test('Chapter 7–14 printed numbers bind to original headings and exact formula
       const caption='<span class="book-note equation-number"'+order+'>'+links.join(', ')+'</span>';
       assert.equal(html.split(caption).length,2,name);
       const passage=html.split('<span id="'+anchor+'"></span>')[1].split(caption)[0];
-      assert.match(passage,/^\s*<span class="book-equation">/);
+      assert.match(passage,/^\s*<span class="book-equation" data-source-equation-caption>/);
       assert.equal(passage.split('encoding="application/x-tex"').length,2,name);
     }
   }
@@ -1218,9 +1703,24 @@ test('Aligned equation rows have separate sealed links on the Chapter and Tag re
 test('The signed-measure proof links the eight literal inputs at their declared scope', {skip:!update}, async () => {
   const book=await read(project+'chapters/8/index.html');
   const tag=await read('/r/NAG-002970/index.html');
-  const sources=[book.split('id="manuscript-proof-e2d47ebe8113"')[1].split('id="iii:infrastructure"')[0],
-    tag.split('id="foundations-exact-proof"')[1].split('</section>')[0]];
-  for (const proof of sources) {
+  const chapterProof=book.split('id="manuscript-proof-e2d47ebe8113"')[1].split('id="iii:infrastructure"')[0];
+  const proofSection=tag.split('id="foundations-exact-proof"')[1].split('</section>')[0];
+  const [editedArgument,manuscriptProof]=proofSection.split('<h3>Manuscript proof</h3>');
+  const compactClause=local(fixed+'r/NAG-002428/#compact_partition_only');
+  assert.equal(editedArgument.split('href="'+compactClause+'"').length,3);
+  assert.ok(!editedArgument.includes('href="'+local('/r/NAG-002428/')+'"'));
+  assert.equal(editedArgument.split('href="'+local('/r/NAG-002427/')+'"').length,2);
+  assert.equal(editedArgument.split('href="'+local('/r/NAG-002425/')+'"').length,3);
+  // Three current lemma readings occur inside this printed passage.
+  const inserted=/<div class="book-standard-statement">[\s\S]*?<\/div>/g;
+  const lemmas=[...chapterProof.matchAll(inserted)].map(match=>match[0]);
+  assert.deepEqual(lemmas.map(lemma=>lemma.match(/<h4>([^<]+)<\/h4>/)[1]),[
+    'Lemma · Smooth scalar approximation on an arbitrary compact carrier',
+    'Lemma · Positive domination and the carrier norm for top forms',
+    'Lemma · Regular total variation of a difference of Radon measures',
+  ]);
+  assert.equal(lemmas[1].split('href="'+local('/r/NAG-002425/')+'"').length,2);
+  for (const proof of [chapterProof.replace(inserted,''),manuscriptProof]) {
     const compact=local(fixed+'r/NAG-002428/#compact_partition_only');
     assert.equal(proof.split('href="'+compact+'"').length,4);
     assert.ok(!proof.includes('href="'+local('/r/NAG-002428/')+'"'));
@@ -1237,14 +1737,15 @@ test('The final topology proof distinguishes its accepted compact input from the
   const book=await read(project+'chapters/8/index.html');
   const tag=await read('/r/NAG-002473/index.html');
   const scope=local(fixed+'r/NAG-002428/#compact_partition_only');
-  const statement=local(project+'chapters/appendix-c/#label-763033373a666f726d733a636f6d70616374706172746974696f6e');
+  const statement=local(project+'chapters/5/#label-763033373a666f726d733a66696e697465706172746974696f6e');
   const chapterMarker=book.split('id="manuscript-proof-e2a71f5a6785"')[1].split('</div>')[0];
   const argument=tag.split('id="foundations-exact-proof"')[1].split('</section>')[0];
   for (const part of [chapterMarker,argument]) {
     assert.equal(part.split('href="'+scope+'">Accepted compact-partition proof</a>').length,2);
   }
-  assert.ok(book.includes('href="'+statement+'">Theorem C.1.60</a>'));
-  assert.ok(argument.includes('href="'+statement+'">Theorem C.1.60</a>'));
+  assert.ok(book.includes('href="'+statement+'">Theorem 5.53.2</a>'));
+  assert.ok(argument.includes('href="'+statement+'">Theorem 5.53.2</a>'));
+  assert.ok(!argument.includes('>Theorem C.1.60</a>'));
   assert.match(tag,/data-closure="closed"/);
   assert.match(await read('/r/NAG-900497/index.html'),/data-closure="pending"/);
 });
@@ -1347,7 +1848,9 @@ test('Late chapter proof landmarks keep pending, conditional, and example roles 
     assert.ok(marker.includes(exact),id);
     const sidebar=chapter.split('id="chapter-proofs"')[1].split('</details>')[0];
     assert.ok(sidebar.includes(exact),id);
-    assert.ok(tag.includes('aria-label="Argument in the manuscript"'),id);
+    const role=id==='NAG-900469' ? 'Current argument' : 'Argument in the manuscript';
+    assert.ok(tag.includes('id="foundations-exact-proof" aria-label="'+role+'"'),id);
+    if (id==='NAG-900469') assert.ok(tag.includes('Every term is finite, so both prescriptions are defined and equal.'));
   }
   for (const id of ['NAG-900323','NAG-900397','NAG-900461','NAG-900411','NAG-900289']) {
     assert.ok(!(await read('/r/'+id+'/index.html')).includes('>Proof in chapter</a>'),id);
@@ -1356,15 +1859,15 @@ test('Late chapter proof landmarks keep pending, conditional, and example roles 
 
 test('Late conditional Tags preserve their manuscript hypotheses and exact imports', {skip:!update}, async () => {
   for (const [id,phrases,links] of [
-    ['NAG-900283',['small generic displacement','multiplication on arbitrary distributional currents'],['GK17']],
-    ['NAG-900287',['principal-divisor relations','geometric source of refinement compatibility'],['FS']],
+    ['NAG-900283',['small generic displacement','does not assign products to arbitrary distributional currents'],['GK17']],
+    ['NAG-900287',['Principal-divisor relations','external Kronecker-duality input','complete toric subdivision'],['FS']],
     ['NAG-900289',['matching the calibration','the entire algebras coincide'],['CLD25','GK17']],
-    ['NAG-900298',['without analytic boundary','nontrivial-valuation hypotheses','analytic wedge-detection theorem'],[]],
+    ['NAG-900298',['empty analytic boundary','nontrivial-valuation hypotheses','Analytic wedge detection remains a separate input'],[]],
     ['NAG-900299',['a balanced polyhedral pushforward','Additional representation control'],['Mih24']],
-    ['NAG-900328',['smooth zero-Hessian','geometric approximants'],[]],
+    ['NAG-900328',['actual smooth Hessian of a unit logarithm','closed intermediate background','NAG-901201'],[]],
     ['NAG-900411',['nontrivially valued','imported analytic comparison theorem','toric Gauss section'],['GH']],
     ['NAG-900420',['completed algebraic closure','one fixed ground field','Every simplex'],['GubCanonical']],
-    ['NAG-900424',['projective integral variety','tropical geometry and arithmetic theorems','mixed reduction'],['GubBogomolov','GubCanonical']],
+    ['NAG-900424',['projective integral variety','canonical-density, and equidistribution inputs','mixed reduction'],['GubBogomolov','GubCanonical']],
   ]) {
     const page=await read('/r/'+id+'/index.html');
     assert.match(page,/data-closure="(?:conditional|comparison)"/,id);
@@ -1386,9 +1889,13 @@ test('Wide late formulas use a focusable local scroll area', {skip:!update}, asy
   const chapter=await read(project+'chapters/23/index.html');
   const appendixH=await read(project+'chapters/appendix-h/index.html');
   const appendixI=await read(project+'chapters/appendix-i/index.html');
-  const inline='class="book-equation book-inline-equation" role="group" aria-label="Finite-energy reference identity" tabindex="0"';
-  assert.ok(chapter.includes(inline+'><span class="katex">'));
-  assert.ok(chapter.includes('I(a)+E(a,c)=I(a)+E(a,b)+E(b,c)=I(b)+E(b,c)'));
+  const block=chapter.split('data-source-block="035:68"')[1].split('data-source-block=')[0];
+  const opening='class="book-equation" role="group" aria-label="Finite-energy reference identity" tabindex="0">';
+  assert.equal(block.split(opening).length,2);
+  const equation=block.split(opening)[1];
+  assert.ok(equation.startsWith('<span class="katex-display">'));
+  assert.equal(equation.match(/<annotation encoding="application\/x-tex">([^<]*)<\/annotation>/)[1],
+    'I(a)+E(a,c)=I(a)+E(a,b)+E(b,c)=I(b)+E(b,c).');
   assert.ok(appendixI.includes('class="book-equation" role="group" aria-label="Orientation sign formula" tabindex="0"'));
   for (const [id,source] of [['NAG-002976',appendixH],['NAG-002973',appendixI]]) {
     const statement=source.split('id="result-'+id+'"')[1]?.split('<details class="proof"')[0];
@@ -1433,17 +1940,23 @@ test('Accepted late Appendix citations land on their independently numbered nati
   const manifest=JSON.parse(await readFile(new URL('../content/foundations/active-reading-locators-1174.json',import.meta.url),'utf8'));
   const {tags,destinations}=JSON.parse(await read(project+'reader/tags.json'));
   const restored=manifest.appendixStatements.filter(entry=>entry.chapter && entry.destination);
-  assert.equal(restored.length,94);
+  assert.equal(restored.length,158);
+  const clauses=restored.filter(entry=>!entry.id);
+  assert.deepEqual(clauses.map(({number,destination})=>[number,destination]),[
+    ['C.1.62','foundations.nag-002790.algebraic-regular-antichain-additivity'],
+  ]);
   const chapters=new Map();
   for (const {id,kind,number,label,destination} of restored) {
     const route=project+'chapters/appendix-'+number[0].toLowerCase()+'/';
     const raw='label-'+Buffer.from(label).toString('hex');
     assert.equal(destinations[kind.toLowerCase()+'.'+number],local(route+'#'+raw),id);
-    assert.equal(tags[id],local(route+'#'+destination),id);
+    assert.equal(destinations[destination],local(route+'#'+destination),number);
+    if (id) assert.equal(tags[id],local(route+'#'+destination),id);
     if (!chapters.has(route)) chapters.set(route,await read(route+'index.html'));
     const page=chapters.get(route);
     assert.equal(page.split('id="'+raw+'"').length,2,id);
-    assert.ok(page.includes('<strong>'+kind+' '+number+'.</strong>'),id);
+    assert.ok(page.includes('<strong>'+kind+' '+number+'.</strong>'),number);
+    if (!id) continue; // A numbered clause of NAG-002790 has no separate Tag.
     const tag=await read('/r/'+id+'/index.html');
     assert.match(tag,/data-closure="closed"/,id);
     assert.ok(tag.includes('<strong>'+kind+' '+number+'.</strong>'),id);
@@ -1460,7 +1973,7 @@ test('Verified printed Appendix names are searchable without changing their stat
   const manifest=JSON.parse(await readFile(new URL('../content/foundations/active-reading-locators-1174.json',import.meta.url),'utf8'));
   const index=JSON.parse(await read('/search-index.json'));
   const rows=new Map(index.filter(row=>row.project==='foundations').map(row=>[row.id,row]));
-  const pending=new Set(['NAG-900499','NAG-900500','NAG-900501']);
+  const pending=new Set(['NAG-900499','NAG-900500','NAG-900501','NAG-900502','NAG-900503','NAG-900506','NAG-900507']);
   const printed=manifest.appendixStatements.filter(entry=>entry.id).map(({id,kind,number})=>
     [id,kind+' '+number,pending.has(id) ? 'Proof review pending' : 'Accepted whole']);
   printed.push(
@@ -1471,7 +1984,7 @@ test('Verified printed Appendix names are searchable without changing their stat
     ['NAG-003112','Theorem I.2.10','Accepted whole'],
     ['NAG-900497','Theorem C.1.60','Proof review pending'],
   );
-  assert.equal(printed.length,117);
+  assert.equal(printed.length,184);
   for (const [id,caption,status] of printed) {
     const row=rows.get(id);
     assert.equal(row.link,local('/r/'+id+'/'),id);
@@ -1520,7 +2033,9 @@ test('Late numbered headings use exact source landmarks and retain prior aliases
 
 test('Appendix H and I keep exact sealed citation targets and display printed captions', {skip:!update}, async () => {
   const manifest=JSON.parse(await readFile(new URL('../content/foundations/active-reading-locators-1174.json',import.meta.url),'utf8'));
-  assert.equal(manifest.appendixCitations.length,157);
+  assert.equal(manifest.appendixCitations.length,158);
+  assert.deepEqual(manifest.appendixCitations.find(item=>item.destination==='definition.C.1.46'),
+    {destination:'definition.C.1.46',label:'psc:data',caption:'C.1.46',page:1849});
   const pdf=local(selected+'reader-en.pdf#nameddest=');
   const h=await read(project+'chapters/appendix-h/index.html');
   const i=await read(project+'chapters/appendix-i/index.html');
@@ -1642,9 +2157,9 @@ test('The Appendix G coherent tensor argument follows its direct inputs and keep
 
 test('Late pending sources distinguish illustration, derived result and imported calibration', {skip:!update}, async () => {
   const statements=[
-    ['17','NAG-900323','label-6e65773a66696e6974655f726573696475655f706963617264','every point of its Jacobian is torsion',false],
-    ['20','NAG-900397','label-6e65773a766572746963616c5f686f6467655f696e646578','split regular reduced-fibre hypotheses',false],
-    ['23','NAG-900461','label-6e65773a7363616c6172696e76617269616e6365','calibration theorem is imported here',false],
+    ['17','NAG-900323','label-6e65773a66696e6974655f726573696475655f706963617264','Every point of its Jacobian is torsion',true],
+    ['20','NAG-900397','label-6e65773a766572746963616c5f686f6467655f696e646578','regular proper split strictly semistable curve',false],
+    ['23','NAG-900461','label-6e65773a7363616c6172696e76617269616e6365','geometric calibration theorem is the external input',false],
     ['appendix-g','NAG-900506','label-636c617573653a6e61673030323532353a636f686572656e745f74656e736f725f70726f6a656374696f6e','Direct inputs',true],
   ];
   const tags=new Map();
@@ -1662,14 +2177,16 @@ test('Late pending sources distinguish illustration, derived result and imported
   assert.ok(tags.get('NAG-900397').includes('href="'+local('/r/NAG-900396/')+'">The vertical divisor calculation</a>'));
   const scalar=tags.get('NAG-900461');
   assert.ok(scalar.includes('href="'+local(project+'chapters/appendix-a/#ref-CLD25')+'">CLD25</a>'));
-  assert.ok(scalar.includes('over the same field'));
+  assert.ok(scalar.includes('over the two native ground fields'));
+  assert.ok(scalar.includes('There is no factor'));
+  assert.ok((await read('/r/NAG-900323/index.html')).includes('common finite subfield'));
 });
 
 test('The inherited Chapter 8 Tags include the original context for the stated topology', {skip:!update}, async () => {
   const cases=[
-    ['NAG-002472','definition',['All supports in this note are ordinary compact supports','Both definitions refer to ordinary sections']],
-    ['NAG-002473','closed',['All supports in this note are ordinary compact supports','compatibility solely on a finite closed affinoid cover']],
-    ['NAG-002476','closed',['A converse would require a bound for ambient representatives']],
+    ['NAG-002472','definition',['All supports in this subsection are ordinary compact supports','Both definitions refer to ordinary sections']],
+    ['NAG-002473','closed',['All supports in this subsection are ordinary compact supports','compatibility solely on a finite closed affinoid cover']],
+    ['NAG-002476','closed',['A converse requires estimates for ambient representatives']],
     ['NAG-003086','closed',['No separation or completeness assumption will be needed']],
     ['NAG-003090','closed',['No separation or completeness assumption will be needed','For the following estimate, let']],
   ];
@@ -1708,7 +2225,7 @@ test('Chapter 7 Tag context preserves the printed operator and positivity conven
     ['NAG-900036','<strong>Definition 7.1.2.</strong>'],
     ['NAG-900038','pointwise decomposition need not have smoothly varying summands'],
     ['NAG-900040','pointwise decomposition need not have smoothly varying summands'],
-    ['NAG-900042','dominating every symmetric coefficient matrix'],
+    ['NAG-900042','compare symmetric coefficient matrices with the identity matrix'],
     ['NAG-900045','Order the exterior coordinates'],
   ]) {
     const page=await read('/r/'+id+'/index.html');
@@ -1763,7 +2280,9 @@ test('Chapter 11 and Chapter 13 open inputs and negative conclusions remain sepa
   const comparison=await read('/r/NAG-900180/index.html');
   const convergence='href="'+local('/r/NAG-900257/')+'">multiplier convergence</a>';
   const positivity='href="'+local('/r/NAG-900258/')+'">one-step positivity</a>';
-  assert.equal(chapter.split(convergence).length,3);
+  assert.equal(chapter.split(convergence).length,2);
+  const weak='href="'+local('/r/NAG-900257/')+'">weak convergence claim for continuous multipliers</a>';
+  assert.equal(chapter.split(weak).length,2);
   assert.ok(chapter.includes(positivity));
   assert.ok(step.includes(convergence));
   assert.ok(iteration.includes(convergence) && iteration.includes(positivity));
@@ -1794,18 +2313,18 @@ test('Middle-chapter shortcuts carry only real retained proof anchors', {skip:!u
 
 test('Current and mixed-product Tags retain their original hypotheses and limitations', {skip:!update}, async () => {
   for (const [id,words] of [
-    ['NAG-900070','The trace measure depends on coordinates'],
+    ['NAG-900070','The trace measure is defined using the chosen coordinate control form and may change when the coordinates change'],
     ['NAG-900079','use the distributional convention'],
     ['NAG-900080','left multiplication is defined by'],
-    ['NAG-900081','Positivity requires more'],
-    ['NAG-900083','relations among chart presentations must remain visible'],
+    ['NAG-900081','positivity under an explicit local smooth approximation hypothesis'],
+    ['NAG-900083','explicit hypotheses on the positive cone, the topology and the relations among presentations'],
     ['NAG-900084','Positivity provides continuity'],
     ['NAG-900088','For weak positivity alone'],
     ['NAG-900089','For weak positivity alone'],
     ['NAG-900265','No equivalence with all continuous functions'],
     ['NAG-900269','Work either in the real setting above or'],
     ['NAG-900270','an algebraically closed complete nontrivially valued field'],
-    ['NAG-900271','one common one-step approximation'],
+    ['NAG-900271','This definition does not supply a single smooth approximating sequence for every section'],
     ['NAG-900273','by current pushforward'],
     ['NAG-900274','by current pushforward'],
     ['NAG-900276','These hypotheses are part of the statement'],
@@ -1842,12 +2361,19 @@ test('Chapter 10 bibliography links distinguish the two CLD editions', async () 
   const chapter=await read(project+'chapters/10/index.html');
   const appendix=project+'chapters/appendix-a/';
   const refs=await read(appendix+'index.html');
-  for (const [id,label] of [['CLD12','CLD12'],['CLD25','CLD25'],['Gubler16','[Gubler]'],['GRPL','[GRPL]']]) {
+  for (const [id,label] of [['CLD12','[CLD12]'],['Gubler16','[Gubler]'],['GRPL','[GRPL]']]) {
     assert.equal(refs.split('id="ref-'+id+'"').length,2,id);
     assert.ok(chapter.includes('href="'+local(appendix+'#ref-'+id)+'">'+label+'</a>'),id);
   }
+  for (const [id,version] of [['CLD12',1],['CLD25',2]]) {
+    const entry=refs.split('id="ref-'+id+'"')[1].split('</div>')[0];
+    assert.ok(entry.includes('href="https://arxiv.org/abs/1204.6277v'+version+'"'),id);
+  }
+  // Chapter 10's current support paragraph withdraws the unnumbered CLD25
+  // attribution; the spectral-radius lemma still cites CLD12.
+  assert.ok(chapter.includes('Any stronger support theorem must be applied with its full hypotheses'));
   const boundaryLemma=await read('/r/NAG-900100/index.html');
-  assert.ok(boundaryLemma.includes('affinoid boundary lemma of <a href="'+local(appendix+'#ref-CLD12')+'">CLD12</a>'));
+  assert.ok(boundaryLemma.includes('actual spectral-radius formulation of <a href="'+local(appendix+'#ref-CLD12')+'">CLD12</a>, Lemma 3.4.3.'));
   assert.ok(!boundaryLemma.includes('#ref-CLD25'));
 });
 
@@ -1884,10 +2410,10 @@ test('Chapter 10 restores the retained closed pullback citations only on the act
 test('Chapter 10 manuscript Tags include their sealed statement contexts', async () => {
   const search=JSON.parse(await read('/search-index.json'));
   const chapter=await read(project+'chapters/10/index.html');
-  for (const [id,context,formula,number] of [
-    ['NAG-900094','We use the normalization',String.raw`\int a(t)d`,'10.2.1'],
-    ['NAG-900095','Assume balancing at all vertices',String.raw`m_e`,'10.3.1'],
-    ['NAG-900097','a primitive normal is a class modulo tangent directions',String.raw`c_\tau(u)=\sum_`,'10.5.1'],
+  for (const [id,context,formula,number,searchContext,searchFormula] of [
+    ['NAG-900094','We use the normalization',String.raw`\int a(t)d`,'10.2.1','Use the normalization',String.raw`\int a(t)\,d't\wedge d''t=\int a(t)\,dt`],
+    ['NAG-900095','Assume balancing at every vertex in the open test region',String.raw`m_e`,'10.3.1','At every vertex'],
+    ['NAG-900097','its primitive normal is defined modulo the tangent lattice of the facet',String.raw`c_\tau(u)=\sum_`,'10.5.1','independent of the chosen normal lifts'],
   ]) {
     const entry=await read('/r/'+id+'/index.html');
     const statement=entry.split('id="tag-statement"')[1]?.split('id="closure"')[0];
@@ -1898,7 +2424,8 @@ test('Chapter 10 manuscript Tags include their sealed statement contexts', async
     assert.match(entry,/data-closure="pending"/);
     const item=search.find(row=>row.id===id);
     assert.equal(item.status,'pending',id);
-    assert.ok(item.body.includes(context),id);
+    assert.ok(item.body.includes(searchContext ?? context),id);
+    assert.ok(item.body.includes(searchFormula ?? formula),id);
   }
 });
 
@@ -1944,7 +2471,10 @@ test('Chapter 10 verifies numbered citations before removing copied macro labels
   if (update) {
     const transfer=rows.find(row=>row.id==='NAG-003106');
     assert.equal(transfer.status,'closed');
-    assert.match(transfer.body,/Theorem NAG-003103/);
+    assert.match(transfer.body,/possibly trivially valued/);
+    assert.match(transfer.body,/NAG-002472 and NAG-002473/);
+    const transferTag=await read('/r/NAG-003106/index.html');
+    assert.ok(transferTag.includes('href="'+local('/r/NAG-003103/')+'">NAG-003103</a>'));
     assert.doesNotMatch(transfer.body,/\[thm:fixed\]/);
     const continuity=rows.find(row=>row.id==='NAG-003002');
     assert.equal(continuity.status,'closed');
@@ -2206,11 +2736,14 @@ test('Plain Stacks citations are linked within the same manuscript proofs', {ski
 test('Appendix C zero-purity proofs cite the regular-elements lemma at the exact chapter label', {skip:!update}, async () => {
   const corrected=local(project+'chapters/appendix-c/#label-6c656d3a61766f6964');
   const former=local(project+'chapters/appendix-f/#label-6c656d3a61766f6964');
-  const cite=href=>'href="'+href+'">C.1.13</a>';
+  const cite=(href,caption)=>'href="'+href+'">'+caption+'</a>';
   for (const route of [project+'chapters/appendix-c/','/r/NAG-002946/','/r/NAG-002947/']) {
     const doc=await read(route+'index.html');
-    assert.ok(doc.includes(cite(corrected)),route);
-    assert.ok(!doc.includes(cite(former)),route);
+    const caption=route==='/r/NAG-002946/' ? 'C.1.13 (NAG-002943)' : 'C.1.13';
+    assert.ok(doc.includes(cite(corrected,caption)),route);
+    for (const formerCaption of ['C.1.13','C.1.13 (NAG-002943)']) {
+      assert.ok(!doc.includes(cite(former,formerCaption)),route);
+    }
   }
   const statement=await read('/r/NAG-002661/index.html');
   assert.ok(statement.includes('<strong>Lemma F.1.7.</strong>'));
@@ -2249,8 +2782,13 @@ test('The archived quasi-net argument has its exact active text while the manusc
   assert.match(inherited,/data-closure="closed"/);
   assert.match(manuscript,/data-closure="pending"/);
   const argument=html=>html.match(/<section class="tag-argument" id="foundations-exact-proof"[^>]+>[\s\S]*?(<div class="proof">[\s\S]*?<\/div>)\s*<\/section>/)?.[1];
-  assert.ok(argument(inherited));
-  assert.equal(argument(inherited),argument(manuscript));
+  const restore=async html=>{
+    const resource=presentationResource(html);
+    return resource ? restoreMathPresentation(html,await readFile(path.join(dist,resource))) : html;
+  };
+  const inheritedArgument=argument(await restore(inherited));
+  assert.ok(inheritedArgument);
+  assert.equal(inheritedArgument,argument(await restore(manuscript)));
   const {tags,destinations}=JSON.parse(await read(project+'reader/tags.json'));
   assert.equal(tags['NAG-001619'],destinations['definition.2.39.1']);
   assert.equal(tags['NAG-001620'],destinations['definition.2.39.1']);
