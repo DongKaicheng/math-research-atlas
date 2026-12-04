@@ -311,7 +311,9 @@ try{
   assert.equal(readerBinding.manifestURL,ORIGIN+book.fixedPath+'/manifest.json');assert.equal(readerBinding.readingURL,ORIGIN+book.fixedPath+'/');assert.equal(readerBinding.scopeURL,ORIGIN+book.fixedPath+'/scope/');
   assert.equal(readerBinding.PDFURL,ORIGIN+book.fixedPath+'/AVB_Restricted_Theory.pdf');assert.equal(readerBinding.sourceURL,ORIGIN+book.fixedPath+'/AVB_Restricted_Theory_Source.zip');
   report.monographEdition=book.edition;report.monographManifestSHA256=pointer.manifestSHA256;
-  report.expectedCheckCount=1+WIDTHS.length*ROUTES.length+WIDTHS.length+2+2+BOOK_WIDTHS.length*bookPages.length+1;
+  // Identity, delayed task-inventory loading, and the final browser audit each run once.
+  const singleChecks=3;
+  report.expectedCheckCount=singleChecks+WIDTHS.length*ROUTES.length+WIDTHS.length+2+2+BOOK_WIDTHS.length*bookPages.length;
   const module=await import(pathToFileURL(path.resolve(env.AVB_PLAYWRIGHT_MODULE)).href);
   const chromium=module.chromium||module.default?.chromium;assert.ok(chromium);
   browser=await chromium.launch({headless:true,args:['--no-proxy-server']});report.browserVersion=browser.version();
