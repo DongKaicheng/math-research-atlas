@@ -1,0 +1,223 @@
+name: Check AVB production in Apple Safari
+on:
+  push:
+    branches:
+      - qa/avb-safari-production-20261204
+permissions:
+  contents: read
+jobs:
+  safari:
+    name: Apple Safari (${{ matrix.platform }})
+    runs-on: macos-15
+    timeout-minutes: 18
+    strategy:
+      fail-fast: false
+      matrix:
+        platform: [macos, ios]
+    env:
+      APPLE_PLATFORM: ${{ matrix.platform }}
+    steps:
+      - name: Identify the Apple runner and enable its native WebDriver
+        run: |
+          sw_vers
+          xcodebuild -version
+          /usr/bin/safaridriver --version
+          sudo /usr/bin/safaridriver --enable
+      - name: Boot an installed iPhone simulator
+        if: matrix.platform == 'ios'
+        run: |
+          xcrun simctl list runtimes
+          xcrun simctl list devices available --json > "$RUNNER_TEMP/avb-simulators.json"
+          sim_id=$(python3 - "$RUNNER_TEMP/avb-simulators.json" <<'PY'
+          import json, re, sys
+          candidates = []
+          for runtime, devices in json.load(open(sys.argv[1]))['devices'].items():
+              m = re.search(r'\.iOS-([\d-]+)$', runtime)
+              if not m:
+                  continue
+              version = tuple(int(n) for n in m.group(1).split('-'))
+              for d in devices:
+                  if d.get('isAvailable') and d['name'].startswith('iPhone'):
+                      candidates.append((version, d['name'] in ('iPhone 16','iPhone 17'), d['name'], d['udid']))
+          if not candidates:
+              raise SystemExit('No available iPhone on this Xcode runtime')
+          selected = max(candidates)
+          print('iPhone simulator:', selected[:-1], file=sys.stderr)
+          print(selected[-1])
+          PY
+          )
+          echo "AVB_SIM_UDID=$sim_id" >> "$GITHUB_ENV"
+          xcrun simctl bootstatus "$sim_id" -b
+          open -a "$(xcode-select -p)/Applications/Simulator.app" --args -CurrentDeviceUDID "$sim_id"
+          xcrun simctl spawn "$sim_id" defaults write com.apple.webinspectord RemoteInspectionEnabled -bool YES
+          xcrun simctl spawn "$sim_id" defaults write com.apple.webinspectord RemoteAutomationEnabled -bool YES
+      - name: Inspect the published reader with the native Safari driver
+        shell: bash
+        run: |
+          python3 -u - <<'PY'
+          import base64
+          import json
+          import os
+          from pathlib import Path
+          import subprocess
+          import time
+          import urllib.error
+          import urllib.request
+
+          platform = os.environ['APPLE_PLATFORM']
+          out = Path(os.environ['RUNNER_TEMP']) / 'avb-apple-safari'
+          out.mkdir(exist_ok=True)
+          url = 'http://127.0.0.1:4444'
+          site = 'https://openmath-atlas.org/projects/adelic-riemann-roch/'
+          session = None
+          results = []
+          report = {'platform': platform, 'results': results, 'run': os.environ.get('GITHUB_RUN_ID')}
+
+          def save():
+              (out / 'report.json').write_text(json.dumps(report, indent=2) + '\n')
+
+          def call(method, path, data=None):
+              req = urllib.request.Request(url + path, method=method, headers={'Content-Type':'application/json'},
+                                           data=json.dumps(data).encode() if data is not None else None)
+              try:
+                  with urllib.request.urlopen(req, timeout=85) as res:
+                      return json.load(res)['value']
+              except urllib.error.HTTPError as e:
+                  raise RuntimeError(e.read().decode()[:1400]) from e
+
+          def wd(method, path, data=None):
+              return call(method, '/session/' + session + path, data)
+
+          def js(script, *args):
+              return wd('POST', '/execute/sync', {'script': script, 'args': list(args)})
+
+          def wait(script, *args, limit=45):
+              start = time.monotonic()
+              while time.monotonic() - start < limit:
+                  result = js(script, *args)
+                  if result:
+                      return result
+                  time.sleep(.4)
+              raise RuntimeError('Readiness timed out: ' + script[:200])
+
+          def screenshot(name):
+              (out / (name + '.png')).write_bytes(base64.b64decode(wd('GET','/screenshot')))
+
+          def require(ok, info):
+              if not ok:
+                  raise AssertionError(str(info))
+
+          def start_driver():
+              caps = {'browserName':'Safari', 'platformName': 'iOS' if platform=='ios' else 'macOS',
+                      'pageLoadStrategy':'eager'}
+              if platform=='ios':
+                  caps.update({'safari:useSimulator':True, 'safari:deviceUDID':os.environ['AVB_SIM_UDID']})
+              deadline = time.monotonic() + 85
+              while True:
+                  try:
+                      return call('POST','/session',{'capabilities':{'alwaysMatch':caps}})
+                  except Exception as e:
+                      print('Create session:', str(e)[:500], flush=True)
+                      if time.monotonic() >= deadline:
+                          raise
+                      time.sleep(3)
+
+          def verify(kind, route):
+              wd('POST', '/url', {'url':site + route})
+              wait("return document.readyState !== 'loading' && !!document.querySelector('main')")
+              if kind == 'theory':
+                  wait("""const d=document.getElementById('statement-point:quotient'); if(!d) return false;
+                       if(!d.open)d.querySelector('summary').click();
+                       return !!d.querySelector('[data-avb-statement] math')""")
+              if kind == 'record':
+                  wait(r"""const a=[...document.querySelectorAll('.avb-math annotation')].find(a=>a.textContent===String.raw`P_q(F)=\Proj_X\Sym F`); if(!a) return false;
+                       for(let i=a;i;i=i.parentElement)if(i.tagName==='DETAILS')i.open=true;
+                       const m=a.closest('.avb-math');m.scrollIntoView({block:'center'});
+                       return !![...m.querySelectorAll('.katex-html .mop')].find(n=>n.textContent==='Sym'&&n.getBoundingClientRect().width>0)""")
+              wait("return document.fonts.status==='loaded' && !!document.querySelector('main math')")
+              info = js(r"""
+                const main=document.querySelector('main'), math=[...main.querySelectorAll('math')];
+                const e=math.find(m=>m.querySelector('annotation')?.textContent===String.raw`\mathcal E(X)`)?.querySelector('mi');
+                const d=document.getElementById('statement-point:quotient')?.querySelector('[data-avb-statement]');
+                const sym=[...main.querySelectorAll('.avb-math')].find(x=>x.querySelector('annotation')?.textContent===String.raw`P_q(F)=\Proj_X\Sym F`);
+                const problem=document.querySelectorAll('main .katex-error,main .math-error,main .avb-retained-tex,main merror').length;
+                const scroll=[...main.querySelectorAll('.avb-book-equation,.block-equation')].filter(n=>n.clientWidth>0&&n.scrollWidth>n.clientWidth+2);
+                const scrollChecks=scroll.map(el=>{const prev=el.scrollLeft; el.scrollLeft=10; const moved=el.scrollLeft;el.scrollLeft=prev;return {client:el.clientWidth,content:el.scrollWidth,moved:moved>0};});
+                return {url:location.href,title:document.title,math:math.length,scriptTags:document.scripts.length,errors:problem,
+                  raw:[...main.querySelectorAll('.avb-math')].filter(x=>!x.querySelector('math')).length,
+                  inner:innerWidth,layout:document.documentElement.clientWidth,documentWidth:document.documentElement.scrollWidth,
+                  visual:visualViewport?.width,screen:screen.width,dpr:devicePixelRatio,
+                  space:e?{char:e.textContent,font:getComputedStyle(e).fontFamily,width:e.getBoundingClientRect().width}:null,
+                  tags:d?[...d.querySelectorAll('annotation')].map(a=>a.textContent.match(/\\tag\{([^}]+)\}/)?.[1]).filter(Boolean):null,
+                  sym:sym?[...sym.querySelectorAll('.katex-html .mop')].filter(n=>n.textContent==='Sym').map(n=>n.getBoundingClientRect().width):null,
+                  scrollChecks};
+              """)
+              info['kind']=kind
+              info['route']=route
+              results.append(info)
+              save()
+              screenshot(kind)
+              require(info['url'].rstrip('/') == (site + route).rstrip('/'), info)
+              require(info['math'] > 0 and info['raw']==0 and info['errors']==0, info)
+              require(info['documentWidth'] <= info['layout'] + 2, info)
+              if kind=='overview':
+                  require(info['math']==401 and info['space'] and info['space']['width']>0,info)
+                  require(info['space']['char']=='ℰ' or 'KaTeX_Caligraphic' in info['space']['font'],info)
+              elif kind=='theory':
+                  require(info['tags']==['18.4','18.5','18.6'],info)
+              elif kind=='record':
+                  require(any(v>0 for v in (info['sym'] or [])),info)
+              else:
+                  require(info['math']==(121 if kind=='local' else 119) and info['scriptTags']==0,info)
+                  require(all(c['moved'] for c in info['scrollChecks']),info)
+              print('PASS', kind, json.dumps(info,ensure_ascii=False), flush=True)
+
+          proc = subprocess.Popen(['/usr/bin/safaridriver','-p','4444'])
+          try:
+              for _ in range(50):
+                  try:
+                      call('GET','/status')
+                      break
+                  except Exception:
+                      time.sleep(.25)
+              created=start_driver()
+              session=created['sessionId']
+              report['capabilities']=created['capabilities']
+              print('CAPABILITIES',json.dumps(report['capabilities']),flush=True)
+              caps=report['capabilities']
+              require(caps['browserName'].lower()=='safari',caps)
+              require(caps['platformName'].lower()==('ios' if platform=='ios' else 'macos'),caps)
+              if platform=='ios':
+                  require(caps.get('safari:useSimulator') is True, caps)
+              else:
+                  wd('POST','/window/rect',{'width':1200,'height':850})
+              wd('POST','/timeouts',{'pageLoad':60000,'script':30000})
+              errors=[]
+              for kind,route in [('overview',''),('local','local-theory/read/chapters/calibrated_classes_and_flat_secondary_terms/'),
+                      ('adelic','monograph/read/chapters/00_introduction/'),('theory','theory/arithmetic-point-lattices/'),
+                      ('record','results/AVB-000190/')]:
+                  try:
+                      verify(kind,route)
+                  except Exception as e:
+                      errors.append((kind,str(e)))
+                      print('FAIL',kind, str(e)[:2100], flush=True)
+                      try:screenshot('failure-'+kind)
+                      except Exception:pass
+              report['userAgent']=js("return navigator.userAgent")
+              report['errors']=errors
+              require(not errors,errors)
+          finally:
+              save()
+              if session:
+                  try: wd('DELETE','')
+                  except Exception: pass
+              proc.terminate()
+          PY
+      - name: Save Safari diagnostics and screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: avb-native-safari-${{ matrix.platform }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/avb-apple-safari
+          if-no-files-found: warn
+          retention-days: 3
