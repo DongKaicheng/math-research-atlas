@@ -12,6 +12,7 @@ import {feedbackContext} from '../lib/feedback.mjs';
 import {createHash} from 'node:crypto';
 import {books,theoryCatalogue,topicRoute} from '../lib/avb-theory-sources.mjs';
 import {readerLayers, layerForTopic, earlierSubjects, definitionAnchor} from '../lib/avb-reader-layers.mjs';
+import {overviewSynopsis} from '../lib/avb-overview-synopsis.mjs';
 import {source} from '../lib/avb-theory-sources.mjs';
 import {renderAtlasOverview,renderAtlasDirectory,renderTheoryUnit} from '../lib/avb-theory-reader.mjs';
 
@@ -136,7 +137,7 @@ test('New reading pages preserve old overview and result fragments and exact fee
 test('The two-book reader gives each fixed result a subject and each subject its own proof diagram',()=>{
  const {byUnit,records}=theoryCatalogue();
  const reading={base:'',a:()=>''};
- const overview=renderAtlasOverview(reading),directory=renderAtlasDirectory(reading);
+ const directory=renderAtlasDirectory(reading);
  const primaryKinds=new Set(['principal','theorem','proposition','corollary']);
  for(const [code,edition] of Object.entries(books)){
   const expected=[...records.entries()].filter(([key,row])=>key.startsWith(code+'/')&&primaryKinds.has(row.kind)).map(([,row])=>row.key).sort();
@@ -145,7 +146,7 @@ test('The two-book reader gives each fixed result a subject and each subject its
    assert.deepEqual(assignments,expected,'Every principal statement must have one editorial home in '+code);
   }
   for(const unit of edition.topics){
-   for(const page of [overview,directory])assert.ok(page.includes('href="'+topicRoute(unit)+'"'),unit.slug);
+   assert.ok(directory.includes('href="'+topicRoute(unit)+'"'),unit.slug);
    const body=renderTheoryUnit(reading,code,unit);
    assert.match(body,/<math[\s>]/);assert.ok(body.includes('id="proof-diagram"'));
    assert.equal((body.match(/<path d="[^"]+" marker-end=/g)||[]).length,2*unit.diagram.edges.length,unit.slug);
@@ -189,8 +190,25 @@ test('Six layers define their objects before the results and cover every proof t
    }
    for(const slug of layer.topics)assert.equal(layerForTopic.get(slug),layer);
   }
-  const goal=overview.indexOf('Our goal');
-  assert.ok(goal>=0&&goal<overview.indexOf('<math'));
+  const headings=['Objects defined in the project','Main results','Relation to earlier work','Long-term goal'];
+  const positions=headings.map(title=>overview.indexOf('<h2>'+title+'</h2>'));
+  assert.ok(positions.every((p,i)=>p>=0&&(i===0||p>positions[i-1])));
+  assert.ok(!overview.includes('class="avb-layer-map"')&&!overview.includes('class="avb-atlas-topics"'));
+  assert.equal((overview.match(/class="avb-synopsis-term"/g)||[]).length,overviewSynopsis.concepts.length);
+  for(const def of overviewSynopsis.concepts){
+   assert.ok(theory.includes('id="def-'+def.definition+'"'));
+   assert.ok(overview.includes('href="'+base+P+'/theory/#def-'+def.definition+'"'));
+   assert.ok(source(...def.source));
+  }
+  for(const row of overviewSynopsis.literature){
+   assert.ok(row.references.length);
+   for(const ref of row.references)assert.ok(overview.includes('href="'+ref.href+'"'));
+  }
+  const primary=theoryCatalogue().records;
+  for(const [key,row] of primary){
+   if(!['principal','theorem','proposition','corollary'].includes(row.kind))continue;
+   assert.ok(theory.includes('#statement-'+row.key+'"'),key);
+  }
   assert.ok(overview.includes('href="#long-term-goal"')&&overview.includes('/results/AVB-000218/'));
  }
 });
