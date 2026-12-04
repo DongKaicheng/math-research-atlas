@@ -1,0 +1,144 @@
+Consider the category whose objects are the supplied projective
+bundles with their specified tautological metrics and a chosen PH
+operator, and whose arrows are Cartesian bundle maps over algebraic
+base maps, preserving the supplied metric by pullback. The PH
+operators themselves need not be preserved. Write an arrow in the
+direction of pullback, \(u:0\to1\), and let
+\(F_u:\mathcal R_q(P_0,h_0)\to\mathcal R_q(P_1,h_1)\)
+be its actual pullback chain map. Theorem~\ref{r10pbn:complete-naturality}
+makes this a strictly compositional chain map. It also acts on
+the closed spaces \(V_0,V_1\). Write \(\sigma_i,\bar h_i\)
+for the operators just constructed at object \(i\).
+
+\begin{theorem}[A complete continuous family of normalization primitives]
+\label{r10pbn:coherent-normalization}
+For every such arrow and \(\gamma\in V_0\), set
+\[
+ \beta_u(\gamma)=F_u\sigma_0(\gamma)-\sigma_1(F_u\gamma).
+ \tag{PBN13}\label{r10pbn:normalizer-defect}
+\]
+This is an actual form of degree \((q-1,q-1)\), has zero
+literal coefficient moments, and is \(D\)-closed. It has the
+continuous original actual primitives
+\[
+ \begin{split}
+ U_u(\gamma)&=K_1d''\beta_u(\gamma),\\
+ W_u(\gamma)&=d'K_1\beta_u(\gamma)-K_1d'\beta_u(\gamma),\\
+ \beta_u(\gamma)&=d'U_u(\gamma)+d''W_u(\gamma).
+ \end{split}
+ \tag{PBN14}\label{r10pbn:explicit-primitives}
+\]
+The primitives are in the corresponding relative coefficient
+kernels.
+
+More generally there are continuous operators
+\[
+ T_{u_1,\ldots,u_k}:V_0\longrightarrow
+                      \mathcal R_q(P_k,h_k)^{-k-1}
+                       \qquad(k\geq0),
+ \tag{PBN15}\label{r10pbn:higher-operators}
+\]
+where \(T_{\varnothing,i}=\sigma_i\), such that
+\[
+ d_{\mathbb S}T_{u_1,\ldots,u_k}
+                  =(\delta T)_{u_1,\ldots,u_k}
+                       \qquad(k\geq1).
+ \tag{PBN16}\label{r10pbn:higher-equation}
+\]
+On the right \(\delta\) is the category coboundary of the preceding
+arity. Thus \(dT_u=\beta_u\), and for two successive arrows
+\[
+ dT_{u,v}=F_vT_u-T_{vu}+T_vF_u .
+ \tag{PBN17}\label{r10pbn:composition-primitive}
+\]
+The family is zero on a string containing an identity arrow and
+is finite in each weight: \(T_{u_1,\ldots,u_k}=0\) for
+\(k>2q-2\), with the corresponding highest compatibility identity
+holding literally. For \(q=1\), the representative \(\sigma_h\)
+itself is strictly natural as an actual function.
+\end{theorem}
+
+\begin{proof}
+The literal coefficient identities imply that
+\(\beta_u(\gamma)\) belongs to the relative complex.
+Moreover \(D\sigma_i(\gamma)=\gamma\), so
+\(D\beta_u(\gamma)=F_u\gamma-F_u\gamma=0\).
+Apply the contraction to this closed degree-minus-one cochain.
+At that degree the negative-rectangle formula in
+\eqref{r10pbn:relative-contraction-formula} has precisely the
+two components in \eqref{r10pbn:explicit-primitives}.
+Since \(\bar h_1=h_{K_1}\) on closed cochains, they are also
+the components of \(\bar h_1\beta_u\). This proves the first
+assertion and its continuity.
+
+We give the recursion and its signs explicitly. For an arity-\(k\)
+family \(c\) with source \(V_0\) and target in the complex at
+object \(k\), put
+\[
+\begin{split}
+ (\delta c)_{u_1,\ldots,u_{k+1}}
+  ={}&F_{u_{k+1}}c_{u_1,\ldots,u_k}\\
+    &+\sum_{i=1}^{k}(-1)^{k+1-i}
+       c_{u_1,\ldots,u_{i+1}u_i,\ldots,u_{k+1}}\\
+    &+(-1)^{k+1}c_{u_2,\ldots,u_{k+1}}F_{u_1}.
+\end{split}
+ \tag{PBN18}\label{r10pbn:bar-differential}
+\]
+For arity zero this is
+\(F_u c_0-c_1F_u\). Associativity of composition and
+\(F_vF_u=F_{vu}\) show that \(\delta^2=0\):
+each twice-composed interior term occurs with opposite signs,
+as do the two terms at either end and the end--interior pairs.
+Since all \(F_u\) are chain maps,
+\(d_{\mathbb S}\delta=\delta d_{\mathbb S}\).
+
+Start with \(T_{\varnothing,i}=\sigma_i\), and define recursively
+\[
+ T_{u_1,\ldots,u_k}
+       =\bar h_k\,(\delta T_{k-1})_{u_1,\ldots,u_k}.
+ \tag{PBN19}\label{r10pbn:recursion}
+\]
+The map \(dT_0:V_i\to\mathcal R_q(P_i,h_i)^0\) is the natural
+inclusion. Therefore \(\delta dT_0=0\), proving that
+\(\delta T_0\) is closed. Inductively,
+\(d\delta T_{k-1}=\delta dT_{k-1}=\delta^2T_{k-2}=0\).
+The contraction identity now gives
+\(dT_k=\delta T_{k-1}\), proving every displayed equation.
+In arity one it gives exactly the pair of actual primitives
+already written.
+
+The zero-arity family has zero identity defect. The standard
+pairwise cancellation in \eqref{r10pbn:bar-differential} shows
+inductively that \(\delta T_{k-1}\), hence \(T_k\), is zero on
+a string with an identity arrow. Alternatively, inserting that
+identity in the formula makes its two adjacent terms equal
+with opposite signs; all other terms have a shorter string
+with an identity and vanish by induction.
+
+The lowest possible degree of the negative rectangle is
+\(-(2q-1)\). Thus the target of \(T_k\) is zero for
+\(k>2q-2\). At the first such arity, the closed cochain
+\(\delta T_{k-1}\) lies in the lowest degree, and the contraction
+identity makes it zero, since its putative primitive has zero
+target space. This also proves the highest compatibility
+identity rather than merely truncating the family.
+For \(q=1\), the defect \(\beta_u\) already lies in that lowest
+degree, hence vanishes. Finally, each fixed string requires
+only finitely many of the displayed continuous maps. The
+construction therefore supplies actual primitives on the full
+original presenting spaces, with no uniform choice over a
+countable subcategory and no assertion of a natural diagonal
+Green kernel.
+\end{proof}
+
+This coherent family pertains to the relative projective secondary
+normalization and to Cartesian maps with pulled metrics. It is not
+a claim of unrestricted current pullback, of a universal strong
+continuous representative selector, or of a higher intersection
+structure for all moving cycles. Its arithmetic application is
+specific: projective push, restriction along any retained algebraic
+map, complete relative secondary coefficients, and the Euler
+correction may now be used together without an undetermined flat
+secondary discrepancy. The explicit primitives also record exactly
+how different chosen diagonal Green operators realize that
+compatibility.

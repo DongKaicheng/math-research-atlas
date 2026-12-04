@@ -23,7 +23,11 @@ test('All three programmes pin exact immutable source bytes and original entry i
       assert.equal(sha256(bytes),source.sha256);assert.equal(bytes.length,source.byte_length);
     }
     for(const source of programme.source_mapping){
-      const bytes=await readFile(path.join(root,'public/projects',programme.project_id,'editions',programme.edition,source.original_path));
+      const original=new URL(source.original_url);
+      const expected='/projects/'+programme.project_id+'/'+source.original_path;
+      const direct=original.pathname===expected && !original.search && !original.hash;
+      const exact=direct?original.pathname.slice(1):path.join('projects',programme.project_id,'editions',programme.edition,source.original_path);
+      const bytes=await readFile(path.join(root,'public',exact));
       assert.equal(sha256(bytes),source.sha256,'Original exact TeX remains unchanged');
     }
     const current=JSON.parse(await readFile(path.join(root,'dist/projects',programme.project_id,'collaboration/programme.json')));

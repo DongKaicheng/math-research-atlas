@@ -57,7 +57,7 @@ function assertFeedback(href,task,config,category) {
   const url = new URL(href);
   assert.equal(url.origin + url.pathname,config.links.feedback);
   assert.equal(url.searchParams.get('project'),config.project);
-  assert.equal(url.searchParams.get('version'),config.edition);
+  assert.equal(url.searchParams.get('version'),task.sourceEdition||config.edition);
   assert.equal(url.searchParams.get('page'),task.sourceUrl);
   assert.equal(url.searchParams.get('entry'),task.permanentId);
   assert.equal(url.searchParams.get('category'),category);

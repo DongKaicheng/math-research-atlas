@@ -1,0 +1,125 @@
+
+\begin{theorem}[Weighted first differentials and the exact kernel]
+\label{r10wde:kernel}
+For $f\in\mathscr D_b(X)$ the following conditions are equivalent:
+\begin{enumerate}
+\item $\mathcal E_T(f,f)=0$;
+\item $\mathcal E_T(f,g)=0$ for every $g\in\mathscr D_b(X)$;
+\item $[d'f\,T]=[d''f\,T]=0$ on every complementary actual test;
+\item $[Df\,T]=0$ as an original continuous current.
+\end{enumerate}
+No closure of a differential image occurs in these equivalences.
+Their common solution space $\mathscr K_T$ is a real vector space,
+contains the constants, and is stable under $C^2$ functional calculus
+in a finite tuple of its elements. In particular it is a unital
+algebra. No assertion that it is an ideal in $\mathscr D_b(X)$ is
+made.
+\end{theorem}
+\begin{proof}
+Condition (1) is equivalent to (2) by
+\eqref{r10wde:global-cs}, taking $g=f$ for the reverse implication.
+Assume (1). The positive top measure
+$\mu_f=[d'f\,d''f\,T]$ has zero total mass and hence is zero.
+We verify (3) on the entire actual test space.
+
+The bidegree of $[d'f\,T]$ is $(n,n-1)$, so its complementary
+actual tests have type $(0,1)$. Their delta codimension is necessarily
+zero. By the retained identification of actual codimension-zero forms
+with PWS forms, on a finite moment presentation such a test is a finite
+sum of coefficient terms $a_i\,d''t_i$. Its coefficients are bounded
+on the chosen compact polyhedral pieces. Choose a smooth nonnegative
+cutoff $\chi$ supported in a larger ordinary neighbourhood and equal
+to one near the test support. At a simultaneous smooth stage for $f$
+and the weights of $T$, the polarized facewise inequality gives
+\[
+ \left|\int \chi a_i\,d'f_\nu\,d''t_i\,T_\nu\right|^2
+ \leq \|a_i\|_\infty^2
+       \left(\int\chi\,d'f_\nu d''f_\nu T_\nu\right)
+       \left(\int\chi\,d't_i d''t_i T_\nu\right).
+ \tag{WDE8}\label{r10wde:one-form-test}
+\]
+One can first take this inequality on the coefficient polyhedra and
+then sum. The first factor is bounded by the integral over the whole
+cutoff neighbourhood. The last factor is uniformly bounded by the
+fixed-presentation positive mass estimate. The first factor converges
+to $\int\chi\,d\mu_f=0$. The argument only uses the coefficient
+sup norm; the piecewise coefficients need not be made globally smooth.
+The original MDC convergence on the given actual test now shows that
+its pairing with $[d'f\,T]$ is zero. Finite partitions and sums prove
+the assertion for all $(0,1)$ tests, including all their moment
+presentations and relations. The proof for $[d''f\,T]$ uses type
+$(1,0)$ tests and is identical with the primes interchanged.
+
+Differentiate either zero current in (3). The separately closed
+background and the structured differential rule give (4), with the
+inessential sign for $d''d'$ retained. Conversely, if (4) holds, its
+paired top Radon measure is zero by Lemma~\ref{r10wde:measure-action}.
+Continuous scalar multiplication by $f$ is therefore zero as well.
+Equation~\eqref{r10wde:energy-formula} proves (1).
+
+Linearity and the constant assertion follow either from (3) or from
+(2). If $f_1,\ldots,f_s\in\mathscr K_T$ and $F$ is $C^2$ on a
+neighbourhood of their compact ranges, MDC's functional calculus and
+chain identity give
+\[
+ [d'F(f_1,\ldots,f_s)\,T]
+             =\sum_j F_j(f_1,\ldots,f_s)[d'f_j\,T]=0.
+\]
+These are continuous scalar actions on the paired measure currents;
+Lemma~\ref{r10wde:measure-action} justifies each zero equality. The
+same holds for $d''$. Apply the equivalence already proved. Taking
+$F(x,y)=xy$ proves the algebra assertion. The presence of $1$ shows
+why an ideal assertion would be far stronger: it would force every
+function into the kernel.
+\end{proof}
+
+\begin{theorem}[An original primitive for a null metric direction]
+\label{r10wde:primitive}
+If $f\in\mathscr K_T$ and $g\in\mathscr D_b(X)$, then
+\[
+ [d'f\,d''g\,T]=[d'g\,d''f\,T]=0
+ \quad\hbox{as signed Radon measures},
+ \tag{WDE9}\label{r10wde:cross-zero}
+\]
+and
+\[
+                        [f\,Dg\,T]=D[fgT].
+ \tag{WDE10}\label{r10wde:primitive-formula}
+\]
+Thus $[fDgT]$ is an original first boundary, with the specified
+continuous primitive $d''[fgT]$. If $f,g$ and all $\theta_j$ are
+actual, this is the literal actual identity
+\[
+                              fDgT=D(fgT).
+ \tag{WDE11}\label{r10wde:actual-primitive}
+\]
+In particular the conclusion then holds in the intrinsic actual
+secondary quotient, independently of any comparison with ambient
+current cohomology.
+\end{theorem}
+\begin{proof}
+For every nonnegative local continuous cutoff $\chi$, the local
+Cauchy--Schwarz inequality of Proposition~\ref{r10wde:energy} has
+one factor $\int\chi\,d\mu_f=0$. The mixed measure therefore
+pairs to zero with every such cutoff, and hence with every continuous
+compact scalar. Its total variation is zero. This proves the first
+identity in \eqref{r10wde:cross-zero}; interchange $f,g$ for the
+second. The current $[Df\,T]$ is zero by
+Theorem~\ref{r10wde:kernel}. Its continuous scalar multiple by $g$
+is zero by Lemma~\ref{r10wde:measure-action}. Apply the structured
+identity
+\[
+ D[fgT]=[fDgT]+[gDfT]
+                      +[d'f d''gT]+[d'g d''fT].
+\]
+The last three terms are zero. This proves
+\eqref{r10wde:primitive-formula}, with its explicit primitive and
+without a limiting closed-image argument.
+
+When all inputs are actual, BMC's native recovery identifies every
+term with integration of its native actual expression. The actual
+integration map is injective in the retained calculus. The equality
+of currents therefore gives \eqref{r10wde:actual-primitive}.
+All primitives displayed in that identity are actual forms themselves.
+\end{proof}
+

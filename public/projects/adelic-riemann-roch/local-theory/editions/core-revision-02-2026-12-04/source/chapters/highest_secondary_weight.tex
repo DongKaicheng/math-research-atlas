@@ -1,0 +1,570 @@
+\chapter{The highest secondary weight}
+\label{mono:top:chapter}
+
+For an \(n\)-dimensional variety the secondary term of arithmetic
+weight \(n+1\) has bidegree \((n,n)\). Its only complementary
+actual tests are functions. A scalar diagonal operator is therefore
+enough to normalize this weight, even when the actual diagonal class
+has no finite external representative. This distinction is useful on
+varieties with good reduction: their scalar diagonal operator can have
+rank one while their intermediate actual correspondence theory remains
+nontrivial.
+
+We first construct this scalar operator from a supplied smooth
+projective model. We then formulate the exact top solver datum and
+its transfer. The last section explains what these choices do under
+literal proper pushforward. All real masses and all closed differences
+of primitives remain part of the construction.
+
+
+The actual layer of Chapter~\ref{r11:found:chapter} only asks
+for a continuous solver on actual top forms.  The datum defined in this
+chapter is stronger: it includes compatible continuous-current and
+actual solvers, obtained as adjoints on the original test topology.
+Write \(\mathscr C_{\rm top}^{\rm act}\) for the first layer and
+\(\mathscr C_{\rm top}^{\rm cur}\) for this stronger layer.
+The good-reduction construction below proves membership in the stronger
+layer. Proposition~\ref{r11:found:projective-top} propagates the actual
+layer from an actual-only base datum. The distinct stronger construction
+in Proposition~\ref{r11sec:projective-current-top} propagates a supplied
+current-compatible datum; its hypothesis is correspondingly stronger.
+The arithmetic top quotient and the
+zero-cycle Green construction use the actual layer; a statement about
+all continuous top currents uses the stronger datum.
+
+\section{Arithmetic degree and the top mass kernel}
+\label{r11:degree:section}
+
+The arithmetic degree exists on every core variety. An actual top
+normalization supplies a canonical identification of its source with
+its target; it is not needed to define the map. This distinction keeps
+the arithmetic degree separate from a
+real-valued integral of a chosen Green representative.
+
+Let $\pi_X:X\to\operatorname{Spec}K$ be the structural map of an
+$n$-dimensional core variety. It is a legal flat projective map.
+On the field point, the intrinsic presentation reads
+\[
+                   A^1(K)=\mathbf R/(c_K\mathbf Q),
+                   \qquad c_K=-\log|\varpi_K|>0:
+\]
+there are no nonzero cycles of codimension one, no negative-degree
+first primitives, and the native principal scalars generate exactly
+$v(K^\times)\otimes\mathbf Q=c_K\mathbf Q$.
+
+\begin{definition}[The quotient-valued arithmetic degree]
+\label{r11:degree:definition}
+Define the rational-linear map
+\[
+ \widehat{\deg}_X=(\pi_X)_*:
+             A^{n+1}(X)\longrightarrow A^1(K)
+                            =\mathbf R/(c_K\mathbf Q).
+\]
+For a top-weight product, its arithmetic intersection degree is the
+image of that product under this map.
+\end{definition}
+
+\begin{proposition}[Mass formula and its exact kernel]
+\label{r11:degree:kernel}
+For every $\alpha\in B^{n,n}(X)$,
+\[
+                  \widehat{\deg}_X a(\alpha)
+                          =\left[\int_X\alpha\right].
+\]
+The degree is surjective. Put
+\[
+ \mathcal K_X=\ker\bigl(m:\widetilde B^{n,n}(X)\to\mathbf R\bigr),
+ \qquad R_X^{n+1}=\operatorname{im}\rho_{\mathcal E}^{n+1}.
+\]
+There is an exact sequence of rational groups
+\[
+ 0\longrightarrow\frac{\mathcal K_X}{\mathcal K_X\cap R_X^{n+1}}
+ \longrightarrow A^{n+1}(X)
+ \xrightarrow{\widehat{\deg}_X}\mathbf R/(c_K\mathbf Q)
+ \longrightarrow0.
+\]
+If $X$ has an actual top solver, then $\mathcal K_X=0$ and this
+degree map is the canonical highest-weight isomorphism. The statement
+does not identify the quotient of all continuous top currents.
+\end{proposition}
+\begin{proof}
+The flat projective secondary formula gives
+$(\pi_X)_*a_X(\alpha)=a_K(I_{\pi_X}\alpha)$, and the actual
+integral on the field point is $\int_X\alpha$. This proves the
+displayed mass formula. Stokes makes mass well defined on the
+original actual secondary quotient.
+
+In weight $n+1$, every native principal carrier is a closed point
+$x$, with residue field $L$. The mass of its principal current
+associated with $u\in L^\times$ is
+\[
+                    [L:K]v(u)=v(N_{L/K}u)\in c_K\mathbf Z.
+\]
+Replacing that geometric representative by an actual representative
+does not change its mass, since their difference is an original
+first boundary. Thus $m(R_X^{n+1})\subset c_K\mathbf Q$.
+Conversely a closed point exists. Its native principal scalar
+for $\varpi_K$, multiplied by $[L:K]^{-1}$, has mass $c_K$.
+Rational multiples prove
+\[
+                         m(R_X^{n+1})=c_K\mathbf Q.
+\]
+Every such point chain has zero divisor. The full regulator theorem
+therefore identifies these with exactly the principal subgroup used
+in the top arithmetic presentation.
+
+Mass itself is onto. For $n=0$ use $1$ on the field point. For
+$n>0$ choose a closed point $x$ and a calibrated curved Green
+pair $D[g_x]+\delta_x=I\Omega_x$. Evaluation on $1$ gives
+$\int_X\Omega_x=[L:K]$, so
+$\rho_x=[L:K]^{-1}\Omega_x$ has mass one. The classes
+$a(t\rho_x)$, for real $t$, prove surjectivity of the degree.
+No canonical section or real scalar action on $A^{n+1}$ is inferred.
+
+There are no codimension-$(n+1)$ cycles. The arithmetic exact
+sequence therefore identifies $A^{n+1}$ with
+$\widetilde B^{n,n}/R_X^{n+1}$. A representative in the kernel
+of the degree has mass in $c_K\mathbf Q$; subtract an element
+of $R_X^{n+1}$ with that same mass to obtain an element of
+$\mathcal K_X$. Its only remaining ambiguity is
+$\mathcal K_X\cap R_X^{n+1}$. This proves the exact sequence.
+An actual top solver writes every zero-mass top form as an
+actual double boundary, so it makes $\mathcal K_X$ zero.
+\end{proof}
+
+\begin{proposition}[Proper covariance in top weight]
+\label{r11:degree:proper}
+Let $f:Y\to X$ be any core proper morphism, with
+$\dim Y=m$ and $\dim X=n$. The proper module construction
+of Part~VI restricts to a map
+\[
+                        f_*:A^{m+1}(Y)\longrightarrow A^{n+1}(X),
+\]
+and
+\[
+                    \widehat{\deg}_X(f_*y)=\widehat{\deg}_Y(y).
+\]
+If $f$ is dominant and generically finite of degree $e$, the
+proved rational descent identity further gives
+\[
+           \widehat{\deg}_Y(f^\natural x)=e\,\widehat{\deg}_X(x)
+                         \quad(x\in A^{n+1}(X)).
+\]
+\end{proposition}
+\begin{proof}
+Top arithmetic classes have zero curvature by dimension. Their
+proper images in the geometric module therefore have zero, hence
+actual, curvature, and lie in the actual-return domain. This
+does not claim that the pushed Green current itself has an actual
+density. The source and target weights are related by the native
+dimension shift $m-n$.
+
+Proper composition in the module and the injective inclusion of
+the arithmetic groups give
+$(\pi_X)_*f_*=(\pi_Y)_*$, since $\pi_Xf=\pi_Y$.
+Equivalently raw current mass is preserved because $f^*1=1$.
+This proves the first identity. For a generically finite map
+apply it to $f^\natural x$ and use $f_*f^\natural x=e x$.
+The latter formula retains the hypotheses of the descent theorem.
+\end{proof}
+
+The target is a rational quotient of real masses. Integral mass
+itself cannot descend as a real-valued degree: on the field point,
+$0$ and $c_K$ represent the same arithmetic class but have different
+real masses. Real local heights, norms of specified arrows and
+integrals of specified Green representatives retain that real
+information before the rational principal quotient. They are not
+defined by choosing an unstated real lift of $\widehat{\deg}_X$.
+
+\section{The scalar operator of a good-reduction diagonal}
+
+Let \(K/\mathbf Q_p\) be finite with the fixed absolute value and
+native integral. Suppose that \(\mathcal X/\mathcal O_K\) is a
+supplied smooth projective model of relative dimension \(n\geq1\)
+with geometrically integral special fibre. Write \(X=\mathcal X_K\)
+and let \(\xi\) be its divisorial component point. We use strict
+model Chern forms, actual flat projective integration, native cycle
+adjunction, and the accepted model-line measure formula. The latter
+is used only on its original DVR models and actual scalar tests.
+The prescribed actual Chow curvature and diagonal Green construction
+are the retained analytic inputs of the preceding chapters.
+
+\begin{lemma}\label{mono:top:model-polynomial}
+If \(P\) is a rational homogeneous Chern polynomial of degree \(n\)
+in finitely many model vector bundles, its strict model form satisfies
+\[
+ I\omega_P=\deg_K(P\cap[X])\,\delta_\xi.
+\]
+Consequently, for a relatively ample model line \(\mathcal H\),
+\[
+ \rho_{\mathcal X}
+   =\frac{c_1(\mathcal H)^n}{\deg_K(c_1(H)^n\cap[X])}
+ \quad\hbox{satisfies}\quad
+ \int_X\rho_{\mathcal X}=1,\qquad I\rho_{\mathcal X}=\delta_\xi.
+\]
+The actual form \(\rho_{\mathcal X}\) is independent of the ample
+line used in this formula.
+\end{lemma}
+
+\begin{proof}
+Take a simultaneous full flag bundle \(p:\mathcal F\to\mathcal X\)
+for the bundles in \(P\). Its special fibre is geometrically integral,
+since each projective-bundle stage has geometrically integral fibres.
+Let \(d\) be the relative dimension and let \(\sigma\) be the
+product of the model tautological Chern powers of the successive
+relative dimensions. The strict flag normalization gives
+\(I_p\sigma=1\), as an equality of actual forms. For every actual
+scalar \(u\), the projection formula therefore gives
+\[
+ \int_Xu\omega_P=\int_{\mathcal F_K}p^*u\,\sigma p^*\omega_P.
+\]
+The form on the right is a rational linear combination of top products
+of model line curvatures. Their accepted native measure formula is
+supported at the unique component point of \(\mathcal F\). That
+point maps to \(\xi\). Constancy of algebraic degrees in the
+projective flat family, followed by the flag degree formula, makes
+the total coefficient \(\deg_K(P\cap[X])\). Thus the displayed
+integral is that coefficient times \(u(\xi)\), on every actual
+scalar test. This proves the current equality, including signed and
+virtual polynomials. Apply it to the ample top power for the second
+assertion. Two normalized choices have the same integration current;
+faithful actual integration identifies them literally.
+\end{proof}
+
+\begin{proposition}\label{mono:top:scalar-diagonal}
+There is a symmetric separately closed actual form
+\(\Omega\in B^{n,n}(X\times X)\) representing the actual
+Bott--Chern class of the diagonal, whose operator satisfies
+\[
+ K_\Omega u=I_{p_2}(\Omega p_1^*u)=u(\xi)1
+                     \qquad(u\in B^{0,0}(X)).
+\]
+Its transpose on every original continuous top current is
+\[
+                 K_\Omega^\vee T=T(1)I\rho_{\mathcal X}.
+\]
+\end{proposition}
+
+\begin{proof}
+The model diagonal is a regular immersion. Its structure sheaf is
+perfect, and the projective model product has an ample line and the
+resolution property. Choose a bounded locally free resolution
+\(\mathcal V^\bullet\) of this sheaf and put
+\[
+ \Omega_0=\sum_j(-1)^j\operatorname{ch}_n(\mathcal V^j),
+ \qquad \Omega=\tfrac12(\Omega_0+\tau^*\Omega_0).
+\]
+The retained leading-Chern-character calibration and actual Chow map
+identify its actual BC class with the diagonal class. This is an
+actual class equality before passage to current cohomology.
+
+Let \(z\in X\) be a closed point with residue field \(L\), and
+write \(d=[L:K]\). Properness extends it to a section over
+\(\mathcal O_L\). Pullback of the resolution along the second
+coordinate section resolves the section on \(\mathcal X_{\mathcal
+O_L}\): the diagonal sheaf is flat over that coordinate, so the
+base change has no higher Tor. Its generic leading Chern character
+is the class of the \(L\)-rational section point and has degree one.
+The preceding lemma over \(L\) makes its top measure
+\(\delta_{\xi_L}\). Native cycle adjunction and the structural-field
+integral give
+\[
+ d(K_{\Omega_0}u)(z)
+   =\int_{X\times_K z/K}i_z^*\Omega_0\,i_z^*p_1^*u
+   =d\,u(\xi).
+\]
+Both occurrences of \(d\) are required: the fibre on the left is
+a native \(K\)-carrier, while its geometrically integral description
+on the right is over \(L\). The extended absolute value has not
+been renormalized. The identical argument in the other coordinate
+handles \(\tau^*\Omega_0\). Flat actual integration has an actual
+scalar output. Equality on the dense closed analytic points hence
+proves the scalar formula everywhere. Finally
+\((K_\Omega^\vee T)(u)=T(K_\Omega u)=T(1)u(\xi)\), which is the
+claimed formula on all continuous top currents.
+\end{proof}
+
+The model-line measure theorem in this argument is the accepted
+AVB input AVB-002728. The flag reduction, native factors and actual
+class calibration specify its use here. No vector-bundle measure
+formula or new Riemann--Roch theorem is silently substituted.
+
+\section{A complete continuous top solver}
+
+\begin{definition}\label{mono:top:datum}
+A current-compatible top normalization datum on a smooth projective geometrically
+integral \(n\)-fold consists of an actual top form \(\rho\) of
+integral one, and continuous actual operators
+\[
+ Q:B^{1,1}(X)\longrightarrow B^{0,0}(X),\qquad
+ s:B^{n,n}(X)\longrightarrow B^{n-1,n-1}(X),
+\]
+which are adjoint for integration. The continuous transpose
+\(S=Q^\vee\) must satisfy
+\[
+               DS(T)=T-T(1)I\rho
+                    \qquad(T\in C^{n,n}(X)).
+\]
+We use the original final topology on actual tests and either its
+weak or strong continuous-dual topology on currents. In dimension
+zero the datum is \(\rho=1\), with zero operators in nonexistent
+degrees.
+\end{definition}
+
+The actual adjunction implies \(SI=Is\). It is an essential part
+of the datum: a current-valued primitive without this compatibility
+would not give an actual boundary theorem.
+
+\begin{theorem}\label{mono:top:good-solver}
+The supplied model above gives a top normalization datum. For both
+actual forms and continuous currents the original images satisfy
+\[
+ \begin{split}
+ DV^{n-1,n-1}
+ &=d'V^{n-1,n}+d''V^{n,n-1}\\
+ &=\ker\bigl(m:V^{n,n}\to\mathbf R\bigr),
+                  \qquad V=B\text{ or }C,
+ \end{split}
+\]
+where \(m(\alpha)=\int_X\alpha\) and \(m(T)=T(1)\).
+In particular the top actual BC, Aeppli and intrinsic secondary
+spaces, and their continuous-current counterparts, are canonically
+\(\mathbf R\) as topological vector spaces. The top intrinsic
+secondary map is an isomorphism.
+\end{theorem}
+
+\begin{proof}
+Apply the diagonal Green construction to the actual BC-calibrated
+form \(\Omega\). Its continuous actual test operator \(G\),
+transpose \(G^\vee\), and actual mate \(g\) satisfy
+\[
+ 1-K_\Omega^\vee
+ =-G^\vee D+d'G^\vee d''-d''G^\vee d'-DG^\vee,
+                  \qquad G^\vee I=Ig.
+\]
+On a top input the outgoing differentials vanish. Hence
+\(S=-G^\vee\), \(Q=-G\), \(s=-g\) give the required identity
+with \(\rho=\rho_{\mathcal X}\). All test maps are continuous
+on the full original presentation space. Their transposes are weakly
+continuous, and are strongly continuous because continuous linear
+maps send bounded sets to bounded sets. This proves all continuity
+and actual-adjoint requirements.
+
+Stokes puts every first boundary in the mass-zero kernel. A double
+boundary is a first boundary, and the solver writes every mass-zero
+input as a literal double boundary, actual when the input is actual.
+This proves the equality of original images. They are closed as a
+consequence, since mass is continuous; closed range was not assumed.
+Every top input is separately closed. The continuous section
+\(c\mapsto c\rho\), or \(cI\rho\), identifies the resulting
+quotient topologies with the ordinary topology on \(\mathbf R\).
+It also identifies the intrinsic and continuous-secondary quotients.
+\end{proof}
+
+The same conclusion holds whenever a top normalization datum is
+supplied, independently of its geometric construction. The top
+period is the ordinary pairing of its real mass with constant actual
+tests. For the good-reduction model, a separately closed actual
+scalar is constant: the scalar Green identity reduces to
+\(u=K_\Omega u=u(\xi)1\).
+
+This construction applies directly to a product of supplied smooth
+projective good-reduction models. Its proof uses the product model
+and its full mixed actual presentation space. It does not tensor
+curve Poisson solvers or presume an actual Kunneth decomposition.
+
+\section{Native transfer of the datum}
+
+We give the formulas because their degree factors determine the
+real normalization. Let \(L/K\) be finite of degree \(d\), let
+\(Y=(X_L)_{[K]}\), and let \(h:Y\to X\) be the finite etale
+structural map. If \(F:B(X_L/L)\to B(Y/K)\) is the actual
+structural-field isomorphism, the current isomorphism is
+\(J=d(F^{-1})^\vee\). Write
+\[
+ b_B=F^{-1}h^*,\quad t_B=I_hF,\qquad
+ b_C=J^{-1}\tau_h,\quad t_C=h_*J.
+\]
+Their native identities are
+\[
+ tb=d,\qquad b_C=(d^{-1}t_B)^\vee,\qquad
+ t_C=d\,b_B^\vee,\qquad
+ m(b_CT)=m(T),\quad m(t_CT_L)=d\,m(T_L).
+\]
+These maps use the full smooth integral FI scope; the structural
+source need not be geometrically integral over \(K\).
+
+\begin{proposition}\label{mono:top:finite-transfer}
+A datum over \(L\) descends to one over \(K\) by
+\[
+ \rho_K=d^{-1}t_B\rho_L,\qquad
+ Q_K=d^{-1}t_BQ_Lb_B,\qquad s_K=d^{-1}t_Bs_Lb_B,
+ \qquad S_K=d^{-1}t_CS_Lb_C.
+\]
+No invariance of the chosen \(L\)-solver is required.
+\end{proposition}
+
+\begin{proof}
+Native adjunction reads
+\(\int_X\alpha\,t_B\eta=d\int_{X_L}b_B\alpha\,\eta\).
+It gives both scaled adjunctions and identifies the transpose of
+\(Q_K\) with \(S_K\), and its actual adjoint with \(s_K\).
+Since all maps commute with the differentials,
+\[
+ DS_KT=d^{-1}t_C\bigl(b_CT-m(T)I_L\rho_L\bigr)
+             =T-m(T)I_K\rho_K.
+\]
+The native integral of \(\rho_K\) is one. Each displayed operator
+is a finite composite of full-presentation continuous maps; the weak
+and strong continuity of its transpose follows as before.
+\end{proof}
+
+There is a second transfer through a supplied rational Chow
+retraction. Let \(a_i:X\dashrightarrow Y_i\) and
+\(b_i:Y_i\dashrightarrow X\) denote correspondences of shifts
+\(e_i\) and \(-e_i\), with
+\(\sum_i b_i\circ a_i=N\Delta_X\), \(N\ne0\).
+Assume each shifted top degree \(n+e_i\) equals \(\dim Y_i\)
+or exceeds it. Only the equality indices, denoted by \(J_0\),
+require top solver data on \(Y_i\). Let \(A_i,B_i\) be their
+actual BC-calibrated operators, with actual adjoints, and use
+superscripts \(B,C\) for actual and continuous-current versions.
+Write \(A_i^\dagger1=a_i^0\,1\). The scalar \(a_i^0\) is the
+native projection degree of the correspondence.
+
+\begin{proposition}\label{mono:top:chow-transfer}
+Under Theorem~\ref{r11:cor:composition} and the analytic diagonal homotopy, there
+is a continuous actual operator \(G_0\) with actual adjoint such
+that a top datum on \(X\) is given by
+\[
+ \begin{split}
+ \rho_X&=N^{-1}\sum_{i\in J_0}a_i^0B_i^B\rho_i,\\
+ S_X&=-G_0^\vee+N^{-1}\sum_{i\in J_0}B_i^CS_iA_i^C,\\
+ Q_X&=-G_0+N^{-1}\sum_{i\in J_0}A_i^\dagger Q_iB_i^\dagger,\\
+ s_X&=-G_0^\dagger+N^{-1}\sum_{i\in J_0}B_i^Bs_iA_i^B.
+ \end{split}
+\]
+In particular a dominant generically finite map \(f:Y\to X\)
+of degree \(e\) transfers a supplied top datum on \(Y\) to one
+on \(X\), using its calibrated graph correspondences.
+\end{proposition}
+
+\begin{proof}
+Convolution of the actual kernels represents
+\(N^{-1}\sum B_i^CA_i^C\) by a closed actual kernel \(\kappa\).
+Its actual BC class is the diagonal class by the supplied Chow
+identity and Theorem~\ref{r11:cor:composition}. If \(\Omega_\Delta\) is the fixed diagonal curvature,
+choose an actual \(\beta\) with
+\(\Omega_\Delta-\kappa=D\beta\). The fixed-kernel correction
+\(G_0=G_\Delta-L_\beta\) has the actual adjoint of the retained
+MG construction. Its top transpose identity is
+\[
+ 1-N^{-1}\sum B_i^CA_i^C=-DG_0^\vee.
+\]
+Indeed Leibniz gives the correction by \(D\beta\) on the full
+actual test complex, and all incoming derivative terms in the
+transposed homotopy vanish on a top input. An overdegree
+\(A_i^CT\) is zero. For each remaining index the source solver gives
+\[
+ D B_i^CS_iA_i^CT=B_i^CA_i^CT-a_i^0m(T)I B_i^B\rho_i.
+\]
+Summation proves the datum equation. Evaluation at \(1\) proves
+\(\int_X\rho_X=1\). Transposition gives \(Q_X\), and actual
+adjunction gives \(s_X\). All maps are the specified continuous
+actual correspondence maps and their transposes.
+
+For a generically finite map, the two graph equations in
+\(X\times Y\times X\) intersect regularly in
+\((f(y),y,f(y))\), with multiplicity one. Their pushforward is
+\(e\Delta_X\). The projection degrees are \(a^0=e\),
+\(b^0=1\), so the preceding formulas give
+\(\rho_X=B^B\rho_Y\) and
+\(S_X=-G_0^\vee+e^{-1}B^CS_YA^C\). This argument uses no
+pullback of arbitrary currents along the possibly nonflat map.
+\end{proof}
+
+Thus a supplied finite extension and a supplied generically finite
+cover having a smooth projective good-reduction model are sufficient
+for complete top normalization on \(X\). The existence of such
+covers is not asserted. The calibrated actual form \(B^B\rho_Y\)
+is not asserted equal to the literal current \(f_*I\rho_Y\).
+The distinction is needed for the next section.
+
+\section{Closed differences and literal proper pushforward}
+
+Let \((\rho_0,Q_0,s_0)\) and \((\rho_1,Q_1,s_1)\) be two
+supplied top data on the same variety. Then
+\[
+ \eta=s_0(\rho_1-\rho_0),\qquad D\eta=\rho_1-\rho_0,
+ \qquad D\bigl(S_1-S_0+m(-)I\eta\bigr)=0.
+\]
+The first formula is actual, and the second closed operator has
+actual values on actual inputs. These follow by subtracting the two
+datum equations. A closed difference has not thereby become a
+first boundary. A centered solver can be obtained by replacing
+\(S\) by \(S(1-\Pi)\), \(\Pi T=m(T)I\rho\). Its test
+adjoint is \(Q\eta-(\int\rho Q\eta)1\), and it satisfies
+\(SI\rho=0\) without changing the datum equation.
+
+Here is the corresponding statement for literal pushforward. All
+varieties in it are over the same native field, and pushforward is
+assumed to have its legal continuous-current meaning. Geometric
+statements additionally require the indicated maps to preserve the
+specified geometric current complex.
+
+\begin{proposition}\label{mono:top:proper-defect}
+Let \(f:X\to Y\) be proper, with supplied top data on both
+varieties. Set
+\[
+ Z_f=f_*I\rho_X-I\rho_Y,\qquad
+ A_f=S_Y(f_*I\rho_X),\qquad DA_f=Z_f.
+\]
+Then
+\[
+ \begin{split}
+ f_*\Pi_X-\Pi_Yf_*&=D\bigl(m(-)A_f\bigr),\\
+ D\bigl(f_*S_X-S_Yf_*+m(-)A_f\bigr)&=0.
+ \end{split}
+\]
+For two composable such maps put
+\(C_{g,f}=g_*A_f+A_g-A_{gf}\). These are closed currents and
+satisfy, for three composable maps,
+\[
+ h_*C_{g,f}+C_{h,gf}-C_{hg,f}-C_{h,g}=0.
+\]
+If the chosen solvers and proper pushforwards preserve the geometric
+complex, all displayed correction currents belong to that complex.
+They are not generally asserted actual.
+\end{proposition}
+
+\begin{proof}
+Proper pushforward preserves native mass, since the pullback of the
+constant test \(1\) is \(1\). Thus \(m(Z_f)=0\), and the
+solver equation gives the displayed primitive. Both projection
+operators have rank one, so their difference is \(m(-)Z_f\),
+proving the first identity. Differential commutation and the two
+solver equations give
+\[
+ D(f_*S_X-S_Yf_*)T=-m(T)Z_f,
+\]
+which proves the second. For composition one has
+\(Z_{gf}=g_*Z_f+Z_g\); hence \(DC_{g,f}=0\).
+Expanding the four terms of the asserted three-map identity cancels
+each \(A\)-term literally by strict composition of proper
+pushforward. Membership in the geometric complex follows from the
+additional stated preservation assumptions. No regularity of the
+pushforward of a literal actual curvature has been used.
+\end{proof}
+
+These formulas are consequences of a top solver datum, not new
+unrestricted functoriality theorems. They specify the closed errors
+that subsequent coherent choices would have to retain. They do not
+supply primitives for every such error in lower degrees.
+
+Finally, at weight \(n+1\), a constant metric change may give a
+nonzero real multiple of \(\rho\), as in Chapter~\ref{mono:higher:chapter}.
+Its mass is a complete secondary coordinate. Even when an additional
+rational arithmetic principal relation kills the associated
+arithmetic class, the norm of a specified line object and the real
+value of its specified arrow remain separate data. None of the
+normalization or transfer formulas above quotients that real value.

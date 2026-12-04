@@ -25,7 +25,7 @@ before(async()=>{
 });
 
 test('AVB inventory reconciles source questions, current programme, later scopes and resolved historical routes',()=>{
-  assert.deepEqual(inventory.counts,{canonical:12,programme:9,topic:5,route:6,total:32});
+  assert.deepEqual(inventory.counts,{canonical:12,programme:9,topic:5,interface:3,route:6,total:35});
   assert.equal(inventory.presentationRevision,presentation.metadata.revision);
   assert.equal(inventory.coverage.canonicalSourcesScanned,724);
   assert.equal(inventory.coverage.laterManuscriptsScanned,31);
@@ -53,7 +53,7 @@ test('AVB inventory reconciles source questions, current programme, later scopes
   assert.equal(inventory.tasks.find(task=>task.id==='P9').status,'Programme task');
   assert.ok(!inventory.tasks.some(task=>task.sourceId==='fs:missing-relative-energy'));
   assert.equal(inventory.coverage.excludedResolved[0].resolvedBy,'AVB-000241');
-  assert.match(inventory.coverageNote,/not 32 independent unresolved conjectures/);
+  assert.match(inventory.coverageNote,/not 35 independent unresolved conjectures/);
 });
 
 test('AVB exact file bindings identify usable verified downloads and actual gzip bytes',async()=>{
@@ -67,12 +67,14 @@ test('AVB exact file bindings identify usable verified downloads and actual gzip
   assert.equal(inventory.sourceBindings.presentationContent.sha256,hash(presentation.bytes));
   for(const task of inventory.tasks){
     assert.ok(task.statement&&task.exactSource.text&&task.sourceFiles.length);
-    assert.ok(task.sourceUrl.startsWith('https://openmath-atlas.org'+manifest.publication.fixedPath+'/'));
-    assert.equal(task.feedback.version,inventory.edition);
+    const sourcePrefix=task.sourceEdition?P+(task.sourceProject==='NA_ANALYTIC_ARAK'?'/local-theory/editions/':'/guide/editions/')+task.sourceEdition:manifest.publication.fixedPath;
+    assert.ok(task.sourceUrl.startsWith('https://openmath-atlas.org'+sourcePrefix+'/'));
+    assert.equal(task.feedback.version,task.sourceEdition||inventory.edition);
     assert.equal(task.feedback.entry,task.permanentId);
     for(const file of task.sourceFiles){
       const bound=byURL.get(file.url);assert.ok(bound,'Unbound task source '+file.url);assert.equal(file.sha256,bound.sha256);
       if(file.url===asset.url)continue;
+      if(task.sourceEdition){const sourcePath=new URL(file.url).pathname;assert.ok(sourcePath.startsWith(sourcePrefix+'/'));assert.equal(hash(await readFile(path.join(root,'public',sourcePath.slice(1)))),file.sha256);continue;}
       const url=new URL(file.url);assert.equal(url.pathname,manifest.publication.fixedPath+'/download/');
       const source=index.files[url.searchParams.get('file')];assert.ok(source,'Undeliverable exact source '+file.url);
       assert.equal(source.sha256,file.sha256);

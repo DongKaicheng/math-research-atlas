@@ -1,0 +1,626 @@
+\chapter{Actual Calibration and the Analytic Diagonal}
+\label{r11:cal:chapter}
+
+The calibration of a cycle is an actual Bott--Chern class. It is
+constructed before arithmetic cycles are multiplied. This order is
+necessary: the diagonal used to compare forms and geometric currents
+cannot be justified by the arithmetic ring whose construction needs
+that comparison. We give the model-character construction and then
+derive the analytic diagonal identity with its precise operator domains.
+
+\section{Model characters before cycle calibration}
+\label{rev:cal:model-characters}
+
+Let $R=K^\circ$ and let $\mathcal X$ be an integral flat projective
+$R$-model of a smooth integral projective generic fibre $X$.
+A model vector bundle is a vector bundle on $\mathcal X$, with its
+induced model metric on the generic fibre. The special fibre may be
+singular or nonreduced. We first explain why the model-character
+construction precedes Green theory. The analytic model-product and
+model-mass comparisons used in this construction are the retained
+inputs of \cite[model-Chern section]{H22}; their current comparisons
+at this stage use the original smooth tests.
+
+\begin{lemma}[The model-form detector]
+\label{rev:cal:model-detector}
+Let $0\leq r\leq\dim X$, and let $\Omega\in B^{r,r}(X)$ be
+separately closed and of pure polyhedral codimension $r$; equivalently,
+its tridegree is $(0,0,r)$. Put $q=\dim X-r$. If
+\[
+       \Omega\wedge D\phi_1\wedge\cdots\wedge D\phi_q=0
+\]
+as a signed top measure for every tuple of rational model functions,
+then $\Omega=0$.
+\end{lemma}
+\begin{proof}
+For $q=0$ this is faithful integration of actual top forms. Suppose
+$q>0$. Fix all but one Hessian, and write $T$ for their product with
+$\Omega$. For a rational model function $\phi$ and a global smooth
+actual function $\psi$, compact Stokes gives
+\[
+                   \int_X\phi\,T D\psi
+                        =\int_X\psi\,T D\phi=0.
+\]
+The left side tests a fixed signed measure against $\phi$.
+Uniform density of rational model functions therefore makes that
+measure zero. Repeating the argument in each slot shows that
+$\Omega\wedge D\psi_1\cdots D\psi_q=0$ for arbitrary global
+original-smooth functions. No derivative of a uniformly convergent
+sequence is taken.
+
+If $\Omega\ne0$, a witnessing moment skeleton and a subdivision
+have a $q$-dimensional open face on which its pure coefficient is
+nonzero. The moment coordinates $u_a$ are injective on tangent
+spaces of the face, since their skeleton map has finite fibres.
+Consequently $h=\tfrac12\sum_a u_a^2$ has positive definite Hessian
+there. A smooth cutoff equal to one near a nonzero coefficient point
+extends $h$ to a global original-smooth function $\psi$. The actual
+coefficient formula makes $\Omega\wedge(D\psi)^q$ nonzero on that
+face, a contradiction. This uses the full skeleton restriction and
+faithful integration of the actual calculus, not evaluation at
+classical points.
+\end{proof}
+
+\begin{proposition}[Strict model characters]
+\label{rev:cal:strict-model-characters}
+A homogeneous rational Chern polynomial in finitely many model vector
+bundles has a unique separately closed actual form whose pullback to
+the simultaneous full flag bundle is its model-root polynomial.
+Model pullback and refinement preserve the form. Universal polynomial
+identities, including additivity, tensor multiplicativity and the
+Adams identities, hold strictly as actual forms.
+\end{proposition}
+\begin{proof}
+First consider a degree-$r$ polynomial $P$ in model line curvatures
+whose special-fibre operational class $\xi$ is numerically zero.
+Wedge its actual form with $q=\dim X-r$ Hessians of rational model
+functions. Choose a common normal projective model refinement
+$f:\mathcal Y\to\mathcal X$ on which the functions are vertical
+rational Cartier divisors $D_1,\ldots,D_q$. The actual model-product
+comparison and native model-mass formula identify its mass at each
+special-fibre component $V$ with
+\[
+ b_V\deg\!\left(f_s^*\xi\cap
+           \prod_{j=1}^q c_1(\mathcal O(D_j)|_V)\cap[V]\right).
+\]
+Here $b_V$ is the full special-fibre multiplicity. By the ordinary
+operational projection formula the degree is the pairing of $\xi$
+with a proper pushforward rational $r$-cycle on $\mathcal X_s$.
+It vanishes by numerical triviality. All masses vanish, so
+Lemma~\ref{rev:cal:model-detector} makes $P$ zero as an actual form.
+
+Now let $a:\mathcal F\to\mathcal X$ be the simultaneous flag
+bundle of the chosen model bundles and let $\Omega_F$ be the root
+polynomial. On $\mathcal F\times_{\mathcal X}\mathcal F$, the
+two pulled-back root polynomials represent the same special-fibre
+operational class. Their difference is a model-line polynomial;
+the preceding argument gives
+\[
+                         p_1^*\Omega_F=p_2^*\Omega_F
+\]
+as actual forms. Trivializations of the generic bundles give local
+algebraic flag sections on Zariski opens of $X$. Pulling back this
+identity shows that the section pullbacks of $\Omega_F$ glue.
+It also shows that their pullback to $F$ is $\Omega_F$.
+Local sections make this pullback injective, so the glued form is
+unique. Actual pullback preserves its degree and separate closedness.
+
+To verify an identity, pull all participating bundles to a common
+flag bundle. The difference of the two root expressions is zero in
+special-fibre operational Chow and hence zero as an actual form by
+the first step. Injective flag pullback gives the identity downstairs.
+This proves, in particular,
+$\operatorname{ch}_r(\psi^k\xi)=k^r\operatorname{ch}_r(\xi)$.
+Model functoriality follows by pulling the flag construction along the
+model morphism and invoking uniqueness. A refinement is a particular
+case. This construction neither compares arbitrary generic extensions
+nor constructs a Green primitive; those tasks are treated next.
+\end{proof}
+
+\section{Supported model complexes and the exact open}
+\label{rev:cal:supported-complexes}
+
+We give the construction that passes from strict model characters to
+Green pairs. Its finite trace acts on a particular small module.
+For a normal integral variety and $k\geq0$ put
+\[
+ \mathscr M^k=\operatorname{im}\left\{
+             \text{finite sums of }u_0Du_1\cdots Du_k:
+                         u_i\text{ locally PL scalars}\right\}
+                 \subset B^{k,k}.
+\]
+This is an actual image sheaf: all actual relations have already been
+imposed. The retained minimal-trace theorem
+\cite[minimal finite trace theorem]{H22} says that a finite dominant
+map $q:Y\to X$ of normal integral varieties has a unique local actual
+trace on $\mathscr M^k$ with
+\begin{equation}\label{rev:cal:minimal-trace}
+ \int_X\operatorname{Tr}^{\mathscr M}_q(\beta)\wedge\eta
+                =\int_Y\beta\wedge q^*\eta
+\end{equation}
+for every compact complementary actual test. It retains the full
+native degree.
+
+The mechanism of the restricted domain is explicit. Sorting conjugate
+PL potentials gives the trace of pure products of their Hessians.
+For an ordered generator $u_0Du_1\cdots Du_k$, one extra torus
+parameter $t=v(z)$ and a compact cutoff $\chi=1$ near the local range
+of $u_0$ give
+\[
+ \operatorname{Tr}^{\mathscr M}_q(u_0Du_1\cdots Du_k)
+ =I_{p_X}\!\left(\chi(t)t\,
+    \operatorname{Tr}^{\rm curv}_{q\times1}
+          \left(D\max(u_0-t,0)\prod_{i=1}^kDu_i\right)\right).
+\]
+The retained compact-parameter product theorem defines this integral
+on its product-moment presentations. Its one-parameter calculation
+uses both the graph term and the vertical faces of
+$D\max(u_0-t,0)$; the latter have zero projected pure carrier.
+Pairing successively with an arbitrary actual test gives
+\eqref{rev:cal:minimal-trace}. Faithful integration then removes
+presentation and cutoff choices and glues the local answers.
+This is the only finite trace needed below. A general actual source
+form need not have a presentation in $\mathscr M^k$.
+
+\begin{lemma}[A finite multisection]
+\label{rev:cal:multisection}
+A smooth projective surjection $F\to Y$ of smooth projective integral
+varieties over $K$, of pure relative dimension $d$, admits a smooth
+projective integral finite flat multisection.
+\end{lemma}
+\begin{proof}
+The case $d=0$ is immediate. Choose a very ample $H$ on $F$ and
+$M=H^m$ with $m\geq\max(\dim Y,1)$. On every positive-dimensional
+integral component $A$ of an intermediate geometric fibre intersection,
+two sections of $H$ have nonconstant ratio. Their degree-$m$ monomials
+are $m+1$ independent restrictions to $A$. Hence the subspace of
+$H^0(F,M)$ vanishing on $A$ has codimension at least $m+1$.
+
+Each geometric fibre is pure Cohen--Macaulay. Inducting on the
+number of sections, the tuples whose intersection
+in a fixed fibre has excess dimension form a locus of codimension
+at least $m+1$. Upper semicontinuity and properness make the universal
+bad locus, and its projection to the parameter space, closed. Allowing
+the fibre to vary adds at most $\dim Y$ to its dimension; since
+$m+1>\dim Y$, the projected bad locus is proper. Thus a nonempty
+open of $d$-tuples has zero-dimensional fibres everywhere. Those
+fibres are nonempty because $d$ ample divisors meet a nonempty pure
+$d$-dimensional projective fibre.
+
+Intersect this open with the smooth Bertini open. The infinite field
+$K$ provides a rational parameter tuple. Its complete intersection
+is smooth, proper and quasi-finite over $Y$, hence finite. The source
+is Cohen--Macaulay and the target regular of the same dimension, so
+miracle flatness applies. A connected component is integral; its
+finite flat map has nonempty open and closed image in integral $Y$
+and is therefore surjective. This proves the assertion.
+\end{proof}
+
+Write $n=\dim X$ and fix $1\leq r\leq n$. Let $C$ be a bounded
+complex of model vector bundles on $\mathcal X$,
+exact on $\mathcal U=\mathcal X\setminus\mathcal Z$. Suppose its
+generic closed support $Z$ is pure of codimension $r$, and set
+$U=X\setminus Z$. Put
+\[
+ \Omega_C=\sum_i(-1)^i\operatorname{ch}_r(\overline C_i),\qquad
+ z_C=\operatorname{ch}^{Z}_r(C|_X)\cap[X]
+                     \in\mathrm{CH}_{n-r}(Z)_{\mathbf Q}.
+\]
+This last group is the free group on the top-dimensional components
+of $Z$, so $z_C$ retains literal cycle coefficients.
+
+\begin{lemma}[Relative line complexes]
+\label{rev:cal:relative-lines}
+There is a projective morphism $f:\mathcal T\to\mathcal X$ of
+integral flat models, with smooth projective integral generic fibre
+$T$, such that $f:T\to X$ is generically finite of degree $e$ and
+finite flat over the entire open $U$. There are model line maps
+$s_\alpha:L_\alpha\to M_\alpha$, isomorphisms above $\mathcal U$,
+and signs $\epsilon_\alpha$ such that
+\[
+           [f^*C]=\sum_\alpha\epsilon_\alpha
+                            [L_\alpha\longrightarrow M_\alpha]
+\]
+in supported perfect $K_0$. Every generic divisor of $s_\alpha$
+lies over $Z$.
+\end{lemma}
+\begin{proof}
+On $\mathcal U$ the kernels and images of the complex are subbundles.
+Close their graph in the product of the relevant Grassmann bundles.
+The resulting integral model is unchanged on $\mathcal U$ and has
+tautological subbundles $S_i\subset C_i$ and quotients $Q_i$.
+The differentials factor as equal-rank maps $Q_i\to S_{i-1}$,
+isomorphisms over $\mathcal U$. A filtration by subcomplexes gives
+\[
+                [C]=\sum_i(-1)^{i-1}[Q_i\longrightarrow S_{i-1}]
+\]
+in supported $K_0$. It is important here to retain the support,
+rather than merely equality of alternating ordinary bundle classes.
+
+Resolve the generic model modification in characteristic zero,
+preserving its smooth open $U$, and extend the resolution by model
+graph closure. On this smooth generic fibre take all source flag
+bundles of the $Q_i$ simultaneously. Lemma~\ref{rev:cal:multisection}
+gives a finite flat multisection of this flag bundle over that fibre.
+Over $\mathcal U$ the isomorphisms transport the source flags to
+target flags. Close these target-flag graphs, and resolve the generic
+fibre again while preserving the full inverse image of $U$.
+Consequently the final $T\to X$ remains finite flat over all of $U$.
+
+The maps now preserve full flags; their associated graded maps are
+model line maps. Filtration of the two-term complexes proves the
+supported equality. The line maps are nonzero on the integral model
+and hence injective; their generic divisors are supported over $Z$.
+Only generic characteristic-zero resolution has been used, not
+resolution of a mixed-characteristic model.
+\end{proof}
+
+\begin{proposition}[The supported-complex Green identity]
+\label{rev:cal:complex-green}
+In the preceding situation there is
+$G_C\in B^{r-1,r-1}(U^{\rm an})$ such that
+\begin{equation}\label{rev:cal:complex-green-equation}
+       D[G_C]+\delta_{z_C}=I\Omega_C
+\end{equation}
+on all compact actual tests. The removed generic set is precisely
+the prescribed support $Z$ of the complex.
+\end{proposition}
+\begin{proof}
+Use Lemma~\ref{rev:cal:relative-lines}. Write
+$l_\alpha=c_1(\overline L_\alpha)$,
+$m_\alpha=c_1(\overline M_\alpha)$, and
+$g_\alpha=-\log\|s_\alpha\|$. For degree-one variables put
+\[
+ B_{r-1}(l,m)=\frac1{r!}\sum_{a=0}^{r-1}m^{r-1-a}l^a,
+ \qquad (m-l)B_{r-1}(l,m)=\frac{m^r-l^r}{r!}.
+\]
+Define
+\[
+ G_T=\sum_\alpha\epsilon_\alpha g_\alpha
+                                  B_{r-1}(l_\alpha,m_\alpha),\qquad
+ G_C=e^{-1}\operatorname{Tr}^{\mathscr M}_{f|_{f^{-1}U}}(G_T).
+\]
+On $f^{-1}U$ every $g_\alpha$ is PL and every model curvature has
+local PL potentials. The restricted trace therefore applies to all
+summands. Source and target are smooth, hence normal, and $f$ is
+finite over this entire open. The resulting $G_C$ is actual on $U$.
+Strict model additivity gives the actual curvature identity
+\[
+ \sum_\alpha\epsilon_\alpha(m_\alpha-l_\alpha)
+                           B_{r-1}(l_\alpha,m_\alpha)=f^*\Omega_C.
+\]
+
+The localized character also retains the entire polynomial. For a
+line map $s:L\to M$ with divisor $D_s$, the Cartier formula is
+\[
+ \operatorname{ch}^{D_s}_r([L\to M])\cap[T]
+                         =B_{r-1}(c_1L,c_1M)\cap[D_s].
+\]
+Indeed the localized expression is
+$(e^m-e^l)/(m-l)$, whose degree-$r-1$ term is the displayed
+polynomial. Supported additivity and the bivariant projection formula
+then give
+\begin{equation}\label{rev:cal:source-cycle}
+ \sum_\alpha\epsilon_\alpha(f|_{D_\alpha})_*
+       \bigl(B_{r-1}(c_1L_\alpha,c_1M_\alpha)\cap[D_\alpha]\bigr)
+                                =e\,z_C
+\end{equation}
+in the top-dimensional Chow group of $Z$. This is equality of
+cycle coefficients, including their generic lengths.
+
+Apply native scalar Poincar\'e--Lelong to each line map, with test
+$B_{r-1}(l_\alpha,m_\alpha)f^*\eta$, where
+$\eta\in B_c^{n-r,n-r}(X)$. Summing yields
+\[
+ \int_{f^{-1}U}G_T f^*D\eta
+ +\sum_\alpha\epsilon_\alpha
+       \int_{D_\alpha}B_{r-1}(l_\alpha,m_\alpha)f^*\eta
+                         =\int_T f^*(\Omega_C\eta).
+\]
+The support of $D\eta$ avoids $Z$, by its bidegree
+$(n-r+1,n-r+1)$. Thus the first term is
+$e\int_U G_CD\eta$ by the minimal trace pairing. The form
+$\Omega_C\eta$ is top-degree; its support also avoids $Z$.
+The finite native degree formula makes the last term
+$e\int_X\Omega_C\eta$.
+
+For the middle term, the proper Chern-degree calculation against a
+top test identifies each integral with the corresponding algebraic
+intersection in \eqref{rev:cal:source-cycle}. To see why only top tests
+are needed, restrict $\eta$ to an $(n-r)$-dimensional component of
+$Z$. Replace each curvature factor successively by a properly chosen
+divisor using scalar Poincar\'e--Lelong; its correction term vanishes
+because the remaining curvature factors and this top test are closed.
+The final cycle has dimension $n-r$. A component mapping into a
+smaller-dimensional subset has zero pairing by support avoidance;
+on a dominating component native finite degree gives the algebraic
+multiplicity. Hence the middle term is $e\int_{z_C}\eta$.
+Division by $e$ proves \eqref{rev:cal:complex-green-equation}.
+The strict pole range supplies the continuous extension $[G_C]$.
+\end{proof}
+
+The preceding proposition refers to the cohomology support of the
+complex. Its localized cycle can have cancellations, and the formula
+does not extend a Green form through those cancelled components.
+For a prescribed cycle, the construction is instead made component
+by component in Proposition~\ref{r11:cal:prescribed}.
+
+\begin{corollary}[Empty generic support]
+\label{rev:cal:empty-support}
+If a bounded model complex is exact on all of $X$, then every
+positive-degree alternating actual character has a global actual
+$D$-primitive.
+\end{corollary}
+\begin{proof}
+Run the relative construction with $U=X$. The final generic map is
+finite flat everywhere and the generic line divisors are empty.
+The same trace formula is global and its residue term is zero.
+Faithful integration identifies its actual $D$ with the alternating
+character. No codimension is assigned to the empty set.
+\end{proof}
+
+\section{From generic relations to Chow calibration}
+\label{rev:cal:calibration-proof}
+
+We now pass from model objects to generic Chow classes. Two generic
+extensions need not have equal actual forms; the next lemma supplies
+exactly the actual primitive needed to identify their Bott--Chern
+classes.
+
+\begin{lemma}[A primitive for a generic relation]
+\label{r11:cal:generic-relation}
+If a rational model virtual class $\xi$ restricts to zero in
+$K_0(X)_{\mathbf Q}$, every positive-degree
+$\operatorname{ch}_r(\bar\xi)$ is $D$ of a global actual form.
+More generally, the same conclusion in degree $r$ holds if only
+$\operatorname{ch}^{\rm alg}_r(\xi|_X)=0$.
+\end{lemma}
+\begin{proof}
+A relation in generic vector-bundle $K_0$ is a finite rational
+combination of short exact sequences and isomorphic-bundle
+differences. Extend the finitely many bundles to a common vertical
+model refinement. For a generic sequence $0\to A\to B\to C\to0$,
+close the graph of $A\subset B$ in the Grassmann bundle of the
+already chosen extension of $B$. The tautological sequence on
+that refinement is an exact model sequence
+$0\to S\to B\to Q\to0$, with generic terms $A,B,C$.
+Strict additivity gives
+\[
+ \operatorname{ch}_r(B-A-C)
+       =\operatorname{ch}_r(S-A)+\operatorname{ch}_r(Q-C).
+\]
+The generic identifications become model maps after multiplying
+by a sufficiently large uniformizer power. Each difference on
+the right is therefore represented by a two-term model complex
+exact on the whole generic fibre. Corollary~\ref{rev:cal:empty-support}
+applies. Add its primitives for the finite presentation
+and divide by the integer denominator. This proves the first
+assertion while preserving all original model metrics under
+refinement.
+
+For the second assertion set $n=\dim X$ and, for $1\le r\le n$,
+put
+\[
+ e_r(T)=\prod_{\substack{0\le j\le n\\j\ne r}}
+              \frac{T-2^j}{2^r-2^j},\qquad
+                  \xi_r=e_r(\psi^2)\xi.
+\]
+The ordinary rational Chern character is an isomorphism
+$K_0(X)_{\mathbf Q}\simeq\bigoplus_j\mathrm{CH}^j(X)_{\mathbf Q}$,
+and its $j$-component has Adams eigenvalue $2^j$.
+All generic character components of $\xi_r$ are zero, so
+$\xi_r|_X=0$. The strict model Adams identity gives
+$\operatorname{ch}_r(\bar\xi_r)=\operatorname{ch}_r(\bar\xi)$.
+Apply the first assertion. The coefficients are rational; the
+use of $\psi^2$ imposes no residue-characteristic restriction.
+\end{proof}
+
+\begin{theorem}[The intrinsic actual Chow calibration]
+\label{r11:cal:ring}
+The rule
+\[
+ \mathfrak o_X^r(a)=[\operatorname{ch}_r(\bar\xi)]_{\rm BC},
+ \qquad \operatorname{ch}^{\rm alg}_r(\xi|_X)=a,
+\]
+is independent of all model, extension and virtual-presentation
+choices. With $\mathfrak o_X^0(1)=1$, it defines a unital graded
+rational ring homomorphism
+\[
+ \mathfrak o_X:\mathrm{CH}^*(X)_{\mathbf Q}
+                       \longrightarrow\bigoplus_r H_{\rm BC}^{r,r}(B(X)).
+\]
+It commutes with algebraic pullback between the specified smooth
+varieties and with exterior products on the admissible products
+of the core category. The construction and these
+properties use no arithmetic ring or secondary faithfulness in the
+full continuous-current quotient.
+\end{theorem}
+\begin{proof}
+Choose a rational generic virtual bundle with the indicated
+character component and extend its finitely many bundles to a
+common model. Such choices exist by the ordinary rational Chern
+character isomorphism. After common refinement, any two choices
+differ by a virtual model class whose generic degree-$r$ character
+is zero. Lemma~\ref{r11:cal:generic-relation} makes the difference
+of their actual forms an original actual $D$-boundary. This proves
+independence and rational linearity.
+
+We verify multiplication directly. Let $a\in\mathrm{CH}^p(X)_{\mathbf Q}$
+and $b\in\mathrm{CH}^q(X)_{\mathbf Q}$. Choose generic rational
+virtual classes with total characters exactly $a$ and $b$, and
+extend them to a common model as $\xi,\eta$. Strict tensor
+multiplicativity gives
+\[
+ \operatorname{ch}_{p+q}(\overline{\xi\otimes\eta})
+   =\sum_{i+j=p+q}\operatorname{ch}_i(\bar\xi)
+                         \operatorname{ch}_j(\bar\eta).
+\]
+Every component with $i\ne p$ or $j\ne q$ has zero generic
+Chow class. A positive-degree such component is $D$ of a global
+actual form by the lemma; a zero-degree such component is
+literally zero. Multiplying an actual $D$-boundary by a separately
+closed balanced form is again an actual $D$-boundary. Thus the
+only term left in Bott--Chern cohomology is the $(p,q)$ term.
+The generic character of $\xi\otimes\eta$ is $ab$, proving
+$\mathfrak o_X(ab)=\mathfrak o_X(a)\mathfrak o_X(b)$.
+The rank character proves the unit assertion. Terms beyond the
+dimension are zero on both sides.
+
+For $f:Y\to X$, close its graph in projective models and refine
+the source so that the chosen target bundles have model pullbacks.
+Strict model functoriality identifies their actual forms with the
+genuine analytic pullbacks. Actual pullback commutes with $D$,
+so the identity descends to Bott--Chern cohomology. The ordinary
+Chow pullback here is the contravariant pullback on smooth
+varieties. Finally $a\boxtimes b=p_X^*a\,p_Y^*b$, and the
+pullback and multiplication statements give exterior compatibility.
+\end{proof}
+
+The same calibration agrees with the actual characteristic classes
+obtained from the upstream flag integration normalizer. Indeed,
+both classes pull back to the same model-root polynomials on a
+full flag bundle, where their first Chern normalization agrees by
+Poincar\'e--Lelong. The proved actual flag pullback injectivity
+then identifies them. This comparison uses the analytic flag
+normalizer; it does not use the finer arithmetic projective
+formula or a strict Whitney formula for arbitrary metrics.
+
+\section{Prescribed curvature before normalization}
+
+\begin{proposition}[Prescribing an actual representative]
+\label{r11:cal:prescribed}
+Let $Z$ be a prescribed rational codimension-$r$ cycle,
+$1\le r\le\dim X$. If a separately closed actual form $\Omega$
+represents $\mathfrak o_X^r[Z]$, it is the curvature of an actual
+Green form on the exact complement of $Z$.
+\end{proposition}
+\begin{proof}
+Resolve the structure sheaf of each integral component of $Z$
+by generic vector bundles, and extend the finitely many complexes
+to a common model. Proposition~\ref{rev:cal:complex-green} gives a Green
+pair for each component; its degree-$r$ localized character is
+the component with its native scheme multiplicity. Sum the pairs
+with the given rational coefficients. Their domain is exactly
+the complement of the union of the nonzero components. The
+resulting curvature $\Omega_Z$ represents $\mathfrak o_X^r[Z]$
+by the model-character construction.
+
+The equality of actual Bott--Chern classes supplies a global
+actual form $\psi$ with $D\psi=\Omega-\Omega_Z$. Add its
+restriction to the constructed Green form. Its all-actual-test
+identity has curvature $\Omega$, and the exact complement is
+unchanged. For the zero cycle take a zero initial pair.
+\end{proof}
+
+The proposition immediately supplies a zero-curvature Green form
+when $\mathfrak o_X^r[Z]=0$. The converse for an arbitrary allowed
+Green form is proved only after restricted actual realization is
+available; see Theorem~\ref{mono:normalization:prescribed-curvature}.
+This ordering avoids using a comparison theorem to construct
+the diagonal needed in its proof.
+
+\section{The analytic graph and diagonal homotopies}
+
+Let $f:Y\to X$ be an algebraic map, with $\dim Y=n$ and
+$\dim X=m>0$. Write $p:Y\times X\to Y$ and
+$q:Y\times X\to X$. The graph has codimension $m$.
+Choose an actual representative $\Omega_f$ of
+$\mathfrak o_{Y\times X}[\Gamma_f]$, and apply the preceding
+proposition to obtain
+\[
+                    D[\gamma_f]+\delta_{\Gamma_f}=I\Omega_f.
+\]
+No multiplication of arithmetic correspondences is involved.
+
+\begin{theorem}[The upstream analytic graph identity]
+\label{r11:cal:graph-homotopy}
+There is a continuous actual operator
+$g_f:B^{a,b}(X)\to B^{a-1,b-1}(Y)$, defined by the native cutoff
+kernel $p_*([\gamma_f]q^*(-))$. Put
+$k_f\alpha=I_p(\Omega_fq^*\alpha)$. Then
+\[
+ f^*-k_f=-Dg_f-d''g_fd'+d'g_fd''-g_fD.
+\]
+The continuous current transposes satisfy
+\[
+ f_*-k_f^\vee=-G_fD+d'G_fd''-d''G_fd'-DG_f,
+\]
+where $G_f=g_f^\vee$ with the fixed current transpose convention.
+Thus $G_f$ sends $C^{r,s}(Y)$ to
+$C^{r+m-n-1,s+m-n-1}(X)$; the curvature and proper-image
+operators have the corresponding shift without the two minus ones.
+For the identity graph, $G_f$ maps actual integration currents
+to actual integration currents; write $GI=Ig$ for its actual
+mate. The assertion about this mate is only made for the diagonal.
+\end{theorem}
+\begin{proof}
+Fix one complete finite presenting space for $\alpha$ on $X$.
+The actual immersion-germ theorem supplies an ordinary
+neighbourhood of the compact graph on which
+$q^*\alpha=p^*f^*\alpha$ simultaneously for that presenter.
+In the proposed pairing for $g_f$, the two factors pulled from
+$Y$ have bidegree $(n+1,n+1)$ near the graph. They vanish.
+For the two first-derivative kernel pairings the corresponding
+bidegrees are $(n,n+1)$ and $(n+1,n)$, so these vanish as well.
+Choose a cutoff $\chi$ which is zero on a neighbourhood of the
+graph and one outside this fixed zero collar, with $d\chi$
+supported in the collar. The kernels $\chi\gamma_f$,
+$\chi d'\gamma_f$ and $\chi d''\gamma_f$ extend by zero to
+global actual kernels. Their tested values equal the original
+ones because only the zero collar has been changed.
+
+Native flat projective integration gives actual outputs continuous
+on the fixed presenting space. The test identities make these
+outputs independent of the cutoff. The final topology over all
+presenters proves continuity on the whole actual complex. The
+same overdegree argument holds after differentiating the input
+or the test, so cutoff Stokes applies to all three expressions.
+
+To check the signs, before pushing forward expand the product of
+the even Green form and the input:
+\[
+ D(\gamma_fq^*\alpha)
+ =D\gamma_fq^*\alpha-d''\gamma_fq^*d'\alpha
+        +d'\gamma_fq^*d''\alpha+\gamma_fq^*D\alpha.
+\]
+The curvature and residue terms in $D\gamma_f$ contribute
+$k_f\alpha-f^*\alpha$ after pushforward. Expanding
+$d''g_fd'\alpha$ and $d'g_fd''\alpha$ by the first Leibniz
+rule gives exactly the displayed four-term identity. The cutoff
+terms obey the same computation because their differences are
+in the zero collar. Transposition with the fixed signed current
+differentials gives the second formula; proper dimension shifts
+have even total degree.
+
+For the diagonal both projections are retractions of its
+immersion. Exchanging the factors in the preceding cutoff proof
+therefore gives an actual output also for the transpose applied
+to an actual integration current, continuously in its presenter.
+This proves the actual mate assertion. For a general graph the
+opposite projection is not such a retraction, so this argument
+makes no corresponding claim.
+\end{proof}
+
+If the target has dimension zero, it is the point in the core
+category. Take $k_f=f^*$ and $g_f=0$; no negative-degree Green
+form is required. For the identity graph in positive dimension
+the current formula reads
+\[
+           1-K^\vee=-GD+d'Gd''-d''Gd'-DG.
+\]
+It is an identity on the continuous current complex. On a
+geometric domain where the fixed whole-kernel output is actual,
+write $K^\vee=IR$. Restricted kernel regularity proves this
+actual-valued assertion later; it is not an all-current smoothing
+claim. The formula then yields the original-boundary comparisons
+and the prescribed-curvature normalizer $RT-g\omega$.
+
+In particular the actual diagonal curvature acts as the identity
+on actual Bott--Chern and Aeppli cohomology. This follows from
+the analytic homotopy just proved. It is independent of the
+arithmetic ring, of a decomposition into exterior-product periods
+and of any assertion of general ambient intrinsic faithfulness.
+After the ring and legal flat projection are established, the
+later correspondence composition theorem can be proved using
+their products. That theorem occupies a different position in
+the dependency graph.

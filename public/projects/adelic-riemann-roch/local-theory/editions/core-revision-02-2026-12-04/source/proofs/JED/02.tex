@@ -1,0 +1,103 @@
+
+\begin{theorem}[Joint energy detection on a fixed ample line]
+\label{r10jed:joint-detection}
+For $f\in B^{0,0}(X)$,
+\[
+ \left(\ \int_X d'f\wedge d''f\wedge c_1(L,h)^{n-1}=0
+                  \quad\hbox{for every }h\in\mathcal H^+_{\rm sm}(L)\ \right)
+                     \quad\Longleftrightarrow\quad f\in\mathbf R.
+ \tag{JED5}\label{r10jed:joint-kernel}
+\]
+Thus the common kernel is exactly the constants, although the kernel
+for an individual metric can be much larger.
+\end{theorem}
+\begin{proof}
+Constants clearly have zero energy. Suppose the displayed vanishing
+holds. It also holds for each $h\in\mathcal H^+_{\rm reg}(L)$:
+use its smooth approximants and AVB-000716 on the fixed actual test
+$d'f\wedge d''f$. This is a limit of numerical energies, not an
+assertion about the closure of a differential or arithmetic relation.
+The corresponding top measure is positive and has zero total mass,
+so it vanishes on every ordinary open.
+
+For $n=1$, the background is $1$. Lemma~\ref{r10jed:test-energy}
+with its unique empty-product background, or the weighted kernel
+theorem, gives $I(d'f)=0$. Suppose $n\geq2$, and fix one of the
+backgrounds $\Omega_P$ in \eqref{r10jed:plane-background}. Near
+any point of the relevant test support, write
+\[
+                  Dq_1\cdots Dq_{n-1}=b_P\Omega_P
+\]
+using \eqref{r10jed:plane-hessians} and repetitions of
+$\tfrac12\sum t_i^2$. Apply Lemma~\ref{r10jed:fixed-line-germ}
+to these $n-1$ germs, obtaining metrics $h_j$ on $L$ with local
+curvatures $m_j^{-1}Dq_j$ on a common neighbourhood $W$.
+Their average $h=(n-1)^{-1}\sum_jh_j$ is a metric on $L$ in
+$\mathcal H^+_{\rm reg}(L)$. The positive expansion of its curvature
+power contains on $W$ the term
+\[
+   \frac{(n-1)!\,b_P}{(n-1)^{n-1}\prod_jm_j}\,\Omega_P.
+ \tag{JED6}\label{r10jed:positive-monomial}
+\]
+All other monomials are positive products of the supplied positive
+curvatures. Multiplication by $d'f\wedge d''f$ preserves their
+nonnegative measure values, by the positive first-gradient estimate
+and native recovery. The zero energy measure for $h$ therefore
+forces $d'f\wedge d''f\wedge\Omega_P=0$ on $W$.
+
+This argument is local at every point of a compact test support, and
+a finite cover suffices. Hence all the first factors in
+\eqref{r10jed:unsquared-estimate} vanish after finite localization.
+Every actual test of $I(d'f)$ is zero. The integration map on actual
+forms is injective (Mihatsch, Proposition 4.11), so $d'f=0$ as an actual form. Apply
+Lemma~\ref{r10jed:zero-first}. This proves the result entirely with
+the original actual relations and tests.
+\end{proof}
+
+\begin{corollary}[Finite actual families and scalar curvature rigidity]
+\label{r10jed:finite-and-flat}
+Let $V$ be a finite-dimensional real subspace of
+$B^{0,0}(X)/\mathbf R$. There is one metric
+$h_V\in\mathcal H^+_{\rm sm}(L)$ for which
+\[
+           [f]\longmapsto\mathcal E_{c_1(L,h_V)^{n-1}}(f,f)
+ \tag{JED7}\label{r10jed:finite-positive}
+\]
+is positive definite on $V$. For any chosen norm on $V$ it is bounded
+below by a positive constant times the square of that norm.
+Furthermore
+\[
+             \ker\bigl(D:B^{0,0}(X)\longrightarrow B^{1,1}(X)\bigr)
+                                      =\mathbf R.
+ \tag{JED8}\label{r10jed:scalar-liouville}
+\]
+Consequently two actual PWS metrics on the same line with equal actual
+first Chern form differ by one positive real constant.
+\end{corollary}
+\begin{proof}
+Every nonzero vector of $V$ has positive energy for some smooth
+semipositive metric, by Theorem~\ref{r10jed:joint-detection}.
+The energy is a continuous quadratic form on $V$. Cover its compact
+unit sphere by the resulting positivity opens and take a finite
+subcover, with metrics $h_1,\ldots,h_N$. Let $h_V=N^{-1}\sum_jh_j$.
+If $n\geq2$, the positive expansion gives, for every actual $f$,
+\[
+ \mathcal E_{c_1(L,h_V)^{n-1}}(f,f)
+       \geq N^{-(n-1)}\sum_{j=1}^N
+                    \mathcal E_{c_1(L,h_j)^{n-1}}(f,f).
+\]
+The right hand side is positive on the unit sphere. Compactness
+provides a positive lower bound. When $n=1$, the energy is independent
+of the metric and the assertion follows directly from joint detection.
+
+If $Df=0$, Stokes gives
+$\mathcal E_{c_1(L,h)^{n-1}}(f,f)=-\int fDf\,c_1(L,h)^{n-1}=0$
+for every smooth positive metric. Joint detection proves that $f$ is
+constant. Conversely constants have zero double differential. The
+logarithmic ratio of two actual PWS metrics on the same line is a
+global actual scalar, so the last assertion follows. The earlier
+AVB-000301--303 real-PL Liouville mechanism is an antecedent of this
+rigidity conclusion; the joint full-test detection and finite-family
+metric statement are the additional conclusions proved here.
+\end{proof}
+

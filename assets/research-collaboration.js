@@ -67,7 +67,7 @@ Read the restricted results and their exact hypotheses before treating a histori
 PROJECT AND TARGET
 Project: ${config.title || config.project}
 Project ID: ${config.project}
-Source edition: ${config.edition}${config.presentationRevision ? '\nEditorial presentation revision: ' + config.presentationRevision : ''}${config.sourceBindings?.baselineSnapshot ? '\nBaseline source snapshot: ' + formatSourceValue(config.sourceBindings.baselineSnapshot) : ''}
+Source edition: ${task.sourceEdition || config.edition}${task.sourceProject ? '\nSource project: '+task.sourceProject+'\nProgramme edition: '+config.edition : ''}${config.presentationRevision ? '\nEditorial presentation revision: ' + config.presentationRevision : ''}${config.sourceBindings?.baselineSnapshot ? '\nBaseline source snapshot: ' + formatSourceValue(config.sourceBindings.baselineSnapshot) : ''}
 Entry: ${task.id}${task.sourceId && task.sourceId !== task.id ? ' (source reference: ' + task.sourceId + ')' : ''}
 Title: ${task.title}
 Category: ${categoryLabel(task,config)}
@@ -117,6 +117,7 @@ export function buildTaskBrief(task,config,kind = 'proof',boundedFocus = '') {
     project:config.project,
     title:config.title,
     edition:config.edition,
+    ...(task.sourceEdition ? {sourceEdition:task.sourceEdition,sourceProject:task.sourceProject} : {}),
     ...(config.presentationRevision ? {presentationRevision:config.presentationRevision} : {}),
     preparationOnly:true,
     task,
@@ -196,7 +197,7 @@ function initializeCollaboration() {
     }
     prompt.value = buildContributionPrompt(selected,config,kind.value,focus.value);
     selectedTitle.textContent = selected.id + ' · ' + selected.title;
-    selectionNote.textContent = categoryLabel(selected,config) + ' · ' + (selected.status || sourceStatusLabel(selected)) + ' · Source edition ' + config.edition;
+    selectionNote.textContent = categoryLabel(selected,config) + ' · ' + (selected.status || sourceStatusLabel(selected)) + ' · Source edition ' + (selected.sourceEdition || config.edition);
     feedback.href = contributionFeedbackUrl(selected,config,kind.value);
     returnLink.href = selected.collaborationHref;
     sourceLink.href = selected.sourceUrl;

@@ -46,7 +46,9 @@ for(const project of RESEARCH_PROJECTS) {
   for(const source of inventory.sourceBindings.files.filter(s=>s.path.endsWith('.tex')&&s.bytes<=300000)) {
     if(seen.has(source.sha256))continue;
     if(source.path.startsWith('/')||source.path.split('/').includes('..'))throw Error('Unsafe fixed source path');
-    const bytes=await readFile(path.join(root,'public/projects',project,'editions',inventory.edition,source.path));
+    const nestedSource=project==='adelic-riemann-roch' && (/^local-theory\/editions\/core-revision-02-2026-12-04\/source\/[a-zA-Z0-9_/-]+\.tex$/.test(source.path)||/^guide\/editions\/\d{4}-\d{2}-\d{2}\/guide\.tex$/.test(source.path));
+    const folder=nestedSource?path.join(root,'public/projects',project):path.join(root,'public/projects',project,'editions',inventory.edition);
+    const bytes=await readFile(path.join(folder,source.path));
     if(bytes.length!==source.bytes||sha256(bytes)!==source.sha256)throw Error('Source byte mismatch '+source.path);
     seen.add(source.sha256);
     const name=source.sha256+'.tex',id='source-'+source.sha256.slice(0,16);

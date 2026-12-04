@@ -37,6 +37,9 @@ export function projectAvbLinks(raw,{projectPath:P,fixedPath:F,base='',origin,cu
 export function addAvbCollaborationNavigation(html,{projectPath:P,base='',current=false,collaborationLinks,sourceRoute}){
  if(current&&collaborationLinks){
   html=addAdelicRiemannRochCollaborationLinks(html,{route:sourceRoute,links:collaborationLinks,base});
+  if (sourceRoute==='/search/' || sourceRoute==='/results/catalogue/') {
+    html=html.replace(/(<label[^>]* for="avb-filter")/,'<p><a href="'+base+P+'/theory/search/">Search both monographs and the common guide by label or edition</a></p>$1');
+  }
   html=html.replace(/(<nav aria-label="Main navigation">)([\s\S]*?)(<\/nav>)/,(_all,open,links,close)=>open+links.replace(/<a\b[^>]*>Collaborate<\/a>/g,'')+`<a href="${base}/collaborate/">Collaborate</a>`+close);
   if(!html.includes('/assets/collaboration-links.css'))html=html.replace('</head>',`<link rel="stylesheet" href="${base}/assets/collaboration-links.css"></head>`);
   if(sourceRoute==='/'&&!html.includes('atlas-collaboration-invitation')){

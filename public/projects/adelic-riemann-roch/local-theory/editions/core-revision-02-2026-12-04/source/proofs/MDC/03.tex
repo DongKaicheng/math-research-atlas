@@ -1,0 +1,252 @@
+
+\begin{theorem}[The bounded uniform differential calculus]
+\label{r10mdc:calculus}
+Let $u$ be a locally boundedly regularizable continuous tuple. For
+every word \eqref{r10mdc:word}, with $F$ continuous on a neighbourhood
+of its compact local ranges, the smooth approximating currents have a
+unique limit
+\[
+                         [P_F(u)]\in C^{a+r,b+r}(U).
+ \tag{MDC9}\label{r10mdc:current}
+\]
+It is independent of the approximating nets and their bounded positive
+presentations. It agrees with the original actual form for smooth
+inputs, and with the retained full-actual Bedford--Taylor construction
+on its already defined domain when $a=b=0$. For a fixed complementary actual test $\eta$,
+$[P_F(u)]\wedge\eta$ is a signed Radon measure; the approximating
+measures converge against every compactly supported continuous scalar.
+
+For smooth $F$, two smooth tuples $u,v$ with the same local bounds
+satisfy, for $0\leq\varepsilon=\max_i\|u_i-v_i\|_{\infty,W}\leq1$,
+\[
+ \bigl|\langle P_F(u)-P_F(v),\eta\rangle\bigr|
+       \leq C\|F\|_{C^2}\varepsilon\,p_{\Pi,2}(\eta).
+ \tag{MDC10}\label{r10mdc:continuity}
+\]
+The constant may depend on the fixed word and the bounded range of the
+functions. The same estimate holds for the limiting currents whenever
+the approximations of the two tuples have common local positive bounds. In
+particular its test evaluations are locally Lipschitz on each such
+bounded domain for smooth $F$, and the operation is continuous for
+bounded local uniform convergence into the weak dual topology of the
+full actual test space.
+No assertion about the strong dual topology on all test-bounded sets
+is included.
+\end{theorem}
+\begin{proof}
+We first prove the Cauchy estimate for smooth $F$. Telescope the scalar
+coefficient, the first differentials, and the Hessians in that order,
+keeping the order of the odd factors. The scalar change is bounded by
+$C\|F\|_{C^1}\varepsilon$ times a uniformly bounded mass from
+Lemma~\ref{r10mdc:polarized-mass}. For a first-differential change,
+move the changing odd factor $d'\delta$ or $d''\delta$ to the
+front, with its graded sign, and apply Stokes once. The undifferentiated
+factor $\delta$ is uniformly small. The derivative of the remaining
+word either differentiates $F$, changes an opposite first differential
+into $\pm Du_i$, or differentiates the fixed test. All resulting
+terms are controlled by the mass lemma, with coefficient bounds
+$C\|F\|_{C^1}$ and a fixed $C^1$ test seminorm. Thus this change
+also has an $O(\varepsilon)$ bound. The square-root estimate of
+Lemma~\ref{r10mdc:small-gradient} is not needed for this weak-test
+bound; it will give a stronger measure conclusion when Hessian factors
+are fixed.
+
+A Hessian change is a term $D\delta$ multiplied by a word $Q$ in the
+remaining factors and the fixed test. Integrating by parts twice moves
+$D$ to $Q$, with its prescribed total-degree sign. Only the absolute
+value is needed for the estimate. Every term of $DQ$ is a scalar
+coefficient, bounded by a fixed multiple of $\|F\|_{C^2}$, times
+another word of the same kind and one of $\eta,d'\eta,d''\eta,D\eta$.
+Indeed $D(d'u_i)=D(d''u_i)=0$, the first derivatives of a first
+differential are either zero or $\pm Du_i$, and the Hessians are
+separately closed. The chain rule for $F(u)$ introduces at most its
+first and second partial derivatives and additional first differentials
+or Hessians. No third derivative of a varying potential occurs. Thus
+\[
+ \biggl|\int D\delta\wedge Q\biggr|
+       =\biggl|\int\delta\,DQ\biggr|
+       \leq C\varepsilon\|F\|_{C^2}p_{\Pi,2}(\eta),
+ \tag{MDC11}\label{r10mdc:hessian-change}
+\]
+by the mass lemma. The fixed actual differential formulas use only
+finitely many coefficient derivatives and contractions with fixed
+normal vectors, so $p_{\Pi,2}$ controls all the displayed tests after
+one fixed finite refinement. Summing the finitely many changes proves
+\eqref{r10mdc:continuity}.
+
+For a uniformly convergent net with the stated local bounds, this
+estimate makes every actual test evaluation Cauchy. It also compares
+two different approximations: their positive presentations can be
+combined, and the common bound enlarged, while the signed function
+difference tends uniformly to zero. Hence the limit is independent.
+For a fixed presenting space, the mass bound
+\eqref{r10mdc:mass} passes to the limit and makes the resulting linear
+functional continuous there. The universal property of the final
+locally convex topology makes it a continuous current on the entire
+actual test space. Every actual relation is respected because it is
+respected by each smooth approximating actual form. We have not
+asserted that a test net is eventually contained in one presenter.
+
+For smooth compactly supported scalars $f$, convergence against
+$f\eta$ is already proved. The total variations of the measures paired
+with $\eta$ are uniformly bounded. Smooth scalar density on compact
+sets, retained in the same actual calculus, extends convergence to every
+continuous compactly supported $f$ and gives the signed Radon measure.
+For a continuous $F$, approximate it uniformly on a fixed compact
+neighbourhood of the ranges by smooth functions. The mass bound controls
+the error uniformly in all approximating tuples. First pass to the
+potential limit for a fixed smooth coefficient, then let the coefficient
+error tend to zero. This gives \eqref{r10mdc:current} for continuous
+$F$, identifies it with continuous scalar multiplication of the
+corresponding coefficient measure, and proves its approximation
+independence.
+
+All arguments are local on a fixed compact test support. A finite
+actual partition and a common tail of the finitely many directed
+approximation sets prove locality and gluing. No countable cofinal
+subsystem is chosen. The smooth-input assertion follows by using the
+constant approximation. In the Hessian-only case the same approximating
+actual currents define the retained Bedford--Taylor product, hence the
+two constructions agree. Finally the estimates pass to limits of the
+two tuples. For continuous $F$ the same conclusion follows by uniform
+coefficient approximation, though the displayed $C^2$ rate is then not
+claimed.
+\end{proof}
+
+\begin{corollary}[Total variation with fixed Hessian factors]
+\label{r10mdc:fixed-hessian-tv}
+Keep the Hessian potentials $w_1,\ldots,w_r$ fixed and locally
+boundedly regularizable. Let the scalar coefficient and the first
+prime and double-prime factors depend on another finite tuple $u$.
+For a fixed complementary actual test $\eta$, the measures
+\[
+ [F(u,w)\,d'u_{i_1}\cdots d'u_{i_a}
+       d''u_{j_1}\cdots d''u_{j_b}\,Dw_1\cdots Dw_r]\wedge\eta
+\]
+are continuous in total variation as $u$ varies locally uniformly in
+a domain with common local positive bounds. If $F$ is continuous on
+the compact ranges and $\omega_F$ is a modulus of its uniform
+continuity there, their difference for $u,v$ is bounded by
+\[
+ C\bigl(\omega_F(\varepsilon)+
+            \|F\|_\infty\sqrt{\varepsilon+\varepsilon^2}\bigr)
+                    p_{\Pi,0}(\eta),
+ \qquad \varepsilon=\max_i\|u_i-v_i\|_{\infty,W}.
+ \tag{MDC12}\label{r10mdc:tv-continuity}
+\]
+This includes all first-differential words with no Hessian factors.
+It asserts total variation for the fixed paired measure, not for a
+family in which the Hessian potentials also vary.
+\end{corollary}
+\begin{proof}
+For smooth tuples telescope only the scalar and first-differential
+factors, keeping the Hessian factors identical. The mass lemma bounds
+the scalar difference by $C\omega_F(\varepsilon)$, and the
+small-gradient lemma bounds each other difference in total variation.
+These bounds are uniform for smooth positive presentations of the
+fixed $w_i$. Choose the same approximations to $w$ on both sides and
+pass to the independent current limits. The paired signed measures
+converge against all compact continuous scalars by the theorem.
+The total-variation norm is lower semicontinuous for this convergence:
+indeed its bound passes to each continuous compact scalar of sup norm
+at most one, and their supremum is the norm. This gives
+\eqref{r10mdc:tv-continuity} for the limiting data. Approximations of
+$u$ and $v$ may differ; only their local positive bounds are common.
+\end{proof}
+
+The word notation denotes a construction from its supplied potentials.
+It does not define a product of two arbitrary currents. In particular,
+we have not asserted that every equality between resulting currents can
+be multiplied by another such current. This distinction is needed when
+using the construction as an input to an arithmetic quotient.
+
+\begin{proposition}[Smooth functional calculus and differential identities]
+\label{r10mdc:identities}
+Locally boundedly regularizable functions are closed under finite sums,
+real scalar multiplication, and $C^2$ composition on bounded ranges.
+For smooth $F$, the usual chain and graded Leibniz identities for the
+words \eqref{r10mdc:word} hold as literal identities of continuous
+currents. For $C^2$ coefficients the chain identities involving at most
+two scalar derivatives hold by $C^2$ approximation. In particular
+\[
+ \begin{split}
+ d'[F(u)]&=\sum_i[F_i(u)d'u_i],\qquad
+ d''[F(u)]=\sum_i[F_i(u)d''u_i],\\
+ D[F(u)]&=\sum_i[F_i(u)Du_i]
+                +\sum_{i,j}[F_{ij}(u)d'u_i\wedge d''u_j].
+ \end{split}
+ \tag{MDC13}\label{r10mdc:chain}
+\]
+These identities, as well as identities obtained from finite algebraic
+substitution of the supplied potentials, use the original current
+differentials.
+\end{proposition}
+\begin{proof}
+Sums and scalar multiples have the evident bounded positive
+presentations. For composition first take smooth $F$. Given
+\eqref{r10mdc:presentation}, put $v_i^\pm=u_i^\pm+M$ and
+\[
+             H=\sum_{i,\pm}\bigl(v_i^\pm+(v_i^\pm)^2\bigr).
+\]
+Increase $M$ slightly and shrink the larger neighbourhood if needed,
+so $v_i^\pm\geq0$ there. Then $H$ is psh, uniformly bounded, and
+\[
+ DH\geq\sum_{i,\pm}Du_i^\pm
+                  +2\sum_{i,\pm}d'u_i^\pm\wedge d''u_i^\pm.
+\]
+The chain rule and the matrix inequality
+\eqref{r10mdc:signed-gradient} show that
+$D(F(u))\geq-C\,DH$, where $C$ depends only on the first and
+second derivatives of $F$ on the bounded range. Therefore
+\[
+                         F(u)=(F(u)+CH)-CH
+\]
+is a bounded positive presentation, with a bound independent of the
+smooth tuple. Apply this to approximating tuples. If $F$ is merely
+$C^2$, approximate it in $C^2$ on a neighbourhood of the range by
+smooth functions, retaining a uniform choice of $C$ and of the
+positive bounds. The joint directed approximation gives the assertion.
+
+For the differential identities take one simultaneous approximation
+of the finite tuple and pass to the limit in the exact smooth
+identities, using Theorem~\ref{r10mdc:calculus} and continuity of the
+current differentials. Formula \eqref{r10mdc:chain} fixes the signs
+for the scalar case; all other signs are the usual total-degree
+Leibniz signs inherited at the smooth stage. For an algebraic
+substitution, use the corresponding coupled smooth approximations.
+The positive-presentation construction just proved permits those
+substitutions. Independence of approximation then identifies the
+result with any other permitted choice.
+\end{proof}
+
+\begin{corollary}[Original limits of finite primitive identities]
+\label{r10mdc:primitive-limit}
+Suppose a finite collection of smooth identities has the form
+\[
+                   T_\nu=d'U_\nu+d''W_\nu,
+ \tag{MDC14}\label{r10mdc:boundary}
+\]
+where every term is a finite sum of words from one finite tuple with
+uniformly bounded local positive presentations, multiplied by fixed
+actual coefficients. If the potentials converge locally uniformly,
+then the terms have canonical continuous-current limits and
+\[
+                              T=d'U+d''W.
+ \tag{MDC15}\label{r10mdc:boundary-limit}
+\]
+The same statement holds for every finite diagram of differential
+identities, including truncated secondary complexes and alternating
+face equations. The limiting primitives are constructed by the theorem;
+the conclusion is not a claim that the original boundary image is
+closed.
+\end{corollary}
+\begin{proof}
+Each term converges by Theorem~\ref{r10mdc:calculus}. Evaluate the
+identity against an arbitrary actual test and use the defining
+transpose of $d'$ and $d''$. This gives the displayed equality on
+all tests. A finite diagram is treated with the same simultaneous
+approximation. Each prescribed primitive has its own convergent
+formula, which is the additional information absent from a mere
+convergence statement for $T_\nu$.
+\end{proof}
+

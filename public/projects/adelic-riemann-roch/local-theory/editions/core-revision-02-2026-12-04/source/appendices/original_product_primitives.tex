@@ -1,0 +1,1328 @@
+\chapter{Primitives for the arithmetic product}
+\label{r11prod:appendix}
+
+This appendix proves that the Green product respects the original
+geometric boundary relation and the native rational principal relations.
+It gives the primitives for change of cutoff, symmetry, change of input,
+and associativity. It then treats the two-chain regulator identity and
+principal multiplication on a good cubical graph. These calculations supply the analytic ingredients for the arithmetic
+ring theorem proved in Chapter~\ref{mono:chow:chapter}. In particular, no arithmetic ring,
+principal-product compatibility, or arbitrary-current boundary saturation
+is assumed in the analytic input.
+
+Throughout, $K$ is the fixed finite extension of $\mathbf Q_p$ with its
+specified absolute value, and $X/K$ is smooth projective and geometrically
+integral. Its dimension is $n$. All cycles and principal chains have
+rational coefficients; actual forms and currents have real coefficients. We write $C^{a,b}=\mathscr D_B^{a,b}$ for the original
+continuous currents.
+We write $D=d'd''$ and use total degree in the Leibniz rule. Bidegrees
+outside the actual dimension range are zero.
+
+\section{Analytic inputs and original boundaries}
+\label{r11prod:analytic-inputs}
+
+We use the following analytic results from the foundational chapters,
+in precisely the forms recorded here. They concern actual forms,
+integration currents, and fixed kernels before the arithmetic quotient.
+
+\begin{enumerate}
+\item Actual integration $I:B\to\mathscr D_B$ is faithful and is a
+morphism of double complexes. Actual multiplication, proper native push,
+and the prescribed actual pullbacks have the full-test continuity and
+projection identities proved for the original moment test topology.
+If an algebraic set $Z$ has codimension $c$, an actual form or a continuous
+current on its complement has a unique continuous extension in bidegree
+$(a,b)$ when $\min(a,b)<c$. First differentiation commutes with extension
+when both bidegrees remain in that strict range. In addition, a current
+of such a bidegree supported on $Z$ vanishes. These statements also hold
+on the normal carriers used below; they are never applied at an equality
+$\min(a,b)=c$.
+
+\item Let $\mathcal P$ be the strict-pole currents and $\mathcal E$ the
+specified geometric current complex. It contains $I B$ and $\mathcal P$,
+is stable under $d',d''$, actual coefficient multiplication, and the
+analytic diagonal operator $G=G_X^\vee$. The actual diagonal curvature
+kernel defines a cochain operator $K=K_X^\vee$ with
+$K|_{\mathcal E}=IR_X$, where $R_X:\mathcal E\to B$ is continuous, and
+\begin{equation}\label{r9gtr:homotopy}
+ 1-K=-GD+d'Gd''-d''Gd'-DG.
+\end{equation}
+The operator $G$ and its differentiated versions are pseudolocal on
+strict-pole currents: if $T$ is actual on $X\setminus S$, then
+$GT,Gd'T,Gd''T$ are actual on that same complement in the indicated
+ranges. The diagonal is calibrated and its curved Green form constructed
+before the arithmetic product. No theorem about composition of arithmetic
+correspondences enters this input.
+
+\item The fixed-kernel theorem has its uniform all-moment form. For a
+current type $(a,b)$ and an algebraic $Z$ with
+$\min(a,b)<\operatorname{codim}_X Z$, all complementary testing outputs
+of a fixed actual mixed kernel vanish on one ordinary neighborhood of
+$Z$. The neighborhood depends on the kernel and the bidegree, not on an
+individual input test. In addition, if $a:Y\to X$ is proper with $Y$
+smooth projective integral and $S$ is a strict-pole current on $Y$, the
+transpose of any fixed actual mixed kernel on $X\times Y$ applied to $S$
+is an actual integration current on $X$. Global actual coefficient forms
+may be absorbed into that kernel. The source $Y$ may have a finite
+constant field; it need not be geometrically integral over $K$.
+
+\item Scalar Poincar\'e--Lelong has the sign
+$D[-\log|f|]=-\delta_{\operatorname{div}f}$. The normal-carrier residue
+and norm theorems have their native degrees and multiplicities. More
+explicitly, an actual Green form can be restricted to a normal carrier
+when the inverse image of its polar support has the required proper
+codimension; its residue is the refined inverse-image cycle. This is an
+operation on the actual form, followed by its unique integration
+extension, not pullback of an arbitrary current. Proper push of the
+resulting cycle is the usual proper intersection cycle. Principal
+logarithmic currents push by the field norm; a carrier with a dimension
+drop contributes zero. These analytic residue identities will be used
+below to identify the literal cycle terms, rather than as an assertion
+about a product on arithmetic classes.
+
+\item For every allowed rational cycle $z$ there is a curved actual
+Green form $g_z$ on the exact complement of $|z|$, with its canonical
+current in $\mathcal E$. Every native principal current $P_\xi$ belongs
+to $\mathcal E$ and satisfies $DP_\xi=-\delta_{\partial\xi}$. Complete
+geometric secondary normalization says that if $T\in\mathcal E$ and
+$DT=I\omega$, there is a global actual $\eta$ with
+$D\eta=\omega$ and $T-I\eta\in d'\mathcal E+d''\mathcal E$.
+This is obtained by applying the diagonal identity to $T$ and its
+actual curvature; its explicit normalizer is $R_XT-h\omega$, where
+$GI=Ih$. It does not use the arithmetic ring.
+\end{enumerate}
+
+These inputs retain the hypotheses of their foundational proofs.
+Their use here does not assert that an arbitrary continuous current is
+regularized by $K$, that all continuous boundaries are geometric, or
+that a differential image is closed. Set
+\[
+ J_{\mathcal E}^{a,b}
+ =d'\mathcal E^{a-1,b}+d''\mathcal E^{a,b-1}.
+\]
+Every occurrence of $J_{\mathcal E}$ below means this original image.
+
+\subsection{Replacement of specified witnesses}
+\begin{lemma}[Geometric replacement of regularized witnesses]
+\label{r9gtr:witness-replacement}
+Let $T\in\mathcal E^{a,b}(X)$ and suppose that
+\[
+              T=d'U+d''W
+\]
+for specified original continuous currents $U,W$ of the appropriate
+bidegrees. Suppose also that
+\begin{equation}
+                  KU=Iu,\qquad KW=Iw\label{r9gtr:regularized-witnesses}
+\end{equation}
+for global actual forms $u,w$. Then $T$ is an original geometric
+boundary. Explicit witnesses are
+\begin{equation}
+ \begin{split}
+ U_{\mathcal E}&=Iu+Gd''T-d''GT,\\
+ W_{\mathcal E}&=Iw-Gd'T.
+ \end{split}\label{r9gtr:replacement-formula}
+\end{equation}
+\end{lemma}
+\begin{proof}
+The displayed first-boundary expression gives $DT=0$. Since $K$
+commutes with the first differentials,
+\[
+                   I(R_XT)=KT=I(d'u+d''w).
+\]
+Faithful actual integration gives $R_XT=d'u+d''w$.
+On the geometric current $T$, \eqref{r9gtr:homotopy} therefore
+reduces to
+\[
+ T=I(d'u+d''w)+d'(Gd''T-d''GT)+d''(-Gd'T).
+\]
+Each term in \eqref{r9gtr:replacement-formula} belongs to
+$\mathcal E$ by its closure under actual insertion,
+the two differentials and $G$. These are literal witnesses, with
+no closure of a boundary image. The original witnesses $U,W$
+were not assumed to belong to $\mathcal E$.
+\end{proof}
+
+\begin{corollary}[Witnesses from smooth native carriers]
+\label{r9gtr:carrier-witnesses}
+The regularization hypothesis \eqref{r9gtr:regularized-witnesses}
+holds when each specified witness is a finite sum of proper native
+pushes $a_*S$, where $a:Y\to X$ has $Y$ smooth projective integral
+over $K$, and $S$ is a continuous current actual outside an
+algebraic $Z\subset Y$ with
+\begin{equation}
+                      \min(i,j)<\operatorname{codim}_Y Z\label{r9gtr:carrier-range}
+\end{equation}
+in its source bidegree $(i,j)$. Geometric integrality of $Y/K$ is
+not required. The conclusion is geometric replacement of the
+witnesses, not a claim that every such proper push belongs to the
+geometric complex.
+\end{corollary}
+\begin{proof}
+For the fixed actual diagonal curvature kernel on $X\times X$,
+the test operator paired with $a_*S$ is $a^*K_X$. The native
+product-projection identity identifies it with the mixed actual
+kernel on $X\times Y$ obtained by actual pullback along
+$1_X\times a$. The native carrier-kernel theorem, in precisely the
+smooth integral scope written there, makes its transpose on $S$
+an actual integration current on $X$. Thus $K a_*S$ is actual.
+The theorem retains all native field degrees and permits the
+finite constant field of $Y$; no geometric proper-source category has
+been enlarged. Finite sums give the assertion, and the preceding
+lemma supplies the geometric witnesses when their boundary target
+lies in $\mathcal E$.
+\end{proof}
+
+\section{The proper product and its first primitives}
+\label{r11prod:proper-section}
+\subsection{Boundary witnesses on the prescribed complement}
+
+\begin{lemma}[Pole-compatible witnesses for a geometric boundary]
+\label{r9ipg:pole-compatible}
+Let $S\subset X$ be algebraic closed of codimension $c$, and let
+$T\in C^{a,b}(X)$ be actual on $V=X^{\rm an}\setminus S^{\rm an}$,
+where $\min(a,b)<c$. Suppose
+\[
+ T=d'U+d''W,\qquad U,W\in\mathcal E(X).
+\]
+Then there are currents $U_0,W_0$ which are actual on the same open
+$V$ and satisfy
+\[
+ T=d'U_0+d''W_0.
+\]
+In particular, if $T|_V=I\alpha$, then
+$\alpha=d'u+d''w$ for actual forms $u,w$ on $V$.
+Conversely, an actual first-boundary expression for $\alpha$ on $V$
+implies that $T$ is a first boundary with primitives in
+$\mathcal P(X)\subset\mathcal E(X)$.
+\end{lemma}
+\begin{proof}
+The pole condition puts $T$ in $\mathcal P\subset\mathcal E$.
+Let $R:\mathcal E\to B$ be the actual cochain operator, with
+$IR=K$. It gives
+\[
+ RT=d'RU+d''RW.
+\]
+Since $DT=0$, the diagonal identity writes
+\[
+ T-IRT=d'\bigl(G d''T-d''G T\bigr)
+             +d''\bigl(-G d'T\bigr).
+\]
+Differentiated diagonal pseudolocality applies to the original pole
+current $T$: all three terms $G T$, $G d'T$ and
+$G d''T$ are actual on $V$, including the unbalanced cases.
+Thus
+\[
+ U_0=I(RU)+G d''T-d''G T,
+ \qquad W_0=I(RW)-G d'T
+\]
+have the asserted properties. Restriction and faithful integration
+give the actual equation on $V$.
+
+Conversely, extend $Iu,Iw$ by the unique strict-range extension.
+The smaller degree of each primitive is at most $\min(a,b)<c$,
+so the extensions belong to $\mathcal P$. The difference between
+$T$ and their differentiated sum is supported on $S$ in degree
+$(a,b)$. Strict supported-current vanishing makes it zero.
+\end{proof}
+
+\subsection{The three actual transgressions}
+
+Let $g,h$ be actual Green forms of weights $p,q\geq1$, with
+cycles $z,w$, separately closed actual curvatures $\omega_g,
+\omega_h$, and algebraic polar envelopes $S,T$ of codimensions
+at least $p,q$. Assume
+\begin{equation}
+ \operatorname{codim}_X(S\cap T)\geq p+q.\label{r9ipg:proper-position}
+\end{equation}
+Put $r=p+q$, $Z=S\cap T$ and $U=X^{\rm an}\setminus Z^{\rm an}$.
+Empty sets have infinite codimension. Choose an actual smooth
+$\chi$ on $U$ which is zero near $S\cap U$ and one near
+$T\cap U$. The cutoff formula is
+\begin{equation}
+\begin{split}
+ \Gamma_\chi(g,h)={}&(1-\chi)\omega_g h+\chi g\omega_h\\
+ &-d'\chi\,(d''g)h-d''\chi\,g(d'h).
+\end{split}\label{r9ipg:cutoff}
+\end{equation}
+It is an actual $(r-1,r-1)$-form on $U$. To identify its residue,
+form the native carrier current
+\[
+ R(g,h)=g\delta_w+\omega_g[h].
+\]
+Here $g\delta_w$ is the sum of the native pushes of $[i^*g]$ from
+the normalizations $i:W^\nu\to X$ of the prime components of $w$.
+On each such normalization, the proper normal-carrier
+residue formula of Section~\ref{r11prod:analytic-inputs} gives
+\[
+ D(g\delta_w)=\omega_g\delta_w-\delta_{z\cdot w},
+ \qquad D(\omega_g[h])=I(\omega_g\omega_h)-\omega_g\delta_w.
+\]
+Thus $DR(g,h)+\delta_{z\cdot w}=I(\omega_g\omega_h)$.
+On $U$ the mixed currents $(d''g)h$ and $g(d'h)$ are defined by actual
+multiplication, since one factor is actual on each member of the cover
+$X\setminus S$, $X\setminus T$. Leibniz's rule gives
+\begin{equation}\label{r11prod:polar-identity}
+ R(g,h)-[\Gamma_\chi(g,h)]
+   =d'\bigl[\chi(d''g)h\bigr]
+      +d''\bigl[\chi g(d'h)\bigr].
+\end{equation}
+The primitives and their first derivatives are strictly below the
+codimension of $S\cap T$, so the identity extends uniquely to $X$.
+Applying $D$ to this boundary proves the Green equation for the cutoff
+product. This argument uses the residue theorem on actual normal-carrier
+restrictions; it does not commute $D$ with extension at a residue
+threshold and does not presume a product on arithmetic classes.
+
+\begin{proposition}[Actual cutoff and symmetry primitives]
+\label{r9ipg:cutoff-symmetry}
+For two permitted cutoffs $\chi,\psi$,
+\begin{equation}
+\begin{split}
+ \Gamma_\chi(g,h)-\Gamma_\psi(g,h)
+ ={}&d'\bigl((\psi-\chi)(d''g)h\bigr)\\
+    &+d''\bigl((\psi-\chi)g(d'h)\bigr).
+\end{split}\label{r9ipg:cutoff-change}
+\end{equation}
+All displayed primitives are actual on $U$. Moreover
+\begin{equation}
+ \Gamma_\chi(g,h)-\Gamma_{1-\chi}(h,g)
+   =d'\bigl(d''\chi\,gh\bigr)
+      +d''\bigl(d'\chi\,gh\bigr),\label{r9ipg:symmetry}
+\end{equation}
+again with actual primitives on $U$. Their canonical extensions
+belong to $\mathcal P(X)$, and the identities hold globally in
+the original $\mathcal E$ boundary image.
+\end{proposition}
+\begin{proof}
+Subtract the exact cutoff identities to obtain
+\eqref{r9ipg:cutoff-change}. The function $\psi-\chi$ vanishes
+on an ordinary neighborhood of each polar set in $U$. Its products
+with the indicated mixed expressions therefore extend as actual
+forms across both polar sets. For symmetry, expand
+\eqref{r9ipg:cutoff} on each side. Since $g,h$ have even total
+degree, the difference is
+\[
+ -d'\chi\,d''(gh)-d''\chi\,d'(gh).
+\]
+This is the right side of \eqref{r9ipg:symmetry}: the two
+$D\chi\,gh$ terms cancel. The derivatives of $\chi$ vanish
+near $S\cap U$ and $T\cap U$, so these primitives too are actual
+on all of $U$.
+
+Each primitive has one degree $r-2$ and the other $r-1$.
+Both primitives and the resulting boundary have smaller degree
+strictly below $\operatorname{codim}Z\geq r$. The strict extension theorem therefore gives
+their unique continuous extensions and permits the displayed first
+derivatives to commute with extension. These are pole currents in
+$\mathcal P$, proving the global assertion. If a degree lies
+outside the actual range, its space is zero.
+\end{proof}
+
+\begin{proposition}[Actual transgression for an input boundary]
+\label{r9ipg:input-boundary}
+Suppose that the first input changes by an actual form
+\[
+ \Delta=d'u+d''v\quad\text{on }X^{\rm an}\setminus S^{\rm an},
+\]
+where $u,v$ are actual of degrees $(p-2,p-1)$ and $(p-1,p-2)$.
+Give this zero-cycle input curvature zero. With the same cutoff,
+\begin{equation}
+                  \Gamma_\chi(\Delta,h)=d'A+d''B\label{r9ipg:input-equation}
+\end{equation}
+on $U$, where
+\begin{equation}
+\begin{split}
+ A={}&\chi u\omega_h-d'\chi\,(d''u)h+d''\chi\,u(d'h),\\
+ B={}&\chi v\omega_h+d'\chi\,u(d'h)+d''\chi\,v(d'h).
+\end{split}\label{r9ipg:input-primitives}
+\end{equation}
+The forms $A,B$ are actual on $U$, and their canonical extensions
+are primitives in $\mathcal P(X)$ for the global current identity.
+The symmetric statement holds for a change of the second input.
+\end{proposition}
+\begin{proof}
+The terms $\chi u\omega_h$ and $\chi v\omega_h$ extend by
+zero near $S\cap U$. Every other term has a derivative of $\chi$
+and is supported away from both polar sets locally on $U$.
+Thus the formulas are global actual forms on $U$.
+
+The total degrees of $u$ and $v$ are odd. On the support of a
+derivative of $\chi$, all inputs are actual and $Dh=\omega_h$.
+The contribution of $d'u$ to \eqref{r9ipg:cutoff} is
+\[
+ \chi(d'u)\omega_h+d'\chi\,(Du)h-d''\chi\,(d'u)(d'h).
+\]
+Leibniz expansion identifies it with
+\[
+ d'\bigl(\chi u\omega_h-d'\chi(d''u)h+d''\chi u(d'h)\bigr)
+           +d''\bigl(d'\chi u(d'h)\bigr).
+\]
+The terms containing $D\chi\,u(d'h)$, $d'\chi(d''u)(d'h)$
+and $d'\chi u\omega_h$ cancel in pairs. The contribution of
+$d''v$ is
+\[
+ \chi(d''v)\omega_h-d''\chi(d''v)(d'h)
+   =d''\bigl(\chi v\omega_h+d''\chi v(d'h)\bigr).
+\]
+Adding proves \eqref{r9ipg:input-equation}. Each calculation
+also holds near a polar set, where the derivatives of $\chi$
+vanish and the remaining factors are actual. The degree and
+extension argument is exactly the one in the preceding proposition.
+For the second input use \eqref{r9ipg:symmetry} before and after
+the change; its extra primitives are already actual on $U$.
+\end{proof}
+
+\begin{theorem}[Proper product in the geometric boundary quotient]
+\label{r9ipg:intrinsic-proper-star}
+For actual Green representatives satisfying
+\eqref{r9ipg:proper-position}, the pair
+\[
+       (z\cdot w,[\Gamma_\chi(g,h)]_{\mathcal E})
+\]
+is independent of the cutoff and is symmetric. It is unchanged
+when either input, with its literal cycle fixed, is replaced by
+an allowed actual Green representative equal modulo
+$d'\mathcal E+d''\mathcal E$, provided the union of the old
+and new envelopes satisfies the same proper-position condition
+with the other input. It has literal actual curvature
+$\omega_g\omega_h$.
+
+These assertions hold before imposing the native rational principal
+relations. They establish a proper-position operation on the finer
+Green-pair quotient of the geometric. It is bilinear whenever the finitely
+many representatives and sums are placed in common proper envelopes.
+\end{theorem}
+\begin{proof}
+The canonical extension of \eqref{r9ipg:cutoff} is in
+$\mathcal P^{r-1,r-1}(X)\subset\mathcal E(X)$ by the strict
+codimension inequality. Its Green equation is the proper
+residue theorem. Proposition~\ref{r9ipg:cutoff-symmetry} proves
+cutoff independence and symmetry in the specified denominator.
+
+For an input change, put the two envelopes into their finite union.
+The difference of the two canonical Green currents is a geometric
+first boundary by hypothesis; in particular its double derivative
+is zero, so the literal curvatures agree. Its restriction is actual
+on the complement of that union. Lemma~\ref{r9ipg:pole-compatible}
+supplies actual $u,v$ on precisely that complement. Use a common
+cutoff for the union and the other envelope, then apply
+Proposition~\ref{r9ipg:input-boundary}. Its primitives lie in
+$\mathcal P\subset\mathcal E$, so equality holds in the finer
+quotient. The second input is treated by symmetry.
+For bilinearity, use common finite unions of the polar envelopes
+and one cutoff; every term of \eqref{r9ipg:cutoff} is bilinear
+in the Green pair data.
+\end{proof}
+
+\begin{corollary}[Complete actual secondary variation]
+\label{r9ipg:secondary-variation}
+For a global actual $\alpha\in B^{p-1,p-1}(X)$, replacing
+$(g,\omega_g)$ by $(g+\alpha,\omega_g+D\alpha)$ changes the
+proper product in the geometric boundary quotient by the literal
+actual secondary insertion
+\[
+                         [\alpha\omega_h]_{\mathcal E}.
+\]
+This equality retains the full actual class, including its
+$D$-closed part.
+\end{corollary}
+\begin{proof}
+The zero-cycle pair $(0,\alpha)$ has empty polar envelope.
+Its product with $h$ may be computed with cutoff $1$, for which
+\eqref{r9ipg:cutoff} is exactly $\alpha\omega_h$.
+If a cutoff on the larger original intersection complement is
+used instead, its difference from $1$ vanishes near the only
+remaining pole set $T$. Formula~\eqref{r9ipg:cutoff-change}
+therefore has actual primitives on that complement, whose
+low-degree extensions belong to $\mathcal P$. Bilinearity of
+the same cutoff expression proves the assertion.
+\end{proof}
+
+\section{Associativity with geometric primitives}
+Let $g,h,k$ be actual Green forms of weights $p,q,r\geq1$, with
+separately closed actual curvatures $a,b,c$, respectively. Let their
+algebraic polar envelopes be $S,T,R$, of codimensions at least
+$p,q,r$. Assume proper polar triple position:
+\begin{equation}
+ \begin{gathered}
+ \operatorname{codim}(S\cap T)\geq p+q,\qquad
+ \operatorname{codim}(T\cap R)\geq q+r,\qquad
+ \operatorname{codim}(S\cap R)\geq p+r,\\
+ \operatorname{codim}(S\cap T\cap R)\geq p+q+r.
+ \end{gathered}\label{r9gat:position}
+\end{equation}
+Set $t=p+q+r$, $Z=S\cap T\cap R$, and
+\[
+ U=X^{\mathrm{an}}\setminus Z^{\mathrm{an}},\qquad
+ V=X^{\mathrm{an}}\setminus(S\cup T\cup R)^{\mathrm{an}}.
+\]
+Empty polar sets have infinite codimension. Degrees outside the
+actual range are zero.
+
+Choose permitted inner cutoffs $\chi$ for $(g,h)$ and $\psi$ for
+$(h,k)$. Thus $\chi$ is defined off $S\cap T$, is zero near the
+remaining part of $S$, and is one near the remaining part of $T$;
+$\psi$ has the corresponding properties for $T,R$. Write
+\begin{equation}
+ A=\Gamma_\chi(g,h),\qquad B=\Gamma_\psi(h,k),\label{r9gat:inner}
+\end{equation}
+using the exact cutoff formula of Section~\ref{r11prod:proper-section}. Its curvatures are $ab,bc$.
+Choose permitted outer cutoffs $\phi,\theta$ on $U$, with
+\begin{equation}
+ \begin{array}{lll}
+ \phi=0\text{ near }(S\cap T)\cap U,
+ &\quad&\phi=1\text{ near }R\cap U,\\
+ \theta=0\text{ near }S\cap U,
+ &&\theta=1\text{ near }(T\cap R)\cap U.
+ \end{array}\label{r9gat:outer-cutoffs}
+\end{equation}
+All neighborhoods here and below are ordinary analytic neighborhoods
+inside the stated open. The two actual iterated products on $U$ are
+\begin{equation}
+ F=\Gamma_\phi(A,k),\qquad G=\Gamma_\theta(g,B).\label{r9gat:bracketings}
+\end{equation}
+
+\subsection{The finite transgression formula}
+
+The next expressions are initially defined only on $V$, where all
+three Green forms and all four cutoffs are actual. In particular,
+none of their intermediate products is a product of two currents.
+Put
+\begin{equation}
+ P=\chi(d''g)h,\qquad Q=\chi g(d'h),\label{r9gat:PQ}
+\end{equation}
+and define
+\begin{equation}
+ \begin{split}
+ U_0&=a\psi(d''h)k+\theta(d''g)B-\phi(d''A)k,\\
+ W_0&=a\psi h(d'k)+\theta g(d'B)-\phi A(d'k).
+ \end{split}\label{r9gat:initial-primitives}
+\end{equation}
+The correction forms are
+\begin{equation}
+ \begin{split}
+ V_0&=\psi(d'P)k+\theta(d'\psi)(d''g)hk,\\
+ J_0&=\psi P(d''k)-\theta(d''\psi)(d''g)hk,\\
+ L_0&=\psi Q(d'k)+\theta(d'\psi)gh(d'k).
+ \end{split}\label{r9gat:corrections}
+\end{equation}
+Their bidegrees are $(t-2,t-2)$, $(t-3,t-1)$, and
+$(t-1,t-3)$, respectively. Define on $V$
+\begin{equation}
+ \mathsf U=U_0-d''V_0+d'J_0,
+ \qquad
+ \mathsf W=W_0-d'V_0-d''L_0.\label{r9gat:corrected-primitives}
+\end{equation}
+Their respective bidegrees are $(t-2,t-1)$ and $(t-1,t-2)$.
+
+\begin{lemma}[The associator identity off the original poles]
+\label{r9gat:formal-identity}
+On $V$ one has the literal actual identity
+\begin{equation}
+                    F-G=d'\mathsf U+d''\mathsf W.\label{r9gat:actual-identity}
+\end{equation}
+\end{lemma}
+\begin{proof}
+On $V$, the Green equations are $Dg=a$, $Dh=b$, and $Dk=c$.
+The cutoff transgression is a literal actual identity
+there, and gives
+\[
+ A=ah-d'P-d''Q,\qquad
+ B=bk-d'\bigl(\psi(d''h)k\bigr)
+              -d''\bigl(\psi h(d'k)\bigr).
+\]
+Apply the same identity to the outer products. Their common leading
+term is $abk$, and subtraction gives
+$F-G=d'U_0+d''W_0$. All factors $a,b,c,g,h,k$ have even total
+degree, while the first derivatives in these formulas have odd
+total degree. The displayed order is therefore the cutoff order, with no omitted interchange signs.
+
+For any forms $V_0,J_0,L_0$ of the displayed degrees,
+\[
+ d'(-d''V_0+d'J_0)+d''(-d'V_0-d''L_0)=0
+\]
+by $d'^2=d''^2=d'd''+d''d'=0$. Thus the corrections do not
+change the boundary, proving \eqref{r9gat:actual-identity}.
+\end{proof}
+
+\begin{lemma}[Actual extension of the corrected primitives]
+\label{r9gat:actual-extension}
+The forms $\mathsf U,\mathsf W$ extend to actual forms on $U$.
+They may be chosen to vanish on ordinary neighborhoods in $U$ of
+each of $S\cap T$, $T\cap R$, and $S\cap R$. On these extensions,
+\eqref{r9gat:actual-identity} holds on all of $U$.
+\end{lemma}
+\begin{proof}
+We give local formulas and check their agreements. First consider
+points lying in exactly one of the three polar sets. On a neighborhood
+of $S\setminus(T\cup R)$ one has $\chi=\theta=0$; the other two
+Green forms are actual. The expressions in \eqref{r9gat:corrected-primitives}
+reduce on $V$ to
+\begin{equation}
+ \mathsf U=a(\psi-\phi)(d''h)k,
+ \qquad
+ \mathsf W=a(\psi-\phi)h(d'k).\label{r9gat:near-S}
+\end{equation}
+These are actual across the remaining part of $S$. On a neighborhood
+of $T\setminus(S\cup R)$, use $\chi=1$, $\psi=0$ to obtain
+\begin{equation}
+ \mathsf U=b(\theta-\phi)(d''g)k,
+ \qquad
+ \mathsf W=b(\theta-\phi)g(d'k).\label{r9gat:near-T}
+\end{equation}
+For a neighborhood of $R\setminus(S\cup T)$ one has
+$\psi=\phi=1$. The second summands of the correction forms vanish.
+The identities
+\[
+ \begin{split}
+ d''\bigl((d'P)k\bigr)-d'\bigl(P(d''k)\bigr)
+       &=-DP\,k+Pc,\\
+ d'\bigl((d'P)k\bigr)+d''\bigl(Q(d'k)\bigr)
+       &=(d'P+d''Q)d'k+Qc
+ \end{split}
+\]
+use that $P,Q$ are odd. Substituting $A=ah-d'P-d''Q$ gives
+\begin{equation}
+ \mathsf U=c(\theta-\chi)(d''g)h,
+ \qquad
+ \mathsf W=c(\theta-\chi)g(d'h).\label{r9gat:near-R}
+\end{equation}
+Here $g,h$ are actual. This proves actualness near every point of
+exactly one polar set.
+
+We next check the pair intersections; the triple intersection has
+been removed. Near $S\cap T$, the cutoff conditions give
+$\phi=\theta=\psi=0$. Every term of the corrected primitives
+there vanishes on $V$. Near $S\cap R$, they give
+$\chi=\theta=0$ and $\phi=\psi=1$, and the primitives again
+vanish. In both cases zero is the required actual extension.
+
+The remaining intersection $T\cap R$ is the reason for the second
+correction. There $g$ is actual and one has
+$\chi=\phi=\theta=1$. First apply only the first summands of
+\eqref{r9gat:corrections}, and denote the resulting forms by
+$\mathsf U_1,\mathsf W_1$. A Leibniz expansion, still on $V$,
+gives
+\begin{equation}
+ \begin{split}
+ \mathsf U_1={}&d'\bigl((d''\psi)(d''g)hk\bigr)
+                 +d''\bigl((d'\psi)(d''g)hk\bigr),\\
+ \mathsf W_1={}&d'\bigl((d'\psi)(d''g)hk\bigr)
+                 +d''\bigl((d'\psi)gh(d'k)\bigr).
+ \end{split}\label{r9gat:near-TR-cancellation}
+\end{equation}
+For example, the first line before regrouping is
+\[
+ (d'\psi)(d''g)d''(hk)
+ +(d''\psi)(d''g)d'(hk)-(d''\psi)a\,hk.
+\]
+This is precisely the first line of
+\eqref{r9gat:near-TR-cancellation}, because
+$d''d'\psi=-D\psi$ and $d'd''g=a$.
+For the second line the corresponding expansion is
+\[
+ \begin{split}
+ {}&-(D\psi)gh(d'k)-(d'\psi)g(d''h)(d'k)
+ +(d'\psi)ghc\\
+ &\qquad -(d'\psi)a\,hk+(d'\psi)(d''g)(d'h)k.
+ \end{split}
+\]
+It is $d'((d'\psi)(d''g)hk)+d''((d'\psi)gh(d'k))$.
+Since $\theta=1$ on this neighborhood, the second summands of
+\eqref{r9gat:corrections} cancel both lines exactly. Hence
+$\mathsf U=\mathsf W=0$ there on $V$, and zero gives their
+actual extension near $T\cap R$.
+
+For completeness, these extensions glue as actual forms without
+using a sheaf assertion for any boundary quotient. Choose the
+single-pole neighborhoods inside the complements of the other two
+polar sets. Their overlaps with each other are then contained in
+$V$, where the formulas agree with
+\eqref{r9gat:corrected-primitives}. On overlaps with a pair-intersection
+neighborhood, the corresponding differences $\psi-\phi$,
+$\theta-\phi$, or $\theta-\chi$ are zero, by the indicated
+constant cutoff values. Thus \eqref{r9gat:near-S}--\eqref{r9gat:near-R}
+agree literally with zero. These neighborhoods together with $V$
+cover $U$, proving the claimed actual gluing. No uniqueness of
+restriction of arbitrary high-degree forms across a polar set is
+being assumed.
+
+The boundary identity also holds on every member of this cover.
+Near the single polar sets, respectively, the associator is
+\[
+ \begin{split}
+ &a\bigl(\Gamma_\phi(h,k)-\Gamma_\psi(h,k)\bigr),\\
+ &b\bigl(\Gamma_\phi(g,k)-\Gamma_\theta(g,k)\bigr),\\
+ &c\bigl(\Gamma_\chi(g,h)-\Gamma_\theta(g,h)\bigr).
+ \end{split}
+\]
+The actual cutoff-change identity of Section~\ref{r11prod:proper-section} gives exactly the boundaries
+of \eqref{r9gat:near-S}--\eqref{r9gat:near-R}. Near the pair
+intersections the two bracketings agree literally: their common
+values are $abk$, $gbc$, and $ahc$ near $S\cap T$, $T\cap R$,
+and $S\cap R$, respectively. Both primitives are zero there.
+Together with Lemma~\ref{r9gat:formal-identity}, this proves
+\eqref{r9gat:actual-identity} on all of $U$.
+\end{proof}
+
+\subsection{Associativity before ambient boundary descent}
+
+\begin{theorem}[Proper associativity in the geometric current quotient]
+\label{r9gat:geometric-associativity}
+Under \eqref{r9gat:position}, the two proper products
+$\Gamma_\phi(\Gamma_\chi(g,h),k)$ and
+$\Gamma_\theta(g,\Gamma_\psi(h,k))$ have equal classes modulo
+$d'\mathcal E+d''\mathcal E$. More precisely, their canonical
+continuous extensions satisfy
+\begin{equation}
+ [F]-[G]=d'\overline{\mathsf U}+d''\overline{\mathsf W},
+ \qquad
+ \overline{\mathsf U},\overline{\mathsf W}\in\mathcal P(X)
+                                                   \subset\mathcal E(X),\label{r9gat:geometric-primitives}
+\end{equation}
+where the primitives are the unique continuous extensions of the
+actual forms constructed on $U$. Both products have literal
+curvature $abc$ and the same refined triple intersection cycle.
+
+Consequently the symmetric proper-position product is associative
+on properly positioned triples in its finer Green-pair quotient,
+with the representative independence and common-envelope conditions
+already stated in Theorem~\ref{r9ipg:intrinsic-proper-star}.
+\end{theorem}
+\begin{proof}
+The two primitives have smaller bidegree $t-2$, and their indicated
+first derivatives have smaller bidegree $t-1$. Both are strictly
+less than $\operatorname{codim}Z\geq t$. The strict extension theorem therefore extends
+the actual primitives and permits these two first derivatives to
+commute with extension. Their extensions are pole currents with
+the prescribed algebraic envelope, hence lie in $\mathcal P$.
+Extending the actual identity on $U$ proves
+\eqref{r9gat:geometric-primitives}. This argument never commutes
+the double derivative of a Green current across its residue threshold.
+
+The proper residue theorem, applied twice, gives curvature
+$abc$ in either bracketing. The associativity of refined
+proper intersections identifies their cycle terms, with their native
+coefficients. The displayed primitives have already been shown actual
+on the exact triple complement, so their extensions lie in the required
+geometric complex.
+
+Theorem~\ref{r9ipg:intrinsic-proper-star} proves cutoff and proper-position input-class
+independence in $d'\mathcal E+d''\mathcal E$. Thus the equality
+for the four arbitrary permitted cutoffs gives associativity of
+that operation whenever the representative triple and any required
+common unions satisfy \eqref{r9gat:position}. Degrees above
+$\dim X+1$ are zero by the actual dimension convention.
+\end{proof}
+
+\section{Native tame identities and relation moving}
+\subsection{Tame primitives on a resolution}
+
+For a prime carrier $D$ and $u\in K(D)^\times$, write
+$P(D,u)=i_*[-\log|u|]$, with $i$ its normalization map to the
+ambient carrier and with native integration weights.
+
+Let $N/K$ be normal projective integral of dimension $m$, and let
+$f,g\in K(N)^\times$. Write $v(f)=-\log|f|$. The actual forms
+\begin{equation}
+             v(f)d''v(g),\qquad v(g)d'v(f)\label{r9gtr:tame-forms}
+\end{equation}
+are defined off the union of the zero and pole divisors. Their
+types are $(0,1)$ and $(1,0)$, so the strict extension theorem gives their unique continuous
+extensions $A_N,B_N$, with no growth assumption.
+
+
+\begin{lemma}[The complete native tame identity]
+\label{r11prod:tame}
+For the currents $A_N,B_N$ just defined,
+\[
+ d'A_N+d''B_N
+ =-\sum_D P\left(D,(-1)^{m_Dn_D}f^{n_D}/g^{m_D}\right),
+\]
+where $m_D=\operatorname{ord}_D(f)$ and
+$n_D=\operatorname{ord}_D(g)$. The quotient in the symbol is formed
+before restriction to $D$.
+\end{lemma}
+\begin{proof}
+Remove a closed set of codimension at least two so that the remaining
+divisor components are regular and disjoint. At a generic divisor write
+$f=t^m a$, $g=t^n b$, with $a,b$ regular units, and put
+$\ell=-\log|t|$, $\alpha=-\log|a|$, $\beta=-\log|b|$.
+The unit functions are actual and $D\alpha=D\beta=0$.
+The terms with coefficient $mn$ in the two primitives have sum of
+differentials zero, because their canonical extensions are
+$d''[\ell^2/2]$ and $d'[\ell^2/2]$ and
+$d'd''+d''d'=0$. These first-derivative identities hold in the
+strict range of the scalar extension theorem.
+The remaining mixed terms give
+\[
+\begin{split}
+ d'[\ell\,d''\beta]+d''[\beta\,d'\ell]
+   &=-\beta D[\ell]=\beta\,\delta_D,\\
+ d'[\alpha\,d''\ell]+d''[\ell\,d'\alpha]
+   &=\alpha D[\ell]=-\alpha\,\delta_D.
+\end{split}
+\]
+The unit--unit terms have zero sum. Hence the contribution is
+$(m\beta-n\alpha)\delta_D$. The valuation of
+$(-1)^{mn}a^n/b^m$ is $n\alpha-m\beta$, since $|-1|=1$.
+This gives the asserted term with its minus sign. All products in this
+calculation either have an actual unit coefficient or are the specified
+low-degree extension of $\ell^2/2$; no separate product of a singular
+logarithm with its own divisor current has been used.
+
+After summing over the divisors, the difference between the two sides
+is a current of bidegree $(1,1)$ supported in codimension at least two.
+Strict supported-current vanishing makes this difference zero. Native
+integration on each normalization includes the residue field degrees,
+so the formula has the stated multiplicities.
+\end{proof}
+
+\begin{lemma}[Birational transport of the complete tame identity]
+\label{r9gtr:resolved-tame}
+Choose a smooth projective resolution $q:Y\to N$ which is an
+isomorphism off an algebraic subset of codimension at least two.
+Use $f_Y=q^*f,g_Y=q^*g$, and let $A_Y,B_Y$ be the canonical
+continuous extensions of the two corresponding actual forms.
+Then
+\begin{equation}
+              q_*A_Y=A_N,\qquad q_*B_Y=B_N.\label{r9gtr:primitive-transport}
+\end{equation}
+The currents $A_Y,B_Y$ satisfy the strict pole condition
+\eqref{r9gtr:carrier-range}. The pushed identity is the unchanged
+native tame-symbol identity on $N$:
+\begin{equation}
+ d'A_N+d''B_N
+       =-\sum_D P\left(D,(-1)^{m_Dn_D}
+                              f^{n_D}/g^{m_D}\right),\label{r9gtr:tame-identity}
+\end{equation}
+where $m_D=\operatorname{ord}_D f$ and
+$n_D=\operatorname{ord}_D g$, and the quotient is restricted
+to $D$ only after its valuation has cancelled.
+\end{lemma}
+\begin{proof}
+A characteristic-zero projective resolution may be chosen to be an
+isomorphism over the regular locus. Normality implies regularity in
+codimension one, so its non-isomorphism locus is contained in an
+algebraic subset $Z$ of codimension at least two. For a curve or a
+zero-dimensional normal carrier this may be taken as the identity.
+
+The two forms on $Y$ are actual off the union $S_Y$ of their
+principal divisors. The smaller index of each type is zero and
+$\operatorname{codim}S_Y\geq1$; when the divisor union is empty
+use the empty pole set. The strict extension theorem makes their extensions continuous and
+puts them in the strict pole range on this smooth integral $Y$.
+This argument does not require the inverse image of a higher
+codimension Green pole set to retain its codimension.
+
+Proper native push is continuous on the full normal-carrier test
+spaces. On $N\setminus Z$ the map $q$ is an isomorphism, and
+its native degree is one. The two pushed currents there agree
+with $A_N,B_N$: this is literal equality off the principal
+divisors, followed by strict-range uniqueness in types $(0,1),(1,0)$.
+The strict extension theorem across $Z$ gives \eqref{r9gtr:primitive-transport}, since
+the smaller index zero is strictly below $\operatorname{codim}Z$.
+No pullback of a current boundary has occurred; only the rational
+functions and their actual forms were pulled to $Y$.
+
+Lemma~\ref{r11prod:tame}, applied on $Y$ and then pushed,
+gives the same equation by \eqref{r9gtr:primitive-transport}.
+One may also check the right side directly. A divisor of $Y$
+mapping onto a divisor of $N$ is its strict transform over the
+regular generic point, with the same valuation and residue
+function field. Its native principal norm is the original term.
+An exceptional divisor maps into codimension at least two, so
+its principal current pushes to zero by the dimension-drop identity. This includes divisors on which both
+pulled functions have nonzero orders. Their combined tame quotient
+is formed first, as in Lemma~\ref{r11prod:tame}; no individual product
+of a singular logarithm with a common divisor current is used.
+Thus there is no missing exceptional term or changed degree factor.
+\end{proof}
+
+\subsection{The degree-two regulator in the geometric quotient}
+
+Use the normalized cubical complex with
+$\square=\mathbf P^1\setminus\{1\}$ and
+\[
+ \partial_k=\sum_{i=1}^k(-1)^{i-1}
+                       (\partial_{i,0}-\partial_{i,\infty}).
+\]
+For a one-chain $B$, write $P_B$ for its unchanged native principal
+current: normalize its projective closure, use the coordinate
+function, and push its valuation current properly to $X$.
+The norm theorem identifies it with a finite ordinary
+principal chain, so native principal membership gives $P_B\in\mathcal E(X)$ and $DP_B=-\delta_{\partial B}$.
+
+\begin{theorem}[Geometric primitives for every cubical two-boundary]
+\label{r9gtr:cubical-boundary}
+For every rational cubical two-chain $C\in z^r(X,2)_{\mathbf Q}$,
+\begin{equation}
+             P_{\partial C}\in
+                d'\mathcal E^{r-2,r-1}(X)
+                  +d''\mathcal E^{r-1,r-2}(X).\label{r9gtr:geometric-cubical}
+\end{equation}
+The assertion uses the original actual topology and original
+differential images. It holds with the original native norms and
+all scheme multiplicities.
+\end{theorem}
+\begin{proof}
+Treat an integral component of $C$ first. Let $N$ be the
+normalization of its projective closure in
+$X\times(\mathbf P^1)^2$, let $a:N\to X$ be projection, and
+write $f=t_1,g=t_2$. The tame identity gives, with the cubical face signs,
+\begin{equation}
+                   P_{\partial C}=d'a_*A_N+d''a_*B_N.\label{r9gtr:ambient-cubical}
+\end{equation}
+Here the first pair of faces has sign $+$ and the second has
+sign $-$. In the tame formula, a divisor with orders $(m,0)$
+contributes $-P(D,g^{-m})=mP(D,g)$, and one with orders
+$(0,n)$ contributes $-P(D,f^n)=-nP(D,f)$, as required.
+Admissibility excludes a divisor inside two zero/infinity faces.
+For a divisor over an omitted face, one coordinate is identically
+$1$, and the corresponding tame symbol is $1$. Thus its native
+principal term is zero. These are the complete
+tame-symbol calculations, not separate logarithmic residue products.
+
+Resolve $N$ as in Lemma~\ref{r9gtr:resolved-tame} and set
+\[
+                 U=(a q)_*A_Y,
+                 \qquad W=(a q)_*B_Y.
+\]
+Equation~\eqref{r9gtr:primitive-transport} proves that these are
+the witnesses in \eqref{r9gtr:ambient-cubical}. The source has
+dimension $\dim X+2-r$, so their ambient types are
+$(r-2,r-1)$ and $(r-1,r-2)$. The two currents on the smooth
+integral resolution have minimum degree zero below a divisor
+codimension. Corollary~\ref{r9gtr:carrier-witnesses} consequently
+gives global actual $u,w$ with $KU=Iu$ and $KW=Iw$.
+
+The boundary target $T=P_{\partial C}$ already belongs to
+$\mathcal E$ by native principal
+membership. It also satisfies $DT=0$, since $\partial^2=0$.
+Lemma~\ref{r9gtr:witness-replacement} applies and gives
+\eqref{r9gtr:geometric-cubical}, with the explicit witnesses
+\eqref{r9gtr:replacement-formula}. A zero-dimensional resolution
+contributes zero forms of types $(0,1),(1,0)$. Negative output
+bidegrees likewise give zero currents by the native degree
+convention. Thus all edge weights are covered.
+
+Finite sums with the rational coefficients of $C$ prove the
+general statement. Degenerate one-chains have zero native current
+in the normalized convention, so the same conclusion
+holds when a boundary is specified only modulo degeneracies.
+\end{proof}
+
+\begin{corollary}[An intrinsic target for the native degree-one regulator]
+\label{r9gtr:intrinsic-regulator}
+The native assignment on closed cubical one-chains factors through
+a homomorphism
+\begin{equation}
+ \rho_{\mathcal E,X}:\mathrm{CH}^r(X,1)_{\mathbf Q}
+                    \longrightarrow H_A^{r-1,r-1}(B(X)).\label{r9gtr:regulator-map}
+\end{equation}
+Its composition with the actual-image map to the continuous
+secondary quotient is the native degree-one regulator defined by the
+same currents. No injectivity of that actual-image map or of
+$\rho_{\mathcal E,X}$ is asserted.
+\end{corollary}
+\begin{proof}
+For a closed $B$, the native current $P_B$ lies in $\mathcal E$
+and has $DP_B=0$. Geometric normalization identifies its geometric Aeppli class with
+a unique actual Aeppli class. Theorem~\ref{r9gtr:cubical-boundary}
+makes this class unchanged when $B$ is modified by a cubical
+two-boundary. Additivity and the degeneracy convention
+give the displayed map. Forgetting geometric primitives to all
+continuous primitives sends its defining current to the same
+$P_B$; this proves the compatibility with the native
+regulator, without a new argument about its image.
+\end{proof}
+
+\subsection{Moving relations while preserving their current class}
+
+For a finite family of algebraic closed subsets of the smooth
+projective $X$, let $G_\bullet\subset z^r(X,\bullet)_{\mathbf Q}$ be
+the cubical subcomplex of cycles meeting each support and each face
+properly. Goodness is imposed componentwise before cancellation.
+The inclusion is a quasi-isomorphism: this is the rational cubical
+moving theorem for regular quasi-projective varieties
+\cite[Corollary~3.2]{LevineHCRevisited}. Passing from the standard
+cube to $\mathbf P^1\setminus\{1\}$ and taking the normalized
+complex preserves the statement and its face convention. In the
+following argument only injectivity in degree zero and surjectivity
+in degree one are used.
+
+\begin{theorem}[Relation moving retains the geometric current class]
+\label{r9gtr:relation-moving}
+For every one-chain $B$ with $\partial B\in G_0$, there exist
+$B'\in G_1$ and a two-chain $C$ such that, in the normalized
+complex,
+\begin{equation}
+           \partial B'=\partial B,
+           \qquad B-B'=\partial C,
+           \qquad P_B-P_{B'}\in d'\mathcal E+d''\mathcal E.\label{r9gtr:fine-moving}
+\end{equation}
+The equality of native currents is taken in the original geometric
+quotient, with no closure of its relation space.
+\end{theorem}
+\begin{proof}
+The boundary $\partial B$, regarded as an element of $G_0$, has
+zero class in the full degree-zero homology. Injectivity of
+$H_0(G_\bullet)\to H_0(z^r(X,\bullet)_{\mathbf Q})$ gives
+$B_0\in G_1$ with $\partial B_0=\partial B$.
+The chain $B-B_0$ is closed. Surjectivity in degree-one homology
+gives a good closed one-chain $B_1$ representing its class.
+Thus $B'=B_0+B_1$ satisfies $B-B'=\partial C$ for a two-chain
+$C$ in the full normalized complex. This gives the first two
+assertions with the prescribed literal boundary.
+Theorem~\ref{r9gtr:cubical-boundary} now gives the last assertion
+of \eqref{r9gtr:fine-moving}. Only the algebraic quasi-isomorphism and the explicitly proved
+two-boundary identity enter this step; individual projected
+principal carriers need not be proper to the support family.
+\end{proof}
+
+\section{Principal multiplication on a good cubical graph}
+\label{sec:r9gcp}
+
+Good position is a condition on the chain and its separate faces.
+It is not a condition on its projected rational-function carrier.
+We prove principal multiplication with those exact good-chain
+conditions. The key step is to regularize its specified witnesses
+by a fixed mixed kernel and then apply
+Lemma~\ref{r9gtr:witness-replacement}.
+
+\subsection{Fixed-kernel regularization of cutoff witnesses}
+
+We first record how the uniform fixed-kernel neighborhood is used. For a
+current of type $(a,b)$ on $X$, the testing output of the fixed
+actual diagonal kernel has type $(n-a,n-b)$. If an algebraic
+closed set $Z$ satisfies
+\begin{equation}
+                     \min(a,b)<\operatorname{codim}_X Z,\label{r9gcp:target-range}
+\end{equation}
+The uniform fixed-kernel theorem gives one ordinary neighborhood $V$ of $Z^{\rm an}$ on
+which \emph{all} those kernel tests vanish. Choose a global actual
+smooth $\nu$ which is zero near $Z$ and one outside $V$.
+Then for every complementary actual test $\beta$,
+\begin{equation}
+                 T(K_X\beta)=T(\nu K_X\beta).\label{r9gcp:fixed-cutoff}
+\end{equation}
+The choice of $\nu$ is independent of $\beta$ and of its moment
+presentation. Finite collections of bidegrees can use one smaller
+common neighborhood. This is the uniform actual mixed-kernel theorem;
+no finite exterior-product presentation is being assumed.
+
+Let $\gamma,h$ be allowed actual Green forms of weights $r,q\geq1$,
+with pole envelopes $S,T$, and assume
+\begin{equation}
+ \operatorname{codim}S\geq r,\qquad
+ \operatorname{codim}T\geq q,\qquad
+ \operatorname{codim}(S\cap T)\geq r+q.\label{r9gcp:proper-pair}
+\end{equation}
+Let $\chi$ be a permitted cutoff for $(\gamma,h)$: it is zero
+near $S$ and one near $T$ on the complement of $S\cap T$.
+The reversed polar identity has specified continuous witnesses
+\begin{equation}
+ A_\chi=[(1-\chi)(d''h)\gamma],
+ \qquad B_\chi=[(1-\chi)h(d'\gamma)].\label{r9gcp:polar-witnesses}
+\end{equation}
+The brackets here denote the mixed-current construction of the
+polar identity, followed by the strict extension theorem extension across $S\cap T$.
+They do not denote an unrestricted product of currents.
+
+\begin{lemma}[Regularization of the reversed polar witnesses]
+\label{r9gcp:polar-kernel}
+The currents $KA_\chi$ and $KB_\chi$ are global actual integration
+currents. Their types before regularization are
+$(r+q-2,r+q-1)$ and $(r+q-1,r+q-2)$.
+\end{lemma}
+\begin{proof}
+Their smaller degree is $r+q-2<\operatorname{codim}(S\cap T)$.
+Apply \eqref{r9gcp:fixed-cutoff} with $Z=S\cap T$ and use a
+common $\nu$ for the two types. The coefficient forms
+\[
+              c_A=\nu(1-\chi)d''h,\qquad
+              c_B=\nu(1-\chi)h
+\]
+extend to global actual forms on $X$. Indeed $\nu$ is identically
+zero near the missing intersection, and $1-\chi$ is identically
+zero near every remaining point of $T$. The extension is literal
+zero on these ordinary neighborhoods and glues to the displayed
+actual formula on their complement.
+
+On the support of $\nu$, the mixed-current definition therefore
+gives
+\begin{equation}
+             \nu A_\chi=c_A[\gamma],\qquad
+             \nu B_\chi=c_B\,d'[\gamma].\label{r9gcp:polar-global-coefficients}
+\end{equation}
+The first derivative of $[\gamma]$ is the canonical continuous
+extension of $d'\gamma$, since both source and target types have
+smaller index $r-1<\operatorname{codim}S$.
+Thus $[\gamma]$ and $d'[\gamma]$ are strict-pole currents.
+Multiplication by a fixed global actual coefficient is absorbed
+into the actual mixed diagonal kernel, with the order of
+the factors. The native
+carrier-kernel theorem with carrier $X$, makes
+$K(c_A[\gamma])$ and $K(c_Bd'[\gamma])$ actual.
+Equation~\eqref{r9gcp:fixed-cutoff} identifies them with the two
+claimed outputs. This proves actualness on all complementary
+actual tests, including mixed moment presentations.
+\end{proof}
+
+The lemma asserts kernel regularity of these specified witnesses.
+The witnesses themselves need not be pole currents on $X$, and
+no statement about regularizing arbitrary continuous currents is
+used.
+
+\subsection{The image of a good-chain polar intersection}
+
+Let $B$ be an integral codimension-$r$ cubical one-cycle good
+relative to $T$ in the sense: it and each of its separate
+zero and infinity faces meet $T$ properly before cancellation.
+Let $N$ be the normalization of its projective closure in
+$X\times\mathbf P^1$, let $a:N\to X$ be projection, and let
+$t:N\to\mathbf P^1$ be the parameter. Put
+\[
+ M=N\setminus t^{-1}(1),\qquad u=-\log|t|,
+ \qquad \beta=a^*h
+\]
+on the actual domain of the last expression. This is actual
+pullback only. The residue theorem on $M$ defines its
+canonical continuous Green pair, with curvature $a^*\omega_h$.
+Good position gives
+\begin{equation}
+ \operatorname{codim}_M a^{-1}T\geq q,\qquad
+ \operatorname{codim}_M
+       \bigl(|\operatorname{div}t|\cap a^{-1}T\bigr)\geq q+1 .\label{r9gcp:normal-good-position}
+\end{equation}
+
+The principal-product calculation has continuous mixed
+primitives on $M$
+\begin{equation}
+                    A_N=[(d''u)\beta],\qquad
+                    B_N=[u(d'\beta)].\label{r9gcp:normal-witnesses}
+\end{equation}
+Both vanish on an ordinary neighborhood of the omitted fiber:
+$u,d'u,d''u$ are zero on $|t-1|<1$. We extend these entire
+currents by zero to $N$, exactly as in the normal-carrier extension theorem and the original
+good-chain proof. The proper pushed witnesses
+\begin{equation}
+                         A=a_*A_N,\qquad B^\sharp=a_*B_N\label{r9gcp:pushed-witnesses}
+\end{equation}
+have types $(r+q-2,r+q-1)$ and $(r+q-1,r+q-2)$.
+The superscript distinguishes the second witness from the
+algebraic chain.
+
+\begin{lemma}[Regularization of the good-chain witnesses]
+\label{r9gcp:good-witness-kernel}
+Both $KA$ and $KB^\sharp$ are global actual integration currents.
+This holds for the original normal carrier and its native finite
+constant field. It does not require a proper-position statement
+for the projected carrier $a(N)$ or for the inverse image of $T$
+on a resolution.
+\end{lemma}
+\begin{proof}
+Define the algebraic closed set
+\begin{equation}
+                    Z=\overline{a(M\cap a^{-1}T)}\subset X .\label{r9gcp:image-pole}
+\end{equation}
+The dimension of $N$ is $n+1-r$. By
+\eqref{r9gcp:normal-good-position}, Chevalley's image and its
+closure have dimension at most $n+1-r-q$. Consequently
+\begin{equation}
+              \operatorname{codim}_X Z\geq r+q-1
+                                      >r+q-2.\label{r9gcp:image-dimension}
+\end{equation}
+Use \eqref{r9gcp:fixed-cutoff} for this $Z$ in the two pushed
+primitive types, choosing one $\nu$. Notice that the set is
+formed from the open graph before closing its image. Components
+lying entirely over $t=1$ are not included by an unjustified
+projected-carrier condition.
+
+Choose an actual smooth function $\zeta$ on $N$, pulled from
+$\mathbf P^1$, which is zero near $t^{-1}(1)$ and one outside
+$|t-1|<1$. It may be chosen so that multiplication by $\zeta$
+fixes $[u]$, $d'[u]$, and $d''[u]$: these currents are literally
+zero on that disk. The coefficient forms
+\begin{equation}
+          c_0=\zeta\,a^*\nu\,\beta,\qquad
+          c_1=\zeta\,a^*\nu\,d'\beta\label{r9gcp:normal-coefficients}
+\end{equation}
+extend as global actual forms on the normal projective $N$.
+To see this at a point of $a^{-1}T$ not over $1$, its image
+belongs to $Z$ and $a^*\nu$ is zero on an ordinary neighborhood.
+At a point over $1$, $\zeta$ is zero on an ordinary
+neighborhood. On the remaining open $\beta$ and $d'\beta$ are
+actual. The local zero extensions agree literally with the
+displayed forms on overlaps.
+
+The mixed-current construction in the normal-carrier calculus, followed by its zero
+extension at the omitted fiber, now yields exact equalities
+\begin{equation}
+       \nu A=a_*\bigl((d''[u])c_0\bigr),\qquad
+       \nu B^\sharp=a_*\bigl([u]c_1\bigr).\label{r9gcp:low-log-expression}
+\end{equation}
+At a remaining zero or pole of $t$, this is the defining product
+of the low-degree logarithmic current with a global actual
+coefficient. Near the excluded inverse image of $T$ or the
+omitted fiber both relevant masked expressions are zero.
+Thus \eqref{r9gcp:low-log-expression} is an identity of the
+original currents, not an extension argument across a
+high-degree residue threshold.
+
+Choose a smooth projective resolution $q:Y\to N$, isomorphic
+over its regular locus. Set $u_Y=-\log|q^*t|$.
+The low-degree current identities
+\begin{equation}
+                q_*[u_Y]=[u],\qquad
+                q_*d''[u_Y]=d''[u]\label{r9gcp:low-log-transport}
+\end{equation}
+hold by native degree-one transport. They can equally be checked
+by strict-range uniqueness: first off the codimension-at-least-two
+non-isomorphism locus and then across it, in types $(0,0)$
+and $(0,1)$. The first derivative commutes with proper push.
+Only rational functions and actual coefficient forms are
+pulled to $Y$.
+
+Apply the native projection formula for global actual coefficients
+to \eqref{r9gcp:low-log-expression}. It becomes
+\begin{equation}
+ \begin{split}
+ \nu A&=(a q)_*\bigl((d''[u_Y])q^*c_0\bigr),\\
+ \nu B^\sharp&=(a q)_*\bigl([u_Y]q^*c_1\bigr).
+ \end{split}\label{r9gcp:smooth-expression}
+\end{equation}
+The two actual coefficients are absorbed into the pulled mixed
+kernel for $a q$, using the native product-projection
+identity. The remaining input currents on $Y$ have types
+$(0,1)$ and $(0,0)$ and are actual off the principal divisor of
+$q^*t$. They satisfy the strict pole condition with smaller
+degree zero. The native carrier-kernel theorem therefore proves
+that $K(\nu A)$ and $K(\nu B^\sharp)$ are actual. It explicitly
+permits smooth projective integral $Y$ with a finite constant
+field. We have not used geometric proper-push closure on an
+unauthorized source.
+
+Finally \eqref{r9gcp:fixed-cutoff} says that $KA=K(\nu A)$ and
+$KB^\sharp=K(\nu B^\sharp)$. All choices were made for the
+fixed kernel and the specified algebraic supports, independently
+of its input actual test. This proves the lemma.
+\end{proof}
+
+\subsection{Principal products before ambient boundary descent}
+
+Let $(z,h)$ be the Green pair of weight $q$, with actual separately
+closed curvature $b$. Let $B$ now be a finite rational good
+one-chain of codimension $r$. Write $P_B$ for its unchanged
+native principal current. Let $\gamma$ be an allowed actual
+Green representative of the principal pair with literal cycle
+$\partial B$, curvature zero, and envelope $S$ satisfying
+\eqref{r9gcp:proper-pair}. Assume its \emph{finer} current class
+is the native one:
+\begin{equation}
+             [\gamma]-P_B=d'U_0+d''W_0,
+                       \qquad U_0,W_0\in\mathcal E(X).\label{r9gcp:fine-principal-class}
+\end{equation}
+This hypothesis is not replaced by equality only in the ambient
+continuous quotient.
+
+\begin{theorem}[Good-chain principal descent in the geometric quotient]
+\label{r9gcp:good-principal}
+There is a finite rational native principal chain $c$ in
+codimension $r+q$ such that
+\begin{equation}
+            \partial c=(\partial B)\cdot z,\qquad
+            [\Gamma_\chi(\gamma,h)]-P_c
+                                \in J_{\mathcal E}^{r+q-1,r+q-1}(X).\label{r9gcp:principal-descent}
+\end{equation}
+The chain $c$ is obtained by the native norm of the coordinate
+function on the refined inverse-image cycle on the normal graph,
+with its scheme multiplicities. The conclusion holds for every permitted cutoff.
+\end{theorem}
+\begin{proof}
+We keep track of the specified witnesses. For an integral component
+of $B$, form the refined
+cycle $I_a(z)$ on $M$, takes its closure on $N$, restricts $t$
+at its generic components, and norm-pushes the resulting principal
+chain to $X$. The good-face condition makes $t$ a unit at those
+generic points. The omitted fiber contributes value $1$, so it
+introduces no additional principal valuation. Summing with the
+coefficients of $B$ gives the original chain $c$ and the exact
+cycle identity in \eqref{r9gcp:principal-descent}.
+
+Put
+\[
+                R_B=h\delta_{\partial B}+bP_B .
+\]
+This is the proper carrier current, with its native
+meaning; it is not a new arbitrary product of currents.
+The scalar polar identity on the normal graph, computed below, gives
+\begin{equation}
+                 P_c-R_B=d'A+d''B^\sharp ,\label{r9gcp:graph-identity}
+\end{equation}
+where the witnesses are the sums of
+\eqref{r9gcp:pushed-witnesses}. The signs can be checked on the
+actual domain before extension:
+\[
+ d'\bigl((d''u)\beta\bigr)+d''\bigl(u(d'\beta)\bigr)
+                   =(Du)\beta-uD\beta .
+\]
+Here $Du=-\delta_{\operatorname{div}t}$ and
+$D\beta=a^*b-\delta_{I_a(z)}$. This is
+$u\delta_{I_a(z)}-\beta\delta_{\operatorname{div}t}-u a^*b$,
+which is precisely \eqref{r9gcp:graph-identity} after the
+residue and norm calculation. The normal-carrier extension theorem supplies its original
+continuous extension and proper push. Lemma
+\ref{r9gcp:good-witness-kernel} makes $KA,KB^\sharp$ actual.
+
+Set $R_\gamma=h\delta_{\partial B}+b[\gamma]$.
+The reversed polar identity is
+\begin{equation}
+ R_\gamma-[\Gamma_{1-\chi}(h,\gamma)]
+                         =d'A_\chi+d''B_\chi .\label{r9gcp:reverse-polar}
+\end{equation}
+Proposition~\ref{r9ipg:cutoff-symmetry} has pole-current witnesses
+\begin{equation}
+ \begin{split}
+ [\Gamma_\chi(\gamma,h)]
+       -[\Gamma_{1-\chi}(h,\gamma)]&=d'S_\chi+d''T_\chi,\\
+ S_\chi=[d''\chi\,\gamma h],\qquad
+ T_\chi&=[d'\chi\,\gamma h].
+ \end{split}\label{r9gcp:symmetry}
+\end{equation}
+In particular $S_\chi,T_\chi\in\mathcal P\subset\mathcal E$.
+The two witnesses in \eqref{r9gcp:reverse-polar} have actual
+$K$-images by Lemma~\ref{r9gcp:polar-kernel}.
+
+Finally $R_\gamma-R_B=b([\gamma]-P_B)$. Since $b$ is separately
+closed and has even total degree, \eqref{r9gcp:fine-principal-class}
+gives
+\begin{equation}
+                   R_\gamma-R_B=d'(bU_0)+d''(bW_0).\label{r9gcp:closed-coefficient}
+\end{equation}
+The geometric actual coefficient action keeps $bU_0,bW_0$ in
+$\mathcal E$. Combining
+\eqref{r9gcp:graph-identity}--\eqref{r9gcp:closed-coefficient}
+therefore gives an exact continuous-boundary expression
+\begin{equation}
+ \begin{split}
+ T_0&=[\Gamma_\chi(\gamma,h)]-P_c=d'U+d''W,\\
+ U&=S_\chi-A_\chi+bU_0-A,\\
+ W&=T_\chi-B_\chi+bW_0-B^\sharp .
+ \end{split}\label{r9gcp:combined-witnesses}
+\end{equation}
+All summands of $KU,KW$ are actual: this follows from the two
+lemmas for the mixed witnesses and from $K|_{\mathcal E}=IR_X$
+for the remaining terms. The target $T_0$ lies in $\mathcal E$,
+since the proper product is a pole current and $P_c\in\mathcal E$
+by native principal membership. Apply Lemma~\ref{r9gtr:witness-replacement}.
+If $KU=Iu_0$ and $KW=Iw_0$, explicit original geometric
+primitives are
+\begin{equation}
+            Iu_0+Gd''T_0-d''GT_0,\qquad Iw_0-Gd'T_0 .\label{r9gcp:final-primitives}
+\end{equation}
+They prove \eqref{r9gcp:principal-descent}. No closure of a
+boundary image or disappearance of merely selected periods is
+involved.
+\end{proof}
+

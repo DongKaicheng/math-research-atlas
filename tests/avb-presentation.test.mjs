@@ -172,7 +172,7 @@ test('Comparison formulas retain the detailed mathematical tables, formulas and 
 
 test('Previous formula navigation and current R9 navigation retain their exact links and selected sections',async()=>{
  const previousLinks=[['/','Overview'],['/results/','Results'],['/conjectures/','Conjectures'],['/comparison/','Comparison'],['/plan/','Plan'],['/supplement/','Supplement'],['/papers/','Papers']];
- const currentLinks=[['/','Overview'],['/theory/','Theory'],['/results/','Results'],['/conjecture/','Conjecture'],['/monograph/','Monograph & Archive'],['/collaboration/','Collaborate']];
+ const currentLinks=[['/','Overview'],['/theory/','Theory'],['/results/','Results'],['/conjecture/','Conjecture'],['/monograph/','Monographs'],['/collaboration/','Collaborate']];
  const currentSections={'/':'/','/results/':'/results/','/comparison/':'/theory/','/plan/':'/conjecture/'};
  for(const [data,expected,isCurrent] of [[previousFormulaReader,previousLinks,false],[presentation.data,currentLinks,true]])for(const route of Object.keys(currentSections)){
   const {html}=await page(route,{presentation:data});

@@ -1,3 +1,5 @@
+import {buildSharedEditions} from './build-avb-integration.mjs';
+import {loadSharedReading,guideEdition} from '../lib/avb-integration.mjs';
 import {readFile,writeFile,mkdir,readdir,cp,access} from 'node:fs/promises';
 import path from 'node:path';
 import {createHash} from 'node:crypto';
@@ -219,6 +221,7 @@ export async function buildAdelicRiemannRoch({root,output,base,origin,repository
   if(process.env.AVB_FULL_PREVIEW!=='1')await deliverAvbEdition({root,output,base,origin,manifest});
   if(presentation.data.readerEdition){
     const monograph=await buildAvbMonograph({root,output,base});
+ const sections=await loadSharedReading(root);
     routes.push(...monograph.routes);indexableRoutes.push(...monograph.indexableRoutes);searchIndex.push(...monograph.searchIndex);
     if(process.env.AVB_FULL_PREVIEW==='1'){
       const sourceRoutes={'/':'/','/theory/':'/map/','/results/':'/results/','/conjecture/':'/conjectures/','/monograph/':'/papers/'};
@@ -228,10 +231,12 @@ export async function buildAdelicRiemannRoch({root,output,base,origin,repository
         const raw=await readFile(path.join(fixed,filename(sourceRoute)),'utf8');
         if(sha(raw)!==source.sha256)throw Error('AVB frozen preview shell hash mismatch: '+sourceRoute);
         const legacy=projectAvbHTML(raw,{projectPath:P,fixedPath:F,base,origin,current:true,presentation:presentation.data,sourceSHA256:source.sha256,logicRenderer:renderAvbLogic,collaborationLinks,rawBase:'https://raw.githubusercontent.com/DongKaicheng/math-research-atlas/main/content/adelic-riemann-roch/releases/'+edition+'/'});
-        const page=renderAvbR9Page(legacy,{route,base,origin,links:monograph.book.links,monographEdition:monograph.book.manifest.edition,...(route==='/'?{legacyOverviewHTML:legacy}:route==='/results/'?{legacyResultsHTML:legacy}:{})});
+        const page=renderAvbR9Page(legacy,{route,base,origin,sections,feedbackVersion:guideEdition,links:monograph.book.links,monographEdition:monograph.book.manifest.edition,...(route==='/'?{legacyOverviewHTML:legacy}:route==='/results/'?{legacyResultsHTML:legacy}:{})});
         const target=path.join(output,filename(P+route));await mkdir(path.dirname(target),{recursive:true});await writeFile(target,page);
       }
     }
+    const shared = await buildSharedEditions({root,output,base,loadPage,book:monograph.book,sections,records});
+    routes.push(...shared.routes);indexableRoutes.push(...shared.indexableRoutes);searchIndex.push(...shared.searchIndex);
     for(const route of avbR9Routes){
       const metadata=avbR9Metadata(route);
       if(!routes.includes(P+route))routes.push(P+route);

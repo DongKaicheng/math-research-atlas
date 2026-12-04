@@ -4,7 +4,7 @@ const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;',
 
 export const avbR9Navigation = Object.freeze([
   ['/', 'Overview'], ['/theory/', 'Theory'], ['/results/', 'Results'],
-  ['/conjecture/', 'Conjecture'], ['/monograph/', 'Monograph & Archive'], ['/collaboration/', 'Collaborate'],
+  ['/conjecture/', 'Conjecture'], ['/monograph/', 'Monographs'], ['/collaboration/', 'Collaborate'],
 ]);
 
 function currentSection(route) {

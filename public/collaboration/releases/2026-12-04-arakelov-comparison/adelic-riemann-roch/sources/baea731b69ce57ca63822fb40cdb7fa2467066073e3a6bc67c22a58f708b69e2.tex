@@ -1,0 +1,244 @@
+\section{The determinant candidate for the first Segre current}
+\label{sec:first-segre-candidate}
+
+We retain the original complete nontrivially valued field and the good,
+Hausdorff, paracompact, boundaryless, pure-dimensional analytic category.
+Formal norms and their analytic pullbacks have the hypotheses of
+\Cref{pl:model-closure,fp:isometric-presentation}. The determinant metric
+below is the metric induced by the formal line bundle $\det\mathfrak E$.
+Equivalently, the exterior product of an orthonormal formal frame has
+norm one. It is not an unspecified choice of exterior norm.
+
+\begin{proposition}[A maximum-of-minors formula for the determinant metric]
+\label{fs:plucker-determinant}
+Let $\overline E$ have rank $r\geq1$. On an ordinary open set $W$, use
+the finite presentation of \Cref{fp:isometric-presentation}, retaining
+its covector blocks from the frames of \Cref{fp:finite-frames}. Write
+$w_\nu=\|\ell_\nu\|_{E^\vee}$, and choose any analytic frame
+$e_1,\ldots,e_r$ of $E|_W$. For an $r$-element subset
+$I\subset\{1,\ldots,N\}$ set
+\[
+ \Delta_I=\det\bigl(\ell_\nu(e_j)\bigr)_{\nu\in I,\,1\leq j\leq r},
+ \qquad e_{\det}=e_1\wedge\cdots\wedge e_r.
+\]
+Then at every $y\in W$,
+\begin{equation}
+ \|e_{\det}(y)\|_{\det\overline E}
+ =\max_{|I|=r}
+       \frac{|\Delta_I(y)|}{\prod_{\nu\in I}w_\nu(y)}.
+ \label{fs:determinant-max}
+\end{equation}
+The formula holds over every complete valued extension of
+$\mathcal H(y)$ and is preserved by every allowed analytic pullback.
+Near a fixed point, the minors vanishing at that point can be
+omitted after ordinary shrinking, and the retained minors are analytic units. Consequently
+\begin{equation}
+ b=\log\|e_{\det}\|_{\det\overline E}
+   =\max_I\left(\log|\Delta_I|-\sum_{\nu\in I}\log w_\nu\right)
+ \label{fs:determinant-potential}
+\end{equation}
+is an ordinary-open torically PL function over the original field, and
+$c_1(\det\overline E)=-d'd''b$ there.
+\end{proposition}
+\begin{proof}
+First the determinant norm is intrinsic to the formal norm. If $f$ and
+$f'$ are orthonormal frames over a completed residue field, the change
+matrix and its inverse have all entries of absolute value at most one.
+The ultrametric determinant inequality in both directions gives
+$|\det(f^{-1}f')|=1$. Thus declaring $\|\det f\|=1$ is independent of
+the orthonormal frame and agrees with the formal determinant model.
+
+Fix $y$, and choose one frame block $f_1,\ldots,f_r$ that is
+orthonormal there. Put $C=(\ell_\nu(f_j))_{\nu,j}$. The dual-norm
+inequality gives $|C_{\nu j}|\leq w_\nu(y)$. Hence every $r$-row
+minor satisfies
+\[
+ |\det C_I|\leq\prod_{\nu\in I}w_\nu(y).
+\]
+For the block consisting of the dual frame of $f$, the corresponding
+matrix is the identity and all the $w_\nu(y)$ equal one. The maximum
+of these ratios is therefore exactly one. If $e=fM$, every $r$-row
+minor is multiplied by $\det M$, and
+$\|e_{\det}\|=|\det M|$. This proves
+\eqref{fs:determinant-max}. The same frame remains orthonormal over
+every complete valued extension by \Cref{fp:finite-frames}; all bounds
+and the attaining block are unchanged. This proves the stated
+scalar-extension assertion. The determinant metric and all the
+analytic matrices pull back with the formal norm, so the calculation
+also proves the analytic-pullback assertion.
+
+At a fixed point, the terms with $\Delta_I=0$ have value zero in
+\eqref{fs:determinant-max}, while at least one retained term has
+positive value. The finite family consists of continuous functions.
+An ordinary shrinking therefore makes the omitted terms strictly
+smaller than the maximum of the retained ones, and makes every
+retained $\Delta_I$ a unit. The finitely many $\log w_\nu$ already
+have a common PL presentation by \Cref{fp:isometric-presentation}.
+Append the retained unit minors to its toric coordinates and take
+the displayed maximum on the entire ambient real space. This proves
+\eqref{fs:determinant-potential} as an actual scalar presentation.
+The first Chern formula is the defining formula for the weight
+$-\log\|e_{\det}\|=-b$.
+\end{proof}
+
+\begin{lemma}[The projective energy of two orthonormalizable norms]
+\label{fs:fibre-energy}
+Let $F$ be any complete nontrivially valued field and let $H_0,H_1$
+be two norms on an $r$-dimensional $F$-vector space $V$, each admitting
+an orthonormal basis. On $P=\mathbf P_{\mathrm{lin}}(V)$ let
+$\Theta_i$ be the actual first Chern form of the induced dual
+tautological metric. Put $d=r-1$ and
+\[
+ u=\log\frac{\|v\|_{H_1}}{\|v\|_{H_0}}
+   =\log\frac{\|v^\vee\|_{\xi,H_0}}
+                    {\|v^\vee\|_{\xi,H_1}}.
+\]
+The expression is independent of a local nonzero tautological frame
+$v$. For every nonzero $s\in\det V$ one has the numerical identity
+\begin{equation}
+ \int_P u\sum_{j=0}^{d}\Theta_1^j\Theta_0^{d-j}
+       =\log\frac{\|s\|_{\det H_1}}{\|s\|_{\det H_0}}.
+ \label{fs:fibre-determinant-energy}
+\end{equation}
+The proof takes place over $F$ itself. The identity continues to hold
+after complete valued extension with the prescribed extended norms.
+\end{lemma}
+\begin{proof}
+The case $r=1$ is evaluation on a point. For general $r$, the numerical
+energy on the left satisfies the three-metric cocycle identity. This
+is the $p=1$ case of \Cref{mc:cocycle} applied to
+$P\to\mathcal M(F)$, $e=d$ and the polynomial $\theta^r$:
+its variation form is
+$u\sum_{j=0}^{d}\Theta_1^j\Theta_0^{d-j}$, and both pushed
+primitives in the cocycle calculation have negative bidegree.
+
+Two orthonormalizable norms have a common orthogonal basis over $F$.
+Indeed, start with the change matrix between their orthonormal bases,
+choose an entry of largest absolute value as a pivot, and eliminate
+its row and column. All elimination coefficients have absolute value
+at most one. The row and column operations, with their inverses,
+are maximum-norm isometries. Repetition diagonalizes the matrix
+using only such isometries and a nonsingular diagonal matrix.
+In the resulting basis we may write
+\[
+ \|\textstyle\sum_i a_i e_i\|_{H_0}=\max_i|a_i|,
+ \qquad
+ \|\textstyle\sum_i a_i e_i\|_{H_1}=\max_i c_i|a_i|,
+ \quad c_i\in|F^\times|.
+\]
+By the cocycle identity it is enough to change one coefficient at a
+time. Rescale the starting diagonal basis over $F$, so the starting
+norm is standard, and suppose that one coefficient is increased by
+$e^b$, with $b>0$. The potential difference $u$ is nonnegative.
+Where $u>0$, the increased coordinate is the unique maximum for the
+new tautological weight. That weight is locally the logarithm of
+an analytic unit plus a constant. Thus $\Theta_1=0$ there and
+$u\Theta_1=0$ as an actual form: on every polyhedral presentation
+its coefficient vanishes on the support of $\Theta_1$.
+
+The standard top power $\Theta_0^d$ is the unit mass at the standard
+Gauss point over $F$. For completeness, on the projective coordinate
+torus its weight is $\max(0,t_1,\ldots,t_d)$. The proof of
+\cite[Lemma 5.7]{Mihatsch24} computes the $d$-fold corner product of
+$\min(x_0,\ldots,x_d)$ on $\R^{d+1}$ as $(-1)^d$ times the
+diagonal. Pull it back along $(t_1,\ldots,t_d)\mapsto
+(0,-t_1,\ldots,-t_d)$ and change the sign of the potential. Thus
+the $d$-fold corner product of this maximum is supported at
+$t_1=\cdots=t_d=0$. The top-degree support statement
+\cite[Corollary 4.9(2)]{Mihatsch24} places it on the standard torus
+skeleton, hence at the Gauss point. No projective coordinate
+hyperplane meets its support by
+\cite[Corollary 4.9(1)]{Mihatsch24}, since that hyperplane has
+dimension $d-1$ and the form has bidegree $(d,d)$.
+Its mass is one by \cite[Proposition 9.7 and \S12.11]{Werner24}.
+These statements concern the standard torus and projective space
+over $F$, not a passage to its algebraic closure.
+
+At the Gauss point the difference $u$ equals $b$. All terms in the
+energy except $u\Theta_0^d$ vanish, so this elementary change has
+energy $b$. A decrease follows by reversal of the two metrics.
+The cocycle now gives total energy $\sum_i\log c_i$, which is the
+logarithm of the determinant-norm ratio. The same argument works
+after every complete valued extension.
+\end{proof}
+
+\begin{proposition}[An explicit degree-zero defect for the first Segre current]
+\label{fs:energy-defect}
+On an ordinary open set $W$ choose an analytic frame $e$ of a formal
+norm bundle $(E,h)$ of rank $r$. Let $h_0$ be the maximum norm in
+this frame, let $p:P=\mathbf P_{\mathrm{lin}}(E|_W)\to W$, and
+write $d=r-1$, $\Theta_h=c_1(\xi_h)$ and
+$\Theta_0=c_1(\xi_{h_0})$. Define the global actual PL function
+\[
+ u=\log\frac{\|v\|_h}{\|v\|_{h_0}}
+   =\log\frac{\|v^\vee\|_{\xi,h_0}}{\|v^\vee\|_{\xi,h}},
+ \qquad b=\log\|e_{\det}\|_{\det h},
+\]
+and the degree-zero currents
+\[
+ R(h,h_0)=p_*\left[u\sum_{j=0}^{d}\Theta_h^j\Theta_0^{d-j}
+                                                    \right]_{\B},
+ \qquad D(h,h_0)=R(h,h_0)-[b]_{\B}.
+\]
+Then, on all compact actual complementary tests,
+\begin{equation}
+ d'd''D(h,h_0)=S_1(E,h)+[c_1(\det(E,h))]_{\B}.
+ \label{fs:defect-equation}
+\end{equation}
+The same equation can be reconstructed after every allowed analytic
+pullback, using the pulled-back frame and metrics. It does not
+assert that an arbitrary current has a pullback.
+\end{proposition}
+\begin{proof}
+The ratio of the two tautological metrics is a global PL function
+by \Cref{pl:open-chart}; $b$ is PL by
+\Cref{fs:plucker-determinant}. The current $R$ exists because its
+integrand is actual and $p$ is proper. The scalar curvature identity
+gives $d'd''u=\Theta_h-\Theta_0$. Since all curvature factors are
+closed, the telescoping identity in the actual differential algebra is
+\[
+ d'd''\left(u\sum_{j=0}^{d}\Theta_h^j\Theta_0^{d-j}\right)
+           =\Theta_h^r-\Theta_0^r.
+\]
+The differential module map and proper current pushforward
+\cite[\S\S12.2--12.3]{Werner24} therefore give
+$d'd''R=S_1(E,h)-S_1(E,h_0)$.
+The standard trivial bundle has $S_1(E,h_0)=0$ by
+\Cref{pl:split-forms}, or by the trivial-bundle case of
+\cite[Proposition 9.7 and \S12.11]{Werner24}.
+Finally $d'd''[b]_{\B}=-[c_1(\det(E,h))]_{\B}$, proving
+\eqref{fs:defect-equation}. Every step is an actual-form operation
+or the module action followed by proper current pushforward.
+Repeating it on any allowed new base proves the stated scope.
+\end{proof}
+
+The missing weighted relative-integration assertion is precise. For
+every allowed $g:V\to W$, write $p_g:P(g^*E)\to V$ and use the
+pulled-back data in the preceding proposition. If $n=\dim V$, it
+would suffice to prove, for every $\eta\in\B_c^{n,n}(V)$,
+\begin{equation}
+ \int_{P(g^*E)}u_g
+       \sum_{j=0}^{d}\Theta_{h_g}^{j}\Theta_{0,g}^{d-j}
+                                      \wedge p_g^*\eta
+       =\int_V (g^*b)\wedge\eta.
+ \label{fs:missing-relative-energy}
+\end{equation}
+This would give $D(h_g,h_{0,g})=0$, hence the universal actual
+representative $S_1(E,h)=-c_1(\det(E,h))$. The weaker conclusion
+$d'd''D(h_g,h_{0,g})=0$ would also suffice for that first Segre
+identity. \Cref{fs:fibre-energy} computes the corresponding number
+over each completed residue field, but does not prove
+\eqref{fs:missing-relative-energy}. In particular it is not a
+Fubini theorem for arbitrary actual delta tests. Neither the
+degree-zero Segre normalization nor flatness of sufficiently refined
+skeleta supplies this weighted assertion by itself.
+
+The determinant candidate and its defect equation are established
+here. The later theorem \Cref{mg:model-forms} proves the first Segre
+identity and hence the weaker conclusion $d'd''D=0$ by a different
+argument. The stronger displayed mixed relative-energy identity was left open
+at this stage. It is proved, with its full original field and actual-test
+scope, in the later theorem \Cref{mei:determinant-energy}. That theorem
+also permits auxiliary projective factors to be inserted over their
+bases by actual-form module operations. The defect equation and the
+earlier proof above are retained unchanged.

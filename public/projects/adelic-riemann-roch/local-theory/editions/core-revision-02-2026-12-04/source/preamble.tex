@@ -1,0 +1,41 @@
+\documentclass[11pt,a4paper,oneside,openany]{book}
+\usepackage[margin=25mm,headheight=15pt]{geometry}
+\usepackage{fontspec}
+\IfFontExistsTF{Latin Modern Roman}{\setmainfont{Latin Modern Roman}}{\setmainfont[Path=/usr/share/texmf/fonts/opentype/public/lm/,UprightFont=lmroman10-regular.otf,BoldFont=lmroman10-bold.otf,ItalicFont=lmroman10-italic.otf,BoldItalicFont=lmroman10-bolditalic.otf]{lmroman10}}
+\IfFontExistsTF{Latin Modern Sans}{\setsansfont{Latin Modern Sans}}{\setsansfont[Path=/usr/share/texmf/fonts/opentype/public/lm/,UprightFont=lmsans10-regular.otf,BoldFont=lmsans10-bold.otf,ItalicFont=lmsans10-oblique.otf,BoldItalicFont=lmsans10-boldoblique.otf]{lmsans10}}
+\setmonofont[Scale=.82]{DejaVu Sans Mono}
+\usepackage{amsmath,amssymb,amsthm,mathtools,mathrsfs}
+\usepackage{booktabs,longtable,array,etoolbox,aliascnt,seqsplit}
+\usepackage{xcolor,xurl,hyperref,bookmark,microtype,fancyhdr}
+\usepackage[nameinlink,noabbrev]{cleveref}
+\definecolor{MathLink}{HTML}{214C68}
+\hypersetup{colorlinks=true,linkcolor=MathLink,citecolor=MathLink,urlcolor=MathLink,bookmarksnumbered=true}
+\newtheorem{theorem}{Theorem}[chapter]
+\newtheorem{principal}{Theorem}
+\renewcommand{\theprincipal}{\Alph{principal}}
+\crefname{principal}{Theorem}{Theorems}
+\Crefname{principal}{Theorem}{Theorems}
+\newaliascnt{lemma}{theorem}\newtheorem{lemma}[lemma]{Lemma}\aliascntresetthe{lemma}
+\newaliascnt{proposition}{theorem}\newtheorem{proposition}[proposition]{Proposition}\aliascntresetthe{proposition}
+\newaliascnt{corollary}{theorem}\newtheorem{corollary}[corollary]{Corollary}\aliascntresetthe{corollary}
+\theoremstyle{definition}
+\newaliascnt{definition}{theorem}\newtheorem{definition}[definition]{Definition}\aliascntresetthe{definition}
+\newaliascnt{hypothesis}{theorem}\newtheorem{hypothesis}[hypothesis]{Hypothesis}\aliascntresetthe{hypothesis}
+\newaliascnt{example}{theorem}\newtheorem{example}[example]{Example}\aliascntresetthe{example}
+\theoremstyle{remark}
+\newaliascnt{remark}{theorem}\newtheorem{remark}[remark]{Remark}\aliascntresetthe{remark}
+\numberwithin{equation}{chapter}
+\newcommand{\CurrentUnit}{}
+\providecommand{\longhookrightarrow}{\mathrel{\lhook\joinrel\longrightarrow}}
+\makeatletter
+\newcommand{\RetainedAnchor}[2]{\phantomsection\def\@currentlabel{#2}\label{#1}}
+\makeatother
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\sffamily Non-Archimedean analytic Arakelov geometry}
+\fancyhead[R]{\small\sffamily\ifbool{@mainmatter}{\ifnum\value{chapter}>0\relax\thechapter\fi}{}}
+\fancyfoot[L]{\footnotesize\sffamily Core theory --- mathematical draft}
+\fancyfoot[R]{\thepage}
+\renewcommand{\headrulewidth}{.3pt}
+\setcounter{tocdepth}{1}\setcounter{secnumdepth}{2}
+\setlength{\emergencystretch}{4em}\setlength{\parskip}{2pt}
+\linespread{1.025}\allowdisplaybreaks[2]

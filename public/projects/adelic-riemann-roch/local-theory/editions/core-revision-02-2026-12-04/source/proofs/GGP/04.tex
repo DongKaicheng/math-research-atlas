@@ -1,0 +1,184 @@
+
+For a morphism $f:Y\to X$, set $W=X\times Y$ and let $p:W\to X$,
+$q:W\to Y$ be the projections. The graph $i_f(y)=(f(y),y)$ is a
+section of $q$. For $n=\dim X\geq1$, choose its exact-support
+Green pair $(\gamma_f,\Omega_f)$ and put
+\[
+ f^\natural x
+   =q_*\bigl(\widehat\Gamma_f\,p^*x\bigr)
+       -a_Y\!\left(\Theta_{\gamma_f,Y}(p^*\omega(x))\right).
+ \tag{GGP14}\label{r10ggp:graph-formula}
+\]
+Both projection maps in this formula are flat projective. If $n=0$,
+geometric integrality gives $X=\operatorname{Spec}K$; use the unit
+graph, zero Green form in negative degree, and zero correction.
+
+\begin{theorem}[Arithmetic pullback with the original geometric relations]
+\label{r10ggp:ring-functor}
+For every morphism $f:Y\to X$ in the stated category,
+\eqref{r10ggp:graph-formula} defines a canonical unital graded ring
+homomorphism
+\[
+                         f^\natural:A^\bullet(X)\longrightarrow
+                                               A^\bullet(Y).
+ \tag{GGP15}\label{r10ggp:ring-map}
+\]
+It is independent of the exact graph Green pair. It satisfies
+\[
+\begin{aligned}
+ \zeta(f^\natural x)&=f^*\zeta(x),&
+ \omega(f^\natural x)&=f^*\omega(x),\\
+ f^\natural a_X(\alpha)&=a_Y(f^*\alpha),&
+ (f\circ g)^\natural&=g^\natural f^\natural,\qquad
+ (\mathrm{id}_X)^\natural=\mathrm{id}.
+\end{aligned}
+ \tag{GGP16}\label{r10ggp:functor-laws}
+\]
+The secondary identity holds in every retained weight, including its
+full closed component. If $(z,g)$ is in proper position for $f$, then
+\[
+                     f^\natural[(z,g)]=[(f^!z,f^*g)]
+ \tag{GGP17}\label{r10ggp:proper-pullback}
+\]
+with an original geometric-boundary comparison. All native rational
+principal relations are preserved. The theorem assumes no vanishing
+of $\mathcal N_{\mathrm{intr}}$.
+\end{theorem}
+\begin{proof}
+Each term of \eqref{r10ggp:graph-formula} is already defined on
+the finer arithmetic quotient: product pullback and flat projective
+push are FPP maps, the product is FIR's product, and the correction
+depends only on literal curvature. Thus the map is additive and
+preserves principal relations without a new relation-moving claim.
+The ordinary graph-intersection identity gives its cycle invariant,
+and \eqref{r10ggp:theta-D} gives its literal curvature invariant.
+
+If the envelope $S$ is proper for $f$, then $p^{-1}S$ is proper to
+$\Gamma_f$. Proposition~\ref{r10ggp:proper-agreement}, applied to
+the pulled representative, proves \eqref{r10ggp:proper-pullback}
+in the original geometric denominator. For an arbitrary $x$, choose
+one representative in proper position for $f$ by
+Lemma~\ref{r10ggp:relative-moving}. The right side of
+\eqref{r10ggp:proper-pullback} uses neither graph Green choice.
+It proves complete graph-choice independence. A global actual
+secondary has empty envelope; this proves the secondary identity in
+\eqref{r10ggp:functor-laws}. In degree zero, the correction vanishes
+and the graph projects with native degree one, so the unit is fixed.
+
+For composition, move one representative of $x$ in the same finer
+class so its envelope is proper for both $f$ and $f\circ g$. Its
+pullback envelope $f^{-1}S$ is proper for $g$ by these bounds.
+Use \eqref{r10ggp:proper-pullback} twice. Actual pullback composes.
+The retained refined-intersection composition identity, with all
+supports of at most their expected dimensions, identifies the
+literal prime-cycle multiplicities of the two resulting cycles.
+Hence the resulting Green pairs coincide. This proves composition
+on $x$. The identity morphism is proper for every allowed envelope,
+so the same formula proves the identity law.
+
+For multiplication, let $x,y$ have positive weights $r,s$. First
+move a representative of $x$ with envelope $S$ proper for $f$.
+Let $R_j$ be the finitely many reduced integral components of
+$f^{-1}S$. Their dimensions are at most $\dim Y-r$. Move a
+representative of $y$ with envelope $T$ using the maps $f:Y\to X$
+and $f|_{R_j}:R_j\to X$, and impose proper intersection with $S$
+on $X$. These are legitimate proper maps in the relative-moving
+lemma, including their possibly singular sources. The resulting
+bounds are
+\[
+\begin{gathered}
+ \operatorname{codim}_X(S\cap T)\geq r+s,\\
+ \operatorname{codim}_Y f^{-1}S\geq r,\qquad
+ \operatorname{codim}_Y f^{-1}T\geq s,\qquad
+ \operatorname{codim}_Y f^{-1}(S\cap T)\geq r+s.
+\end{gathered}
+\]
+The literal actual cutoff formula for the product pulls back to
+the identical cutoff formula for the pulled forms: the pulled
+cutoff has the required constant values near the pulled polar sets.
+The supported proper-intersection identities give the same
+refined cycle. Formula \eqref{r10ggp:proper-pullback} applies to
+the two factors and to their product, proving multiplicativity.
+FIR's established choice independence identifies these calculations
+with the product of the original classes. Rational scalars and
+zero or excessive degrees obey the stated conventions. This proves
+all assertions.
+\end{proof}
+
+\begin{corollary}[Compatibility and the preserved finer information]
+\label{r10ggp:compatibilities}
+The following statements hold in the same hypotheses.
+\begin{enumerate}
+\item For flat projective $f$, the new map agrees with the retained
+FPP actual pullback. The retracted-section map
+\eqref{r10ggp:section-formula} agrees with the map for the morphism
+$i$ in \eqref{r10ggp:graph-formula}, and is consequently independent
+of the chosen flat projective retraction whenever one is supplied.
+\item The comparison to the earlier continuous-boundary arithmetic
+theory intertwines this map with UF's map. Its residual comparison
+kernel, represented by
+$\mathcal N_{\mathrm{intr}}/(\mathcal N_{\mathrm{intr}}\cap
+R_{\mathrm{intr}})$, is a contravariant ideal under these maps.
+This is stability of the kernel, not its vanishing.
+\item Pullback commutes with the arithmetic prime-exchange involution
+of RDI. It therefore preserves both exchange eigenspaces and their
+flat parts, including the full intrinsic negative secondary sector.
+\item For a native PWS metrized line bundle,
+$f^\natural\widehat c_1(\overline L)=
+\widehat c_1(f^*\overline L)$. At a $K$-rational point this identity
+retains the actual real logarithmic norm of the pulled line and its
+specified rational section, subject only to the original native
+rational principal relation.
+\end{enumerate}
+\end{corollary}
+\begin{proof}
+For a flat projective map, every allowed envelope has its expected
+inverse-image codimension; the two maps agree on its literal
+actual Green representative by \eqref{r10ggp:proper-pullback}.
+For a retracted immersion, move a representative properly to the
+immersion. The section formula and the graph formula both give
+the same pulled actual Green pair by
+Proposition~\ref{r10ggp:proper-agreement}. This proves the first
+assertion without equating any current pullback operations.
+
+The comparison preserves the ring, secondary insertion, actual
+curvature, and the flat projective operations used in
+\eqref{r10ggp:graph-formula}. Thus it carries the entire formula
+to UF's formula, proving the commuting square. Its kernel is an
+ideal because the comparison is a ring map, and the square proves
+its stability. FIR and GMR identify that kernel with the displayed
+intrinsic obstruction quotient. No actual primitive is inferred
+for a general continuous boundary.
+
+For prime exchange, choose a representative proper for $f$.
+Its exchanged representative has the same envelope. Actual
+pullback commutes with prime exchange, and the weight sign
+$(-1)^{p-1}$ is the same on source and target. Formula
+\eqref{r10ggp:proper-pullback} therefore proves the equivariance
+on the original arithmetic quotient. The eigenspace and flat-part
+assertions follow, using the literal curvature identity.
+
+Finally choose a rational section of $L$ whose divisor is proper
+for $f$. Such a section exists by the retained finite algebraic
+moving argument for Cartier divisors over the infinite field $K$.
+The corresponding weight-one Green form is $-\log\|s\|$.
+Its actual pullback is $-\log\|f^*s\|$, and its divisor pulls to
+the ordinary divisor of $f^*s$. The weight-one assertion of
+Proposition~\ref{r10ggp:proper-agreement} is literal: there are
+no nonzero first-boundary primitives in that degree. This proves
+the line-class formula and the assertion about the real norm.
+Changing the rational section imposes exactly the original native
+principal relation, and no additional real quotient.
+\end{proof}
+
+\paragraph{Role in the intersection theory.}
+The original finer arithmetic ring now has its contravariant maps
+for every morphism of the retained smooth projective category. The
+new assertion is the original-boundary upgrade of the inherited
+corrected graph construction, with the explicit primitives
+\eqref{r10ggp:pushed-primitives}. It removes the nonflat arithmetic
+class pullback from the list of missing interfaces. It does not
+define a nonflat pullback on $C$ or $\mathcal E$, identify intrinsic
+open arithmetic groups, prove a supported excess-intersection
+formula, or prove the general proper projection formula. Those are
+separate statements with their own domains and support conditions.
