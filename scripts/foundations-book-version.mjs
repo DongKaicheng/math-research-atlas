@@ -145,7 +145,7 @@ export async function emitBookVersion({book,output,emit,url,origin,base}){
   await emit(pageRoute.slice(1)+'edition.json',book.raw);
   const state=book.pointer.state==='published'?'Published '+escape(book.pointer.publishedAt.slice(0,10)):'Release candidate';
   const cards=book.manifest.downloads.map((v,i)=>'<li>'+link(bookDownload(book,v.file,url),i===0?'English reader (PDF)':'Offline English HTML source and assets (ZIP)')+
-    ' · '+v.bytes.toLocaleString('en-US')+' bytes · SHA-256 <code>'+v.sha256+'</code></li>').join('');
+    ' · '+v.bytes.toLocaleString('en-US')+' bytes · SHA-256 <code style="overflow-wrap:anywhere">'+v.sha256+'</code></li>').join('');
   await emit(pageRoute.slice(1)+'index.html',page(pageRoute,'Foundations, version 3','<p>'+state+'</p><p>'+escape(book.pointer.changeSummary)+
     '</p><ul>'+cards+'</ul><p>For cited page numbers and named destinations in the original manuscript, use the '+
     editionLink(project+'editions/sealed-1174/reader-en.pdf','seal 1174 English PDF')+'.</p><p>'+editionLink(pageRoute+'edition.json','Version 3 source and download checksums')+

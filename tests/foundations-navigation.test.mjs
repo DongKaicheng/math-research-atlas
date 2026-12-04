@@ -92,6 +92,8 @@ test('The homepage and contents offer the fixed English PDF, and the homepage di
     for(const row of bookVersion.downloads){
       const bytes=await assetBytes(row.file,3);
       assert.ok(versionPage.includes(assetHref(row.file,3)));
+      assert.ok(versionPage.includes('<code style="overflow-wrap:anywhere">'+row.sha256+'</code>'),
+        'The complete 64-character download checksum can wrap in a narrow viewport');
       assert.equal(bytes.length,row.bytes);
       assert.equal(createHash('sha256').update(bytes).digest('hex'),row.sha256);
       if(raw)await assert.rejects(readFile(path.join(dist,fixedBook.slice(1),row.file)),{code:'ENOENT'});
