@@ -263,7 +263,9 @@ test('Former diagram routes forward readers to current content', async () => {
 });
 
 test('Every permanent Tag gives its closure status and gap type where applicable', async () => {
-  const rows = JSON.parse(await read('/search-index.json')).filter(row=>row.project==='foundations');
+  const projectRows = JSON.parse(await read('/search-index.json')).filter(row=>row.project==='foundations');
+  const rows = projectRows.filter(row=>/^NAG-\d{6}$/.test(row.id));
+  assert.deepEqual(projectRows.filter(row=>!rows.includes(row)).map(row=>row.id), bookVersion ? ['foundations-collaboration'] : []);
   assert.equal(rows.length,activeTagCount);
   assert.equal(new Set(rows.map(row=>row.id)).size,rows.length);
   const data = await graph();
@@ -336,6 +338,27 @@ test('The chapter tables reconcile all registered Tags and the fixed historical 
     for (const [id] of entries) assert.ok(overview.includes(`id="open-${id}"`),id);
   }
   assert.equal(total,activeTagCount);
+});
+
+test('The edition comparison reconciles the archived register with the current chapter counts', {skip:!bookVersion}, async () => {
+  const page = await read(project+'coverage/index.html');
+  const comparison = page.match(/<section id="edition-coverage">([\s\S]*?)<\/section>/)?.[1];
+  assert.ok(comparison);
+  assert.ok(page.indexOf('<h1>Tag index</h1>') < page.indexOf('id="edition-coverage"'));
+  assert.ok(page.indexOf('id="edition-coverage"') < page.indexOf('id="chapter-counts"'));
+  const archived = {tags:1712, closed:1174, pending:401, definition:33, open:91, conditional:10, comparison:3};
+  const addedDefinitions = bodyTags.filter(tag => tag.kind === 'definition').length;
+  const additions = {tags:bodyTags.length, pending:bodyTags.length-addedDefinitions, definition:addedDefinitions};
+  const totals = page.match(/<tfoot[^>]*>([\s\S]*?)<\/tfoot>/)[1];
+  for (const [group, previous] of Object.entries(archived)) {
+    const row = comparison.match(new RegExp('<tr data-edition-count="'+group+'">([\\s\\S]*?)</tr>'))[1];
+    const numbers = [...row.matchAll(/<td[^>]*>([+,\d]+)<\/td>/g)].map(([,value])=>Number(value.replaceAll(',','')));
+    const current = Number(totals.match(new RegExp('<td data-count="'+group+'"[^>]*>([0-9]+)</td>'))[1]);
+    assert.deepEqual(numbers,[previous,current,additions[group] ?? 0],group);
+    assert.equal(current,previous+(additions[group] ?? 0),group);
+  }
+  assert.ok(comparison.includes('href="'+local(project+'collaboration/#pending')+'"'));
+  assert.ok(!(await read(selected+'coverage/index.html')).includes('id="edition-coverage"'));
 });
 
 test('The Delta and harmonic findings use one canonical Tag per statement or comparison', async () => {
@@ -2796,6 +2819,17 @@ test('The archived quasi-net argument has its exact active text while the manusc
   assert.equal(tags['NAG-001620'],destinations['definition.2.39.1']);
   assert.equal(tags['NAG-900003'],destinations['lemma.2.39.2']);
   assert.ok(inherited.includes('href="'+local(fixed+'r/NAG-001620/#foundations-exact-proof')+'"'));
+  if (bookVersion?.edition==='version-3') {
+    for (const page of [inherited,manuscript]) {
+      assert.equal((page.match(/id="quasi-net-proof-binding"/g) ?? []).length,1);
+      assert.ok(page.indexOf('id="quasi-net-proof-binding"')<page.indexOf('<div class="proof">'));
+    }
+    assert.ok(inherited.includes('href="'+local('/r/NAG-900003/')+'">Lemma 2.39.2 (NAG-900003)</a>'));
+    assert.ok(manuscript.includes('href="'+local('/r/NAG-001621/')+'">Proposition 2.39.3</a>'));
+    assert.ok(manuscript.includes('Four uses of the quasi-net condition'));
+    const frozen=await read(fixed+'r/NAG-001620/index.html');
+    assert.ok(!frozen.includes('id="quasi-net-proof-binding"'));
+  }
   const shortcut=await read(project+'proof-tags/p-00f88c900c54/index.html');
   assert.ok(shortcut.includes('href="'+local('/r/NAG-900003/#foundations-exact-proof')+'" data-proof-bookmark="true"'));
   const chapter=await read(project+'chapters/2/index.html');

@@ -3,11 +3,11 @@ import {createHash} from 'node:crypto';
 import {readFile} from 'node:fs/promises';
 import path from 'node:path';
 import katex from 'katex';
-import {contentsRoute, coverageRoute, escape, foundationsFeedback, foundationsPdfLink, foundationsShell, link, project} from './foundations-layout.mjs';
+import {collaborationRoute, contentsRoute, coverageRoute, escape, foundationsFeedback, foundationsPdfLink, foundationsShell, link, project} from './foundations-layout.mjs';
 import {readingText} from './build-foundations-dependencies.mjs';
 import {linkProofParagraphs} from './build-foundations-web.mjs';
 import {currentFoundationsLogicPages, proofMapArgumentHref} from './build-foundations-logic.mjs';
-import {closureGroup, coverageGroups, statusLabels, tagRoute, foundationsSealedReadingBinding} from './foundations-tag-register.mjs';
+import {closureGroup, coverageGroups, groupLabels, statusLabels, tagRoute, foundationsSealedReadingBinding} from './foundations-tag-register.mjs';
 import activeReaderLocators from '../content/foundations/active-reading-locators-1174.json' with {type:'json'};
 import appendixIReading from '../content/foundations/active-appendix-i-supplement.json' with {type:'json'};
 
@@ -1482,6 +1482,37 @@ function countsParagraph(counts, additions) {
     counts.exceptionalAccepted+' of '+counts.exceptionalTotal+' exceptional originals are accepted at their stated scope.</p>';
 }
 
+function editionCoverageComparison(release, rows) {
+  const book = release.bookVersion;
+  if (book?.manifest.edition !== 'version-3') return '';
+  // Totals from reading/projects/foundations/coverage/index.html in the
+  // immutable version 2 public snapshot verified by loadBookVersion.
+  const previous = {tags:1712, closed:1174, pending:401, definition:33, open:91, conditional:10, comparison:3};
+  const current = Object.fromEntries(Object.keys(previous).map(key => [key, 0]));
+  current.tags = rows.length;
+  for (const row of rows) current[closureGroup(row.status)]++;
+  const number = value => value.toLocaleString('en-US');
+  const columns = ['Version 2', 'Version 3', 'Change'];
+  const table = Object.entries(previous).map(([group, count]) => {
+    const change = current[group] - count;
+    const cells = [number(count), number(current[group]), change > 0 ? '+'+number(change) : number(change)];
+    const label = group === 'tags' ? 'All permanent Tags' : groupLabels[group];
+    return '<tr data-edition-count="'+group+'"><th scope="row">'+label+'</th>'+
+      cells.map((cell,i) => '<td data-label="'+columns[i]+'">'+cell+'</td>').join('')+'</tr>';
+  }).join('');
+  return '<section id="edition-coverage"><h2>Changes since version 2</h2>'+
+    '<p>Version 3 gives permanent Tags to '+number(release.bodyTagRegistrations.items.length)+' additional passages in the chapters and appendices. '+
+    'A Tag identifies a passage that readers can cite. Proof seal 1174 records the arguments accepted at their stated scope.</p>'+
+    '<table class="coverage-table" aria-label="Tag counts by edition"><thead><tr><th scope="col">Register</th>'+
+    columns.map(label => '<th scope="col">'+label+'</th>').join('')+'</tr></thead><tbody>'+table+'</tbody></table>'+
+    '<p>Entries awaiting review include manuscript arguments that still need to be checked against the full statement. '+
+    'The '+link(collaborationRoute+'#pending','review catalogue')+' links each entry to its chapter. '+
+    'The '+link(project+'editions/version-2/','version 2 archive')+' contains the earlier Tag register.</p>'+
+    '<p>Two corrections recorded in the '+link(book.root+'edition.json','third-edition manifest')+' concern the '+
+    link(tagRoute('NAG-900135'),'hypotheses of the cutoff construction')+' and the '+
+    link(tagRoute('NAG-901511'),'argument for the prescribed atomic measure')+'.</p></section>';
+}
+
 function overview(update, changes, chapterTitles) {
   const {counts,historicalAudit}=update.data;
   const body='<header class="page-intro"><h1>Foundations seal 1174</h1>'+foundationsPdfLink(readerPath)+
@@ -1647,8 +1678,10 @@ export function buildFoundationsUpdate(update, native, oldRelease) {
       .map(chapter=>'<span id="gaps-'+escape(chapter)+'"></span>').join('');
     const nowSelected='<details><summary>Previously open Tags now accepted</summary>'+oldLocations+'<ul>'+
       earlierGaps.map(([id])=>'<li id="open-'+id+'">'+link(tagRoute(id),id)+'</li>').join('')+'</ul></details>';
-    return currentCoverage.replace('</header>','</header>'+counts+
-      '<section id="original-scope"><h2>Five original claims with restrictions or a remaining gap</h2>'+coverage+'</section>')
+    const chapters = '<section id="chapter-counts">';
+    requireFact(currentCoverage.includes(chapters), 'missing chapter totals in the active Tag index');
+    return currentCoverage.replace(chapters,editionCoverageComparison(oldRelease,native.rows)+counts+
+      '<section id="original-scope"><h2>Five original claims with restrictions or a remaining gap</h2>'+coverage+'</section>'+chapters)
       .replace('</main>',nowSelected+holds+audit+'</main>');
   });
   frozen.set(fixed,overview(update,records,oldRelease.graph.chapters));

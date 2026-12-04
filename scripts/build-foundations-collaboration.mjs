@@ -1,6 +1,6 @@
 import {mkdir,readFile,writeFile} from 'node:fs/promises';
 import path from 'node:path';
-import {buildTaskBrief,contributionFeedbackUrl} from '../assets/research-collaboration.js';
+import {CONTRIBUTION_KINDS,contributionFeedbackUrl} from '../assets/research-collaboration.js';
 import {sourceSupportSha256,sha256,validateProgramme} from '../packages/research-agent/src/protocol.mjs';
 import {loadCollaboratorEntry} from './build-research-collaboration.mjs';
 import {bookDownload} from './foundations-book-version.mjs';
@@ -77,15 +77,27 @@ export async function buildFoundationsCollaboration({root,output,base,url,origin
     briefHref:url(route+'briefs/'+item.id.toLowerCase()+'.json'),sourceFiles:[{...archive,locator:item.offlineLocator}],
     feedback:{project:projectId,entry:item.id,version:edition,page:atlas+item.chapterHref}}));
   await writeFile(path.join(directory,'tasks.json'),asJSON({...config,tasks}));
+  const guide=asJSON({
+    schema:'openmath-foundations-brief-guide/v1',project:projectId,title,edition,
+    commonScope:config.commonScope,sourceBindings:config.sourceBindings,
+    programme:{url:atlas+route+'programme.json',sha256:sha256(programmeBytes)},
+    participation:{agent,joinUrl:config.links.join,guideUrl:config.links.guide},
+    contributionKinds:CONTRIBUTION_KINDS.filter(item=>['source-audit','proof'].includes(item.id)),
+  });
+  const guideHash=sha256(guide),guideFile='brief-guide-'+guideHash+'.json';
+  await writeFile(path.join(directory,guideFile),guide);
   for(const task of tasks){
-    const brief=buildTaskBrief(task,config,task.status==='pending'?'source-audit':'proof');
-    brief.researchPrompt=[
-      'Use OpenMath Collaborator to work on '+task.id+' in Foundations '+edition+'.',
-      'The published register heading is “'+task.title+'”. Its recorded status is “'+task.coverage+'”.',
-      'Verify the archive against task.sourceFiles[0].sha256. '+task.nextStep,
-      'Read the complete statement, hypotheses, argument and direct prerequisites. '+brief.contribution.acceptanceTest,
-      'Record sources, reviewer provenance, unresolved steps and a reproducible handoff. Use participation.feedbackUrl to request review.'
-    ].join(' ');
+    const kind=task.status==='pending'?'source-audit':'proof';
+    const brief={
+      schema:'openmath-foundations-tag-brief/v1',project:projectId,edition,preparationOnly:true,
+      task:{id:task.id,title:task.title,status:task.status,sourceStatus:task.coverage,
+        passageUrl:task.feedback.page,sourceFiles:task.sourceFiles},
+      guide:{url:atlas+route+guideFile,sha256:guideHash},
+      contribution:{kind},
+      participation:{feedbackUrl:contributionFeedbackUrl(task,config,kind)},
+      researchPrompt:'Verify the source archive against its SHA-256 and open the indicated passage. '+
+        groups.get(task.status).action+' State the hypotheses, sources and remaining steps when requesting review.',
+    };
     await writeFile(path.join(directory,'briefs',task.id.toLowerCase()+'.json'),asJSON(brief));
   }
   function renderEntry(task){

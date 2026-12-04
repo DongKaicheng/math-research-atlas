@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {spawnSync} from 'node:child_process';
+import {createHash} from 'node:crypto';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {feedbackIssueDraft} from '../lib/feedback.mjs';
@@ -31,6 +32,7 @@ test('Foundations collaboration preserves every actionable Tag, its source statu
   assert.deepEqual(anchors,new Set(expected.keys()));
   assert.equal(frontier.size,expected.size);
   const offline={};
+  const guides=new Map();
   for(const task of inventory.tasks){
     const row=expected.get(task.id);
     assert.equal(task.status,row.status,task.id);
@@ -44,8 +46,22 @@ test('Foundations collaboration preserves every actionable Tag, its source statu
     (offline[member]??=[]).push(fragment);
     assert.equal(task.feedback.page,'https://openmath-atlas.org'+task.chapterHref,task.id);
     const brief=await json(task.briefHref.slice(base.length));
+    assert.equal(brief.schema,'openmath-foundations-tag-brief/v1');
+    assert.equal(brief.edition,inventory.edition);
     assert.equal(brief.task.id,task.id);
-    assert.equal(brief.task.sourceFiles[0].locator,task.offlineLocator);
+    assert.equal(brief.task.status,task.status);
+    assert.deepEqual(brief.task.sourceFiles,task.sourceFiles);
+    assert.equal(brief.task.passageUrl,task.feedback.page);
+    if(!guides.has(brief.guide.url)){
+      const bytes=await text(new URL(brief.guide.url).pathname);
+      const guide=JSON.parse(bytes);
+      assert.deepEqual(guide.participation.agent,inventory.agent);
+      assert.deepEqual(guide.sourceBindings,inventory.sourceBindings);
+      assert.deepEqual(guide.commonScope,inventory.commonScope);
+      assert.equal(guide.programme.sha256,createHash('sha256').update(await text(directory+'programme.json')).digest('hex'));
+      guides.set(brief.guide.url,createHash('sha256').update(bytes).digest('hex'));
+    }
+    assert.equal(brief.guide.sha256,guides.get(brief.guide.url));
     const draft=feedbackIssueDraft('DongKaicheng/math-research-atlas',task.status==='pending'?'correction':'proof',new URL(brief.participation.feedbackUrl).searchParams);
     assert.deepEqual(draft.omitted,[],task.id);
     const query=new URL(draft.url).searchParams;
@@ -54,6 +70,7 @@ test('Foundations collaboration preserves every actionable Tag, its source statu
     assert.equal(query.get('target'),task.id+' — '+task.feedback.page);
     assert.ok((await text('/r/'+task.id+'/index.html')).includes('href="'+base+directory+'#'+task.id+'"'),task.id+' has a contextual collaboration action');
   }
+  assert.equal(guides.size,1);
   // The archived book has its own file and fragment namespace. A matching
   // live chapter link alone would miss a dead link in every affected brief.
   const zip=path.join(root,'content/foundations/releases/version-3/Foundations-Active-English-Reader-HTML.zip');

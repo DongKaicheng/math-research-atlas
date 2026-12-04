@@ -1,3 +1,4 @@
+import {quasiNetProofNotes} from './foundations-quasi-net-binding.mjs';
 import {FoundationsPageRegistry} from './foundations-page-registry.mjs';
 import {additionalChapterSection, appendixISupplementTagReadings, renderAppendixISupplement, applyFoundationsCoverage, createFoundationsReadingUpdate, currentChapterRecord,
   currentProofHref, currentProofTitle, historicalReadingAnchors, linkFormalChapterReferences,
@@ -1281,7 +1282,7 @@ function bindChapterSeventeenRemarkCaptionRepair(release,native,registry) {
   };
 }
 
-function tagPage(row, {record, chapter, originalSourceChapter, fixed, gap, scopes, archivedProof, historical, proofLocation, sourceArgumentHref, policy, suppressed = [], manuscript, guide, currentEdition, reading, statementReader, sourceChildren=[]}) {
+function tagPage(row, {record, chapter, originalSourceChapter, fixed, gap, scopes, archivedProof, historical, proofLocation, sourceArgumentHref, policy, suppressed = [], manuscript, guide, currentEdition, reading, statementReader, sourceChildren=[], proofNote}) {
   const title = row.title;
   const trail = crumb([[chapter?.route ?? coverageRoute,chapter ? heading(chapter.number,chapter.title) : 'Tag index']]);
   const archive = fixed+'r/'+row.id+'/';
@@ -1392,10 +1393,10 @@ function tagPage(row, {record, chapter, originalSourceChapter, fixed, gap, scope
   return shell(row.link,row.id+' · '+title,`${trail}<header class="page-intro tag-header"><div class="tag-heading-meta">
     <p class="tag-permalink">${escape(row.id)}</p><p class="tag-status" data-closure="${row.status}">${guide.statusLink(row.status,shortStatus[row.status])}</p></div>
     <h1>${escape(title)}</h1><nav class="tag-actions page-actions" aria-label="Tag links">
-    ${hasArgument ? `<a class="reading-action" href="#foundations-exact-proof">${proofLabel}</a>` : ''}${location}${scopeContext}
+    ${hasArgument ? `<a class="reading-action" href="#foundations-exact-proof">${proofNote?.action ?? proofLabel}</a>` : ''}${location}${scopeContext}
     ${hasContext ? link('#closure','Proof notes') : ''}${statementPDF}</nav></header>
     <article class="book-text tag-text${hasContext ? ' with-context' : ''}"><div class="tag-statement" id="${statementId}">${beforeStatement}${statement}${afterStatement}</div>
-    ${statusDetails}${proof ? `<section class="tag-argument" id="foundations-exact-proof" aria-label="${proofLabel}"><h2>${proofLabel}</h2>${proofInput}${proof}</section>` : ''}</article>
+    ${statusDetails}${proof ? `<section class="tag-argument" id="foundations-exact-proof" aria-label="${proofNote?.action ?? proofLabel}"><h2>${proofNote?.action ?? proofLabel}</h2>${proofNote?.html ?? ''}${proofInput}${proof}</section>` : ''}</article>
     ${sourceProof}${selected}
     <section id="citation" class="tag-citation"><h2>Citation</h2><p>Non-Archimedean Geometry Foundations, ${link(row.link,'Tag '+row.id)}${record?.number ? ', '+escape(record.number) : ''}.</p>
     ${citationSources ? `<p>${citationSources}</p>` : ''}${parentSource}${childSources}</section>`,'','tag-page');
@@ -1615,6 +1616,7 @@ export function createFoundationsNative(release, dependencies) {
   const native = {...updated,tags};
   const coverage = foundationsCoverage({...release, native}, dependencies.policyByBlock);
   const registry = registerFoundationsTags(release,coverage,dependencies,native);
+  const quasiNetNotes = quasiNetProofNotes(release,native,registry);
   const guide = foundationsGuide(release);
   if (release.update) {
     applyFoundationsCoverage(release.update,coverage,registry);
@@ -1784,7 +1786,7 @@ export function createFoundationsNative(release, dependencies) {
       scopes:scopes.get(row.id),archivedProof,historical:release.historicalStatements?.[row.id],proofLocation:locations.get(row.id) ?? record?.argumentHref,
       sourceArgumentHref:inlineArguments.byTag.get(row.id)?.href,
       policy,suppressed:readingLocations.suppressed.get(key),manuscript:registry.records.get(row.id),guide,currentEdition:Boolean(reading),
-      reading,statementReader:reading?.statementReaders[row.id] ?? record?.reader,sourceChildren:sourceChildren.get(row.id)}));
+      reading,statementReader:reading?.statementReaders[row.id] ?? record?.reader,sourceChildren:sourceChildren.get(row.id),proofNote:quasiNetNotes.get(row.id)}));
   }
   const remarkNumbers = foundationsRemarkNumbers(native.destinations);
   if (reading) reading.remarkNumbers=remarkNumbers;
