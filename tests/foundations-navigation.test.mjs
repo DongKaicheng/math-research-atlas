@@ -2115,7 +2115,8 @@ test('Inherited arguments keep their fixed-edition proof and original source acc
     const tag=await read('/r/'+id+'/index.html');
     assert.match(tag,/data-closure="closed"/);
     const proof=tag.split('id="foundations-exact-proof"')[1]?.split('</section>')[0];
-    assert.ok(proof?.includes('<h2>Proof</h2>'),id);
+    const caption=bookVersion && id==='NAG-001620' ? 'Argument for Lemma 2.39.2' : 'Proof';
+    assert.ok(proof?.includes('<h2>'+caption+'</h2>'),id);
     assert.ok(proof.includes('id="proof-paragraph-1"'),id);
     const archive=fixed+'r/'+id+'/#foundations-exact-proof';
     assert.ok(proof.includes('href="'+local(archive)+'">Selected proof in the fixed edition</a>'),id);
