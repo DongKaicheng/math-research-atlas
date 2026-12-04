@@ -36,7 +36,12 @@ test('All three programmes pin exact immutable source bytes and original entry i
 });
 test('Discovery never fabricates research progress or mathematical acceptance',async()=>{
   const directory=JSON.parse(await readFile(path.join(root,'dist/collaboration/research-programmes.json')));
-  assert.equal(directory.release,registry.release);assert.equal(directory.programmes.length,3);
+  assert.equal(directory.release,registry.release);assert.deepEqual(directory.programmes.map(row=>row.project_id).sort(),
+    ['adelic-riemann-roch','bedford-taylor','foundations','strong-green']);
+  const row=directory.programmes.find(row=>row.project_id==='foundations');
+  const programme=JSON.parse(await readFile(path.join(root,'dist/projects/foundations/collaboration/programme.json'),'utf8'));
+  assert.equal(row.source_support_sha256,sourceSupportSha256(programme));
+  assert.equal(row.edition,'version-3');
   for(const {programme} of programmes){
     const state=JSON.parse(await readFile(path.join(root,'dist/projects',programme.project_id,'collaboration/research-state.json')));
     assert.equal(state.checkpoint_count,null);assert.equal(state.publication_state,'exploration_only');

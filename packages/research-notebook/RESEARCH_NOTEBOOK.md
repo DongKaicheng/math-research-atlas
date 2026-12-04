@@ -1,7 +1,7 @@
 # OpenMath research notebook · service 0.1.0
 
-This service stores source-bound exploratory research for the three current
-OpenMath research programmes. The public atlas remains at
+This service stores source-bound exploratory research for participating
+OpenMath projects. The public atlas remains at
 https://openmath-atlas.org/ . The existing Site's project editor, drafts,
 mathematical releases and feedback routes are unchanged.
 
@@ -18,8 +18,8 @@ mathematical releases and feedback routes are unchanged.
   preserved as evidence and have a separate count; they do not invent another
   participant's submission. Each history download selects the displayed exact
   checkpoint as the portable bundle's head.
-  The other supported project IDs are `strong-green` and
-  `adelic-riemann-roch`.
+  The other supported project IDs are `strong-green`, `adelic-riemann-roch`
+  and `foundations`.
 - `GET /api/research/v1/bundles/<bundle_sha256>` downloads an accepted public
   portable bundle. Both its own digest and all included object hashes are
   checked. GET responses permit credential-free cross-origin reading.

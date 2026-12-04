@@ -188,12 +188,12 @@ for (const project of projects) {
   });
 }
 
-test('The shared collaboration hub and global navigation reach all three existing research projects',async () => {
+test('The shared collaboration hub and global navigation reach the Foundations and Research workspaces',async () => {
   const [{config},hub,home] = await Promise.all([projectData('strong-green'),readPage('/collaborate/'),readPage('/')]);
   const {base,origin} = deployment(config);
   const hubPath = base + '/collaborate/';
   const hubLinks = links(hub).map(link => link.href);
-  for (const project of [...projects,'bedford-taylor']) assert.ok(hubLinks.includes(base + routeFor(project)),project + ': hub reaches current collaboration page');
+  for (const project of [...projects,'bedford-taylor','foundations']) assert.ok(hubLinks.includes(base + routeFor(project)),project + ': hub reaches current collaboration page');
   for (const html of [hub,home,...(await Promise.all(projects.map(project => projectData(project)))).map(page => page.html)]) {
     const header = html.match(/<header\b[^>]*class="site-header"[^>]*>/);
     assert.ok(header,'Global atlas header');

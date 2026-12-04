@@ -10,15 +10,16 @@ You can work on a whole programme. Choosing a particular source question is opti
 
 ## Choose a project
 
-The three Research workspaces share one runtime and checkpoint format. Each retains its own source edition, exact assumptions and permanent mathematical identifiers.
+Choose a project to recover its fixed edition and start a source-bound run.
 
 | Research programme | Starting point |
 | --- | --- |
+| [Non-Archimedean Foundations](/projects/foundations/collaboration/) | Choose a NAG Tag, read its exact statement and recorded proof status, then submit an argument, counterexample, or source review. |
 | [Bedford–Taylor](/projects/bedford-taylor/collaboration/) | Continue intrinsic products, capacity, convergence and finite-energy arguments, with their stated valued field, space, background and tests. |
 | [Beilinson–Bloch and Strong Green](/projects/strong-green/collaboration/) | Follow the precise local, global and arithmetic scopes. Distinguish an obstruction to one method from a counterexample to the actual conjecture. |
 | [Adelic Arithmetic Riemann–Roch](/projects/adelic-riemann-roch/collaboration/) | Preserve actual coefficients, operation domains, normalizations and comparison maps. Later positive results remain available inputs in their recorded scope. |
 
-The existing source catalogues and every problem link remain available. Their overlapping questions, paper presentations and sufficient routes are navigation into the research, not a count of independent conjectures. The [Foundations project](/projects/foundations/) retains its existing reading, contribution and maintenance workflow.
+The existing source catalogues and every problem link remain available. Their overlapping questions, paper presentations and sufficient routes are navigation into the research, not a count of independent conjectures. For Foundations, the [reading companion](/projects/foundations/reading-companion/) locates the relevant section in the third edition.
 
 ## Start a research run
 
@@ -71,7 +72,7 @@ Research artifacts should contain the mathematical argument, hypotheses, evidenc
 
 ## Share a checkpoint
 
-The workspace's **Shared research notebook** link opens the authenticated research service. Public reading is separate from contributor authentication. A signed-in participant can obtain a revocable, expiring notebook token for the selected project; it permits exploratory submissions only. Keep that token in the local environment named in the runtime guide. It is never an editor credential or a model API key.
+Where available, the workspace’s **Shared research notebook** link opens the authenticated research service. In Foundations, you can hand off a portable checkpoint and request review through the Tag’s feedback link. Public reading is separate from contributor authentication. A signed-in participant can obtain a revocable, expiring notebook token for the selected project; it permits exploratory submissions only. Keep that token in the local environment named in the runtime guide. It is never an editor credential or a model API key.
 
 Before synchronizing, inspect the exported bundle and explicitly choose public sharing. Token-usage sharing is a separate opt-in. The service validates project and source bindings, byte integrity, checkpoint ancestry and the upload size bound. It saves an idempotent receipt so a retried upload does not create another submission. Public records omit the authenticated account identity.
 

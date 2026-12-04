@@ -3,14 +3,26 @@ import {readFile,readdir,lstat} from 'node:fs/promises';
 import path from 'node:path';
 import {gunzipSync} from 'node:zlib';
 import {presentationResource,restoreMathPresentation} from './foundations-math-delivery.mjs';
-import {escape,foundationsShell,foundationsFeedback,link} from './foundations-layout.mjs';
+import {collaborationRoute,escape,foundationsShell,foundationsFeedback,link} from './foundations-layout.mjs';
+import {companionRoute,emitReadingCompanion} from './foundations-reading-companion.mjs';
 
 const project='/projects/foundations/';
 const versionRoot=project+'editions/version-3/';
 // Bind the existing, page-specific correction link to the current reading.
 // The marker lets the archived whole-page hash recover its exact source bytes.
 export function projectBookFeedback(page,route,book,url,restoreSource=false){
+  if (route===project+'chapters/appendix-a/') {
+    const heading = '<h2 id="subject-index">Subject index</h2>';
+    const locatorNote = '<p data-edition-navigation="version-3">The numbers in this index follow the earlier manuscript pagination. For version 3 PDF pages, use the '+link(url(companionRoute+'#subjects'),'version 3 subject index')+'.</p>';
+    page = restoreSource ? page.replace(heading+locatorNote,heading) : page.replace(heading,heading+locatorNote);
+  }
   const entry=route.match(/^\/r\/(NAG-\d{6})\/$/)?.[1];
+  // Current navigation is a reversible presentation layer. Version 3 chapter
+  // receipts cover the original complete pages including their header.
+  const navigation='<a href="'+escape(url(collaborationRoute))+'">Collaboration</a>';
+  if(restoreSource)page=page.replace(navigation,'');
+  else page=page.replace(/(<nav class="foundation-nav"[^>]*>[\s\S]*?)(<\/nav>)/,
+    (_,links,close)=>links+navigation+close);
   if(!entry && !/^\/projects\/foundations\/chapters\/(?:\d+|appendix-[a-i])\/$/.test(route))return page;
   const historical=book.manifest.proofSeal;
   const source=foundationsFeedback(route,historical,entry,url);
@@ -153,5 +165,6 @@ export async function emitBookVersion({book,output,emit,url,origin,base}){
   await emit(alias.slice(1)+'index.html','<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex,follow"><link rel="canonical" href="'+
     escape(origin+pageRoute)+'"><title>Foundations version 3</title></head><body><main><h1>Foundations version 3</h1><p>'+
     editionLink(pageRoute,'Open the fixed edition')+'</p></main><script>location.replace('+JSON.stringify(url(pageRoute))+'+location.search+location.hash);</script></body></html>');
-  return [pageRoute,alias,older];
+  const companion = await emitReadingCompanion({book,emit,url,origin,pdfURL:bookDownload(book,bookDownloads[0],url),zipURL:bookDownload(book,bookDownloads[1],url)});
+  return [pageRoute,alias,older,companion];
 }
