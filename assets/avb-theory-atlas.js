@@ -35,11 +35,19 @@
       for(const el of clone.querySelectorAll('[id]'))el.removeAttribute('id');
       clone.removeAttribute('id');
       for(const a of clone.querySelectorAll('a[href]'))a.href=new URL(a.getAttribute('href'),u).href;
-      const {normalizeAvbMath,avbMathMacros}=await import(mathModule.href);
-      for(const el of clone.querySelectorAll('.avb-math')){
-        if(!window.katex)break;
-        window.katex.render(normalizeAvbMath(el.textContent),el,{displayMode:el.dataset.display==='true',throwOnError:false,strict:'ignore',trust:false,macros:{...avbMathMacros,'\\longhookrightarrow':'\\hookrightarrow'}});
+      const {renderAvbMathElement}=await import(mathModule.href);
+      const scope=u.pathname.includes('/local-theory/editions/')?'local':
+        u.pathname.includes('/monograph/editions/')?'r9':'legacy';
+      const formulas=[...clone.querySelectorAll('.avb-math')];
+      let errors=0;
+      if(formulas.length&&!window.katex){
+        throw Error('Mathematical renderer is unavailable');
       }
+      for(const el of formulas){
+        const result=renderAvbMathElement(el,window.katex,{scope});
+        if(result.state==='error')errors++;
+      }
+      host.dataset.avbMathErrors=String(errors);
       host.replaceChildren(clone);host.dataset.loaded='true';
     }catch{host.removeAttribute('data-loaded');}
   }
