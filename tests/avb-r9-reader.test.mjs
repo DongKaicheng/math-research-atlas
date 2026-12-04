@@ -165,9 +165,11 @@ test('The mathematical reading order connects both monographs and covers each su
   const inputs=new Set(question.topics.map(slug=>editions.get(slug)));
   assert.ok(inputs.has('NA')&&inputs.has('R9'),question.title);
   assert.ok(question.topics.includes(question.featured));
+  assert.doesNotMatch(question.title+' '+question.overview,/[?？]/);
  }
  const overview=renderAtlasOverview({base:'',a:()=>''});
- assert.ok(overview.indexOf('Our goal')<overview.indexOf('<math'));
+ const goal=overview.indexOf('Our goal');
+ assert.ok(goal>=0&&goal<overview.indexOf('<math'));
  assert.ok(overview.indexOf('<math')<overview.indexOf('id="shared-results"'));
  assert.ok(overview.includes('href="#long-term-goal"')&&overview.includes('id="long-term-goal"'));
  assert.ok(overview.includes('/results/AVB-000218/'));
