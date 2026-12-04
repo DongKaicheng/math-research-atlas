@@ -10,6 +10,8 @@ import {renderAvbLogic} from '../assets/avb-logic.mjs';
 import {renderAvbR9Page,avbR9Routes} from '../lib/avb-r9-pages.mjs';
 import {feedbackContext} from '../lib/feedback.mjs';
 import {createHash} from 'node:crypto';
+import {books,theoryCatalogue,topicRoute} from '../lib/avb-theory-sources.mjs';
+import {renderAtlasOverview,renderAtlasDirectory,renderTheoryUnit} from '../lib/avb-theory-reader.mjs';
 
 const root=path.resolve(import.meta.dirname,'..'),P='/projects/adelic-riemann-roch',F=P+'/editions/v1.0.0';
 const hash=bytes=>createHash('sha256').update(bytes).digest('hex');
@@ -119,12 +121,37 @@ test('New reading pages preserve old overview and result fragments and exact fee
     for(const id of ids(article))assert.ok(allIds.includes(id),'Lost legacy fragment '+route+'#'+id);
    }
    const navigation=html.match(/<nav class="avb-nav avb-r9-nav"[\s\S]*?<\/nav>/)?.[0];
-   assert.ok(navigation);assert.equal((navigation.match(/<a\b/g)||[]).length,6);
+   assert.ok(navigation);assert.equal((navigation.match(/<a\b/g)||[]).length,5);
    assert.ok(navigation.includes(base+P+'/collaboration/'));
    assert.ok(html.includes('href="'+origin+P+route+'"'),'Correct canonical deployment base');
    const feedback=html.match(/<footer class="avb-r9-reading-footer">[\s\S]*?href="([^"]*)"/)?.[1];
    const context=feedbackContext(new URL(decode(feedback),origin).searchParams);
    assert.equal(context.version,book.manifest.edition);assert.equal(context.project,'adelic-riemann-roch');assert.equal(context.page,origin+P+route);
+  }
+ }
+});
+
+test('The two-book reader gives each fixed result a subject and each subject its own proof diagram',()=>{
+ const {byUnit,records}=theoryCatalogue();
+ const reading={base:'',a:()=>''};
+ const overview=renderAtlasOverview(reading),directory=renderAtlasDirectory(reading);
+ const primaryKinds=new Set(['principal','theorem','proposition','corollary']);
+ for(const [code,edition] of Object.entries(books)){
+  const expected=[...records.entries()].filter(([key,row])=>key.startsWith(code+'/')&&primaryKinds.has(row.kind)).map(([,row])=>row.key).sort();
+  if(code!=='guide'){
+   const assignments=edition.topics.flatMap(unit=>unit.claims).filter(k=>primaryKinds.has(records.get(code+'/'+k)?.kind)).sort();
+   assert.deepEqual(assignments,expected,'Every principal statement must have one editorial home in '+code);
+  }
+  for(const unit of edition.topics){
+   for(const page of [overview,directory])assert.ok(page.includes('href="'+topicRoute(unit)+'"'),unit.slug);
+   const body=renderTheoryUnit(reading,code,unit);
+   assert.match(body,/<math[\s>]/);assert.ok(body.includes('id="proof-diagram"'));
+   assert.equal((body.match(/<path d="[^"]+" marker-end=/g)||[]).length,2*unit.diagram.edges.length,unit.slug);
+   assert.ok(unit.diagram.edges.length>=2);
+   for(const row of byUnit.get(unit.slug)){
+    assert.ok(row.body,'Empty source statement '+row.key);
+    assert.ok(body.includes('id="statement-'+row.key+'"'),row.key);
+   }
   }
  }
 });

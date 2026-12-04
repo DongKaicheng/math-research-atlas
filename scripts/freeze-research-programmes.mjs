@@ -42,6 +42,18 @@ for(const project of RESEARCH_PROJECTS) {
   }
   const fixed=`${origin}/collaboration/releases/${release}/${project}/`;
   const sources=[{id:'source-context',url:fixed+'context.json',sha256:sha256(contextBytes),byte_length:contextBytes.length,media_type:'application/json'}];
+  const priorTex=new Map();
+  if(project==='adelic-riemann-roch' && previous){
+    const previousPath=path.join(root,'public/collaboration/releases',previousRegistry.release,project,'programme.json');
+    const priorBytes=await readFile(previousPath);
+    if(sha256(priorBytes)!==previous.sha256)throw Error('Previous research programme differs from its registry: '+project);
+    const programme=JSON.parse(priorBytes);
+    validateProgramme(programme);
+    if(programme.project_id!==project||programme.programme_id!==previous.programme_id)throw Error('Previous research programme scope mismatch: '+project);
+    for(const ref of programme.source_refs){
+      if(ref.media_type==='text/x-tex')priorTex.set(ref.sha256,ref);
+    }
+  }
   const copies=[],mapping=[],seen=new Set();
   for(const source of inventory.sourceBindings.files.filter(s=>s.path.endsWith('.tex')&&s.bytes<=300000)) {
     if(seen.has(source.sha256))continue;
@@ -52,8 +64,18 @@ for(const project of RESEARCH_PROJECTS) {
     if(bytes.length!==source.bytes||sha256(bytes)!==source.sha256)throw Error('Source byte mismatch '+source.path);
     seen.add(source.sha256);
     const name=source.sha256+'.tex',id='source-'+source.sha256.slice(0,16);
-    sources.push({id,url:fixed+'sources/'+name,sha256:source.sha256,byte_length:bytes.length,media_type:'text/x-tex'});
-    copies.push({name,bytes});
+    const prior=priorTex.get(source.sha256);
+    if(prior){
+      const url=new URL(prior.url);
+      const priorPath=new RegExp('^/collaboration/releases/[a-z0-9-]+/'+project+'/sources/'+source.sha256+'\\.tex$');
+      if(prior.id!==id||url.origin!==origin||url.search||url.hash||!priorPath.test(url.pathname))throw Error('Invalid frozen TeX source: '+id);
+      const existing=await readFile(path.join(root,'public',url.pathname.slice(1)));
+      if(existing.length!==prior.byte_length||!bytes.equals(existing))throw Error('Previous research source differs: '+project+'/'+id);
+      sources.push(prior);
+    }else{
+      sources.push({id,url:fixed+'sources/'+name,sha256:source.sha256,byte_length:bytes.length,media_type:'text/x-tex'});
+      copies.push({name,bytes});
+    }
     mapping.push({id,original_path:source.path,original_url:source.url.replace(/^https:\/\/dongkaicheng\.github\.io\/math-research-atlas/,'https://openmath-atlas.org'),role:source.role,sha256:source.sha256});
   }
   const frontier=inventory.tasks.map(item=>({id:item.id,statement:item.statement||item.summary,status:'open',source_ids:['source-context',...sources.filter(s=>s.id!=='source-context'&&(item.sourceFiles??[]).some(f=>f.sha256===s.sha256)).map(s=>s.id)],source_status:item.sourceStatus??item.status,permanent_id:item.permanentId??null,source_entry_url:(item.sourceUrl??'').replace(/^https:\/\/dongkaicheng\.github\.io\/math-research-atlas/,'https://openmath-atlas.org')}));
@@ -66,7 +88,7 @@ await writeFile(path.join(directory,'README.md'),`# Research programme selection
 
 This directory selects immutable source-bound programmes. Its registry release may contain programmes with different original \`context_release\` values. When a project's exact context hash is unchanged, its existing programme and context bytes are reused without changing their source URLs, source-support hash or original context release. This keeps that project's existing checkpoints bound to the same sources. No duplicate source copies are created for reused programmes.
 
-Changed contexts receive a new source-bound programme. All referenced bytes are verified before this selection is written. Mathematical editions, permanent identities and acceptance statuses retain their existing authority.
+Changed contexts receive a new source-bound programme. Existing content-addressed AVB TeX sources keep their immutable URLs when their bytes match the fixed edition. All referenced bytes are verified before this selection is written. Mathematical editions, permanent identities and acceptance statuses retain their existing authority.
 
 | Project | Selection | Original context release |
 | --- | --- | --- |

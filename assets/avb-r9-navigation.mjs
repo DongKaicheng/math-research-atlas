@@ -3,7 +3,7 @@ const P = '/projects/adelic-riemann-roch';
 const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
 export const avbR9Navigation = Object.freeze([
-  ['/', 'Overview'], ['/theory/', 'Theory'], ['/results/', 'Results'],
+  ['/', 'Overview'], ['/theory/', 'Theory'],
   ['/conjecture/', 'Conjecture'], ['/monograph/', 'Monographs'], ['/collaboration/', 'Collaborate'],
 ]);
 
@@ -11,7 +11,7 @@ function currentSection(route) {
   if (typeof route !== 'string') return null;
   if (route === '/') return '/';
   if (/^\/(?:theory|map|concepts|guides|comparison)\//.test(route)) return '/theory/';
-  if (/^\/(?:results|theorems|search|sources|supplement)\//.test(route)) return '/results/';
+  if (/^\/(?:results|theorems|search|sources|supplement)\//.test(route)) return '/theory/';
   if (/^\/(?:conjecture|conjectures|plan)\//.test(route)) return '/conjecture/';
   if (/^\/(?:monograph|papers|manuscripts|versions|edition)\//.test(route)) return '/monograph/';
   if (route.startsWith('/collaboration/')) return '/collaboration/';

@@ -2,6 +2,8 @@ import {cp, mkdir, readFile, writeFile} from 'node:fs/promises';
 import path from 'node:path';
 import {createHash} from 'node:crypto';
 import {applicationsRoute, searchRoute, guidePath, localPath, localEdition, guideEdition, projectPath as P} from '../lib/avb-integration.mjs';
+import {books, topicRoute} from '../lib/avb-theory-sources.mjs';
+import {renderTheoryUnit} from '../lib/avb-theory-reader.mjs';
 import {renderAvbR9Navigation} from '../assets/avb-r9-navigation.mjs';
 
 const esc = value => String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -80,11 +82,30 @@ export async function buildSharedEditions({root, output, base, loadPage, book, s
     const dir=path.join(output,route.slice(1));await mkdir(dir,{recursive:true});await writeFile(path.join(dir,'index.html'),html);
     searchIndex.push({title,summary:lead,keywords:['Arakelov geometry','applications','proof'],link:base+route,category:'research',project:'adelic-riemann-roch'});
   }
+  const topicAssets='<link rel="stylesheet" href="'+base+'/assets/avb-r9.css"><link rel="stylesheet" href="'+base+'/assets/avb-theory-atlas.css"><script defer src="'+base+'/assets/avb-katex.min.js"></script><script defer src="'+base+'/assets/avb-theory-atlas.js"></script>';
+  const topicRows=[];
+  for(const [code,volume] of Object.entries(books)){
+    for(const unit of volume.topics){
+      const route=topicRoute(unit);
+      const breadcrumb='<nav class="breadcrumbs" aria-label="Breadcrumb">'+a(P+'/','Arakelov geometry')+' / '+a(P+'/theory/','Theory')+' / '+a(P+'/theory/#book-'+code,volume.short)+'</nav>';
+      const article='<main id="main-content" class="wrap avb-page avb-r9-page">'+breadcrumb+nav+'<article class="avb-article avb-r9-article avb-atlas-topic">'+renderTheoryUnit({base},code,unit)+'</article></main>';
+      const target=path.join(output,route.slice(1));
+      await mkdir(target,{recursive:true});
+      await writeFile(path.join(target,'index.html'),loadPage(unit.title,unit.overview,article,route,topicAssets));
+      routeList.push(route);
+      searchIndex.push({title:unit.title,summary:unit.overview,keywords:[volume.short,volume.edition,'Theory'],link:base+route,category:'research',project:'adelic-riemann-roch'});
+      topicRows.push({source:volume.name,edition:volume.edition,identity:'Theory and proof diagram',label:unit.title,title:unit.overview,text:unit.statement,href:route});
+    }
+  }
+  rows.unshift(...topicRows);
   const applications=sections.find(s=>s.id==='applications');
   if(!applications)throw Error('Missing applications in the shared reader');
-  const content=applications.html.replace(/(href|src)="(\/[^/])/g,'$1="'+base+'$2').replace(/href="#([^"]+)"/g,(tag,id)=>applications.html.includes('id="'+id+'"')?tag:'href="'+base+guidePath+'/#'+id+'"');
-  await page(applicationsRoute,'Worked applications','Two calculations show what a local curvature class and an adelic norm retain.', content+
-    '<p>'+a(guidePath+'/','Complete guide and references')+' · '+a(P+'/collaboration/?problem=arithmetic-point-computation#task-arithmetic-point-computation','Audit the arithmetic-point calculation')+'</p>');
+  const routesByExample={'point-quotient':'point-and-regulator','projective-line':'projective-line-calculations'};
+  const cases=Object.entries(routesByExample).map(([id,slug])=>{
+    const unit=books.guide.topics.find(t=>t.slug===slug);
+    return '<section id="'+id+'"><h2>'+a(topicRoute(unit),unit.title)+'</h2><p>'+esc(unit.overview)+'</p></section>';
+  }).join('');
+  await page(applicationsRoute,'Worked applications','Read the calculations in their mathematical setting.', '<div id="applications">'+cases+'</div><section id="structural-obstructions"><h2>Structural obstructions</h2><p>'+a(guidePath+'/#structural-obstructions','Energy, characteristic periods and failure of actual return')+'</p></section><p>'+a(guidePath+'/#applications','Complete guide and references')+' · '+a(P+'/collaboration/?problem=arithmetic-point-computation#task-arithmetic-point-computation','Audit the arithmetic-point calculation')+'</p>');
   const groups=[...new Set(rows.map(x=>x.source+' · '+x.edition))];
   await page(searchRoute,'Search the two monographs and the permanent records','Search the reading text, source labels, permanent numbers or chapter titles. Each result opens its named edition.', 
     '<label for="joint-query">Search</label><input type="search" id="joint-query" autocomplete="off"><label for="joint-source">Source and edition</label><select id="joint-source"><option value="">All editions</option>'+groups.map(g=>'<option>'+esc(g)+'</option>').join('')+'</select><p role="status" id="joint-count"></p><ol id="joint-results"></ol><noscript>'+a(P+'/results/catalogue/','Permanent record catalogue')+' · '+a(localPath+'/','Local reader')+' · '+a(book.manifest.fixedPath+'/','Adelic reader')+' · '+a(guidePath+'/','Common guide')+'</noscript>',

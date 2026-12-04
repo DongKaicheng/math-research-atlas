@@ -41,7 +41,7 @@ test('The R9 reader binding preserves the preceding formula edition and identifi
  assert.deepEqual(retained,precedingMathematics,'Adding the reading edition must preserve the complete preceding formula presentation');
  const book=await loadAvbMonograph(root);
  assert.equal(book.manifest.canonicalEdition,data.sourceEdition);
- const sources=['lib/avb-r9-pages.mjs','assets/avb-r9-navigation.mjs','assets/avb-r9.css'];
+ const sources=['lib/avb-r9-pages.mjs','assets/avb-r9-navigation.mjs','assets/avb-r9.css','content/adelic-riemann-roch/reader-collection.json'];
  const bindings=Object.fromEntries(await Promise.all(sources.map(async file=>[file,hash(await readFile(path.join(root,file)))])));
  assert.deepEqual(readerEdition,{
   schema:'avb-r9-reader/v1',edition:book.manifest.edition,manifestSHA256:book.pointer.manifestSHA256,

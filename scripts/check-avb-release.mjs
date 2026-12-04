@@ -1,4 +1,5 @@
 import {loadSharedReading,guideEdition} from '../lib/avb-integration.mjs';
+import {books,topicRoute} from '../lib/avb-theory-sources.mjs';
 /** Read-only AVB publication verification. This verifies source and delivery
  * identities; it does not rerun the mathematical SDK or certify a proof. */
 import {readFile,readdir,lstat,access} from 'node:fs/promises';
@@ -208,6 +209,7 @@ export async function verifyAvbRelease(root=path.resolve(HERE,'..'),{output='dis
  const presentation=await loadAvbPresentation(root,manifest);
  const book=presentation.data.readerEdition?await loadAvbMonograph(root):null;
   const conceptRoutes=avbConceptRoutes(presentation.data);
+ const theoryRoutes=new Set(Object.values(books).flatMap(volume=>volume.topics.map(topicRoute)));
  let collaborationLinks;
  const sections=await loadSharedReading(root);
  const counters={edition,baselineSnapshot:BASELINE,draft:manifest.draft,mode:'frozen-source-only',frozenFiles:0,canonicalSources:0,laterManuscripts:0,proofAnchors:0,statementAnchors:0,localLinks:0,fragmentLinks:0,downloadLinks:0,transportRoutes:0,packedFiles:0,packedChunks:0,sourceBytes:0,mathematicalProofCertification:false};
@@ -398,7 +400,7 @@ export async function verifyAvbRelease(root=path.resolve(HERE,'..'),{output='dis
    const fragment=decodeURIComponent(u.hash.slice(1));
    if(pathname.startsWith(P+'/')){
     const fixed=pathname.startsWith(F+'/'),relative=pathname.slice((fixed?F:P).length);
-    if(book&&(/^\/(?:guide|local-theory)\/editions\//.test(relative)||['/theory/applications/','/theory/search/'].includes(relative)||pathname.startsWith(book.manifest.fixedPath+'/')||!fixed&&avbR9Routes.includes(relative))){
+    if(book&&(/^\/(?:guide|local-theory)\/editions\//.test(relative)||['/theory/applications/','/theory/search/'].includes(relative)||pathname.startsWith(book.manifest.fixedPath+'/')||!fixed&&(avbR9Routes.includes(relative)||theoryRoutes.has(pathname)))){
      const target=path.join(built,routeFile(pathname));await assertDelivered(target,'Missing R9 reading target: '+href);
      if(fragment)assert.ok(anchors(await readFile(target,'utf8')).has(fragment),'Broken R9 reading fragment: '+from+' -> '+href);
      counters.localLinks++;return;
@@ -441,6 +443,10 @@ export async function verifyAvbRelease(root=path.resolve(HERE,'..'),{output='dis
   for(const route of [...avbFeaturedRoutes(presentation.data),...avbGuideRoutes(presentation.data),...conceptRoutes,...(book?avbR9Routes:[])]){
    const html=await readFile(path.join(built,routeFile(P+route)),'utf8');
    for(const href of new Set(links(html)))await checkLink(href,P+route,true);
+  }
+  if(book)for(const route of theoryRoutes){
+   const html=await readFile(path.join(built,routeFile(route)),'utf8');
+   for(const href of new Set(links(html)))await checkLink(href,route,true);
   }
   if(book)for(const item of book.manifest.routes){
    const html=await readFile(path.join(built,routeFile(item.route)),'utf8');
