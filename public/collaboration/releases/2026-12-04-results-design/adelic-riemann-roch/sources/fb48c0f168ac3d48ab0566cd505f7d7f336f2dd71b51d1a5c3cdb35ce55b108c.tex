@@ -1,0 +1,254 @@
+\section{Deductions from the universal correction formula}
+\label{sec:correction-algebra}
+
+The projective-bundle corrections admit an algebraic reduction which
+should precede a continuity problem. This reduction concerns the closed
+corrections comparing raw tautological classes with ordinary Hermitian
+characteristic classes. It does not apply to arbitrary exact-sequence
+Bott--Chern forms, which need not be closed.
+
+Fix a rank $r\geq2$ and write
+\[
+ A_r=\Q[x_1,\ldots,x_r],\qquad \operatorname{wt}(x_i)=i,
+ \qquad c(t)=1+x_1t+\cdots+x_rt^r.
+\]
+Mourougane's correction class $R_j(\bar E)$ has a representative
+\[
+ R_j(E,h)=\mathcal R_{r,j}
+       \bigl(c_1(E,h),\ldots,c_r(E,h)\bigr),
+ \qquad \mathcal R_{r,j}\in A_r,
+ \quad \operatorname{wt}(\mathcal R_{r,j})=j-1,
+\]
+with rational coefficients. In particular this representative is closed.
+Here one needs the explicit calculation in
+\cite[Section~7.2, Theorem~3]{Mourougane04}, not only the
+$\partial\bar\partial$-closedness statement of Proposition~6 in
+Section~7.1. The auxiliary forms $s_c^b$ in that calculation are
+rational polynomials in the geometric Segre forms and the closed
+power-sum forms $\theta_q=\operatorname{Tr}(\Theta^q)$. Their generating
+identity is
+\[
+ \sum_{c\geq0}(r+c)s_c^b t^{b+c}
+ =\left(\sum_{m\geq0}s'_m t^m\right)
+    \left(\sum_{q\geq b}\theta_qt^q\right).
+\]
+Theorem~3 expresses each $S_j$ as a rational combination of
+$c_a(E^*,h)s_c^b$, and the definition
+\[
+ \sum_{m\geq0}R_{m+1}t^m
+ =c_{-t}(E,h)^{-1}\sum_{m\geq0}S_{m+1}t^m
+\]
+then gives the assertion about $R_j$. The inverse-series identity for
+the geometric Segre forms and Newton identities express every term as
+a polynomial in the ordinary Chern forms. These facts hold in every
+degree, with the usual dimension truncation on a particular base.
+
+Put
+\[
+ \mathcal R_r(t)=\sum_{j\geq1}\mathcal R_{r,j}t^j,
+ \qquad
+ q_{r,i-1}=[t^i]\bigl(c(t)^2\mathcal R_r(-t)\bigr)
+ \quad(1\leq i\leq r),
+\]
+and define the rational derivation
+\begin{equation}\label{ca:derivation}
+ D_r=\sum_{i=1}^r q_{r,i-1}\frac{\partial}{\partial x_i}
+       :A_r\longrightarrow A_r.
+\end{equation}
+It lowers weighted degree by one. In particular,
+\begin{equation}\label{ca:first-coefficients}
+ D_rx_1=\kappa_r,
+ \qquad
+ D_rx_2=\frac{r-1}{r}\kappa_r x_1,
+ \qquad
+ \kappa_r=\sum_{j=1}^{r-1}H_j>0.
+\end{equation}
+
+\begin{proposition}[The universal correction derivation]
+\label{ca:universal-derivation}
+Let $\bar E$ be a smooth Hermitian rank-$r$ bundle on a regular
+projective arithmetic variety. For $1\leq i\leq r$, let
+$\widehat c_i^\tau(\bar E)$ be the coefficient of degree $i$ in
+the inverse of the raw tautological Segre series at $-t$.
+For any homogeneous $P\in A_r$, one has
+\begin{equation}\label{ca:polynomial-correction}
+ P\bigl(\widehat c^\tau(\bar E)\bigr)
+ -P\bigl(\widehat c^{\mathrm{GS}}(\bar E)\bigr)
+ =a\!\left((D_rP)\bigl(c(E,h)\bigr)\right).
+\end{equation}
+\end{proposition}
+\begin{proof}
+Let $C(t)=\sum_i\widehat c_i^{\mathrm{GS}}(\bar E)t^i$
+and let $S^\tau(t)$ be the raw Segre series. The corrected identity of
+\Cref{cl:segre-correction} gives
+\[
+ S^\tau(-t)=C(t)^{-1}-a\bigl(\mathcal R_r(-t)(c(E,h))\bigr).
+\]
+Products of the displayed correction terms vanish, since their form
+representatives are closed and
+$a(\eta)a(\theta)=a(\eta\,\ddc\theta)$. Inverting the series therefore
+gives the exact identity
+\[
+ (S^\tau(-t))^{-1}
+ =C(t)+C(t)^2a\bigl(\mathcal R_r(-t)(c(E,h))\bigr).
+\]
+Using $x\,a(\eta)=a(\omega(x)\eta)$ and taking coefficients yields
+\[
+ \widehat c_i^\tau(\bar E)
+ =\widehat c_i^{\mathrm{GS}}(\bar E)
+       +a\bigl(q_{r,i-1}(c(E,h))\bigr).
+\]
+In a polynomial in these coefficients every term with two correction
+factors vanishes. The remaining linear terms are exactly
+\eqref{ca:polynomial-correction}. This argument uses only the closed
+correction classes, not a square-zero assertion for the whole analytic
+ideal of the arithmetic Chow ring.
+\end{proof}
+
+\begin{proposition}[Numerical correction and controlled limits]
+\label{ca:numerical-limits}
+Let $\mathcal X/\mathcal O_K$ be a regular projective arithmetic model
+of a smooth projective $K$-variety $X$ of dimension $d$. Let $\bar E$
+be a smooth Hermitian bundle on $\mathcal X$ and let
+$\bar L_1,\ldots,\bar L_{d+1-k}$ be smooth Hermitian line bundles,
+where $P\in A_r$ is homogeneous of weighted degree
+$1\leq k\leq d+1$. Normalize arithmetic degrees by $[K:\Q]$.
+Then
+\begin{align}
+ &\widehat{\deg}_K\!\left(
+  \left[P(\widehat c^\tau(\bar E))
+       -P(\widehat c^{\mathrm{GS}}(\bar E))\right]
+       \prod_{j=1}^{d+1-k}\widehat c_1(\bar L_j)\right)
+       \notag\\
+ &\hspace{20mm}=
+ \frac12\deg_X\!\left(
+      (D_rP)(c(E_K))\prod_{j=1}^{d+1-k}c_1(L_{j,K})\right).
+ \label{ca:numerical-correction}
+\end{align}
+In particular the difference is independent of the Hermitian metrics
+and of the chosen integral models with these fixed generic fibres.
+
+Suppose a sequence of such Hermitian model data has fixed generic
+bundles and the raw tautological monomials satisfy the controlled
+convergence hypotheses of \Cref{ad:control}. Then the corresponding
+Gillet--Soul\'e numerical evaluations converge, independently of the
+approximating sequence with the same limiting metrized tautological and
+complementary line-bundle data. Their limit is the raw adelic evaluation minus
+the fixed right-hand side of \eqref{ca:numerical-correction}.
+\end{proposition}
+\begin{proof}
+Multiply \eqref{ca:polynomial-correction} by the indicated arithmetic
+first Chern classes. The arithmetic product rule converts the result
+to $a$ applied to
+\[
+ (D_rP)(c(E,h))\prod_j c_1(L_j,h_j).
+\]
+Its ordinary differential-form degree is
+$(k-1)+(d+1-k)=d$. The arithmetic degree is therefore
+\[
+ \frac{1}{2[K:\Q]}
+ \sum_{\sigma:K\hookrightarrow\C}
+ \int_{X_\sigma(\C)}
+       (D_rP)(c(E_\sigma,h_\sigma))
+       \prod_j c_1(L_{j,\sigma},h_{j,\sigma}).
+\]
+Chern--Weil theory identifies each integral with the same ordinary
+algebraic intersection number over $K$. This proves
+\eqref{ca:numerical-correction}, including its factor $1/2$.
+On smooth Hermitian models, the products of raw pushforwards are the
+fibre-product monomials defining the raw adelic evaluations, by smooth
+projective-bundle base change and the projection formula. Those
+monomials converge by hypothesis. The correction is constant along
+the sequence, so the corrected numerical evaluations converge as
+asserted.
+\end{proof}
+
+The same argument works for polynomials in the Chern classes of
+finitely many bundles: use one set of variables for each rank and
+replace $D_r$ by the sum of their derivations. Line-bundle variables
+have zero correction. Thus no estimates on derivatives of the
+Hermitian metrics are needed for these particular top-degree
+numerical comparisons. This does not construct limits of the
+secondary representatives themselves, normalized exact-sequence
+classes, a completion of arithmetic $K$-theory, or direct images.
+For arbitrary integrable tautological metrics not known to come from
+such Hermitian model systems, subtraction of the same algebraic
+number is a numerical renormalization; it is not a proof of a
+Gillet--Soul\'e realization or of exact-sequence identities.
+
+\begin{proposition}[The fixed-rank correction-free algebra]
+\label{ca:kernel}
+For a fixed rank $r\geq2$, the rational polynomials whose raw and
+Gillet--Soul\'e arithmetic evaluations agree on every regular
+projective arithmetic variety and every smooth Hermitian rank-$r$
+bundle form precisely $\ker D_r$.
+
+Set $z=x_1/\kappa_r$ and, for $2\leq i\leq r$, put
+\begin{equation}\label{ca:kernel-generators}
+ u_i=\sum_{n\geq0}\frac{(-z)^n}{n!}D_r^{\,n}x_i.
+\end{equation}
+These sums are finite, and
+\[
+ A_r=\Q[z,u_2,\ldots,u_r],\qquad
+ \ker D_r=\Q[u_2,\ldots,u_r],\qquad
+ \operatorname{wt}(u_i)=i.
+\]
+In particular the weighted-degree-two part is
+\[
+ \Q u_2
+ =\Q\left(2r x_2-(r-1)x_1^2\right).
+\]
+\end{proposition}
+\begin{proof}
+Equation~\eqref{ca:polynomial-correction} proves universal equality
+when $D_rP=0$. Conversely, it suffices to consider a homogeneous
+$P$ of positive degree. Suppose $F=D_rP\ne0$, of weighted degree
+$m$. Substituting the elementary symmetric polynomials in $r$
+variables $y_1,\ldots,y_r$ gives a nonzero homogeneous symmetric
+polynomial $F(e_1(y),\ldots,e_r(y))$ of ordinary degree $m$.
+Choose a nonzero coefficient of $y_1^{\alpha_1}\cdots y_r^{\alpha_r}$,
+where $\sum_j\alpha_j=m$. On
+\[
+ \mathcal X=\prod_{j=1}^r\mathbf P^{\alpha_j}_{\Z},
+ \qquad
+ \bar E=\bigoplus_{j=1}^r\operatorname{pr}_j^*
+                       \mathcal O(1)_{\rm FS},
+\]
+interpret a $\mathbf P^0$ factor as giving a trivial line.
+The top algebraic degree of $F(c(E))$ is exactly the chosen
+coefficient: every other degree-$m$ monomial vanishes in the Chow
+ring of this product. The arithmetic degree of $a(F(c(E,h)))$ is
+one half of that nonzero number. Thus the universal arithmetic
+equality cannot hold. Applying this argument degreewise handles
+inhomogeneous polynomials as well.
+
+For the algebra description, $D_r$ lowers weighted degree and is
+therefore locally nilpotent; also $D_rz=1$. Differentiating the
+finite sum \eqref{ca:kernel-generators} gives two sums which cancel
+term by term, so $D_ru_i=0$. Since $q_{r,i-1}$ has weight $i-1$,
+it involves only $x_1,\ldots,x_{i-1}$. Consequently
+\[
+ u_i=x_i+\text{a polynomial in }x_1,\ldots,x_{i-1}.
+\]
+This triangular change of variables is invertible. In the resulting
+polynomial ring $\Q[z,u_2,\ldots,u_r]$, the derivation is
+$\partial/\partial z$, proving the kernel assertion.
+Finally \eqref{ca:first-coefficients} gives
+\[
+ u_2=x_2-\frac{r-1}{2r}x_1^2.
+\]
+\end{proof}
+
+The fixed-rank algebraic classification is therefore an elementary
+consequence of the known correction formulas and a triangular
+derivation argument; no novelty claim is made. Its Hilbert series
+is $\prod_{i=2}^r(1-T^i)^{-1}$. The rank-one case has no correction
+and $D_1=0$. Duality preserves the kernel: on homogeneous
+polynomials of weight $k$, $x_i\mapsto(-1)^ix_i$ acts by $(-1)^k$.
+What remains to study includes compatibility between different
+ranks and tensor operations, geometrically meaningful positive
+combinations, and the nonclosed secondary calculus required by a
+genuine corrected adelic theory. The preceding numerical result
+removes the closed projective-bundle correction from the list of
+uncontrolled limiting terms; it does not remove those further
+obligations.

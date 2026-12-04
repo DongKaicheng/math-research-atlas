@@ -35,7 +35,11 @@ export function compactAvbMath(html){
  for(;;){start.lastIndex=at;const m=start.exec(html);if(!m)break;
   const tags=/<span\b[^>]*>|<\/span>/g;tags.lastIndex=m.index;let depth=0,end;
   while(true){const t=tags.exec(html);if(!t)throw Error('Unbalanced KaTeX span');depth+=t[0].startsWith('</')?-1:1;if(!depth){end=tags.lastIndex;break;}}
-  const block=html.slice(m.index,end),a=block.match(/<annotation encoding="application\/x-tex">([\s\S]*?)<\/annotation>/);
+  const block=html.slice(m.index,end);
+  if (m[0].includes(' data-avb-static-math="true"')) {
+   out+=html.slice(at,m.index)+block;at=end;continue;
+  }
+  const a=block.match(/<annotation encoding="application\/x-tex">([\s\S]*?)<\/annotation>/);
   if(!a)throw Error('KaTeX annotation missing');const display=m[0].includes('-display');
   // Keep the keyboard/region metadata on an accessible display wrapper. Older
   // frozen spans without these attributes retain their exact transport form.
