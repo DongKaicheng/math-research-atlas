@@ -317,8 +317,8 @@ try{
   assert.equal(readerBinding.manifestURL,ORIGIN+book.fixedPath+'/manifest.json');assert.equal(readerBinding.readingURL,ORIGIN+book.fixedPath+'/');assert.equal(readerBinding.scopeURL,ORIGIN+book.fixedPath+'/scope/');
   assert.equal(readerBinding.PDFURL,ORIGIN+book.fixedPath+'/AVB_Restricted_Theory.pdf');assert.equal(readerBinding.sourceURL,ORIGIN+book.fixedPath+'/AVB_Restricted_Theory_Source.zip');
   report.monographEdition=book.edition;report.monographManifestSHA256=pointer.manifestSHA256;
-  // Identity, delayed task-inventory loading, and the final browser audit each run once.
-  const singleChecks=4;
+  // Candidate identity, delayed inventory, inline keyboard scrolling, statement numbering, and final audit.
+  const singleChecks=5;
   report.expectedCheckCount=singleChecks+WIDTHS.length*ROUTES.length+WIDTHS.length+2+2+BOOK_WIDTHS.length*bookPages.length+FORMULA_WIDTHS.length*2;
   const module=await import(pathToFileURL(path.resolve(env.AVB_PLAYWRIGHT_MODULE)).href);
   const chromium=module.chromium||module.default?.chromium;assert.ok(chromium);
@@ -424,6 +424,33 @@ try{
       }
     },width,javaScriptEnabled));
   }
+
+  await check('Long inline homotopy formula scrolls with the keyboard at 320px',()=>withPage(async page=>{
+    const response=await page.goto(ORIGIN+P+'/local-theory/read/chapters/common_geometric_recipient/');
+    assert.equal(response.status(),200);
+    await page.evaluate(()=>document.fonts.ready);
+    const formula=page.locator('.avb-inline-equation').filter({hasText:'α−N'});
+    assert.equal(await formula.count(),1);
+    await formula.focus();
+    await page.keyboard.press('ArrowRight');
+    // With page scripts disabled Chromium may suspend page-side animation-frame
+    // polling. Observe the native key event from the automation process.
+    let position;
+    for (let attempt=0;attempt<40;attempt++){
+      position=await formula.evaluate(node=>({focused:document.activeElement===node,offset:node.scrollLeft,
+        client:node.clientWidth,content:node.scrollWidth}));
+      if(position.focused && position.offset>0)break;
+      await new Promise(resolve=>setTimeout(resolve,50));
+    }
+    assert.ok(position.focused && position.offset>0,'The focused equation did not scroll: '+JSON.stringify(position));
+    const layout=await formula.evaluate(node=>{
+      node.scrollLeft=node.scrollWidth;
+      return {end:node.scrollLeft,range:node.scrollWidth-node.clientWidth,pageWidth:document.documentElement.scrollWidth};
+    });
+    assert.ok(layout.range>0 && Math.abs(layout.end-layout.range)<=1);
+    assert.ok(layout.pageWidth<=322);
+    return layout;
+  },320,false));
 
   await check('Equation numbers and original annotations in an expanded R9 statement',()=>withPage(async page=>{
     await go(page,P+'/theory/arithmetic-point-lattices/',{kind:'topic'});

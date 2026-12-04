@@ -48,6 +48,11 @@ test('both current book projections preserve every formula, numbered display, an
       formulas += n;
       assert.equal([...after.matchAll(/<math[\s>]/g)].length,n,route);
       assert.doesNotMatch(after, /<(?:script\b|span class="avb-math)|class="katex-error"/);
+      if (route.endsWith('/chapters/common_geometric_recipient/')) {
+        // This homotopy formula overflows WebKit at both 320 and 390 CSS pixels.
+        assert.match(after, /<span class="avb-inline-equation" tabindex="0"><math><mi>α<\/mi><mo>−<\/mo><msub><mi>N<\/mi>/);
+        assert.doesNotMatch(after, /<span class="avb-inline-equation" tabindex="0"><math><mi>K<\/mi><\/math>/);
+      }
       assert.deepEqual([...after.matchAll(/\sid="([^"]+)"/g)].map(m=>m[1]),[...before.matchAll(/\sid="([^"]+)"/g)].map(m=>m[1]),route);
       for (const [,tex] of before.matchAll(/data-numbered-tex="([^"]+)"/g)) {
         for (const [,digits] of tex.matchAll(/\\tag\{([\d.A-Z]+)\}/g)) {
