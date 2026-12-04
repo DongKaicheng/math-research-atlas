@@ -11,6 +11,7 @@ import {renderAvbR9Page,avbR9Routes} from '../lib/avb-r9-pages.mjs';
 import {feedbackContext} from '../lib/feedback.mjs';
 import {createHash} from 'node:crypto';
 import {books,theoryCatalogue,topicRoute} from '../lib/avb-theory-sources.mjs';
+import {researchQuestions} from '../lib/avb-research-questions.mjs';
 import {renderAtlasOverview,renderAtlasDirectory,renderTheoryUnit} from '../lib/avb-theory-reader.mjs';
 
 const root=path.resolve(import.meta.dirname,'..'),P='/projects/adelic-riemann-roch',F=P+'/editions/v1.0.0';
@@ -154,4 +155,20 @@ test('The two-book reader gives each fixed result a subject and each subject its
    }
   }
  }
+});
+
+test('The mathematical reading order connects both monographs and covers each subject exactly once',()=>{
+ const editions=new Map(Object.entries(books).flatMap(([code,book])=>book.topics.map(unit=>[unit.slug,code])));
+ const ordered=researchQuestions.flatMap(q=>q.topics);
+ assert.deepEqual([...ordered].sort(),[...editions.keys()].sort());
+ for(const question of researchQuestions){
+  const inputs=new Set(question.topics.map(slug=>editions.get(slug)));
+  assert.ok(inputs.has('NA')&&inputs.has('R9'),question.title);
+  assert.ok(question.topics.includes(question.featured));
+ }
+ const overview=renderAtlasOverview({base:'',a:()=>''});
+ assert.ok(overview.indexOf('Our goal')<overview.indexOf('<math'));
+ assert.ok(overview.indexOf('<math')<overview.indexOf('id="shared-results"'));
+ assert.ok(overview.includes('href="#long-term-goal"')&&overview.includes('id="long-term-goal"'));
+ assert.ok(overview.includes('/results/AVB-000218/'));
 });

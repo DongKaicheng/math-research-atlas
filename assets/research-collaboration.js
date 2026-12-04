@@ -155,12 +155,19 @@ export function taskPreview(task,maxLength = 280) {
   return {label:kind === 'Source excerpt' ? kind : kind + ' · excerpt',text:cut.slice(0,boundary > maxLength * .7 ? boundary : maxLength) + '…'};
 }
 
-function initializeCollaboration() {
+async function initializeCollaboration() {
   const root = document.querySelector('[data-research-collaboration]');
   const source = document.getElementById('research-collaboration-data');
   if (!root || !source) return;
   let config;
-  try { config = JSON.parse(source.textContent); } catch { return; }
+  try {
+    if(source.dataset.src){
+      const response=await fetch(source.dataset.src,{integrity:source.dataset.integrity});
+      if(!response.ok)return;
+      source.textContent=await response.text();
+    }
+    config=JSON.parse(source.textContent);
+  } catch { return; }
   if (config.schema !== 'openmath-project-collaboration/v1' || !Array.isArray(config.tasks)) return;
   initializeResearchContinuation(config);
   const tasks = new Map(config.tasks.map(task => [task.id,task]));

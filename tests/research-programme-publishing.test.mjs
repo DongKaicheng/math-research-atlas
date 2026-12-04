@@ -139,6 +139,28 @@ test('A new source context retains deployed services, unchanged project checkpoi
   }
 
   // A byte-bound transport mismatch is rejected and identifies the exact field.
+  // Reuse complete immutable selections while publishing only the changed AVB context.
+  changed.presentationRevision='fixture-avb-reader-update';
+  await write(avbTasks,jsonBytes(changed));
+  const scopedRelease='2099-01-05-avb-scoped-selection';
+  execFileSync(process.execPath,[command,scopedRelease,'--reuse-frozen-selections'],{cwd:fixture});
+  const scoped=await loadResearchProgrammeRelease(fixture);
+  assert.deepEqual(scoped.registry.selection_releases,{'bedford-taylor':secondRelease,'strong-green':secondRelease});
+  assert.deepEqual((await readdir(path.join(fixture,'public/collaboration/releases',scopedRelease))).sort(),['README.md','adelic-riemann-roch']);
+  for(const item of scoped.programmes.filter(item=>item.programme.project_id!=='adelic-riemann-roch')){
+    const earlier=next.programmes.find(old=>old.programme.project_id===item.programme.project_id);
+    assert.equal(item.relative,earlier.relative);
+    assert.deepEqual(item.bytes,earlier.bytes);
+  }
+  // A later selection must be able to follow these already-reused paths.
+  const repeated='2099-01-06-repeat-selection';
+  execFileSync(process.execPath,[command,repeated,'--reuse-frozen-selections'],{cwd:fixture});
+  const again=await loadResearchProgrammeRelease(fixture);
+  assert.deepEqual(again.programmes.map(item=>item.relative),scoped.programmes.map(item=>item.relative));
+  assert.deepEqual(await readdir(path.join(fixture,'public/collaboration/releases',repeated)),['README.md']);
+  await write('content/research-programmes.json',selectedRegistry);
+  changed.presentationRevision='fixture-avb-updated';
+  await write(avbTasks,jsonBytes(changed));
   const divergent=JSON.parse(await readFile(path.join(fixture,avbTasks),'utf8'));
   divergent.sourceBindings.files[0].sha256='f'.repeat(64);
   await write(avbTasks,jsonBytes(divergent));

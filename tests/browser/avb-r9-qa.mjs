@@ -311,7 +311,9 @@ try{
   assert.equal(readerBinding.manifestURL,ORIGIN+book.fixedPath+'/manifest.json');assert.equal(readerBinding.readingURL,ORIGIN+book.fixedPath+'/');assert.equal(readerBinding.scopeURL,ORIGIN+book.fixedPath+'/scope/');
   assert.equal(readerBinding.PDFURL,ORIGIN+book.fixedPath+'/AVB_Restricted_Theory.pdf');assert.equal(readerBinding.sourceURL,ORIGIN+book.fixedPath+'/AVB_Restricted_Theory_Source.zip');
   report.monographEdition=book.edition;report.monographManifestSHA256=pointer.manifestSHA256;
-  report.expectedCheckCount=1+WIDTHS.length*ROUTES.length+WIDTHS.length+2+2+BOOK_WIDTHS.length*bookPages.length+1;
+  // Identity, delayed task-inventory loading, and the final browser audit each run once.
+  const singleChecks=3;
+  report.expectedCheckCount=singleChecks+WIDTHS.length*ROUTES.length+WIDTHS.length+2+2+BOOK_WIDTHS.length*bookPages.length;
   const module=await import(pathToFileURL(path.resolve(env.AVB_PLAYWRIGHT_MODULE)).href);
   const chromium=module.chromium||module.default?.chromium;assert.ok(chromium);
   browser=await chromium.launch({headless:true,args:['--no-proxy-server']});report.browserVersion=browser.version();
@@ -383,6 +385,28 @@ try{
     }
   },width));
 
+  await check('Selecting a source after a delayed collaboration inventory',()=>withPage(async page=>{
+    const task=collaboration.tasks[0];
+    const inventoryPath=P+'/collaboration/tasks.json';
+    let releaseInventory;
+    const wait=new Promise(resolve=>{releaseInventory=resolve;});
+    await page.route(url=>url.pathname===inventoryPath,async route=>{await wait;await route.fallback();});
+    const pending=page.waitForRequest(request=>new URL(request.url()).pathname===inventoryPath);
+    const action=page.locator('[data-continuation-source="'+task.id+'"]');
+    try{
+      await page.goto(ORIGIN+P+'/collaboration/',{waitUntil:'domcontentloaded'});
+      await pending;
+      assert.equal(await action.isVisible(),false);
+      const card=page.locator('[data-research-task="'+task.id+'"]');
+      assert.ok(await card.getByRole('link',{name:'Read in context'}).isVisible());
+      assert.equal(await card.locator('a[download]').count(),1);
+      assert.equal(await card.locator('a').filter({hasText:'Discuss this source'}).count(),1);
+    }finally{releaseInventory();}
+    await action.waitFor({state:'visible'});
+    await action.click();
+    assert.equal(await page.locator('[data-continuation-focus]').inputValue(),task.id);
+    assert.equal(new URL(page.url()).searchParams.get('problem'),task.id);
+  }));
   for(const width of [1440,390])await check('Previous result fragments and diagrams-'+width,()=>withPage(async page=>{
     await page.goto(ORIGIN+P+'/results/?qa=root',{waitUntil:'domcontentloaded'});
     await page.waitForURL(ORIGIN+P+'/theory/?qa=root');
@@ -413,6 +437,7 @@ try{
       // of 64 downloads that trips Chromium's per-frame download limiter.
       await withPage(async page=>{
         await go(page,P+'/collaboration/',{kind:'collaboration'});await verifyNavigation(page,'/collaboration/');
+        await page.waitForFunction(()=>document.getElementById('research-collaboration-data')?.textContent.length>0);
         const actual=await page.locator('#research-collaboration-data').evaluate(node=>JSON.parse(node.textContent));
         assert.deepEqual(actual.tasks,collaboration.tasks);assert.equal(await page.locator('[data-research-task]').count(),35);
         const tools=page.locator('details.continuation-brief-tools');await tools.locator(':scope > summary').click();
