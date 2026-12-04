@@ -1,0 +1,176 @@
+
+Let $h_i$ be a family of admissible continuous metrics on one
+specified line bundle $L$. For a local frame $s$, put
+\[
+ u_i=-\log\|s\|_{h_i},\qquad
+ \theta_i=Du_i,\qquad
+ \phi_{ij}=u_j-u_i=\log\frac{\|s\|_{h_i}}{\|s\|_{h_j}}.
+ \tag{BMC5}\label{r10bmc:metric-data}
+\]
+Here the Hessians and all products of them are the structured
+currents constructed from these local weights. The functions
+$\phi_{ij}$ are global. They satisfy
+$\phi_{ij}+\phi_{jk}=\phi_{ik}$, and the current equality
+$D\phi_{ij}=\theta_j-\theta_i$ is literal.
+
+For $m\geq1$ form the truncated complex
+\[
+ \begin{split}
+ \mathscr S_m^0(C)&=\ker d'\cap\ker d''\subset C^{m,m},\\
+ \mathscr S_m^{-k}(C)&=
+ \bigoplus_{\substack{p+q=2m-k-1\\0\leq p,q\leq m-1}}C^{p,q}
+                                  \quad(k\geq1).
+ \end{split}
+ \tag{BMC6}\label{r10bmc:complex}
+\]
+Its corner differential is $D$ and its lower differentials are
+the projected $d'+d''$, as in CMH. These are the original current
+differentials. Components outside the dimension of the variety are
+zero. The same truncation argument as for actual forms proves
+$\partial_m^2=0$.
+
+Write $h_N$ for the complete homogeneous polynomial, with $h_0=1$
+and $h_N=0$ for $N<0$. For an ordered tuple $i_0,\ldots,i_k$ set
+$a_j=\phi_{i_{j-1},i_j}$. Define the vertex current by
+$\mathcal B_i^{(m)}=[\theta_i^m]$, and for $1\leq k\leq m$ define
+its component indexed by $0\leq r\leq k-1$ by
+\[
+ \mathcal B_{i_0\ldots i_k;r}^{(m)}=
+ \bigl[d''a_1\cdots d''a_r\,a_{r+1}\,
+             d'a_{r+2}\cdots d'a_k\,
+             h_{m-k}(\theta_{i_0},\ldots,\theta_{i_k})\bigr].
+ \tag{BMC7}\label{r10bmc:hierarchy}
+\]
+Brackets mean the finite potential-expression construction of MDC,
+expanded before evaluation. They do not mean that arbitrary curvature
+currents or arbitrary continuous currents can be multiplied. Sum the
+displayed components in the direct sum and put the cochain equal to
+zero for $k>m$.
+
+\begin{theorem}[Bounded continuous complete metric coherence]
+\label{r10bmc:coherence}
+The expressions \eqref{r10bmc:hierarchy} are well-defined global
+continuous currents, independent of frames, bounded positive
+presentations and approximation nets. Their components have bidegrees
+$(m-r-1,m-k+r)$. With the usual alternating deletion operator on
+ordered tuples, they satisfy
+\[
+ \partial_m\mathcal B_{i_0\ldots i_k}^{(m)}
+               =(\delta\mathcal B^{(m)})_{i_0\ldots i_k}
+                                  \quad(k\geq1).
+ \tag{BMC8}\label{r10bmc:descent}
+\]
+All adjacent degeneracies are zero. Each face relation has the
+prescribed original current primitives in
+\eqref{r10bmc:hierarchy}, in every arity.
+
+On every bounded family in Definition~\ref{r10bmc:local-domain},
+the construction is locally Lipschitz for each fixed actual test
+evaluation, with respect to local uniform changes of the metric
+weights. It is therefore continuous into the weak current topology.
+At terminal arity $k=m$, after pairing any component with a fixed
+actual test, the resulting signed measures are continuous in total
+variation. For actual local weights, the complete hierarchy is
+exactly the integration current of the native actual CMH hierarchy.
+\end{theorem}
+\begin{proof}
+Each component is a finite sum of MDC words with a polynomial scalar
+coefficient in the weights. It therefore has an independent limit on
+every small neighbourhood in the definition. If a frame is changed
+by an analytic unit, all its weights change by the same smooth
+pluriharmonic function. Add that same function to all the smooth
+approximations. This preserves semipositivity of each positive term
+to which it is added, and boundedness on a smaller compact
+neighbourhood. At every approximation stage the edge differences
+and Hessians are unchanged. Independence of approximation therefore
+proves frame independence. Overlap comparisons are the same local
+argument. They glue to global currents on all actual tests.
+
+Choose a simultaneous approximation of the finitely many weights
+appearing in a face equation. At each smooth stage the complete CMH
+identity applies in the actual differential algebra. In particular
+its proof supplies the exact signs and the projection to the
+secondary rectangle, including the corner $D$. Every term in that
+finite identity, including every specified primitive, has a limit
+by MDC. The original current differentials are continuous on test
+evaluations, so the identity passes to the limit. This proves
+\eqref{r10bmc:descent}, without any assertion that an image of a
+differential is closed. The bidegrees, the zero identities for $k>m$,
+and adjacent degeneracies can also be checked at the same stage.
+No alternating convention under arbitrary permutations is imposed.
+
+For continuity, fix a compact actual test and a finite cover by
+the neighbourhoods supplying common positive bounds. A partition
+of unity reduces to one member of the cover. Differences of edge
+potentials are bounded by the sum of the corresponding weight
+differences. Apply \eqref{r10mdc:continuity} to each finite word;
+the scalar coefficients here are fixed polynomials and have bounded
+$C^2$ norm on the fixed range. Adding the finite local estimates
+proves the stated Lipschitz assertion on this domain. At $k=m$,
+the coefficient polynomial in the Hessians is $h_0=1$: there are
+no Hessian factors. Thus the fixed-Hessian total-variation theorem
+of MDC, with an empty Hessian list, applies. This stronger assertion
+is made only for the fixed paired measures at terminal arity.
+
+For actual local weights, Lemma~\ref{r10bmc:actual-admissible}
+applies, and Proposition~\ref{r10bmc:actual-recovery} identifies
+every term of \eqref{r10bmc:hierarchy} with its native actual word.
+The identifications glue, so the global hierarchy recovers CMH.
+This is an equality of currents of actual representatives, not a
+conclusion drawn from equality of their curvatures or periods.
+\end{proof}
+
+For example, the first edge and its triangle witnesses are
+\[
+ \begin{split}
+ \mathcal B_{ij}^{(m)}
+       &=[\phi_{ij}h_{m-1}(\theta_i,\theta_j)],\\
+ U_{012}^{(m)}
+       &=[\phi_{12}d''\phi_{01}
+                         h_{m-2}(\theta_0,\theta_1,\theta_2)],\\
+ V_{012}^{(m)}
+       &=[\phi_{01}d'\phi_{12}
+                         h_{m-2}(\theta_0,\theta_1,\theta_2)],\\
+ \mathcal B_{12}^{(m)}-\mathcal B_{02}^{(m)}
+                       +\mathcal B_{01}^{(m)}
+       &=d'U_{012}^{(m)}+d''V_{012}^{(m)}.
+ \end{split}
+ \tag{BMC9}\label{r10bmc:triangle}
+\]
+The higher cochains give the prescribed compatibility of this pair
+on four and more metrics. In particular the triangle relation is
+not obtained by taking the closure of the original boundary space.
+
+\begin{corollary}[Normalization on a marked metric family]
+\label{r10bmc:normalization}
+Fix a metric $h_*$ in the admissible family and define
+\[
+ \sigma_*(h)=[\mathcal B_{*h}^{(m)}]
+       \in\widetilde C^{m-1,m-1}(X).
+ \tag{BMC10}\label{r10bmc:normalization-formula}
+\]
+Give this original-boundary quotient its quotient weak topology.
+The map is continuous on every bounded local uniform domain, and
+\[
+ \begin{split}
+ D\sigma_*(h)&=[\theta_h^m]-[\theta_*^m],\\
+ \sigma_*(h_2)-\sigma_*(h_1)&=[\mathcal B_{12}^{(m)}],\\
+ \sigma_{*'}(h)&=\sigma_*(h)-[\mathcal B_{**'}^{(m)}].
+ \end{split}
+ \tag{BMC11}\label{r10bmc:normalization-change}
+\]
+On the actual metric sector these are the images of the complete
+intrinsic actual secondary formulas. The construction is a normalized
+lift on the specified metric family; it is not a section over all
+ambient currents or all curvature classes.
+\end{corollary}
+\begin{proof}
+Continuity follows by composing the continuous current-valued first
+edge with the quotient map. The curvature assertion is
+\eqref{r10bmc:descent} for one edge. For the second assertion apply
+\eqref{r10bmc:triangle} to $(*,1,2)$ and pass to the original
+boundary quotient. For the third apply it to $(*,*',h)$.
+The actual-sector assertion is the recovery part of the theorem.
+The quotient need not be Hausdorff for any of these deductions.
+\end{proof}
+

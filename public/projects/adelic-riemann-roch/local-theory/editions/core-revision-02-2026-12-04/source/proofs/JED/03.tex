@@ -1,0 +1,155 @@
+
+For an actual scalar define the real curvature moment
+\[
+                 M_f(h)=\int_X f\,c_1(L,h)^n.
+ \tag{JED9}\label{r10jed:moment}
+\]
+All metrics in $\mathcal H^+_{\rm reg}(L)$ have the same native total
+mass $v_L=\deg_X(L^n)>0$. We use the retained degree calibration,
+equivalently the base-point case of the mixed-mass statement in
+AVB-001302. This is the literal positive integer degree, with no
+change of the ground-field absolute value.
+
+\begin{theorem}[Countable-valued actual moments are constant]
+\label{r10jed:countable-moments}
+Let $\Gamma\subset\mathbf R$ be any countable set. If an actual
+scalar $f$ satisfies
+\[
+                       M_f(h)\in\Gamma
+                         \qquad(h\in\mathcal H^+_{\rm sm}(L)),
+ \tag{JED10}\label{r10jed:countable-condition}
+\]
+then $f$ is constant. Its constant value $c$ satisfies
+$c\,v_L\in\Gamma$. Equivalently, for every nonconstant actual
+$f$, the set of real moments of the smooth positive metrics on $L$
+contains a nondegenerate interval.
+\end{theorem}
+\begin{proof}
+Given two smooth positive metrics, their convex interpolation remains
+in $\mathcal H^+_{\rm sm}(L)$, and $M_f$ along that segment is a
+real polynomial in the interpolation parameter. A continuous image
+of an interval contained in a countable set is a point. Thus all
+smooth positive metrics have one and the same moment $C$. Uniform
+positive approximation and AVB-000716 on the fixed actual scalar test
+$f$ extend the identity $M_f=C$ to all of
+$\mathcal H^+_{\rm reg}(L)$. The order of these steps matters:
+we first obtain a single real constant, and then pass to limits.
+We do not take a closure of $\Gamma$.
+
+By the exact global PWS dpsh theorem AVB-000724, write
+$f=\alpha-\beta$, where $\alpha,\beta$ are global positive
+regularizable metrics on the same actual algebraic line $B$.
+Fix any $h\in\mathcal H^+_{\rm sm}(L)$. Choose $k$ sufficiently
+large that $N=L^k\otimes B^{-1}$ is ample, and choose a smooth
+semipositive metric $\gamma$ on $N$. For an integer $m>k$ put
+\[
+ h_0=\frac{\beta+\gamma+(m-k)h}{m},\qquad
+ h_1=\frac{\alpha+\gamma+(m-k)h}{m}.
+ \tag{JED11}\label{r10jed:midpoint-endpoints}
+\]
+These are positive regularizable metrics on $L$, since the undivided
+metrics lie on the specified line
+$B\otimes N\otimes L^{m-k}=L^m$. Their difference is $f/m$.
+Every $h_t=(1-t)h_0+th_1$, $0\leq t\leq1$, has moment $C$.
+Multilinearity of the supplied dpsh curvature products makes this
+moment a polynomial even when the intermediate positive metrics are
+not actual. Its derivative is
+\[
+ 0=\frac{d}{dt}M_f(h_t)
+       =\frac{n}{m}\int_X fDf\,c_1(L,h_t)^{n-1}
+       =-\frac{n}{m}\mathcal E_{c_1(L,h_t)^{n-1}}(f,f).
+ \tag{JED12}\label{r10jed:moment-derivative}
+\]
+All operations here are on supplied metrics and their structured
+products; there is no multiplication of an arbitrary current identity.
+
+The curvature of $h_t$ is the sum of
+$\frac{m-k}{m}c_1(L,h)$ and a positive current with its supplied
+positive approximation. Its power has a positive expansion. Therefore
+\[
+ 0=\mathcal E_{c_1(L,h_t)^{n-1}}(f,f)
+       \geq\left(\frac{m-k}{m}\right)^{n-1}
+                    \mathcal E_{c_1(L,h)^{n-1}}(f,f)\geq0.
+\]
+For $n=1$ this is the same equality with empty products. Since $h$
+was arbitrary, Theorem~\ref{r10jed:joint-detection} makes $f$
+constant. The native total mass gives $C=cv_L\in\Gamma$.
+Finally, if $f$ is nonconstant its moments cannot all coincide, by
+the result with a singleton $\Gamma$. Interpolating two distinct
+moments yields a nondegenerate interval, proving the equivalent form.
+\end{proof}
+
+Assume now the exact hypotheses of FIR and write
+$\widehat A^\bullet(X)$ for its finer rational arithmetic ring. Put
+\[
+       \Lambda_K=v(K^\times)\otimes_{\mathbf Z}\mathbf Q
+                              =c_K\mathbf Q\subset\mathbf R,
+ \tag{JED13}\label{r10jed:norm-group}
+\]
+where $c_K>0$ generates the value group for the fixed absolute value.
+Let $\ell_h\in\widehat A^1(X)$ be the class of $(L,h)$ for
+$h\in\mathcal H^+_{\rm sm}(L)$. These metric constructions use
+real representatives; they require no real scalar action on the
+arithmetic quotient.
+
+\begin{corollary}[Top intersections detect scalar secondary classes]
+\label{r10jed:arithmetic-detection}
+The map of $\mathbf Q$-vector spaces
+\[
+ \begin{split}
+ \mathcal P_L:a(B^{0,0}(X))&\longrightarrow
+                \prod_{h\in\mathcal H^+_{\rm sm}(L)}
+                                  \widehat A^{n+1}(X),\\
+                         x&\longmapsto(x\,\ell_h^n)_h
+ \end{split}
+ \tag{JED14}\label{r10jed:arithmetic-map}
+\]
+is injective. In particular no nonzero scalar secondary class
+annihilates every product of degree-one arithmetic classes.
+If instead all the weighted curvatures
+$Df\,c_1(L,h)^{n-1}$ vanish, then $f$ is constant; these curvature
+tests alone retain the full constant ambiguity.
+\end{corollary}
+\begin{proof}
+Suppose $x=a(f)$ lies in the kernel. FIR's insertion formula gives
+\[
+                     x\ell_h^n=a\bigl(f\,c_1(L,h)^n\bigr).
+\]
+A zero class in this highest weight is represented by original
+geometric first boundaries and rational native principal relations.
+The first have integral zero by Stokes. A principal carrier in weight
+$n+1$ is a closed point $P$; for $b\in K(P)^\times$ its native
+mass is, with the retained sign convention,
+\[
+                   [K(P):K]v(b)=v(N_{K(P)/K}b)\in v(K^\times).
+\]
+After rational combinations it lies in $\Lambda_K$. Thus the
+necessary condition $M_f(h)\in\Lambda_K$ holds for every smooth
+positive $h$. We need only this necessary condition, not a general
+top-degree normalizer or a characterization of every top class by
+one real mass.
+
+The set $\Lambda_K$ is countable. Apply
+Theorem~\ref{r10jed:countable-moments}: $f=c$ and
+$cv_L\in c_K\mathbf Q$. Since $v_L$ is a positive integer,
+$c\in c_K\mathbf Q$. A rational multiple of the native principal
+relation of a uniformizer on $X$ inserts exactly this constant, with
+zero divisor. Hence $a(c)=0$ already in weight one, proving injectivity.
+The last assertion follows from the weighted energy identity and
+Theorem~\ref{r10jed:joint-detection}.
+\end{proof}
+
+The rational principal subgroup is generally nonclosed in the real
+line; the proof never treats it as closed. The countability argument
+uses a whole connected family of smooth metrics before any continuous
+metric is introduced. This preserves both the original arithmetic
+relations and the real energy values of the supplied data.
+
+The result concerns inserted scalar classes. It neither detects every
+algebraic Picard class nor extends to all higher-weight secondary
+classes. In particular it coexists with DLA's nonflat classes on
+$(\mathbf P^1)^{2r+1}$ that annihilate every product of $r$ degree-one
+classes. Together with FEN, the distinction specifies the scope of
+positivity needed in the arithmetic intersection theory: an individual
+positive metric can be degenerate, varying positive metrics detect
+scalars, and higher secondary weights require their own complete tests.

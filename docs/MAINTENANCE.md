@@ -717,14 +717,14 @@ verifies the additional link map against its inspected inventory, and permits
 only the generated workspace and brief routes in that current namespace.
 Changing navigation or work preparation does not revise a mathematical edition.
 
-The production artifact also uses `current-source-delivery.mjs` for one large,
-unindexed current BT source-reading view, `sources/view/854252899cbb/`. Its URL
-is retained. The transport stores the complete final current HTML in a
+The production artifact also uses `current-source-delivery.mjs` for two large,
+unindexed current BT source-reading views, `sources/view/854252899cbb/` and
+`sources/view/e5cfb0148dc0/`. Both URLs are retained. Each transport stores the complete final current HTML in a
 content-addressed gzip asset; the reader verifies compressed and decoded bytes
 before restoring that exact document, including its initial fragment and
 feedback behavior. Its fixed-edition fallback remains directly available.
 This is a current delivery optimization, not a source or edition change. The
 legacy build remains static, and no frozen source or compatibility alias is
-compressed or rewritten. The domain checker decodes and verifies this page
+compressed or rewritten. The domain checker decodes and verifies each page
 before checking all of its original anchors and outgoing links. Preserve that
 check and the existing 1 GiB publication boundary when changing delivery.

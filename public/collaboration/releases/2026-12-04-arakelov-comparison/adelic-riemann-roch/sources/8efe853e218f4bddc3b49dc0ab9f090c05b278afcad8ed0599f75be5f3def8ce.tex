@@ -1,0 +1,504 @@
+\section{Algebraic comparison and Green currents with actual curvature}
+\label{sec:b-green}
+
+The actual characteristic forms of a formal norm provide curvature
+representatives for algebraic cycles. To obtain Green currents, we first
+compare the defining mixed characteristic currents with intersection
+theory in the full actual-test coefficient theory. The comparison starts
+with a line bundle acting on a cycle: a rational section on each integral
+component gives the required primitive by Poincar\'e--Lelong. Iterating
+this construction on products of projective bundles gives the higher-rank
+comparison and a finite construction of the Green current.
+
+Throughout this section, $K$ is complete with a fixed nontrivial
+non-Archimedean absolute value. In this section, algebraic varieties are
+reduced, separated schemes of finite type over $K$. Unless smoothness
+is specified, they may be
+singular. We assume that the ambient variety $X$ is pure-dimensional,
+of dimension $n$. Its analytification and the analytifications of the
+integral subvarieties used below have the standing good, Hausdorff,
+boundaryless and paracompact properties.
+
+Write $\mathcal E_{\B}^{p,q}$ for Werner's sheaf of currents acting
+continuously on the full space $\B_c^{n-p,n-q}$ of compactly supported
+actual Mihatsch forms. We use its differential $\B$-module structure and
+proper pushforward from \cite[\S\S12.2--12.3]{Werner24}. Thus, if
+$\alpha$ is an actual form and $T$ is a current, $\alpha\wedge T$ is
+defined by evaluation on $\alpha\wedge\eta$. If $f:V'\to V$ is proper,
+$f_*T$ is defined by evaluation on $f^*\eta$ and commutes with the
+differentials. For a rational codimension-$p$ algebraic cycle $C$, let
+$\delta_C\in\mathcal E_{\B}^{p,p}(X^{\an})$ denote its integration
+current, with the multiplicities of $C$.
+
+The relevant Bott--Chern group is
+\[
+ H^{p,p}_{\BC,\mathcal E_{\B}}(X^{\an})
+ =\frac{\ker d'\cap\ker d''\subset
+             \mathcal E_{\B}^{p,p}(X^{\an})}
+        {d'd''\mathcal E_{\B}^{p-1,p-1}(X^{\an})}.
+\]
+The cycle map of \cite[\S12.5]{Werner24} is denoted by
+$\delta_{\B}:\CH_{n-p}(X)_{\Q}\to
+ H^{p,p}_{\BC,\mathcal E_{\B}}(X^{\an})$; it sends $[C]$ to the
+class of $\delta_C$. For an actual form $\alpha$, its associated
+full-test current is $[\alpha]_{\B}$. All currents, pullbacks of forms
+and integrations in this section use this coefficient theory over the
+original $K$.
+
+\subsection{First Chern forms acting on cycles}
+\label{bg:cycle-action-section}
+
+\begin{lemma}[The first Chern action on a cycle current]
+\label{bg:line-cycle}
+Let $C$ be a rational codimension-$p$ cycle on $X$, where $0\leq p<n$.
+Let $\overline L$ be an algebraic line bundle with a piecewise smooth
+metric after analytification, and put $\alpha=c_1(\overline L)$.
+There are a rational cycle $C_L$ representing $c_1(L)\cap[C]$ and a
+current
+\[
+ h_L(C)\in\mathcal E_{\B}^{p,p}(X^{\an})
+\]
+such that
+\begin{equation}
+ d'd''h_L(C)=\alpha\wedge\delta_C-\delta_{C_L}.
+ \label{bg:line-cycle-equation}
+\end{equation}
+One may construct $h_L(C)$ by choosing one nonzero rational section of
+$L$ on each integral component of $C$ and pushing its negative
+logarithmic norm to $X$. Multiplication by $\alpha$ descends to
+Bott--Chern classes, and
+\[
+ \alpha\wedge\delta_{\B}([C])
+       =\delta_{\B}\bigl(c_1(L)\cap[C]\bigr).
+\]
+\end{lemma}
+\begin{proof}
+The curvature $\alpha$ is an actual $d'$- and $d''$-closed form by
+\cite[\S12.7]{Werner24}. Write
+$C=\sum_{\nu}a_{\nu}[Y_{\nu}]$, where each $Y_{\nu}$ is integral
+of dimension $n-p$, and let $i_{\nu}:Y_{\nu}\hookrightarrow X$ be
+the inclusion. Choose a nonzero rational section $s_{\nu}$ of
+$L|_{Y_{\nu}}$. Its Cartier divisor has an associated Weil cycle
+$D_{\nu}$, including the usual generic-length multiplicities. Set
+\[
+ C_L=\sum_{\nu}a_{\nu}i_{\nu*}D_{\nu}.
+\]
+The definition of the algebraic first Chern action gives
+$[C_L]=c_1(L)\cap[C]$.
+
+Analytic pullback preserves the metric and its curvature. The
+logarithmic full-test current
+\[
+ u_{\nu}=[-\log\|s_{\nu}\|]
+       \in\mathcal E_{\B}^{0,0}(Y_{\nu}^{\an})
+\]
+is defined by \cite[\S\S12.4 and 12.7]{Werner24}. The actual-test
+Poincar\'e--Lelong equation of
+\cite[Theorem 4.5 and Corollary 5.6]{Mihatsch24} gives
+\begin{equation}
+ d'd''u_{\nu}
+    =[i_{\nu}^*\alpha]_{\B}-\delta_{D_{\nu}}
+       \quad\text{on }Y_{\nu}^{\an}.
+ \label{bg:restricted-pl}
+\end{equation}
+Here $Y_{\nu}^{\an}$ is pure-dimensional and boundaryless, as
+required by that Poincar\'e--Lelong theorem; it need not be smooth.
+
+The equality
+$\alpha\wedge\delta_{Y_{\nu}}
+  =i_{\nu*}[i_{\nu}^*\alpha]_{\B}$ follows directly on every
+$\eta\in\B_c^{n-p-1,n-p-1}(X^{\an})$:
+\[
+ \langle\alpha\wedge\delta_{Y_{\nu}},\eta\rangle
+ =\int_{Y_{\nu}^{\an}}i_{\nu}^*(\alpha\wedge\eta)
+ =\langle i_{\nu*}[i_{\nu}^*\alpha]_{\B},\eta\rangle.
+\]
+Each $i_{\nu}$ is proper. Consequently, the current
+\[
+ h_L(C)=\sum_{\nu}a_{\nu}i_{\nu*}u_{\nu}
+\]
+is defined and satisfies \eqref{bg:line-cycle-equation} by
+\eqref{bg:restricted-pl} and the differential compatibility of
+proper pushforward in \cite[\S\S12.2--12.3]{Werner24}.
+
+Finally, if $T-T'=d'd''S$, the differential module rule and the two
+closedness identities for $\alpha$ give
+\[
+ \alpha\wedge(T-T')=d'd''(\alpha\wedge S).
+\]
+Thus its action is well defined on Bott--Chern classes. Passing to
+the quotient in \eqref{bg:line-cycle-equation} proves the last
+assertion.
+\end{proof}
+
+\begin{proposition}[Finite line products and their explicit primitive]
+\label{bg:line-products}
+Let $C_0$ be a rational codimension-$p$ cycle on $X$, and let
+$\overline L_1,\ldots,\overline L_m$ be piecewise smoothly metrized
+algebraic line bundles, where $m\geq1$ and $p+m\leq n$.
+Put $\alpha_j=c_1(\overline L_j)$. Successive applications of
+\Cref{bg:line-cycle} give rational cycles $C_j$ and currents
+$h_j\in\mathcal E_{\B}^{p+j-1,p+j-1}(X^{\an})$ satisfying
+\[
+ [C_j]=c_1(L_j)\cap[C_{j-1}],\qquad
+ d'd''h_j=\alpha_j\wedge\delta_{C_{j-1}}-\delta_{C_j}.
+\]
+With $H_0=0$, define
+\begin{equation}
+ H_j=\alpha_j\wedge H_{j-1}+h_j\qquad(1\leq j\leq m).
+ \label{bg:line-recursion}
+\end{equation}
+Then $H_m\in\mathcal E_{\B}^{p+m-1,p+m-1}(X^{\an})$ and
+\begin{equation}
+ d'd''H_m
+ =\alpha_m\wedge\cdots\wedge\alpha_1\wedge\delta_{C_0}
+       -\delta_{C_m}.
+ \label{bg:line-product-equation}
+\end{equation}
+In particular, $C_m$ represents
+$c_1(L_m)\cdots c_1(L_1)\cap[C_0]$.
+\end{proposition}
+\begin{proof}
+At stage $j$, every component of $C_{j-1}$ has positive dimension,
+because $p+j-1<n$. Thus \Cref{bg:line-cycle} applies. Its section
+choices are made separately on these components, so the construction
+requires no simultaneous ambient choice of divisors.
+
+The degree assertion follows at each stage of
+\eqref{bg:line-recursion}. For $j=1$, the desired identity is the
+equation for $h_1$. If it holds at stage $j-1$, closedness of
+$\alpha_j$ gives
+\begin{align*}
+ d'd''H_j
+ &=\alpha_j\wedge d'd''H_{j-1}+d'd''h_j\\
+ &=\alpha_j\wedge\cdots\wedge\alpha_1\wedge\delta_{C_0}
+       -\alpha_j\wedge\delta_{C_{j-1}}
+       +\alpha_j\wedge\delta_{C_{j-1}}-\delta_{C_j}.
+\end{align*}
+The middle terms cancel. This proves
+\eqref{bg:line-product-equation} by induction. Equivalently,
+\[
+ H_m=\sum_{j=1}^m
+       (\alpha_m\wedge\cdots\wedge\alpha_{j+1})\wedge h_j,
+\]
+where the product is $1$ for $j=m$. Every term is an actual-form
+action on a logarithmic current pushed from an integral subvariety.
+The assertion about the cycle class follows by the same finite
+induction in the Chow group.
+\end{proof}
+
+\subsection{Mixed characteristic expressions}
+\label{bg:comparison-section}
+
+We use the projective bundle of lines and its dual tautological line
+$\xi_E$. Thus for a line bundle $L$, one has $\xi_L=L^\vee$ and
+$s_1(L)=-c_1(L)$. For a pseudo-metrized vector bundle, a piecewise
+smooth metric means that the metric on $\xi_E$ has piecewise smooth
+local weights. Its mixed Segre current is the projective expression
+of \Cref{we:mixed-segre}, interpreted in $\mathcal E_{\B}$ as in
+\cite[\S12.11]{Werner24}. A monomial with repeated occurrences of a
+bundle uses one projective factor for each occurrence. Chern
+expressions use the finite inverse-series polynomials in these
+mixed Segre expressions.
+
+\begin{theorem}[Algebraic Bott--Chern comparison on all actual tests]
+\label{bg:algebraic-comparison}
+Let $E_1,\ldots,E_a$ be algebraic vector bundles of positive
+constant ranks on $X$, each equipped with a piecewise smooth
+pseudo-metric. Let $F$
+be a homogeneous rational characteristic expression of degree
+$d$, where $1\leq d\leq n$, and let
+\[
+ J_F(\overline E_1,\ldots,\overline E_a)
+       \in\mathcal E_{\B}^{d,d}(X^{\an})
+\]
+be its defining mixed characteristic current. Then
+\begin{equation}
+ [J_F]_{\BC,\mathcal E_{\B}}
+   =\delta_{\B}\bigl(F(E_1,\ldots,E_a)\cap[X]\bigr).
+ \label{bg:comparison-equation}
+\end{equation}
+More precisely, for every rational cycle $C$ representing the
+algebraic class on the right, there is a finite construction of a
+current $G_F(C)\in\mathcal E_{\B}^{d-1,d-1}(X^{\an})$ such that
+\begin{equation}
+ d'd''G_F(C)=J_F-\delta_C.
+ \label{bg:comparison-primitive}
+\end{equation}
+The construction uses rational sections on integral subvarieties of
+projective fibre products and a finite rational-equivalence witness
+for the chosen representative $C$.
+\end{theorem}
+\begin{proof}
+We first make the reduced ambient convention explicit. Integration of
+compact top actual forms on a reduced pure-dimensional algebraic variety
+is the sum of the integrations on its irreducible components. Their
+pairwise intersections have smaller dimension and are avoided by the
+supports of these top forms, by \cite[Corollary 4.9(1)]{Mihatsch24}.
+The same holds for the projective fibre products below: their components
+are the projective products over the integral components of $X$, each
+with generic multiplicity one. Thus $[1]_{\B}=\delta_{[P]}$ on such a
+product $P$, and the algebraic projective and cycle-pushforward formulas
+can be applied componentwise. Divisor multiplicities arising later are
+retained, including those of nonreduced Cartier zero schemes.
+
+First suppose that $F=\prod_{j=1}^a s_{i_j}(E_j)$, with
+$\sum_j i_j=d$. Write $r_j=\rk E_j$ and
+\[
+ P=\prod_{j=1}^a{}_X\mathbf P_{\mathrm{lin}}(E_j),\qquad
+ p:P\longrightarrow X,\qquad e=\sum_{j=1}^a(r_j-1).
+\]
+Let $q_j$ be the projection to the $j$th factor, and set
+$\beta_j=c_1(q_j^*\overline\xi_{E_j})$.
+The space $P$ has dimension $n+e$, the map $p$ is proper, and the
+mixed current is
+\[
+ J_F=p_*\left[\prod_{j=1}^a
+                      \beta_j^{r_j-1+i_j}\right]_{\B}.
+\]
+This is the actual-test definition in
+\cite[\S12.11]{Werner24}. The product upstairs has total
+bidegree $(e+d,e+d)$, which is at most $(n+e,n+e)$.
+
+Apply \Cref{bg:line-products} on $P$, starting with $[P]$ and
+listing $q_j^*\xi_{E_j}$ exactly $r_j-1+i_j$ times. It constructs
+a rational codimension-$(e+d)$ cycle $W$ and a current
+$T\in\mathcal E_{\B}^{e+d-1,e+d-1}(P^{\an})$ satisfying
+\[
+ [W]=\prod_jc_1(q_j^*\xi_{E_j})^{r_j-1+i_j}\cap[P],
+ \qquad
+ d'd''T=\left[\prod_j\beta_j^{r_j-1+i_j}\right]_{\B}-\delta_W.
+\]
+Set $\widehat C=p_*W$ and $H=p_*T$. Proper pushforward lowers
+both current degrees by $e$. Its compatibility with differentials
+and algebraic cycle currents, as stated in
+\cite[\S\S12.2--12.3]{Werner24}, gives
+\begin{equation}
+ d'd''H=J_F-\delta_{\widehat C}.
+ \label{bg:projective-primitive}
+\end{equation}
+In particular, the degree and generic-length multiplicities in
+$p_*W$ are retained in this equality. The algebraic projective
+formula \cite[Lemma 9.3]{Werner24} identifies
+\[
+ [\widehat C]
+    =\prod_js_{i_j}(E_j)\cap[X].
+\]
+
+Expand a general $F$ into a finite rational linear combination of
+Segre monomials. This includes Chern classes by the inverse-series
+definition and Chern characters by their usual finite rational
+polynomials. Retain a distinct projective factor for each
+occurrence in each monomial, and add the resulting cycles and
+currents with the prescribed coefficients. We obtain a rational
+cycle $\widehat C$ and a current $H$ satisfying
+\eqref{bg:projective-primitive} and
+$[\widehat C]=F(E_1,\ldots,E_a)\cap[X]$.
+The only products on the current side are the form-current actions
+in \Cref{bg:line-products} and the specified mixed projective
+constructions.
+
+It remains to obtain the given representative $C$. Since
+$[C]=[\widehat C]$ in $\CH_{n-d}(X)_{\Q}$, the definition of
+rational equivalence provides a finite expression
+\begin{equation}
+ C-\widehat C
+    =\sum_{\ell}b_{\ell}j_{\ell*}\operatorname{div}(f_{\ell}),
+ \label{bg:rational-witness}
+\end{equation}
+where $b_{\ell}\in\Q$, $j_{\ell}:Y_{\ell}\hookrightarrow X$
+are integral subvarieties of dimension $n-d+1$, and
+$f_{\ell}\in K(Y_{\ell})^\times$. In the sign convention of
+\cite[\S12.4]{Werner24},
+\[
+ d'd''[\log|f_{\ell}|]
+      =\delta_{\operatorname{div}(f_{\ell})}
+       \quad\text{on }Y_{\ell}^{\an}.
+\]
+Consequently
+\[
+ \rho=\sum_{\ell}b_{\ell}j_{\ell*}[\log|f_{\ell}|]
+       \in\mathcal E_{\B}^{d-1,d-1}(X^{\an})
+\]
+satisfies $d'd''\rho=\delta_C-\delta_{\widehat C}$.
+Taking $G_F(C)=H-\rho$ proves
+\eqref{bg:comparison-primitive}, and then
+\eqref{bg:comparison-equation}. Every equality was obtained on
+the full compact actual test space.
+\end{proof}
+
+\subsection{Formal curvature representatives and Green currents}
+\label{bg:green-section}
+
+\begin{proposition}[Finite characteristic presentations with formal metrics]
+\label{bg:formal-choice}
+Suppose that $X$ is smooth, separated and quasi-projective over $K$,
+of pure dimension $n$. Let $Z$ be a rational codimension-$r$ cycle,
+where $1\leq r\leq n$. There are finitely many algebraic vector
+bundles $E_1,\ldots,E_a$ of positive constant rank and rational
+numbers $a_1,\ldots,a_a$ such that
+\begin{equation}
+ [Z]=\sum_{j=1}^a a_j\ch_r(E_j)\cap[X]
+          \quad\text{in }\CH_{n-r}(X)_{\Q}.
+ \label{bg:chern-presentation}
+\end{equation}
+Each $E_j^{\an}$ admits a formal norm induced by a locally free
+sheaf on an admissible formal model, over the original $K$ with
+its fixed absolute value.
+\end{proposition}
+\begin{proof}
+The rational Chern-character isomorphism of
+\cite[Tag 0FEY]{StacksR06} applies to $X$: it is quasi-compact
+and regular, its diagonal is affine because it is separated, and
+its dimension is bounded by $n$. Thus the homomorphism
+\[
+ K_0(\operatorname{Vect}(X))_{\Q}
+     \longrightarrow\CH_*(X)_{\Q},\qquad
+ v\longmapsto\ch(v)\cap[X],
+\]
+is an isomorphism. Choose a preimage of the class supported in
+dimension $n-r$ whose value is $[Z]$, and write it as a finite
+rational linear combination of vector-bundle classes. Taking
+the dimension-$(n-r)$ component gives
+\eqref{bg:chern-presentation}. Zero bundles may be omitted. If
+$X$ is disconnected, adding suitable summands trivial on each
+connected component makes each rank positive and constant.
+These summands have zero $\ch_r$ because $r\geq1$, so the
+displayed presentation is preserved.
+
+The analytification of $X$ is strictly $K$-analytic and
+paracompact, as recalled in \cite[\S0.7]{Werner24}. Since the
+valuation is nontrivial, \cite[Proposition 6.2.13]{CD12} supplies
+a formal metric on every $E_j^{\an}$. In that construction a
+coherent extension to an admissible formal model is replaced,
+after a formal blowup, by a locally free strict transform.
+It therefore supplies a genuine formal norm of the type used
+in \Cref{mg:model-forms}. The proposition applies to paracompact
+spaces, so $X$ need not be proper. All models and bundles in
+this step remain over $K$.
+\end{proof}
+
+\begin{theorem}[Green currents with actual characteristic curvature]
+\label{bg:green-current}
+Let $K$ be complete with its fixed nontrivial non-Archimedean
+absolute value, and let $X/K$ be smooth, separated and
+quasi-projective, of pure dimension $n$. For every rational
+codimension-$r$ cycle $Z$, where $1\leq r\leq n$, there are
+\[
+ g_Z\in\mathcal E_{\B}^{r-1,r-1}(X^{\an}),\qquad
+ \omega_Z\in\B^{r,r}(X^{\an}),
+\]
+with $d'\omega_Z=d''\omega_Z=0$, such that
+\begin{equation}
+ d'd''g_Z+\delta_Z=[\omega_Z]_{\B}.
+ \label{bg:green-equation}
+\end{equation}
+More precisely, choose any presentation
+\eqref{bg:chern-presentation} and any formal norms $h_j$ on its
+bundles. One may take
+\begin{equation}
+ \omega_Z=\sum_{j=1}^a a_j\ch_r(E_j,h_j),
+ \label{bg:green-curvature}
+\end{equation}
+where the Chern characters are evaluated in the actual forms of
+\Cref{mg:model-forms}. The equality holds against every
+$\eta\in\B_c^{n-r,n-r}(X^{\an})$:
+\begin{equation}
+ \langle g_Z,d'd''\eta\rangle
+       +\int_{Z^{\an}}\eta
+       =\int_{X^{\an}}\omega_Z\wedge\eta.
+ \label{bg:green-tested}
+\end{equation}
+The current $g_Z$ can be constructed by finitely many logarithmic
+currents, actual-form module actions and proper pushforwards.
+\end{theorem}
+\begin{proof}
+Choose the presentation and formal norms by
+\Cref{bg:formal-choice}. Their induced tautological line metrics
+are formal by \Cref{pl:model-closure} and have ordinary-open PL
+weights by \Cref{pl:open-chart}; hence they are piecewise smooth
+metrics for the comparison theorem. Each bundle satisfies the hypotheses of
+\Cref{mg:model-forms}. Its Chern forms are actual and closed,
+and all defining mixed expressions are represented by their
+ordinary products. Therefore \eqref{bg:green-curvature} defines
+a closed actual form, and the characteristic current for
+$F=\sum_j a_j\ch_r(E_j)$ is
+\[
+ J_F=[\omega_Z]_{\B}.
+\]
+
+The finite construction in \Cref{bg:algebraic-comparison} gives
+a rational cycle $C$ with $[C]=[Z]$ and a current $H$ with
+$d'd''H=J_F-\delta_C$. Choose a finite rational-equivalence
+witness
+\[
+ Z-C=\sum_{\ell}b_{\ell}
+                  j_{\ell*}\operatorname{div}(f_{\ell})
+\]
+as in \eqref{bg:rational-witness}, and set
+\begin{equation}
+ g_Z=H-\sum_{\ell}b_{\ell}
+                         j_{\ell*}[\log|f_{\ell}|].
+ \label{bg:green-construction}
+\end{equation}
+The logarithmic correction in the comparison proof has
+$d'd''$ equal to $\delta_Z-\delta_C$. Hence
+\[
+ d'd''g_Z=J_F-\delta_C-(\delta_Z-\delta_C)
+          =[\omega_Z]_{\B}-\delta_Z,
+\]
+which proves \eqref{bg:green-equation}. The degrees of the
+pushforwards and module products were checked in
+\Cref{bg:line-products,bg:algebraic-comparison}; all sums are
+finite and all operations are operations on full-test
+$\mathcal E_{\B}$ currents. Evaluating the identity on $\eta$
+gives \eqref{bg:green-tested}.
+\end{proof}
+
+The proof combines the algebraic Chern-character description of
+cycles, the line-bundle Poincar\'e--Lelong equation and the actual
+model characteristic forms. Its choices enter the Green current
+through rational sections, a characteristic presentation and a
+rational-equivalence witness. In particular,
+\Cref{bg:algebraic-comparison} identifies different primary
+presentations in Bott--Chern cohomology: their current difference
+is $d'd''$ of a current. A coherent secondary construction would
+also have to relate these primitives under changes of
+presentation and resolution; those relations are additional
+content.
+
+For the strong Green target \Cref{conj:strong-green}, $K$ remains
+the prescribed finite extension of $\Q_p$ with its original
+absolute value, $X$ is smooth, projective and geometrically
+integral, and $Z$ satisfies the stated homological-triviality
+hypothesis. Two obligations remain. The first is to deduce
+\[
+ \delta_{\B}([Z])=0
+       \quad\text{in }H^{r,r}_{\BC,\mathcal E_{\B}}(X^{\an}),
+\]
+which is equivalent to existence of a full-test current
+$\widetilde g_Z$ with $d'd''\widetilde g_Z+\delta_Z=0$.
+The second is to choose such a current whose restriction to the
+precise complement
+\[
+ U=X^{\an}\setminus|Z|^{\an}
+\]
+is represented by an actual
+$\gamma_Z\in\B^{r-1,r-1}(U)$. The characteristic representative
+$\omega_Z$ in \Cref{bg:green-current} need not be zero, and the
+finite construction of its primitive does not establish this
+regularity on $U$.
+
+Once $\widetilde g_Z$ and $\gamma_Z$ with these properties are
+available, \Cref{gr:restriction-injective} supplies the required
+full-test integration extension: every complementary test of
+degree $(n-r+1,n-r+1)$ has compact support in $U$. In particular,
+for every $\eta\in\B_c^{n-r,n-r}(X^{\an})$,
+\[
+ \int_U\gamma_Z\wedge d'd''\eta
+      =\langle\widetilde g_Z,d'd''\eta\rangle
+      =-\int_{Z^{\an}}\eta.
+\]
+Thus the remaining regularity problem concerns the actual
+primitive on the exact complement, while its integration
+extension follows from the already proved support statement.

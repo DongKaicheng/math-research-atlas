@@ -1,0 +1,329 @@
+\section{Numerical adelic characteristic classes}\label{sec:adelic}
+
+The adelic intersection pairing of line bundles can already produce higher-rank
+characteristic numbers, without a higher-codimension adelic Chow group. This is
+the starting point of Gao's preprint \cite{Gao26}. Its construction is global and
+numerical: the local analytic object is a metric on a tautological line bundle,
+whereas the output is a system of real-valued intersection functionals. This is
+different from constructing a differential form or current on the base.
+
+\subsection{Tautological data and the degree shift}\label{ad:data}
+
+Let $K$ be a number field and let $X/K$ be a projective integral variety of
+dimension $d$. Absolute arithmetic degrees are normalized by $[K:\mathbb Q]$.
+For a vector bundle $E$ of rank $r>0$, use the quotient convention
+\[
+ \pi:Y=\mathbb P_X(E)=\operatorname{Proj}_X(\operatorname{Sym}E)\longrightarrow X,
+ \qquad \pi^*E\twoheadrightarrow\xi_E=\mathcal O_Y(1).
+\]
+A family of fibre norms induces quotient norms
+\[
+ \|\ell\|_{\xi_E,v}=\inf_{q(e)=\ell}\|e\|_{E,v}.
+\]
+At an archimedean place a Hermitian metric gives the usual Hermitian quotient
+metric; a vector bundle on an arithmetic model gives a model norm at every
+finite place where it is defined. Gao calls the metric integrable or nef when
+the induced adelic line bundle $\overline\xi_E$ is integrable or nef.
+
+The numerical construction also admits the more general input
+$(E,\overline\xi_E)$, where $\overline\xi_E$ is an arbitrary integrable adelic
+metric on $\mathcal O_{\mathbb P(E)}(1)$. Such a metric need not be the quotient
+metric of a Hermitian norm at infinity. This enlargement is explicit in
+\cite[Definitions 1.3--1.5]{Gao26}; model comparisons involving ordinary
+Hermitian Chern classes require the narrower, induced-metric setting.
+
+\begin{definition}[Tautological Segre functionals]\label{ad:segre}
+For an integral closed subvariety $Z\subseteq X$ of dimension $e$, let
+$\nu:Z^\nu\to Z$ be its normalization and put
+$\pi_Z:P_Z=\mathbb P_{Z^\nu}(\nu^*E)\to Z^\nu$.
+Write $\overline\xi_Z$ for the pulled-back tautological line bundle. For
+$0\leq i\leq e+1$ and integrable adelic line bundles
+$\overline L_1,\ldots,\overline L_{e+1-i}$ on $Z^\nu$, define
+\[
+ \big\langle s_i^\tau(E),\overline L_1,\ldots,
+                    \overline L_{e+1-i}\mid Z\big\rangle
+ =\widehat{\deg}_{P_Z}\left(
+    \widehat c_1(\overline\xi_Z)^{r-1+i}
+    \prod_{j=1}^{e+1-i}\widehat c_1(\pi_Z^*\overline L_j)\right).
+\]
+Here $\tau$ distinguishes the raw tautological construction from corrected
+Gillet--Soul\'e classes.
+\end{definition}
+
+The number of factors is $e+r=\dim P_Z+1$. The extra $1$ is the arithmetic
+degree shift, already familiar from the adelic line-bundle pairing in
+\cite[Chapter 8]{YG25}. The projective-bundle projection formula gives $s_0^\tau=1$,
+and for a line bundle $\overline M$ one has
+$s_i^\tau(\overline M)=\widehat c_1(\overline M)^i$, interpreted as functionals.
+The quotient convention therefore corresponds to
+$c_t(E)s_{-t}(E)=1$ in ordinary algebraic intersection theory.
+
+A product of Segre functionals is not defined by multiplying their real
+values. For a partition $\lambda=(\lambda_1,\ldots,\lambda_m)$ of $i$, use
+\[
+ P_{Z,\lambda}=\underbrace{P_Z\times_{Z^\nu}\cdots\times_{Z^\nu}P_Z}_{m\text{ factors}},
+ \qquad q:P_{Z,\lambda}\longrightarrow Z^\nu.
+\]
+If $p_a$ denotes its $a$-th projection, define the evaluation of
+$\prod_a s_{\lambda_a}^\tau(E)$ by
+\[
+ \widehat{\deg}_{P_{Z,\lambda}}\left(
+  \prod_{a=1}^m\widehat c_1(p_a^*\overline\xi_Z)^{r-1+\lambda_a}
+  \prod_j\widehat c_1(q^*\overline L_j)\right).
+\]
+Again the number of factors is $\dim P_{Z,\lambda}+1$.
+This construction extends to different bundles by using their different
+projective bundles in the same fibre product.
+
+\subsection{What continuity means}\label{ad:control}
+
+For mixed intersections, uniform convergence of differences of nef metrics is
+not used without control of their nef summands. The hypothesis in
+\cite[Definitions 1.1--1.2]{Gao26} is the following. On each fixed projective
+variety $V$ appearing in a fibre-product expression, write every varying factor
+as
+\[
+ \overline N_{\alpha,m}
+   =\overline N^+_{\alpha,m}-\overline N^-_{\alpha,m},
+ \qquad N_\alpha=N_\alpha^+-N_\alpha^-.
+\]
+The algebraic $\mathbb Q$-line bundles $N_\alpha^\pm$ stay fixed; each signed
+sequence is nef, agrees with one fixed model outside one finite set $S$ of
+places, and is uniformly Cauchy at every place of $S$. A common $S$ and common
+error bounds tending to zero are required for the finite family. The limits
+$\overline N_\alpha^\pm$ are nef. Multilinear expansion reduces convergence to
+the established nef adelic intersection theory of
+\cite{ZhangSmall95,YZ24}.
+
+\begin{proposition}[Numerical construction and controlled continuity]
+\label{ad:construction}
+For integrable tautological data, the Segre functionals and all finite
+polynomial evaluations in their fibre-product monomials are well defined.
+They are symmetric and multilinear in the additional adelic line bundles.
+They are continuous under the simultaneous control just specified, depend
+only on the metrized tautological data, and are nonnegative for Segre
+monomials with nef inputs.
+
+If $K'/K$ is finite and $Z'$ is an integral component of $Z\times_K K'$,
+with induced map $\rho:(Z')^\nu\to Z^\nu$, then the normalized pairing of
+pulled-back data on $Z'$ is $\deg(\rho)/[K':K]$ times the pairing on $Z$.
+For a proper generically finite map over $K$, the corresponding factor is
+its degree.
+\end{proposition}
+
+\begin{proof}
+Integrability is preserved by pullback, and the degree counts above put every
+monomial in the domain of the adelic top-intersection pairing. Its symmetry,
+multilinearity, projection formula and nef positivity give the corresponding
+claims. Expand each controlled factor into its two nef summands. There are
+finitely many terms, and each converges by nef intersection continuity.
+The finite-extension factor is the ordinary projection-formula degree
+multiplied by the change in absolute normalization. These are the mechanisms
+of \cite[Theorem 1.10, Propositions 1.12--1.18 and Theorem 1.22]{Gao26}.
+\end{proof}
+
+\subsection{The numerical ring and its characteristic polynomials}
+\label{ad:ring}
+
+Gao starts with a formal graded commutative real algebra $T^\bullet(X)$ generated
+by divisor symbols $\lambda(\overline L)$ in degree $1$ and symbols
+$\sigma_i(E,\overline\xi_E)$ in degree $i$. The initial relations express
+linearity in $\overline L$, isometry invariance, $\sigma_0=1$, and the rank-one
+identity $\sigma_i(\overline L)=\lambda(\overline L)^i$.
+Fibre-product intersections define a linear functional
+$\deg:T^{d+1}(X)\to\mathbb R$.
+Set
+\[
+ I^p=\{\alpha\in T^p(X):\deg(\alpha\beta)=0
+              \text{ for all }\beta\in T^{d+1-p}(X)\},
+ \qquad
+ \widehat N^\bullet_\tau(X)=T^\bullet(X)/I^\bullet,
+\]
+with all degrees above $d+1$ killed. The ideal property follows from
+$\deg((\alpha\gamma)\beta)=\deg(\alpha(\gamma\beta))$.
+Consequently the complementary-degree pairings in $\widehat N^\bullet_\tau(X)$
+are nondegenerate by construction. This assertion is not a theorem of
+finite-dimensional Poincar\'e duality.
+
+For rank $r$, Gao defines
+\[
+ c_i^\tau(E)=[t^i]s^\tau_{-t}(E)^{-1}\quad(0\leq i\leq r),
+ \qquad c_i^\tau(E)=0\quad(i>r),
+\]
+and then evaluates the usual Chern-character and Todd polynomials in these
+classes. In particular,
+\[
+ c_1^\tau=s_1^\tau,\qquad
+ c_2^\tau=(s_1^\tau)^2-s_2^\tau.
+\]
+The stated rank convention yields
+$c_t^\tau s_{-t}^\tau=1\pmod {t^{r+1}}$;
+it does not assert the full inverse identity in higher degrees
+\cite[Definition 2.13 and Remark 2.14]{Gao26}.
+
+The underlying-algebraic-data map descends to a surjection onto the analogous
+algebraic tautological numerical ring. Its proof uses a vertical degree-one
+class of normalized degree $1$, converting arithmetic top-degree tests into
+algebraic degree-$d$ tests. Pullback on the formal algebra always exists.
+Pullback on the numerical quotient is proved only when the morphism preserves
+the numerical radical; this is Gao's ``numerically admissible'' condition
+\cite[Proposition 2.20 and Definition 2.22]{Gao26}.
+
+\subsection{The Bott--Chern discrepancy and a rank-two test}
+\label{ad:correction}
+
+Let $\mathcal X$ be regular, projective and flat over
+$\operatorname{Spec}\mathcal O_K$, and let $\overline E$ be a smooth Hermitian
+vector bundle. On this fixed model write
+\[
+ s_i^\tau(\overline E)
+   =\pi_*\widehat c_1(\overline{\mathcal O}_{\mathbb P(E)}(1))^{r-1+i}.
+\]
+Let $s_i^{\mathrm{GS}}$ be defined by
+$\widehat c_t^{\mathrm{GS}}(\overline E)s_{-t}^{\mathrm{GS}}(\overline E)=1$.
+Mourougane's comparison is
+\begin{equation}\label{ad:eq:correction}
+ s_i^{\mathrm{GS}}(\overline E)
+     =s_i^\tau(\overline E)+a(R_i(\overline E)).
+\end{equation}
+The relevant formulas are in \cite[Section 8.1, Theorem 4; Section 8.2]{Mourougane04}
+and are explicitly incorporated in \cite[Proposition 1.26]{Gao26}.
+With $H_j=\sum_{k=1}^j1/k$ and $\kappa_r=\sum_{j=1}^{r-1}H_j$, the first terms are
+\[
+ R_1=-\kappa_r,\qquad
+ R_2=-\frac{r+1}{r}\kappa_r c_1(E,h).
+\]
+
+\begin{proposition}[Failure of uncorrected Whitney additivity]
+\label{ad:whitney-obstruction}
+For the standard orthonormal bundle
+$\overline E=\overline{\mathcal O}_{\operatorname{Spec}\mathbb Z}^{\oplus r}$,
+\[
+ \widehat{\deg}\,c_1^\tau(\overline E)=\frac{\kappa_r}{2},
+ \qquad
+ \widehat c_1^{\mathrm{GS}}(\overline E)=0.
+\]
+In particular, the raw tautological first Chern class is not additive even
+for an orthogonally split sum of trivial Hermitian line bundles.
+\end{proposition}
+
+\begin{proof}
+The genuine first arithmetic Chern class is zero. Equation
+\eqref{ad:eq:correction} with $i=1$ gives
+$s_1^\tau=a(\kappa_r)$. In the Gillet--Soul\'e normalization
+$\widehat{\deg}a(u)=u/2$ on $\operatorname{Spec}\mathbb Z$.
+For a trivial Hermitian line bundle the raw class is zero, whereas for
+$r=2$ the displayed degree is $1/2$.
+\end{proof}
+
+Thus the raw Chern-character polynomials do not automatically define a
+homomorphism from the ordinary arithmetic $K_0$. The same issue appears
+in degrees above the rank.
+
+\Cref{cl:rank-obstruction} computes the first rank-two inverse-series
+defect, including a nonzero arithmetic degree on $\mathbf P^2_{\Z}$.
+This explains why truncation is substantive: setting $c_3^\tau=0$
+by definition does not prove that the untruncated inverse coefficient
+vanishes. It is not a counterexample to Gao's truncated definition.
+
+\subsection{Why the discriminant survives the correction}
+\label{ad:discriminant}
+
+Although the individual classes differ, a particular combination has no
+Bott--Chern discrepancy.
+
+For a smooth Hermitian rank-$r$ bundle on a regular arithmetic variety,
+\Cref{cl:discriminant}, written in Segre variables, is
+\[
+ (r+1)(s_1^\tau)^2-2r s_2^\tau
+   =2r\widehat c_2^{\mathrm{GS}}
+       -(r-1)(\widehat c_1^{\mathrm{GS}})^2
+ \quad\text{in }\widehat{\operatorname{CH}}^2(\mathcal X)_{\mathbb Q}.
+\]
+This is precisely the cancellation used in
+\cite[Proposition 3.4]{Gao26}. It concerns the discriminant rather than
+an equality of all tautological and classical characteristic classes.
+
+For smooth projective geometrically integral $X/K$ of dimension $d\geq1$,
+let $W=Y\times_XY$, with projections $p_1,p_2$ and structure map $q$.
+For an ample line bundle $L$ equipped with a nef adelic metric, set
+\[
+ \begin{aligned}
+ \Delta^\tau_{\overline L}(E,\overline\xi)
+   ={}&(r+1)\widehat{\deg}_W
+       \bigl((p_1^*\overline\xi)^r(p_2^*\overline\xi)^r
+                                (q^*\overline L)^{d-1}\bigr)\\
+     &-2r\widehat{\deg}_Y
+       \bigl(\overline\xi^{r+1}(\pi^*\overline L)^{d-1}\bigr).
+ \end{aligned}
+\]
+Here powers inside a degree mean products of first Chern classes.
+This equals the pairing of
+$2r c_2^\tau-(r-1)(c_1^\tau)^2$ with $\overline L^{d-1}$.
+
+The model hypothesis for Gao's inequality has three parts
+\cite[Definition 3.1]{Gao26}: regular projective arithmetic models
+$\mathcal X_m$ carrying smooth Hermitian extensions $\overline E_m$;
+for $d\geq2$, arithmetically ample model polarizations with fixed generic
+fibre $L$ converging to $\overline L$; and, after dominating the models of
+$Y$, decompositions
+\[
+ \overline\xi_m=\overline M_m^+-\overline M_m^-
+\]
+with fixed algebraic generic fibres $M^\pm$, nef summands, and controlled
+convergence of each signed sequence. In dimension one no model polarization
+is needed. Existence of this system is an assumption, not a consequence of
+the integrability of $\overline\xi$ alone.
+
+\begin{theorem}[Controlled numerical Bogomolov--Gieseker inequality]
+\label{ad:bg}
+Assume $r\geq2$, that $E_{\overline K}$ is slope semistable with respect
+to $L_{\overline K}$, and that the preceding model system exists. Then
+\[
+ \Delta^\tau_{\overline L}(E,\overline\xi)
+   =\lim_m\widehat{\deg}_{\mathcal X_m}
+       \left(\bigl(2r\widehat c_2^{\mathrm{GS}}(\overline E_m)
+               -(r-1)\widehat c_1^{\mathrm{GS}}(\overline E_m)^2\bigr)
+               \widehat c_1(\overline L_m)^{d-1}\right)\geq0.
+\]
+Every model degree here is divided by $[K:\mathbb Q]$.
+\end{theorem}
+
+\begin{proof}
+The cancellation proposition and smooth projective-bundle base change identify
+each model degree with the corresponding tautological fibre-product expression.
+Moriwaki's arithmetic inequalities make each model degree nonnegative
+\cite{Moriwaki94,Moriwaki95}. Their polarization hypothesis is arithmetic
+ampleness, not merely relative ampleness. The controlled nef decompositions
+allow both tautological intersections to pass to the adelic limit. This is
+the argument of \cite[Propositions 3.6--3.8, Theorems 3.11 and 4.4]{Gao26}.
+\end{proof}
+
+For a curve $C$, the Deligne line
+$\overline A=\langle\overline\xi,\ldots,\overline\xi\rangle_{Y/C}$,
+with $r$ factors, has underlying line bundle $\det E$, and
+\[
+ \Delta_C^\tau=(r+1)\widehat{\deg}_C(\overline A^2)
+                 -2r\widehat{\deg}_Y(\overline\xi^{r+1}).
+\]
+If $\det E\simeq\mathcal O_C$, the adelic Hodge index theorem
+\cite{YZHodge17} gives
+$\widehat{\deg}_C(\overline A^2)\leq0$. Under the model hypotheses above,
+\[
+ \widehat{\deg}_Y(\overline\xi^{r+1})
+   =\frac{r+1}{2r}\widehat{\deg}_C(\overline A^2)
+                       -\frac{\Delta_C^\tau}{2r}\leq0.
+\]
+Equality is equivalent to vanishing of both terms. Gao's further criterion
+expresses the first vanishing by descent of a positive multiple of
+$\overline A$ to $\operatorname{Spec}K$, and the second by convergence of
+the nonnegative model discriminants to zero
+\cite[Propositions 3.12--3.13 and Theorem 3.14]{Gao26}.
+
+The next generalization is therefore not to define the same intersection
+numbers once more. It is to characterize the metric pairs admitting the
+controlled model systems, to determine which further characteristic
+polynomials eliminate the secondary corrections, and to construct a corrected
+adelic theory with exact-sequence and localization properties. The numerical
+ring supplies a testing ground for these questions, but its radical quotient
+and truncated Chern polynomials do not provide those properties by themselves.

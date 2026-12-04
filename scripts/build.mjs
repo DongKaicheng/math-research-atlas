@@ -16,7 +16,7 @@ import {buildCommunityPages} from './build-community.mjs';
 import {buildAcknowledgements} from './build-acknowledgements.mjs';
 import {restorePackedAssets} from './restore-packed-assets.mjs';
 import {restoreAvbEdition} from './restore-avb-edition.mjs';
-import {compressCurrentSourceReading} from '../lib/current-source-delivery.mjs';
+import {compressCurrentSourceReadings} from '../lib/current-source-delivery.mjs';
 import {createHash} from 'node:crypto';
 
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
@@ -578,7 +578,7 @@ await writeFile(path.join(output,'robots.txt'),`User-agent: *\nAllow: /\nSitemap
 const updateItems=bundles.filter(b=>b.revision>0).map(b=>`<item><title>${xml(b.project.title)}</title><link>${xml(canonical('/projects/'+b.project.id+'/'))}</link><description>${xml(b.changeSummary)}</description><pubDate>${new Date(b.publishedAt).toUTCString()}</pubDate></item>`).join('');
 await writeFile(path.join(output,'feed.xml'),`<?xml version="1.0"?><rss version="2.0"><channel><title>${xml(brand)} updates</title><link>${xml(canonical('/'))}</link><description>Changes to published mathematical research</description>${updateItems}</channel></rss>`);
 await writeFile(path.join(output,'404.html'),loadPage('Page not found','This page could not be found.',`<main id="main-content" class="wrap index-page">${heading('NOT FOUND','Page not found','The link may be outdated.')}<p><a class="button button-dark" href="${url('/')}">Return to the atlas</a></p></main>`,'/404.html','<meta name="robots" content="noindex,follow">'));
-await compressCurrentSourceReading({root,output,base,origin});
+await compressCurrentSourceReadings({root,output,base,origin});
 if(!base){
   // Old reading editions are immutable and still contain the
   // original GitHub Pages /math-research-atlas/ asset URLs. Supply a legacy

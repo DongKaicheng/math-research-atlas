@@ -1,0 +1,206 @@
+\section{Actual Metrized Lines and Their First Chern Classes}
+\label{r11:lines:chapter}
+
+The construction of the line class and the degree-one identification below
+use only the additive arithmetic definition and the native divisor identity.
+The pullback clause of Proposition~\ref{r11:lines:operations} is a forward
+application of Theorem~\ref{r10ggp:ring-functor} and its line-compatibility
+clause. The product formulas at the end are forward applications of
+Proposition~\ref{mono:chow:secondary-action}. Neither application is a premise
+of the additive construction or of Theorem~\ref{r11:lines:picard}.
+
+Arithmetic line objects supply the degree-one inputs to intersection
+theory. Their metric functions retain real values, while their classes
+are subject to the same rational principal relations as every other
+arithmetic cycle. We make this distinction explicit before using line
+classes in projective bundles and projection formulas.
+
+\subsection{Metrics and the native divisor pair}
+
+\begin{definition}[Actual metric]
+\label{r11:lines:metric}
+An actual metric on an algebraic line bundle $L$ on a core object $X$
+is a continuous norm whose weight
+\[
+                       \phi_e=-\log\|e\|
+\]
+belongs to $B^{0,0}(U)$ in every nonvanishing algebraic local frame $e$
+on $U$. The scalar actual calculus includes these continuous piecewise
+smooth weights. If $e'=u e$, with $u$ an invertible regular function,
+then $\phi_{e'}=\phi_e-\log|u|$ and $D\log|u|=0$ on $U$.
+Consequently the local forms $D\phi_e$ define a global separately
+closed actual form, denoted by $\theta_{L,h}$.
+\end{definition}
+
+The class of metrics in this definition is closed under tensor product,
+dual, algebraic pullback, and multiplication of the norm by $e^{-f}$
+for $f\in B^{0,0}(X)$. No positivity condition is imposed here.
+Semipositive metrics and their bounded continuous extensions form the
+separate domains of Part VII.
+
+Every algebraic line used in the core construction has an actual
+reference metric. One can use a model metric: extend the line to a
+coherent sheaf $F$ on a projective model. Choose $m$ so that $F(m)$
+is globally generated, and use the resulting surjection
+$\mathcal O(-m)^N\to F$. Take the closure of its generic rank-one
+quotient in the quotient Grassmann bundle of $\mathcal O(-m)^N$.
+The tautological quotient is invertible and restricts to $L$, with
+the twist already accounted for in the source bundle. Passing to
+the integral flat closure and a normal model does
+not change the generic line. The resulting model norm has local PL
+weights, hence actual weights. This is the rank-one case of the
+bundle-extension construction used for calibrated curved Green pairs.
+The construction asserts existence; it does not choose a reference
+metric functorially.
+
+\begin{proposition}[Native line class]
+\label{r11:lines:first-chern}
+Let $(L,h)$ be actual metrized, and let $s$ be a nonzero rational
+section. Put $Z_s=\operatorname{div}(s)$ and
+$g_s=-\log\|s\|_h$ on $X^{\rm an}\setminus|Z_s|^{\rm an}$.
+Then $(Z_s,g_s)$ is an allowed Green pair, and
+\[
+       D[g_s]+\delta_{Z_s}=I\theta_{L,h}.
+\]
+Its arithmetic class
+\[
+             \widehat c_1(L,h)=[(Z_s,g_s)]\in A^1(X)
+\]
+is independent of $s$ and of the local frames. Its ordinary class
+is $c_1(L)$ and its literal curvature is $\theta_{L,h}$.
+\end{proposition}
+\begin{proof}
+In a frame $e$, write $s=f e$. Then
+$g_s=-\log|f|+\phi_e$ on the divisor complement. The native scalar
+Poincar\'e--Lelong identity and actual differentiation give the
+displayed equation locally, hence globally, with the original divisor
+multiplicities. The off-divisor function is actual. Its continuous
+extension is canonical in degree $(0,0)$ below a codimension-one
+pole, so it belongs to the strict-pole generators of $\mathcal E$.
+For an empty divisor it is already a global actual function.
+
+Another rational section is $s'=u s$, with $u\in K(X)^*$.
+The difference of the two pairs is precisely
+$(\operatorname{div}u,-\log|u|)$, the native weight-one principal
+pair. It vanishes in $A^1(X)$. Frame changes preserve the function
+$g_s$ itself. The claims about the ordinary class and curvature
+follow from the definition of the pair.
+\end{proof}
+
+\begin{proposition}[Tensor operations and full metric differences]
+\label{r11:lines:operations}
+For actual metrized lines and an algebraic morphism $f:Y\to X$
+between core objects,
+\begin{align*}
+ \widehat c_1((L,h)\otimes(M,k))
+    &=\widehat c_1(L,h)+\widehat c_1(M,k),\\
+ \widehat c_1((L,h)^\vee)&=-\widehat c_1(L,h),\\
+ f^\natural\widehat c_1(L,h)&=\widehat c_1(f^*L,f^*h).
+\end{align*}
+If $h_0,h_1$ are two actual metrics on the same line, the ratio
+\[
+              u=\log\frac{\|\cdot\|_{h_0}}{\|\cdot\|_{h_1}}
+                   \in B^{0,0}(X)
+\]
+is globally defined, and
+\[
+ \widehat c_1(L,h_1)-\widehat c_1(L,h_0)=a(u),\qquad
+ \theta_{L,h_1}-\theta_{L,h_0}=Du.
+\]
+These formulas retain the full scalar $u$, including its constant part.
+\end{proposition}
+\begin{proof}
+For nonzero rational sections $s,t$, the tensor section has divisor
+$Z_s+Z_t$ and logarithmic norm $g_s+g_t$. The dual calculation is
+the same with a minus sign. Taking the same section for $h_0,h_1$
+gives the literal difference $g_{s,h_1}-g_{s,h_0}=u$, and applying
+$D$ gives the curvature formula.
+
+For the pullback statement choose $s$ regular and nonvanishing at
+the generic point of the image of $f$, as allowed by finite section
+moving. Then $f^*s$ is a nonzero rational section and its logarithmic
+norm is the actual pullback of $g_s$ on the relevant complement.
+The corrected graph construction for $f^\natural$, specialized to
+this divisor pair, identifies it with the native pulled line pair.
+Its proof uses the moved Cartier intersection and the original
+geometric transgression, so applies also when $f$ is nonflat.
+This uses the established line-compatibility clause of arithmetic
+pullback; it does not pull a general continuous current along $f$.
+\end{proof}
+
+\subsection{The entire first arithmetic group}
+
+Write $\widehat{\operatorname{Pic}}_{\rm act}(X)$ for the abelian
+group of isometry classes of actual metrized algebraic lines, with
+tensor product, and append a subscript $\mathbf Q$ for its tensor
+product with $\mathbf Q$.
+
+\begin{theorem}[Degree-one identification]
+\label{r11:lines:picard}
+The native line construction induces an isomorphism of rational groups
+\[
+ \widehat{\operatorname{Pic}}_{\rm act}(X)_{\mathbf Q}
+                    \xrightarrow{\ \widehat c_1\ } A^1(X).
+\]
+Under this isomorphism the trivial line with $\|1\|=e^{-u}$
+corresponds to $a(u)$. In particular, the kernel of scalar insertion is
+\[
+              \ker(a:B^{0,0}(X)\to A^1(X))=c_K\mathbf Q.
+\]
+\end{theorem}
+\begin{proof}
+Existence of reference metrics and tensor operations give the exact
+sequence of rational groups
+\[
+ K^*\otimes_{\mathbf Z}\mathbf Q
+ \xrightarrow{-\log|\cdot|} B^{0,0}(X)
+ \longrightarrow\widehat{\operatorname{Pic}}_{\rm act}(X)_{\mathbf Q}
+ \longrightarrow\operatorname{Pic}(X)_{\mathbf Q}\longrightarrow0.
+\]
+Indeed, a metrized line whose underlying algebraic line is trivial
+is described, after a choice of trivializing section, by a global
+actual weight. Changing the trivialization
+multiplies it by a global unit. Since $X$ is projective and
+geometrically integral, its global units are $K^*$. The same reasoning
+after clearing an integer handles a line whose algebraic class is
+torsion. Tensoring with $\mathbf Q$ is exact, and $B^{0,0}(X)$
+is already a rational vector space.
+
+In weight one the arithmetic exact sequence has
+$\mathrm{CH}^1(X,1)_{\mathbf Q}=K^*\otimes\mathbf Q$ and
+$\mathrm{CH}^1(X)_{\mathbf Q}=\operatorname{Pic}(X)_{\mathbf Q}$.
+There are no first boundaries in bidegree $(0,0)$, and its native
+regulator on a unit is $-\log|u|$. The two exact sequences therefore
+have identical outer maps. The line construction commutes with
+these maps by Proposition~\ref{r11:lines:first-chern}. Exactness
+gives its bijectivity. Finally $-\log|K^*|=c_K\mathbf Z$, whose
+rational span is $c_K\mathbf Q$.
+\end{proof}
+
+This degree-one description does not assert that $A^\bullet(X)$
+is generated by $A^1(X)$. The higher secondary examples in Part VII
+show why the full arithmetic ring requires additional classes.
+
+\subsection{Line data, norms and arithmetic classes}
+
+The metric and a specified rational section determine a literal
+real logarithmic norm on the complement of its divisor. A specified
+isomorphism of algebraic lines similarly has a definite norm function.
+The arithmetic class is a further quotient of this data. For instance,
+on the trivial line a constant weight $\lambda$ yields $a(\lambda)$,
+and $a(\lambda)=a(\mu)$ precisely when
+$\lambda-\mu\in c_K\mathbf Q$. Equal arithmetic classes do not
+identify the specified real numbers $\lambda$ and $\mu$.
+
+For intersections, the complete secondary multiplication gives
+\[
+ a(u)\,\widehat c_1(L,h)=a(u\theta_{L,h}),\qquad
+ a(u)a(v)=a(uDv).
+\]
+Consequently every change of an actual line metric has a specified
+secondary representative. When this representative has top bidegree,
+after inserting the other specified intersection factors, its real
+integral is an invariant of that representative and its specified
+norm data. Its image in $\mathbf R/(c_K\mathbf Q)$ is the
+arithmetic degree of the resulting top class. No lift of that quotient to a real-valued
+degree on all arithmetic classes is supplied by the line construction.

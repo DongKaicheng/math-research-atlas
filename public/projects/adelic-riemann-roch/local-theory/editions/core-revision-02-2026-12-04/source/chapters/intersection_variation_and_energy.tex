@@ -1,0 +1,257 @@
+\chapter{Intersection Classes and Complete Metric Variation}
+\label{rev:intersection:chapter}
+
+The arithmetic ring makes it possible to intersect arbitrary allowed
+classes. To use an intersection in a calculation, one must also know
+how its representative changes when the Green data change. This chapter
+joins the ring construction to the finite secondary hierarchies. It
+first gives a formula in the arithmetic group, then proves its stronger
+form for specified real intersection values. The distinction matters:
+the latter formula is established before imposing principal relations.
+
+We work on an object $X$ of the admissible analytic system, of dimension
+$n$, and write $A^\bullet(X)$ for its intrinsic arithmetic ring.
+All actual boundaries below are original differential images.
+
+\section{Changing the Green data of an intersection}
+\label{rev:intersection:variation-section}
+
+Let $x_i\in A^{p_i}(X)$, where $p_i\geq1$, and choose actual forms
+$\alpha_i\in B^{p_i-1,p_i-1}(X)$ for $1\leq i\leq m$.
+Put
+\[
+ x_i^0=x_i,\qquad x_i^1=x_i+a([\alpha_i]),\qquad
+ \theta_i^\epsilon=\omega(x_i^\epsilon),\qquad
+ t=\sum_i p_i.
+\]
+Thus $\theta_i^1=\theta_i^0+D\alpha_i$, and every
+$\theta_i^\epsilon$ is separately closed. For a permutation $\sigma$
+of the factors, define
+\begin{equation}\label{rev:intersection:variation-form}
+ V_\sigma=\sum_{r=1}^m \alpha_{\sigma(r)}
+       \prod_{s<r}\theta_{\sigma(s)}^1
+       \prod_{s>r}\theta_{\sigma(s)}^0
+       \in B^{t-1,t-1}(X).
+\end{equation}
+
+\begin{theorem}[The complete intersection variation]
+\label{rev:intersection:variation}
+For the supplied data one has
+\[
+ \prod_i x_i^1-\prod_i x_i^0=a([V_\sigma]),\qquad
+ DV_\sigma=\prod_i\theta_i^1-\prod_i\theta_i^0.
+\]
+The full actual secondary class $[V_\sigma]$ is independent of the
+order $\sigma$. It is also unchanged if any $\alpha_i$ is changed by
+an original actual first boundary. The comparison between adjacent
+orders has explicit actual primitives. All these assertions retain the
+$D$-closed parts of the supplied changes.
+\end{theorem}
+
+\begin{proof}
+In the commutative arithmetic ring, telescope the product by changing
+the factors in the order $\sigma$. Its $r$th difference is
+\[
+ a([\alpha_{\sigma(r)}])
+       \prod_{s<r}x_{\sigma(s)}^1
+       \prod_{s>r}x_{\sigma(s)}^0.
+\]
+The complete secondary action of
+Proposition~\ref{mono:chow:secondary-action} identifies this term
+with the insertion of the $r$th summand of
+\eqref{rev:intersection:variation-form}. This proves the arithmetic
+identity. Applying $D$ to that form, all the other factors being
+separately closed and of even total degree, gives the telescoping
+curvature identity.
+
+Only two terms change when two adjacent indices $i,j$ are exchanged.
+After factoring out their common separately closed product $\Theta$,
+the difference between the order $i,j$ and the order $j,i$ is
+\[
+ \bigl((D\alpha_i)\alpha_j-\alpha_iD\alpha_j\bigr)\Theta
+ =d'\bigl((d''\alpha_i)\alpha_j\Theta\bigr)
+       +d''\bigl(\alpha_i(d'\alpha_j)\Theta\bigr).
+\]
+The two mixed first-derivative terms cancel by the total-degree
+Leibniz rule. Every permutation is a product of adjacent exchanges,
+which proves independence in the full secondary quotient. Changing
+$\alpha_i$ by $d'u+d''v$ leaves $D\alpha_i$ unchanged and changes
+its summand by $d'(u\Theta_i)+d''(v\Theta_i)$, since its remaining
+factor $\Theta_i$ is separately closed. This proves the assertion
+about representatives.
+\end{proof}
+
+The higher face words of Theorem~\ref{r11ch:cube} give the identities
+among these adjacent-order primitives. They are additional data beyond
+the equality of the two arithmetic products. The present formula is
+relative to the supplied changes $[\alpha_i]$. If an arithmetic
+difference has several secondary lifts differing by a regulator, its
+arithmetic insertion is unchanged; the lifts themselves need not be
+identified in $\widetilde B$. This is precisely why the regulator is
+retained in the arithmetic exact sequence.
+
+For actual metrized lines $(L_i,h_i^0)$ and $(L_i,h_i^1)$, take
+\[
+ x_i^\epsilon=\widehat c_1(L_i,h_i^\epsilon),\qquad
+ \alpha_i=\log\frac{\|\cdot\|_{h_i^0}}{\|\cdot\|_{h_i^1}}.
+\]
+Proposition~\ref{r11:lines:operations} supplies exactly the hypotheses
+above. In particular a constant rescaling of one norm contributes
+that constant times the product of the other curvatures. Its
+contribution is not determined by its double derivative.
+
+\section{Specified real local intersections}
+\label{rev:intersection:real-section}
+
+Suppose now that $t=n+1$. Choose allowed Green pairs $(z_i,g_i^0)$
+for the $x_i^0$ with fixed polar envelopes $S_i$ satisfying
+\begin{equation}\label{rev:intersection:proper-family}
+ \operatorname{codim}_X\bigcap_{i\in J}S_i
+           \geq\sum_{i\in J}p_i
+       \qquad(\varnothing\ne J\subseteq\{1,\ldots,m\}).
+\end{equation}
+Put $g_i^1=g_i^0+\alpha_i$, keeping the same cycles and envelopes.
+The full intersection of the envelopes is empty. Every permitted
+product tree with supplied cutoffs therefore produces a global actual
+top Green form $G_\epsilon$. Define its specified real local value by
+\[
+             \lambda(g_1^{\epsilon_1},\ldots,g_m^{\epsilon_m})
+                         =\int_X G_\epsilon.
+\]
+The choices of the input pairs are part of this definition. The
+original associativity and cutoff primitives make the value independent
+of the product tree and cutoffs for those fixed inputs.
+
+\begin{theorem}[Real variation before principal identifications]
+\label{rev:intersection:real-variation}
+Under \eqref{rev:intersection:proper-family},
+\[
+ \lambda(g_1^1,\ldots,g_m^1)-\lambda(g_1^0,\ldots,g_m^0)
+                             =\int_X V_\sigma.
+\]
+More precisely, the difference $G_{\mathbf1}-G_{\mathbf0}-V_\sigma$
+is an original first boundary with the explicit primitives obtained
+along the chosen path of metric changes. A finite joint change of
+trees, cutoffs and actual Green forms has the compatible higher
+primitives constructed in Part III.
+\end{theorem}
+
+\begin{proof}
+At one leaf the change is the actual form $\alpha_i$. At each
+ancestor of that leaf, the left and right transport formulas in
+Chapter~\ref{mono:finite-green:chapter} write the change of its
+Green product as the actual leaf change times the other subtree's
+curvature, plus the first boundary of a specified pair. The collar
+conditions make that pair actual off the new intersection envelope.
+At the root its degrees are $(t-2,t-1)$ and $(t-1,t-2)$.
+They lie in the strict extension range; here the root envelope is
+empty, so both primitives are global actual forms. Thus a single
+edge contributes precisely
+$\alpha_i\prod_{j\ne i}\theta_j^{\epsilon_j}$ modulo an original
+actual first boundary. Sum these identities along the path ordered
+by $\sigma$. Their actual parts add to $V_\sigma$ and their
+primitives add to the asserted pair.
+
+Compact Stokes kills the two first boundaries upon integration.
+The finite joint hierarchy in Part III supplies the last assertion
+with the same supplied data. This proof uses the representative
+identities, rather than inferring a real equality from an equality
+after principal identifications.
+\end{proof}
+
+The residue class of this real value is the arithmetic degree of
+$\prod_i x_i$ in $\mathbf R/(c_K\mathbf Q)$, by
+Definition~\ref{r11:degree:definition}. A principal change of an
+input can change the real value by a native norm contribution.
+The explicit cross-ratio calculation in
+Chapter~\ref{r11:scalar:chapter} exhibits a nonzero such change.
+Consequently the displayed real variation is a formula for specified
+Green data; it does not define a real-valued degree on all of $A^{n+1}$.
+
+\section{The Hessian of a normalized self-intersection}
+\label{rev:intersection:hessian-section}
+
+This application expresses the energy form as the second variation of
+a real intersection. Let $n\geq1$, let $(L,h_0)$ be actual metrized,
+and choose $\phi\in B^{0,0}(X)$. On a real interval $I$ containing
+$0$, put
+\[
+ \|\cdot\|_{h_s}=e^{-s\phi}\|\cdot\|_{h_0},\qquad
+ \theta_s=\theta_0+sD\phi.
+\]
+Choose $n+1$ allowed weight-one Green representatives of
+$\widehat c_1(L,h_0)$ whose envelopes obey
+\eqref{rev:intersection:proper-family}, and fix these representatives
+and their cutoffs. Obtain them successively from
+Lemma~\ref{mono:chow:moving}, moving each new representative relative
+to all nonempty intersections of the previously chosen envelopes.
+Moving preserves its arithmetic class and hence its literal curvature.
+Use
+$g_i^s=g_i^0+s\phi$ at each leaf and write
+\[
+                         H(s)=\int_X G_s.
+\]
+This specifies the normalization of the real function $H$. It is not a
+derivative of a map into the rational arithmetic quotient.
+
+\begin{proposition}[First variation and energy Hessian]
+\label{rev:intersection:energy-hessian}
+The specified function $H$ is a real polynomial, and
+\begin{align*}
+ H(s)-H(0)&=\int_X s\phi
+                    \sum_{j=0}^{n}\theta_s^j\theta_0^{n-j},\\
+ H'(s)&=(n+1)\int_X\phi\theta_s^n,\\
+ H''(s)&=-n(n+1)\mathcal E_{\theta_s^{n-1}}(\phi,\phi),
+ \qquad
+ \mathcal E_T(f,g)=\int_X d'f\wedge d''g\wedge T.
+\end{align*}
+If the metrics $h_s$ carry the positive regularization data of
+Chapter~\ref{mono:energy:chapter}, then $H$ is concave on $I$.
+In this positive domain, at a parameter $s$, its second derivative
+is zero exactly when
+the weighted first-derivative currents
+$[d'\phi\wedge\theta_s^{n-1}]$ and
+$[d''\phi\wedge\theta_s^{n-1}]$ vanish.
+\end{proposition}
+
+\begin{proof}
+Apply Theorem~\ref{rev:intersection:real-variation} with the same
+change $s\phi$ in each of the $n+1$ slots. The $j$ already changed
+curvatures are $\theta_s$, while the others are $\theta_0$.
+This gives the first formula and proves polynomial dependence.
+
+Apply the same formula between parameters $s$ and $s+u$. It gives
+\[
+ H(s+u)-H(s)=\int_X u\phi
+              \sum_{j=0}^{n}\theta_{s+u}^j\theta_s^{n-j}.
+\]
+This is a finite polynomial identity. Dividing by $u$ and taking its
+ordinary real limit yields the second formula. Differentiate once
+more, again in a finite polynomial, to obtain
+$n(n+1)\int_X\phi D\phi\,\theta_s^{n-1}$. Since
+$\theta_s$ is separately closed, compact Stokes gives
+\[
+ 0=\int_X d'(\phi\,d''\phi\,\theta_s^{n-1})
+   =\int_X d'\phi\wedge d''\phi\wedge\theta_s^{n-1}
+                  +\int_X\phi D\phi\,\theta_s^{n-1}.
+\]
+This proves the third formula with its negative sign. In the stated
+positive domain the weighted energy theorem proves nonnegativity
+and identifies its zero set with the two indicated currents. These
+give concavity and the precise equality case. For $n=1$ the
+background is $1$, as in that theorem.
+\end{proof}
+
+For a constant change $\phi=c$, all curvatures stay fixed and
+$H(s)-H(0)=(n+1)sc\int_X\theta_0^n$. This retains the real norm
+change although its Hessian is zero. For a fixed positive background
+in dimension at least two, a nonconstant function can also have zero
+weighted energy. The counterexamples and joint detection theorem in
+Part VII explain the resulting distinction between concavity and
+strict concavity. No assertion of strict concavity modulo constants
+for a single prescribed metric is used here.
+
+The construction uses the actual line class, original Green-product
+primitives, complete metric differences, compact Stokes and the
+weighted positivity theorem. It needs no homological Strong Green
+vanishing and no real-valued degree on the arithmetic quotient.

@@ -1,0 +1,234 @@
+\chapter{Analytic Chow Correspondences}
+\label{r11:cor:chapter}
+
+The calibration constructed above already contains the compatibility
+needed to compose analytic correspondences. This observation separates
+their cohomological action from the later arithmetic ring. The
+distinction matters in applications to normalization: a Chow retraction
+can transfer the analytic data before an arithmetic product is defined.
+
+All products and projections below belong to the admissible analytic
+system. They are smooth projective, and the projections have the native
+actual integration and flat current lifts. A correspondence is a
+rational ordinary Chow class. Its current operator uses one current
+and closed actual coefficients; it does not multiply two currents.
+
+\section{Operators attached to a calibrated kernel}
+
+Let $\dim X=n$, let $p:X\times Y\to X$ and $q:X\times Y\to Y$
+be the projections, and let
+\[
+                  c\in\mathrm{CH}^{n+e}(X\times Y)_{\mathbf Q}.
+\]
+Choose a separately closed actual form $\Omega_c$ representing
+$\mathfrak o_{X\times Y}(c)$. Define
+\[
+ C_c^B\alpha=I_q(\Omega_c\wedge p^*\alpha),\qquad
+ C_c^C T=q_*(\Omega_c\cdot\tau_pT).
+\]
+Both operators have bidegree $(e,e)$ and are continuous for the
+specified actual and continuous-current topologies. Their construction
+commutes with $d'$ and $d''$, since the kernel has even total degree
+and is separately closed. Native adjunction gives the literal equality
+\[
+                   C_c^C I_X=I_Y C_c^B.
+\]
+For codimension zero use the rational constant curvature. A negative
+cycle codimension gives the zero correspondence and the zero operator.
+These conventions also cover dimension-zero factors.
+
+\begin{lemma}[Changing a calibrated kernel]
+\label{r11:cor:kernel-change}
+The induced maps on actual and continuous Bott--Chern and Aeppli
+cohomology depend only on $c$. They are rational-linear in $c$ and
+commute with the integration comparisons.
+\end{lemma}
+\begin{proof}
+Two representatives of the same calibrated class differ by $D\eta$
+for a global actual form $\eta$ of balanced bidegree. For a current
+or actual form $T$, the original differential conventions give
+\[
+ \eta\,DT-(D\eta)T
+       =d'(\eta\,d''T)+d''(d'\eta\,T).
+\]
+If $DT=0$, the changed coefficient therefore contributes an original
+first boundary. If $d'T=d''T=0$, it contributes the original double
+boundary $D(\eta T)$. The same identities hold after the legal flat
+lift and proper image. Their primitives remain continuous, and remain
+actual when the input is actual. Thus the two cohomological actions
+are independent of the kernel choice.
+
+The calibration is defined on ordinary rational Chow groups. A
+rational-equivalence change of the cycle consequently changes its
+curvature by an actual $D$-boundary, which is the case just proved.
+Linearity follows by comparing a chosen representative for a linear
+combination with the corresponding linear combination of chosen
+representatives. The displayed literal adjunction proves naturality
+of integration on both cohomologies.
+\end{proof}
+
+\section{Composition before arithmetic intersection}
+
+\begin{theorem}[Analytic Chow action]
+\label{r11:cor:composition}
+The preceding operators define rational Chow-correspondence actions
+on actual and continuous Bott--Chern and Aeppli cohomology. The
+diagonal acts as the identity and
+\[
+                        (c'\circ c)_*=c'_*c_*.
+\]
+The transpose graph of an algebraic morphism acts on actual
+cohomology by actual pullback. Its proper graph acts on continuous
+cohomology by ordinary proper current image. For a legal flat
+projective morphism, the transpose graph action on continuous
+cohomology agrees with the native flat lift.
+
+The proof uses the analytic calibration, its legal flat integration
+compatibility, and the analytic graph homotopy. It does not use
+an arithmetic ring or an arithmetic correspondence-composition
+theorem.
+\end{theorem}
+\begin{proof}
+Write $c\in\mathrm{CH}^{n+e}(X\times Y)_{\mathbf Q}$ and
+$c'\in\mathrm{CH}^{m+e'}(Y\times Z)_{\mathbf Q}$, with
+$n=\dim X$ and $m=\dim Y$. On $X\times Y\times Z$ put
+\[
+ \Omega''=I_{p_{13}}
+              (p_{12}^*\Omega_c\wedge p_{23}^*\Omega_{c'}).
+\]
+It is a separately closed actual form of degree
+$(n+e+e',n+e+e')$ on $X\times Z$. The multiplicativity and
+pullback compatibility of Theorem~\ref{r11:cal:ring}, followed
+by Proposition~\ref{r11:flatcal:push}, give
+\begin{align*}
+ [\Omega'']_{\rm BC}
+ &=\mathfrak o_{X\times Z}
+       \bigl((p_{13})_*(p_{12}^*c\cdot p_{23}^*c')\bigr)\\
+ &=\mathfrak o_{X\times Z}(c'\circ c).
+\end{align*}
+Thus $\Omega''$ is a permitted curvature for the ordinary composed
+correspondence. Only the ordinary Chow product occurs in this
+calculation.
+
+Actual Fubini, projection and product-square base change identify
+the operator defined by $\Omega''$ with
+$C_{c'}^B C_c^B$ literally. The same identity on currents follows
+by native actual-test adjunction, or by applying flat base change
+to $\tau_p$ and then proper Fubini. In either calculation the
+only products involving the input current are multiplication by
+the two fixed actual kernels. Lemma~\ref{r11:cor:kernel-change}
+now proves composition for arbitrary chosen calibrated kernels.
+
+For the identity diagonal choose a flip-symmetric calibrated
+curvature and a matching flip-symmetric Green pair, obtained by
+averaging a pair with its factor flip. This is permitted by the
+kernel independence already proved. Thus the kernel orientations
+in the actual operator and its continuous transpose agree.
+For this choice, the analytic graph homotopy in
+Theorem~\ref{r11:cal:graph-homotopy} reads
+\[
+ 1-K_\Delta=-DG_\Delta-d''G_\Delta d'
+                    +d'G_\Delta d''-G_\Delta D.
+\]
+For a $D$-closed input its right side is an original first
+boundary. For a separately closed input it is an original
+$D$-boundary. Its continuous transpose gives the same statements
+on current cohomology. The diagonal therefore acts as the identity.
+
+For a general graph the actual version of this same identity
+compares its transpose-graph curvature operator with $f^*$; its
+continuous transpose compares its proper-graph curvature operator
+with $f_*$. These are the two asserted graph actions. In
+particular, the latter assertion is cohomological: it does not
+claim that a proper image of an actual curvature is literally
+actual.
+
+Finally suppose that $f:Y\to X$ is a legal flat projective map.
+Choose for the transpose graph the pullback of a calibrated
+diagonal curvature on $X\times X$ under
+$(1_X,f):X\times Y\to X\times X$. Its calibrated class is the
+transpose graph class. Native flat base change identifies its
+current operator with $\tau_f C_\Delta^C$. The diagonal action
+is the identity on current cohomology, proving agreement with
+$\tau_f$. No current pullback along a nonflat map is used.
+\end{proof}
+
+The theorem supplies an additive graded Chow action. It contains
+no K\"unneth assertion: an actual kernel need not be a finite sum
+of exterior products. In particular, the theorem does not replace
+complete actual periods by periods of algebraic characteristic
+classes.
+
+\section{Secondary curvature and normalization consequences}
+
+For completeness, put
+\[
+ C_a^{a,b}(X)=
+ \{[T]\in\widetilde C^{a,b}(X):DT\in I_X B^{a+1,b+1}(X)\},
+ \qquad
+ \mathcal O^{a,b}(X)=C_a^{a,b}(X)/S_a^{a,b}(X).
+\]
+These are the previously defined ambient actual-realization
+obstructions. They are comparison recipients, not the relations
+used to construct the intrinsic arithmetic ring.
+
+\begin{corollary}[Action on the comparison obstruction]
+\label{r11:cor:obstruction}
+The same calibrated kernels give a choice-independent rational
+Chow action on $\mathcal O^{a,b}$, with the same degree shift,
+composition and diagonal identity.
+\end{corollary}
+\begin{proof}
+If $DT$ is actual, then $D C_c^C T=C_c^C DT$ is actual by
+native integration. Actual inputs also have actual outputs, so
+the action descends to the indicated quotient. For a kernel
+change $D\eta$, the polar identity in
+Lemma~\ref{r11:cor:kernel-change} makes its contribution, modulo
+original first boundaries, equal to the current operator with
+coefficient $\eta$ applied to $DT$. That output is actual and
+therefore vanishes in $\mathcal O$. Composition follows from
+the literal convolution equality in the theorem.
+
+For the diagonal, its current homotopy modulo first boundaries
+is
+\[
+              T-C_\Delta^C T\equiv-G_\Delta^\vee DT.
+\]
+The identity-diagonal flip construction sends actual currents to
+actual currents under $G_\Delta^\vee$. The right side is thus
+actual. It vanishes in $\mathcal O$, proving the diagonal identity.
+This argument uses the actual mate only for the identity diagonal,
+where it has been proved.
+\end{proof}
+
+The change-of-kernel calculation also explains a limitation. On a
+full secondary class with nonzero curvature, changing a closed
+coefficient by $D\eta$ leaves the complete secondary correction
+represented by $\eta D\alpha$. It need not vanish. Consequently
+the choice-independent Chow action just proved is not a claim of
+a canonical Chow action on every full secondary quotient with
+arbitrary calibrated representatives.
+
+In a top-normalization transfer argument, an ordinary Chow
+retraction gives a sum of convolved curvature kernels whose
+calibrated class is the diagonal. The proof above supplies a
+global actual $D$-primitive for their difference from a chosen
+diagonal curvature. The fixed-kernel operator of that primitive
+has continuous actual test and actual-mate operators by native
+fibre integration. Thus the retained current-homotopy correction
+in the top transfer theorem uses only this analytic input. Its
+additional top solvers and compatibility data are still required;
+a bare Chow retraction is not itself a supplied top solver.
+
+The dependency order is therefore
+\[
+\begin{aligned}
+\text{calibrated curved pairs}&\longrightarrow\text{analytic diagonal homotopy}\\
+ &\longrightarrow\text{geometric comparison}\\
+ &\longrightarrow\text{flat calibration}\\
+ &\longrightarrow\text{analytic Chow composition}.
+\end{aligned}
+\]
+Every arrow retains the actual calculus, native integration and
+original-boundary hypotheses stated above. None returns to an
+arithmetic conclusion used as a premise.

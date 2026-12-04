@@ -1,0 +1,154 @@
+
+The following elementary observation is useful even when the two
+bidegrees of the test differ. On a real tangent space of dimension $q$,
+a product $S$ of $r$ semipositive $(1,1)$ forms defines a positive
+semidefinite bilinear pairing on $\bigwedge^{q-r}T^*$ by wedging one
+prime copy and one double-prime copy and reading the oriented top
+coefficient. The standard fixed sign is chosen so that the diagonal
+coefficient is nonnegative. To see positivity, diagonalize each
+semipositive factor separately and expand $S$ as a nonnegative sum of
+products of rank-one forms. Each resulting top pairing is a nonnegative
+multiple of the product of two evaluations on one complementary
+multivector. It is a rank-one positive semidefinite bilinear form.
+Their sum has the same property. Consequently
+\[
+                |Q_S(A,B)|^2\leq Q_S(A,A)Q_S(B,B).
+ \tag{MDC3}\label{r10mdc:pointwise-cs}
+\]
+No positive definiteness is required.
+
+\begin{lemma}[Polarized actual mass domination]
+\label{r10mdc:polarized-mass}
+Fix a finite moment-chart, compact-polyhedral presenting space $\Pi$
+for complementary actual tests supported in $V$. For a fixed word
+\eqref{r10mdc:word}, there is a constant $C$, depending on $\Pi$, the
+word, $M$, and the chosen larger neighbourhoods, such that every smooth
+tuple with \eqref{r10mdc:presentation} satisfies
+\[
+ \bigl\|P_F(u)\wedge\eta\bigr\|_{\mathrm{TV}}
+                   \leq C\|F\|_\infty p_{\Pi,0}(\eta).
+ \tag{MDC4}\label{r10mdc:mass}
+\]
+Here $p_{\Pi,0}$ is a fixed coefficient sup seminorm, and total
+variation is taken on the indicated compact support. The bound holds
+on every finite presentation of the same actual test, with the
+corresponding constant. It does not require the varying functions to
+share one moment presentation.
+\end{lemma}
+\begin{proof}
+Expand each signed Hessian into its two semipositive terms. A signed
+first differential obeys the rank-one matrix inequality
+\[
+ d'(v^+-v^-)\wedge d''(v^+-v^-)
+       \leq 2d'v^+\wedge d''v^+ +2d'v^-\wedge d''v^-.
+ \tag{MDC5}\label{r10mdc:signed-gradient}
+\]
+If $v$ is psh and $|v|\leq M$, after increasing $M$ slightly its
+shift $v+M$ is nonnegative on the neighbourhood being used, and
+\[
+ D(v+M)^2=2(v+M)Dv+2d'v\wedge d''v,
+ \qquad
+          0\leq d'v\wedge d''v\leq\tfrac12D(v+M)^2.
+ \tag{MDC6}\label{r10mdc:square}
+\]
+The square is a smooth psh function bounded by $4M^2$ there.
+Thus every positive gradient norm can be dominated by a finite sum of
+closed semipositive Hessians with uniform bounds on their potentials.
+
+We explain the use of an unbalanced delta-test. In a tridegree-$c$
+term of its fixed presentation, write its coefficient in the coordinate
+basis of the fixed moment chart, and extend each supporting polyhedron
+to its complete affine span, with positive constant weight. At a common
+moment refinement containing the finitely many functions in the smooth
+tuple, a term of the top pairing consists of a semipositive Hessian
+product and two exterior covectors of equal length. The first covector
+contains the $a$ prime gradients and the prime coordinate factors of
+the test; the second contains the $b$ double-prime gradients and its
+double-prime coordinate factors. Their common length is
+$q-r$, where $q$ is the dimension after the codimension-$c$ plane
+intersection. Apply \eqref{r10mdc:pointwise-cs}. Coordinate norm factors
+are bounded by powers of the fixed form
+$\omega_0=\sum d'x_i\wedge d''x_i$. Gradient norm factors are
+bounded by \eqref{r10mdc:signed-gradient}--\eqref{r10mdc:square}.
+Integrated Cauchy--Schwarz therefore bounds the absolute value on every
+measurable subset by a finite sum of square roots of products of positive
+masses. Each of these masses is a product of uniformly bounded psh
+Hessians against a fixed closed positive background
+$[L]\wedge\omega_0^e$.
+
+These coefficient inequalities remain valid after actual analytic
+pullback. Indeed, as in the retained positivity lemma, generic displaced
+polyhedral intersections have nonnegative weights, and restriction and
+linear pullback preserve the semipositive matrices and the displayed
+rank-one inequalities. Apply Cauchy--Schwarz first on each displaced
+face and then to their finite weighted sum. Passage to the defining
+intersection limit retains the inequality. The complete affine planes
+supply positive contributions on all the original faces, including
+faces of the common refinement. No norm on new coordinate directions
+is needed: only the fixed coordinate factors of the original test
+occur, while every new gradient direction is controlled by its own
+square Hessian.
+
+The fixed-background local mass estimate of AVB-000716 bounds all these
+positive masses independently of the tuple and of its refining moment
+charts. Multiplying by the finitely many coefficient sup norms and
+$\|F\|_\infty$ proves \eqref{r10mdc:mass}. The same argument on
+measurable subsets, or equivalently after bounded scalar multiplication,
+gives the total-variation assertion. Finite partitions of unity cover
+a general presenting space.
+\end{proof}
+
+\begin{lemma}[One small gradient]
+\label{r10mdc:small-gradient}
+Let $u,v$ have smooth positive presentations with a common bound as
+above, and put $\varepsilon=\|u-v\|_{\infty,W}$. In a word
+\eqref{r10mdc:word}, replace one first-differential factor by
+$d'(u-v)$ or $d''(u-v)$, leaving all other functions in bounded
+positive presentations. Its pairing with a fixed actual test satisfies
+\[
+ \bigl|\langle P,\eta\rangle\bigr|
+       \leq C\|F\|_\infty
+                   (\varepsilon+\varepsilon^2)^{1/2}
+                   p_{\Pi,0}(\eta).
+ \tag{MDC7}\label{r10mdc:small-first}
+\]
+The scalar coefficient $F$ need only be bounded Borel measurable at
+this smooth stage. The same bound controls the total variation after
+pairing with the fixed test $\eta$.
+\end{lemma}
+\begin{proof}
+Put $\delta=u-v$. In the Cauchy--Schwarz argument of the preceding
+lemma, the side containing this factor has one positive factor
+$d'\delta\wedge d''\delta$. Dominate every other gradient norm by
+its square Hessians. It is enough to estimate
+\[
+                  \int\chi\,d'\delta\wedge d''\delta\wedge T,
+\]
+where $0\leq\chi\leq1$ is a fixed compact cutoff equal to one near
+the test support and $T$ is closed and positive, being a product of
+bounded psh Hessians and one fixed complete-plane background. All
+functions and bounds are available on the support of $\chi$ and the
+larger cutoffs used in the local mass estimate. The identity
+\[
+ \int\chi\,d'\delta\wedge d''\delta\wedge T
+   =\tfrac12\int\delta^2D\chi\wedge T
+                       -\int\chi\delta D\delta\wedge T
+ \tag{MDC8}\label{r10mdc:small-energy}
+\]
+follows from $D(\delta^2)=2\delta D\delta+
+2d'\delta\wedge d''\delta$ and Stokes. A fixed smooth positive
+curvature dominates $\pm D\chi$, by the same cutoff-domination input
+used in AVB-000716. The first term is therefore at most
+$C\varepsilon^2$ in absolute value. The form $D\delta$ is a signed
+sum of four semipositive Hessians with uniformly bounded potentials.
+The second term is at most $C\varepsilon$. All constants are uniform
+by the fixed-background mass estimate. The integral on the left is
+nonnegative. The other Cauchy--Schwarz side is uniformly bounded by
+Lemma~\ref{r10mdc:polarized-mass}, proving
+\eqref{r10mdc:small-first}. The same argument applies to either
+bidegree and to each finite coefficient summand of the test. Multiplying
+$F$ by an arbitrary bounded Borel scalar of absolute value at most one
+does not change the estimate. Taking the supremum over those scalars
+therefore gives the stated total-variation bound.
+\end{proof}
+

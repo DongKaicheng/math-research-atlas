@@ -1,3 +1,4 @@
+import {loadSharedReading,guideEdition} from '../lib/avb-integration.mjs';
 import {readFile,writeFile,mkdir,readdir,rm,cp} from 'node:fs/promises';
 import path from 'node:path';
 import {createHash} from 'node:crypto';
@@ -96,6 +97,7 @@ export async function deliverAvbEdition({root,output,base,origin,manifest}){
  const collaborationBytes=Buffer.from(JSON.stringify(collaborationLinks));
  const collaborationHash=hash(collaborationBytes);
  const collaboration={path:'avb-collaboration-links-'+collaborationHash.slice(0,16)+'.json',sha256:collaborationHash,bytes:collaborationBytes.length};
+ const sections=await loadSharedReading(root);
  const readerEdition=book?{edition:book.manifest.edition,manifestSHA256:book.pointer.manifestSHA256,routes:avbR9Routes}:null;
  const config={schema:'avb-reader-config/v1',edition:manifest.edition,projectPath:P,fixedPath:F,base,origin,rawBase,index:{path:'web-index.json.gz',sha256:hash(web),bytes:web.length},publicManifestSHA256:index.publicManifestSHA256,presentation:presentation.metadata,collaboration,...(readerEdition?{readerEdition}:{})};
  await writeFile(path.join(output,'assets',presentation.metadata.path),presentation.assetBytes);
@@ -142,7 +144,7 @@ export async function deliverAvbEdition({root,output,base,origin,manifest}){
    const newReader=current&&book&&avbR9Routes.includes(item.route);
    if(newReader){
     const legacy=projectAvbHTML(original,{...config,current:true,presentation:presentation.data,sourceSHA256:item.sha256,logicRenderer:renderAvbLogic,collaborationLinks});
-    body=compactAvbStaticHTML(renderAvbR9Page(legacy,{route:item.route,base,origin,links:book.links,monographEdition:book.manifest.edition,...(item.route==='/'?{legacyOverviewHTML:legacy}:{legacyResultsHTML:legacy})}),origin+route);
+    body=compactAvbStaticHTML(renderAvbR9Page(legacy,{route:item.route,base,origin,sections,feedbackVersion:guideEdition,links:book.links,monographEdition:book.manifest.edition,...(item.route==='/'?{legacyOverviewHTML:legacy}:{legacyResultsHTML:legacy})}),origin+route);
    }else if(isStatic)body=compactAvbStaticHTML(projectAvbHTML(original,{...config,current,presentation:current?presentation.data:undefined,sourceSHA256:item.sha256,logicRenderer:renderAvbLogic,collaborationLinks:current?collaborationLinks:undefined}),origin+route);
    else body=avbReaderWrapper({item,route,prefix:current?P:F,base,origin,edition:manifest.edition,canonicalOrigin:current?origin:manifest.publication.origin});
    await mkdir(path.dirname(target),{recursive:true});await writeFile(target,body);
@@ -154,7 +156,7 @@ export async function deliverAvbEdition({root,output,base,origin,manifest}){
   const template=projectAvbHTML(original,{...config,current:true,presentation:presentation.data,sourceSHA256:source.sha256,logicRenderer:renderAvbLogic,collaborationLinks});
   for(const route of avbR9Routes.filter(route=>!manifest.routes.some(item=>item.route===route))){
    const fullRoute=P+route,target=path.join(output,file(fullRoute));
-   const body=compactAvbStaticHTML(renderAvbR9Page(template,{route,base,origin,links:book.links,monographEdition:book.manifest.edition}),origin+fullRoute);
+   const body=compactAvbStaticHTML(renderAvbR9Page(template,{route,base,origin,sections,feedbackVersion:guideEdition,links:book.links,monographEdition:book.manifest.edition}),origin+fullRoute);
    await mkdir(path.dirname(target),{recursive:true});await writeFile(target,body);
    rows.push({path:fullRoute,mode:'r9-reading-page',sourceSHA256:source.sha256,monographManifestSHA256:book.pointer.manifestSHA256,transportSHA256:hash(body),bytes:Buffer.byteLength(body)});
   }

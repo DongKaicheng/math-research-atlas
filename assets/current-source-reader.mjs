@@ -1,18 +1,21 @@
-// A transport for one unindexed current source view. Mathematical HTML is
+// A transport for selected unindexed current source views. Mathematical HTML is
 // restored verbatim; fixed editions and other reading routes do not use it.
 export const CURRENT_SOURCE_SCHEMA='current-source-reading-transport/v1';
 export const CURRENT_SOURCE_ROUTE='/projects/bedford-taylor/sources/view/854252899cbb/';
+export const CURRENT_SOURCE_ROUTES=Object.freeze([
+ CURRENT_SOURCE_ROUTE,
+ '/projects/bedford-taylor/sources/view/e5cfb0148dc0/',
+]);
 export const CURRENT_SOURCE_CONFIG_ID='current-source-reading-config';
 export const MAX_CURRENT_SOURCE_BYTES=32*1024*1024;
 export const MAX_CURRENT_SOURCE_TRANSPORT_BYTES=8*1024*1024;
-const sourceFile='sources/view/854252899cbb/index.html';
 const digestPattern=/^[a-f0-9]{64}$/;
 const requireValue=(condition,message)=>{if(!condition)throw Error(message);};
 const validSize=(value,limit)=>Number.isSafeInteger(value)&&value>0&&value<=limit;
 
 export function validateCurrentSourceReceipt(receipt){
  requireValue(receipt?.schema===CURRENT_SOURCE_SCHEMA,'Unknown current source transport.');
- requireValue(receipt.project==='bedford-taylor'&&receipt.route===CURRENT_SOURCE_ROUTE,'Unexpected current source route.');
+ requireValue(receipt.project==='bedford-taylor'&&CURRENT_SOURCE_ROUTES.includes(receipt.route),'Unexpected current source route.');
  requireValue(/^v\d+\.\d+\.\d+$/.test(receipt.edition||''),'Invalid fixed source edition.');
  const origin=new URL(receipt.origin);
  requireValue(origin.protocol==='https:'&&origin.origin===receipt.origin,'Invalid current source origin.');
@@ -20,7 +23,8 @@ export function validateCurrentSourceReceipt(receipt){
  requireValue(digestPattern.test(content?.sha256||'')&&validSize(content?.bytes,MAX_CURRENT_SOURCE_BYTES),'Invalid decoded source identity or size.');
  requireValue(transport?.encoding==='gzip'&&digestPattern.test(transport.sha256||'')&&validSize(transport.bytes,MAX_CURRENT_SOURCE_TRANSPORT_BYTES),'Invalid source transport identity or size.');
  requireValue(transport.path==='/assets/current-source-'+content.sha256+'.html.gz','Invalid content-addressed source transport path.');
- requireValue(fixedSource?.file===sourceFile&&fixedSource.route==='/projects/bedford-taylor/editions/'+receipt.edition+'/sources/view/854252899cbb/','Invalid fixed source fallback.');
+ const sourceRoute=receipt.route.slice('/projects/bedford-taylor'.length);
+ requireValue(fixedSource?.file===sourceRoute.slice(1)+'index.html'&&fixedSource.route==='/projects/bedford-taylor/editions/'+receipt.edition+sourceRoute,'Invalid fixed source fallback.');
  requireValue(digestPattern.test(fixedSource.sha256||'')&&validSize(fixedSource.bytes,MAX_CURRENT_SOURCE_BYTES),'Invalid fixed source identity.');
  requireValue(digestPattern.test(fixedSource.manifestSHA256||'')&&digestPattern.test(fixedSource.pointerSHA256||''),'Invalid frozen source binding.');
  return receipt;

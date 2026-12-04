@@ -1,0 +1,542 @@
+\chapter{Geometric Currents and Complete Secondary Normalization}
+\label{mono:normalization:chapter}
+
+The geometric current complex provides a domain on which actual
+regularization can be used without changing the original boundary
+relations. It contains cycle currents, principal currents and the Green
+currents required by arithmetic intersection theory. Its topology records
+actual behavior away from algebraic poles and then permits finite
+geometric operations. This topology is essential to the continuity of
+normalization.
+
+We begin with calibrated Green existence and explain its relation to
+homological Strong Green. We then construct the geometric domain and
+prove the original-boundary comparison. The same homotopy gives a
+continuous normalization when the actual curvature is retained as part
+of the input. The last section records the composition homotopies needed
+when the legal current operations are transferred to actual forms.
+
+\section{Calibrated Green objects and the homological condition}
+
+Let \(X/K\) be smooth projective geometrically integral of dimension
+\(n\), in the field range of Chapter~\ref{mono:calculus:chapter}.
+For a rational codimension-\(p\) cycle \(z\), its support is the
+union of the integral components with nonzero coefficient. Its native
+cycle current is denoted by \(\delta_z\).
+
+\begin{definition}[Allowed Green form]
+\label{mono:normalization:allowed-green}
+An allowed Green form for \(z\) is an actual form
+\[
+        g\in B^{p-1,p-1}(X^{\mathrm{an}}\setminus S^{\mathrm{an}}),
+ \qquad |z|\subseteq S,\qquad \operatorname{codim}_X S\geq p,
+\]
+whose canonical continuous extension \([g]\) satisfies
+\[
+                       D[g]+\delta_z=I\omega
+\]
+for a separately closed global actual form \(\omega\in B^{p,p}(X)\).
+The form \(\omega\) is the literal actual curvature. The extension
+is canonical because its source degree is strictly below the codimension
+of its envelope. Curvature, the actual form off the envelope and the
+original continuous current are retained as distinct pieces of data.
+\end{definition}
+
+The retained prescribed-cycle theorem constructs a rational graded Chow
+map
+\[
+ \mathfrak o_X:\mathrm{CH}^\bullet(X)_{\mathbf Q}
+                       \longrightarrow H_{\mathrm{BC}}^{\bullet,\bullet}(B(X))
+\]
+using strict model Chern forms and global actual primitives for generic
+Chow relations. It is functorial for actual algebraic pullbacks and
+preserves products. Its construction does not assume vanishing on
+homologically trivial Chow classes. We use its exact retained form
+\cite{H22}; all analytic currents in the following theorem are continuous
+on the full actual tests by GP.
+
+\begin{theorem}[Prescribed actual curvature]
+\label{mono:normalization:prescribed-curvature}
+Let \(z\) be a prescribed rational codimension-\(p\) cycle, with
+\(1\leq p\leq n\), and let \(\omega\) be separately closed and
+actual of bidegree \((p,p)\). There exists an allowed Green form
+for \(z\), with exact envelope \(|z|\) and curvature \(\omega\),
+if and only if
+\[
+                          [\omega]_{\mathrm{BC}}=\mathfrak o_X([z]).
+\]
+Every allowed Green form, even one initially given with a larger permitted
+envelope, has this calibrated curvature class.
+\end{theorem}
+
+\begin{proof}
+The prescribed-cycle theorem supplies \(g_z\) on the exact complement
+of \(|z|\), with curvature \(\Omega_z\) representing
+\(\mathfrak o_X([z])\). If the displayed equality holds, the
+definition of the original actual Bott--Chern quotient gives a global
+actual \(\eta\) with \(D\eta=\omega-\Omega_z\). Then
+\(g_z+\eta\) has the required exact envelope and curvature.
+
+Conversely, suppose \(g\) is allowed with curvature \(\omega\).
+The difference \(T=[g]-[g_z]\) is a continuous current actual off
+the union of the two envelopes. Its degree is \((p-1,p-1)\) and
+that union has codimension at least \(p\). Its double derivative
+is \(I(\omega-\Omega_z)\). Restricted actual realization, in the
+exact APG scope, gives a global actual \(\eta\) with
+\(D\eta=\omega-\Omega_z\). Hence their actual Bott--Chern classes
+are equal. No ambient current-to-actual comparison was used in this
+last step: it is precisely the strict algebraic-pole theorem of
+Chapter~\ref{mono:support:chapter}.
+\end{proof}
+
+\begin{corollary}[The remaining content of homological Strong Green]
+\label{mono:normalization:strong-green}
+For a rational cycle \(z\) in the preceding scope, a zero-curvature
+allowed Green form exists if and only if \(\mathfrak o_X([z])=0\).
+Consequently the homological Strong Green assertion on a specified
+homologically trivial Chow subgroup is equivalent, within this calibrated
+foundation, to vanishing of \(\mathfrak o_X\) on that subgroup.
+\end{corollary}
+
+\begin{proof}
+Apply Theorem~\ref{mono:normalization:prescribed-curvature} with
+\(\omega=0\). Both implications retain the original field and the
+exact prescribed support complement.
+\end{proof}
+
+For example, when homological triviality means vanishing of the
+\(\ell\)-adic cycle class over \(\overline K\), with \(\ell\ne p\),
+that kernel is the specified subgroup in the corollary. Its vanishing
+under \(\mathfrak o_X\) is an additional homological assertion.
+The existence of calibrated curved Green pairs and of the diagonal
+Green datum does not depend on that assertion. An application which
+requires zero curvature for every homologically trivial cycle must still
+retain the precise Strong Green hypothesis in its stated field and
+geometric scope.
+
+\section{The geometric current domain and its topology}
+
+Let \(\mathcal P_Z^{a,b}(X)\) be the continuous currents which are
+actual off the algebraic closed set \(Z\), where
+\(\min(a,b)<\operatorname{codim}_X Z\). Its topology records more
+than its value as an ambient current. If \(\chi\) ranges over all
+global smooth actual scalar cutoffs supported away from \(Z\), there
+is a unique actual form \(a_\chi(T)\) with
+\(I a_\chi(T)=\chi T\). Give \(\mathcal P_Z^{a,b}\) the graph
+topology for
+\begin{equation}\label{mono:normalization:pole-graph}
+ T\longmapsto\bigl(T,(a_\chi(T))_\chi\bigr)
+   \quad\hbox{in}\quad
+ C_\sigma^{a,b}(X)\times\prod_\chi B^{a,b}(X).
+\end{equation}
+Here \(C_\sigma\) is the weak continuous dual and every indicated
+cutoff coordinate is retained. There is no countability assumption.
+
+Choose the retained diagonal Green data on the smooth projective
+geometrically integral objects under consideration. A permitted finite
+word consists of the two differentials, fixed actual coefficient
+multiplications, legal proper current pushes, legal flat projective
+current pulls, and the retained diagonal Green transposes. Each word
+includes its fixed geometric and coefficient choices. Its intermediate
+objects remain in the stated category.
+
+\begin{definition}[The geometric current complex]
+\label{mono:normalization:geometric-domain}
+The space \(\mathcal E(X)\subset C(X)\) is the span of the values
+of all permitted finite words on all strict algebraic-pole spaces.
+Its topology is the final locally convex topology of all maps
+\[
+                   \mathcal P_Z(Y)\longrightarrow\mathcal E(X),
+                           \qquad T\longmapsto w(T),
+\]
+with the graph topology on each source. The relation space consists
+of all finite sums whose resulting original continuous current is zero.
+Thus different descriptions of one current, including all mixed actual
+moment relations, have already been identified.
+\end{definition}
+
+The empty-pole, empty-word case includes \(I B(X)\). An allowed
+Green current lies in \(\mathcal P\subset\mathcal E\), and its Green
+equation puts the native cycle current \(\delta_z\) in \(\mathcal E\).
+A codimension-\(p\) cycle current has degree \((p,p)\); it is not
+placed in a strict-pole space by a strict inequality at equality.
+The native principal-current theorem \cite{R8PCR} likewise puts
+every principal current in \(\mathcal E\). The full geometric
+comparison will suffice for all arithmetic normalizations below.
+
+\begin{theorem}[Kernel regularity on the geometric domain]
+\label{mono:normalization:kernel-regularity}
+The space \(\mathcal E(X)\) is Hausdorff and its inclusion into
+\(C_\sigma(X)\) is continuous. Every permitted fixed operation is
+continuous. The transpose of every fixed actual geometric kernel has
+actual values on \(\mathcal E\), continuously in the original actual
+topology. In particular, for a retained diagonal curvature and Green
+pair there are continuous maps
+\[
+ R_X:\mathcal E(X)\longrightarrow B(X),\qquad
+ G_X:\mathcal E^{a,b}(X)\longrightarrow\mathcal E^{a-1,b-1}(X),
+\]
+and a continuous actual map \(g_X:B^{a,b}(X)\to B^{a-1,b-1}(X)\)
+such that
+\begin{equation}\label{mono:normalization:master-homotopy}
+ \begin{split}
+ T-I R_XT={}&-G_XDT
+       +d'\bigl(G_Xd''T-d''G_XT\bigr)+d''\bigl(-G_Xd'T\bigr),\\
+ G_XI&=Ig_X.
+ \end{split}
+\end{equation}
+The map \(R_X\) commutes with \(d'\) and \(d''\).
+\end{theorem}
+
+\begin{proof}
+We recall the mechanism of GKC and GCT \cite{R8GKC,R8GCT}.
+Fix a target actual kernel and one finite input word. Transpose that
+word through the kernel. The retained actual adjoint and commutator
+identities express the resulting test operator as a finite sum of
+actual kernel operators followed by one of \(1,d',d'',D\). For each
+of these finitely many fixed kernels, the strict pole inequality supplies
+one neighborhood of the pole set on which every complementary kernel
+test vanishes. That neighborhood is uniform over all target moment
+presentations. One actual cutoff coordinate in
+\eqref{mono:normalization:pole-graph} therefore computes each term.
+Its actual flipped kernel is continuous by FI. The regularized output
+is a finite sum of actual differential operators applied to continuous
+cutoff coordinates. This proves continuity on each full presenter of
+the geometric domain and hence on its final topology.
+
+The sum map from the locally convex direct sum of these source spaces
+to \(C_\sigma(X)\) is continuous. Its kernel is exactly the stated
+relation space and is closed, since the weak current space is Hausdorff.
+The corresponding quotient is therefore Hausdorff. Prepending a fixed
+permitted operation to a word proves its continuity. The diagonal
+curvature is one of the actual kernels, which gives \(R_X\).
+Its separate closedness makes \(R_X\) a map of double complexes.
+
+Finally, the four-term diagonal Green identity on all currents restricts
+to the geometric domain and has precisely the first line of
+\eqref{mono:normalization:master-homotopy}. Exchanging the diagonal
+factors gives its continuous actual mate \(g_X\), so the second line
+holds on every actual input. This uses the actual off-diagonal Green
+form, its full-test cutoff construction and all presentation relations;
+the Green equation alone would not supply that actual mate.
+\end{proof}
+
+Neither \(R_X\) nor the theorem defines an actual-valued
+regularization on every current in \(C(X)\). The topology in the
+definition is also not replaced by the ambient strong-current subspace
+topology. These restrictions specify the domain on which the theorem
+will be used, rather than a closed-image or finite-dimensional
+assumption about a larger complex.
+
+\section{Original mixed cohomology and complete normalization}
+
+For brevity suppress the subscript \(X\), and set
+\[
+                    U=Gd''-d''G,\qquad W=-Gd'.
+\]
+The degree of \(U\) is \((-1,0)\), and the degree of \(W\) is
+\((0,-1)\).
+
+\begin{theorem}[Actual comparison with original geometric boundaries]
+\label{mono:normalization:mixed-comparison}
+Actual integration induces homeomorphisms
+\[
+ H_{\mathrm{BC}}^{a,b}(B(X))\simeq H_{\mathrm{BC}}^{a,b}(\mathcal E(X)),
+ \qquad
+ H_{\mathrm A}^{a,b}(B(X))\simeq H_{\mathrm A}^{a,b}(\mathcal E(X)),
+\]
+where all subspaces and quotients have their original topologies and
+all differential images are unreduced. If
+\(I\alpha=d'V+d''Z\), with \(V,Z\in\mathcal E\), then
+\begin{equation}\label{mono:normalization:witness-conversion}
+ \begin{split}
+ u&=RV+g d''\alpha-d''g\alpha,\\
+ w&=RZ-g d'\alpha
+ \end{split}
+ \qquad\hbox{satisfy}\qquad \alpha=d'u+d''w.
+\end{equation}
+These are continuous actual operators on the space of supplied triples
+\((\alpha,V,Z)\) satisfying the displayed witness equation.
+\end{theorem}
+
+\begin{proof}
+For a separately closed \(T\in\mathcal E\),
+\eqref{mono:normalization:master-homotopy} becomes
+\(T-IRT=-DGT\), proving surjectivity on Bott--Chern cohomology.
+If \(I\alpha=DV\), apply \(R\). The actual restriction of the
+same identity expresses \(\alpha-RI\alpha\) as a double boundary
+when \(\alpha\) is separately closed. Thus \(\alpha\) is an
+actual double boundary. This proves injectivity in that case.
+
+For \(DT=0\), the master identity is
+\(T-IRT=d'UT+d''WT\), proving Aeppli surjectivity. If an actual
+input has the supplied first-boundary witness, faithful integration
+gives \(D\alpha=0\). Applying \(R\) to the witness and subtracting
+the actual restriction of the master identity gives exactly
+\eqref{mono:normalization:witness-conversion}. This proves Aeppli
+injectivity and the asserted explicit formula. Every term is continuous
+on the witness space with its product-subspace topology.
+
+Both inverse cohomology maps are induced by the continuous map \(R\).
+Their compositions are the identity by the displayed original
+primitives. They are therefore homeomorphisms for the stated quotient
+topologies, whether or not a cohomology space is Hausdorff.
+\end{proof}
+
+The supplied witness is important in the last theorem. The formula is
+a continuous map on a space of triples, not a continuous choice of
+\((V,Z)\) from their sum. It therefore proves original boundary
+saturation without introducing a linear splitting of a boundary image.
+
+\begin{definition}[The actual-curvature graph]
+\label{mono:normalization:curvature-graph}
+Give
+\[
+ \mathcal A^{a,b}(\mathcal E_X)
+   =\{(T,\omega)\in\mathcal E^{a,b}(X)\times B^{a+1,b+1}(X):
+                                                     DT=I\omega\}
+\]
+the product-subspace topology. Its original first-boundary subgroup
+consists of \((d'V+d''Z,0)\) with geometric primitives \(V,Z\).
+\end{definition}
+
+\begin{theorem}[Complete normalization on the curvature graph]
+\label{mono:normalization:complete-graph}
+The continuous actual-valued map
+\[
+                       N_X(T,\omega)=R_XT-g_X\omega
+\]
+satisfies
+\begin{equation}\label{mono:normalization:complete-identities}
+ DN_X(T,\omega)=\omega,
+ \qquad T-I N_X(T,\omega)=d'U_XT+d''W_XT.
+\end{equation}
+It preserves every complementary separately closed actual period.
+Together with \(\alpha\mapsto(I\alpha,D\alpha)\), it induces
+mutually inverse homeomorphisms
+\[
+ \widetilde B^{a,b}(X)
+       \simeq
+ \mathcal A^{a,b}(\mathcal E_X)/J_{\mathcal E}^{a,b}(X).
+\]
+This is the whole secondary quotient, including nonzero curvature.
+\end{theorem}
+
+\begin{proof}
+Replace \(DT\) by \(I\omega\) in the master identity and use
+\(GI=Ig\). Moving its first term to the actual side gives the
+second formula in \eqref{mono:normalization:complete-identities}.
+Apply \(D\) and use faithful integration to obtain the first.
+Pair the original first boundaries with a separately closed actual
+test; Stokes makes their pairings zero, proving the period assertion.
+
+For a geometric first boundary, \(\omega=0\) and
+\(N(d'V+d''Z,0)=d'RV+d''RZ\). Thus normalization descends through
+the original subgroup. On an actual input, the actual master identity
+provides the first-boundary witness for the inverse composition. The
+other composition has the explicit witness \((UT,WT)\). The two
+maps and their restrictions are continuous, so their induced quotient
+maps are inverse homeomorphisms.
+\end{proof}
+
+In particular, the geometric theory has intrinsic actual secondary
+classes even while the comparison
+\(\widetilde B\to S_a\subset\widetilde C\) remains open in general.
+The latter comparison has the additional kernel
+\(\mathcal N_{\mathrm{intr}}\) of
+Chapter~\ref{mono:calculus:chapter}. The theorem has proved an exact
+normalization on its explicit geometric domain and does not identify
+that domain with all currents having actual curvature.
+
+\begin{proposition}[Continuous compatibility from supplied partners]
+\label{mono:normalization:partner-compatibility}
+Suppose \(F_C:\mathcal E_X\to\mathcal E_Y\) is a continuous
+even homogeneous map commuting with both differentials, and has a
+continuous actual partner \(F_B\) with \(F_CI_X=I_YF_B\).
+Then the curvature graph is preserved. The normalization defect
+\[
+ \Delta_F(T,\omega)=N_Y(F_CT,F_B\omega)-F_BN_X(T,\omega)
+\]
+is an original actual first boundary, with continuously specified
+actual primitives on the input graph.
+\end{proposition}
+
+\begin{proof}
+The partner identity gives \(D F_CT=I_YF_B\omega\). Apply
+\(F_C\) to \eqref{mono:normalization:complete-identities} and
+subtract the normalization identity on \(Y\). The resulting witness is
+\[
+ I_Y\Delta_F=d'(F_CU_XT-U_YF_CT)+d''(F_CW_XT-W_YF_CT).
+\]
+All entries are continuous geometric maps on the input graph. Apply
+\eqref{mono:normalization:witness-conversion} on \(Y\) to this
+supplied triple. It gives actual continuous primitives for the defect.
+\end{proof}
+
+An arbitrary proper current push has no asserted literal actual
+partner: its curvature can be distributional. Its functorial recipient
+is therefore the geometric current complex. The proposition applies
+when the partner and the graph condition have been supplied in the
+legal scope, for example to a separately closed even actual multiplier
+or a legal flat pull. It does not turn every letter of a finite word
+into an even chain operation.
+
+\section{Native carriers and parameter Green operations}
+
+Two enlargements of the geometric domain are useful. They retain the
+same original-boundary conclusions on the old domain.
+
+First allow a smooth projective integral \(K\)-carrier \(Y\), a
+morphism \(a:Y\to X\), and a strict-pole current \(T\) on \(Y\)
+as initial data. Start the finite word with the native current
+\(a_*T\), and then require all intermediate objects to belong to
+the original geometrically integral category. This gives
+\(\mathcal E^{\mathrm{nat}}\). The carrier's finite constant field
+and full native degree are retained. Its own diagonal Green datum is
+not required.
+
+Second adjoin the full parameter Green operations of
+Chapter~\ref{mono:periods:chapter}. For a retained diagonal datum on
+\(X\) and every smooth projective geometrically integral \(P\), they
+act on all actual forms on \(X\times P\) and on their continuous
+transposes. Adjoining these finite words to the native carrier domain
+gives \(\mathcal E^{\mathrm{par}}\). A fixed full mixed input
+presentation uses one actual cutoff on \(X^2\); the cutoff equality
+is tested against every complementary actual form on \(X\times P\).
+It is not obtained by extending an operator on external tensors.
+
+The NCE carrier theorem and PMH parameter theorem
+\cite{R9NCE,R9PMH} prove continuous kernel regularity, the same master
+homotopy and the same actual graph normalization on both enlarged
+domains, each with its own full finite-word topology.
+
+\begin{proposition}[Original saturation under these enlargements]
+\label{mono:normalization:enlargement-saturation}
+Let \(\mathcal E'\) be either of these proved enlarged domains,
+with the retained homotopy and continuous actual regularization.
+Then
+\[
+       J_{\mathcal E'}^{a,b}(X)\cap\mathcal E^{a,b}(X)
+                         =J_{\mathcal E}^{a,b}(X),
+ \qquad
+       J_{\mathcal E'}^{a,b}(X)\cap I B^{a,b}(X)=I J_B^{a,b}(X).
+\]
+Their original actual-curvature graph quotients are therefore all
+identified with \(\widetilde B\), while their permitted current
+operations and domains remain distinct.
+\end{proposition}
+
+\begin{proof}
+Suppose \(T\in\mathcal E\) and
+\(T=d'V+d''Z\) with \(V,Z\in\mathcal E'\). Then \(DT=0\)
+and \(RT=d'RV+d''RZ\) has actual primitives. The original master
+identity for \(T\) uses \(UT,WT\in\mathcal E\), so
+\[
+                 T=d'(I RV+UT)+d''(I RZ+WT)
+\]
+has primitives in the original geometric domain. This proves the first
+equality. If \(T=I\alpha\), the actual witness-conversion formula
+works on \(\mathcal E'\) and gives actual primitives. This proves
+the second. The graph statements follow from the same normalization
+and witnesses as in Theorem~\ref{mono:normalization:complete-graph}.
+\end{proof}
+
+This is a precise instance of original boundary saturation. It proves
+that adding the stated native carrier and geometric parameter operations
+introduces no new boundaries on the old objects. It leaves the further
+ambient inclusion \((d'C+d''C)\cap I B\) as the separate intrinsic
+comparison question.
+
+\section{Coherent actual representatives of legal operations}
+
+We finish with the composition structure furnished by the same
+homotopy. In this section a legal operation
+\(f:\mathcal E_X\to\mathcal E_Y\) is continuous, even homogeneous,
+commutes with both differentials, and has a supplied continuous full
+actual test transpose. Proper current push, legal flat projective
+current pull and separately closed even actual multiplication have
+these properties in their retained domains.
+
+For a homogeneous operator \(A\), set
+\[
+ \delta'A=d'A-(-1)^{|A|}Ad',\qquad
+ \delta''A=d''A-(-1)^{|A|}Ad''.
+\]
+The master identity is
+\(1-IR=-\delta'\delta''G\). Hence
+\[
+              H=\delta'G=d'G-Gd',\qquad
+              \delta''H=1-IR,\qquad\delta'H=0.
+\]
+For a sequence of legal operations \(f_1,\ldots,f_k\), define
+\[
+ \begin{split}
+ \mathfrak F_1(f_1)&=R_{X_1}f_1I_{X_0},\\
+ \mathfrak F_k(f_k,\ldots,f_1)
+   &=R_{X_k}f_kH_{X_{k-1}}f_{k-1}\cdots H_{X_1}f_1I_{X_0}
+                       \quad(k\geq2).
+ \end{split}
+\]
+Each value is actual because the finite current word stays inside
+the geometric domain before its final regularization.
+
+\begin{theorem}[All finite composition identities]
+\label{mono:normalization:coherent-transfer}
+The maps \(\mathfrak F_k\) are continuous actual operators, have
+continuous actual adjoints, and satisfy \(\delta'\mathfrak F_k=0\).
+For \(k\geq2\),
+\begin{align*}
+ \delta''\mathfrak F_k
+   =\sum_{j=1}^{k-1}(-1)^{k-j-1}\bigl(&
+      \mathfrak F_{k-1}(f_k,\ldots,f_{j+1}f_j,\ldots,f_1)\\
+       &-\mathfrak F_{k-j}(f_k,\ldots,f_{j+1})
+                           \mathfrak F_j(f_j,\ldots,f_1)\bigr).
+\end{align*}
+Replace the leftmost \(H\) in \(\mathfrak F_k\) by \(G\)
+and call the resulting actual operator \(\mathfrak A_k\). Then
+\(\mathfrak F_k=\delta'\mathfrak A_k\). The unary identity
+operation is cohomologically unital, with
+\[
+             1-\mathfrak F_1(1)=\delta''\delta'g.
+\]
+\end{theorem}
+
+\begin{proof}
+Continuity follows from the finite-word topology and the final actual
+regularization. If \(V\) is the current word between \(R\) and
+\(I\), its actual test adjoint is \(V^{\mathrm t}K\), where
+\(K\) is the target diagonal test operator: this is the identity
+\(\int(RVI\alpha)\beta=(VI\alpha)(K\beta)\).
+Every factor has its retained full actual transpose.
+
+Only an \(H\) factor contributes to \(\delta''\mathfrak F_k\).
+At the factor on \(X_j\), there are \(k-j-1\) odd \(H\)'s
+to its left. The graded Leibniz rule gives the displayed sign.
+Substituting \(\delta''H=1-IR\) either merges the adjacent two
+operations or splits the word into the two displayed actual factors.
+This proves every arity at once. All factors are \(\delta'\)-closed
+except the single \(G\) in \(\mathfrak A_k\), whose differential
+is \(H\); factors to its left are even. This proves
+\(\delta'\mathfrak A_k=\mathfrak F_k\) and
+\(\delta'\mathfrak F_k=0\). Restricting the master homotopy
+to actual forms gives the unit identity.
+\end{proof}
+
+For two operations, with \(A=\mathfrak A_2(g,f)\), the complete
+composition defect is
+\[
+ \mathfrak F_1(gf)-\mathfrak F_1(g)\mathfrak F_1(f)
+                =-AD+d'Ad''-d''Ad'-DA.
+\]
+On separately closed inputs it is \(-DA\). On \(D\)-closed
+inputs it has original actual first primitives. On an arbitrary
+secondary class it still contains \(-AD\alpha\). This last term
+is part of the complete secondary functoriality. The theorem specifies
+composition and a first unit homotopy; it does not claim strict units
+or vanishing of higher terms containing an identity operation.
+
+These formulas are the continuous actual realization of CAG
+\cite{R9CAG}. They will be used for actual cohomological Gysin maps
+and for comparison primitives whenever a literal legal current identity
+is available. They preserve the general proper current recipient, and
+do not define nonflat pullback of arbitrary currents.

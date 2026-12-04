@@ -24,7 +24,7 @@ const sourceFields = [
   'statementHash','contextHash','recordContentHash','mpmRevision','sourceAnchor','reviewStatus',
   'dependencySemantics','scope','hypotheses','entrySpecificScope','contextText',
   'relationNote','sourceClassification','sourceStatusDetail','sourceRevision','sourceProvenance',
-  'sourceMarkdown','sourceTex',
+  'sourceMarkdown','sourceTex','sourceProject','sourceEdition',
 ];
 const readerEditionFields = ['edition','status','canonicalAdmission','manifestURL','manifestSHA256','readingURL','scopeURL','PDFURL','sourceURL'];
 
@@ -89,7 +89,7 @@ function validateInventory(inventory,origin) {
     if (!Array.isArray(task.sourceFiles) || !task.sourceFiles.length) throw Error('Missing fixed source files: ' + task.id);
     for (const source of task.sourceFiles) if (!/^https?:\/\//i.test(source.url || '') || !/^[a-f0-9]{64}$/.test(source.sha256 || '') || !source.label) throw Error('Invalid fixed source binding: ' + task.id);
     if (task.feedback?.project && task.feedback.project !== inventory.project) throw Error('Feedback project differs from the source inventory: ' + task.id);
-    if (task.feedback?.version && task.feedback.version !== inventory.edition) throw Error('Feedback edition differs from the source inventory: ' + task.id);
+    if (task.feedback?.version && task.feedback.version !== (task.sourceEdition || inventory.edition)) throw Error('Feedback edition differs from the source inventory: ' + task.id);
     if (task.feedback?.page && task.feedback.page !== task.sourceUrl) throw Error('Feedback page differs from the exact source: ' + task.id);
     ids.add(task.id); anchors.add(task.anchor); filenames.add(taskBriefFilename(task.id));
   }
@@ -162,7 +162,7 @@ export async function buildResearchCollaboration({root,output,base = '',origin,r
       <p class="research-collab-task-summary"><span>${esc(preview.label)}</span>${esc(preview.text)}</p>
       <div class="research-collab-task-actions"><a class="research-collab-button research-collab-button-small" data-continuation-source="${esc(task.id)}" href="#continue-research">Continue from this source</a><a class="research-collab-button research-collab-button-small research-collab-button-secondary" data-research-enhanced data-research-prepare="${esc(task.id)}" href="${esc(task.collaborationHref)}" hidden>Prepare a source brief</a><a href="${esc(task.currentSourceUrl)}">Read in context</a></div>
       <details class="research-collab-exact"><summary>Exact source, scope and references <span aria-hidden="true">+</span></summary><div class="research-collab-exact-body">
-        <p class="research-collab-source-label">${esc(task.exactSource.label)} · Source status: ${esc(sourceStatusLabel(task))} · ${esc(config.edition)}</p>
+        <p class="research-collab-source-label">${esc(task.exactSource.label)} · Source status: ${esc(sourceStatusLabel(task))} · ${esc(task.sourceEdition || config.edition)}</p>
         <p class="research-collab-exact-statement">${esc(task.exactSource.text)}</p>
         ${task.statementTex && task.statementTex !== task.exactSource.text ? `<details class="research-collab-tex"><summary>Original LaTeX statement</summary><pre><code>${esc(task.statementTex)}</code></pre></details>` : ''}
         ${task.sourceId && task.sourceId !== task.id ? `<p class="research-collab-source-register">Source reference: <code>${esc(task.sourceId)}</code></p>` : ''}
@@ -174,7 +174,7 @@ export async function buildResearchCollaboration({root,output,base = '',origin,r
         ${['sourceMarkdown','sourceTex'].filter(key => task[key]).map(key => `<details class="research-collab-tex"><summary>${key === 'sourceMarkdown' ? 'Original source Markdown' : 'Original source LaTeX'}</summary><pre><code>${esc(task[key])}</code></pre></details>`).join('')}
         ${task.relatedIds.length ? `<section class="research-collab-source-section"><h4>Related source entries</h4><ul class="research-collab-related">${task.relatedIds.map(id => { const other = taskIndex.get(id); return other ? `<li><a href="${esc(other.collaborationHref)}">${esc(id)} · ${esc(other.title)}</a><span>${esc(categoryIndex.get(other.category).title)}</span></li>` : `<li><code>${esc(id)}</code></li>`; }).join('')}</ul></section>` : ''}
         ${renderSources(task)}
-        <p class="research-collab-edition-links"><a href="${esc(task.sourceUrl)}">Exact ${esc(config.edition)} source page</a><a href="${esc(task.briefHref)}" download>Task brief JSON</a><a href="${esc(contributionFeedbackUrl(task,config,'question'))}">Discuss this source</a></p>
+        <p class="research-collab-edition-links"><a href="${esc(task.sourceUrl)}">Exact ${esc(task.sourceEdition || config.edition)} source page</a><a href="${esc(task.briefHref)}" download>Task brief JSON</a><a href="${esc(contributionFeedbackUrl(task,config,'question'))}">Discuss this source</a></p>
       </div></details>
     </article>`;
   };

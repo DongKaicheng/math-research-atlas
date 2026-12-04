@@ -1,0 +1,110 @@
+\section{Algebraic pullback of the intrinsic comparison kernel}
+\label{r11cmp:pullback-section}
+
+The actual integration comparison has a natural kernel even for
+nonflat algebraic maps.  This follows from the analytic graph
+homotopy and native flat projection lifts.  It does not require
+composition of arithmetic correspondences.
+
+\begin{proposition}[Actual pullback preserves the intrinsic kernel]
+\label{r11cmp:raw-kernel-pullback}
+For every algebraic map $f:Y\to X$ between the retained smooth
+projective varieties, actual pullback preserves
+\[
+ \mathcal N_{\rm intr}^{a,b}(X)
+   =\ker\bigl(\widetilde B^{a,b}(X)\longrightarrow S_a^{a,b}(X)\bigr).
+\]
+Consequently $\widetilde B\to S_a$ is natural for algebraic
+pullback, with the latter pullback defined on its actual image
+quotient.  No pullback of an arbitrary continuous current along
+$f$ is asserted.
+\end{proposition}
+\begin{proof}
+Write $p:Y\times X\to Y$, $q:Y\times X\to X$ and $m=\dim X$.
+Choose the separately closed actual graph curvature $\Omega_f$.
+The analytic graph construction gives actual operators
+\[
+ k_f\alpha=I_p(\Omega_f\wedge q^*\alpha),\qquad
+ g_f:B^{a,b}(X)\longrightarrow B^{a-1,b-1}(Y)
+\]
+with
+\[
+ f^*-k_f=-Dg_f-d''g_fd'+d'g_fd''-g_fD.
+\]
+Use only the flat projection $q$ to define the auxiliary operator
+\[
+ \mathscr L_f(T)=p_*(\Omega_f\cdot\tau_qT).
+\]
+Its bidegree is $(0,0)$: the graph curvature has degree $(m,m)$
+and $p_*$ lowers both degrees by $m$.  Native projection lift,
+closed actual multiplication and proper image commute with both
+differentials.  Native actual adjunction gives
+\[
+                  \mathscr L_f(I_X\alpha)=I_Y(k_f\alpha).
+\]
+This operator depends on the chosen graph curvature; it is used
+only to transport a boundary witness through legal operations.
+
+Let $[\alpha]\in\mathcal N_{\rm intr}^{a,b}(X)$, and choose
+original continuous currents $U,V$ such that
+\[
+                       I_X\alpha=d'U+d''V.
+\]
+Faithful actual integration gives $D\alpha=0$.  The graph
+identity therefore becomes the actual first-boundary identity
+\[
+ f^*\alpha-k_f\alpha
+ =d'(g_fd''\alpha-d''g_f\alpha)+d''(-g_fd'\alpha).
+\]
+It follows, with the original current differential conventions,
+that
+\begin{align*}
+ I_Y(f^*\alpha)
+ &=d'\left(\mathscr L_fU
+                 +I_Y(g_fd''\alpha-d''g_f\alpha)\right)\\
+ &\quad+d''\left(\mathscr L_fV-I_Y(g_fd'\alpha)\right).
+\end{align*}
+These are genuine continuous boundary witnesses in bidegrees
+$(a-1,b)$ and $(a,b-1)$.  They prove the claimed kernel
+preservation without a closure or a new current pullback.
+For $m=0$ use $g_f=0$ and the native projection lift; the same
+identity holds with the dimension-zero conventions.
+
+Actual pullback is already functorial on forms and preserves
+actual first boundaries.  It thus induces functorial maps on
+$\widetilde B$ and on $\widetilde B/\mathcal N_{\rm intr}=S_a$.
+Functoriality does not require the chosen operators
+$\mathscr L_f$ to compose literally on continuous currents.
+\end{proof}
+
+\begin{corollary}[Naturality after the rational regulator]
+\label{r11cmp:arithmetic-kernel-pullback}
+Let $q_X:A^\bullet(X)\to A^\bullet_{\rm cont,allow}(X)$ be
+the comparison map and $J(X)=\ker q_X$.  The proved arithmetic
+pullback satisfies
+\[
+ f^*R^p_{\rm intr}(X)\subseteq R^p_{\rm intr}(Y),\qquad
+ f^\natural J(X)\subseteq J(Y).
+\]
+It induces the comparison-natural pullback on the coarser ring.
+On
+\[
+ J^p(X)=\mathcal N_{\rm intr}^{p-1,p-1}(X)
+       /(\mathcal N_{\rm intr}^{p-1,p-1}(X)\cap R^p_{\rm intr}(X))
+\]
+this map is represented by actual $f^*$.  It agrees with the
+retained coarser graph pullback wherever that construction is used.
+\end{corollary}
+\begin{proof}
+The complete intrinsic exact sequence gives
+$R^p_{\rm intr}=\ker(a:\widetilde B^{p-1,p-1}\to A^p)$.
+The identity $f^\natural a_X(\alpha)=a_Y(f^*\alpha)$ therefore
+preserves this subgroup.  Combine it with the preceding
+proposition and the displayed description of $J^p$.  Since
+$q_X$ is surjective, preservation of its kernel gives a unique
+map on its quotient and the equality
+$q_Yf^\natural=f^\natural_{\rm cont}q_X$.
+The graph formula computes both sides from the same actual
+curvature correction, ring product and legal flat projection,
+so the induced map is the previously retained coarser map.
+\end{proof}

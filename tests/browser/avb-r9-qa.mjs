@@ -21,7 +21,7 @@ const P='/projects/adelic-riemann-roch';
 const WIDTHS=[1440,390,320];
 const BOOK_WIDTHS=[1440,390];
 const ROUTES=['/','/theory/','/results/','/conjecture/','/monograph/'];
-const NAV=['Overview','Theory','Results','Conjecture','Monograph & Archive','Collaborate'];
+const NAV=['Overview','Theory','Results','Conjecture','Monographs','Collaborate'];
 const NAV_ROUTES=['/','/theory/','/results/','/conjecture/','/monograph/','/collaboration/'];
 const sha=bytes=>createHash('sha256').update(bytes).digest('hex');
 const fileFor=route=>route.replace(/^\//,'')+(route.endsWith('/')?'index.html':'');
@@ -304,7 +304,7 @@ try{
   bookPages=book.routes.map(row=>chapters.find(chapter=>chapter.route===row.route)||{route:row.route,slug:row.route===book.fixedPath+'/'?'contents':'scope',labels:Object.entries(labels).filter(([,label])=>label.href.split('#')[0]===row.route).map(([label])=>label),source:null});
   assert.equal(bookPages.length,30,'Every frozen book reading route must be exercised');
   collaboration=JSON.parse(await readFile(path.join(DIST,fileFor(P+'/collaboration/tasks.json')),'utf8'));
-  assert.equal(collaboration.tasks.length,32,'The existing 32-entry collaboration scope changed');
+  assert.equal(collaboration.tasks.length,35,'Expected 32 preserved entries and three edition-bound contributions');
   const readerBinding=collaboration.sourceBindings.readerEdition;
   assert.ok(readerBinding,'The collaboration serializer lost the R9 reading context');
   assert.equal(readerBinding.edition,book.edition);assert.equal(readerBinding.status,'source-reviewed-reader-edition');assert.equal(readerBinding.manifestSHA256,pointer.manifestSHA256);assert.equal(readerBinding.canonicalAdmission,false);
@@ -339,14 +339,13 @@ try{
       assert.equal(await page.locator('.avb-r9-article > header h1').count(),1);
       for(const selector of ['#legacy-overview','#legacy-results'])if(await page.locator(selector).count())assert.equal(await page.locator(selector).evaluate(node=>node.open),false,'Historical material is expanded in the default overview');
       if(route==='/'){
-        assert.equal(await page.locator('.avb-r9-hero .katex-display').count(),1,'The hero must contain one displayed comparison');
-        const hero=await page.locator('.avb-r9-hero-formula').boundingBox();
-        if(width>=390)assert.ok(hero.y<page.viewportSize().height,'The central comparison does not enter the initial viewport');
-        assert.match(await page.locator('.avb-r9-hero-scope').textContent(),/OPEN/);
+        assert.ok(await page.getByRole('heading',{name:'Analytic Arakelov Geometry and Adelic Riemann–Roch',exact:true}).isVisible());
+        assert.ok(await page.locator('#shared-results').isVisible());
+        assert.ok(await page.locator('#shared-reading-paths').isVisible());
       }
       const feedback=page.locator('.avb-r9-reading-footer a').filter({hasText:'Discuss or report'});
       const query=new URL(await feedback.getAttribute('href'),page.url()).searchParams;
-      assert.equal(query.get('project'),'adelic-riemann-roch');assert.equal(query.get('version'),book.edition);assert.equal(query.get('page'),ORIGIN+P+route);
+      assert.equal(query.get('project'),'adelic-riemann-roch');assert.equal(query.get('version'),'2026-12-04');assert.equal(query.get('page'),ORIGIN+P+route);
       return {navigation,layout};
     },width));
   }
@@ -369,7 +368,7 @@ try{
     return {ancestors,graphLinks:await page.locator('#overview-principal svg a').count(),alias:page.url()};
   },width));
 
-  for(const width of [1440,390])await check('All 32 collaboration entries prepare local briefs and run settings-'+width,async()=>{
+  for(const width of [1440,390])await check('All 35 collaboration entries prepare local briefs and run settings-'+width,async()=>{
     const checked=[];
     for(const [index,task] of collaboration.tasks.entries()){
       // Exercise each source entry as an independent user visit. Each visit
@@ -378,7 +377,7 @@ try{
       await withPage(async page=>{
         await go(page,P+'/collaboration/',{kind:'collaboration'});await verifyNavigation(page,'/collaboration/');
         const actual=await page.locator('#research-collaboration-data').evaluate(node=>JSON.parse(node.textContent));
-        assert.deepEqual(actual.tasks,collaboration.tasks);assert.equal(await page.locator('[data-research-task]').count(),32);
+        assert.deepEqual(actual.tasks,collaboration.tasks);assert.equal(await page.locator('[data-research-task]').count(),35);
         const tools=page.locator('details.continuation-brief-tools');await tools.locator(':scope > summary').click();
         await page.waitForFunction(()=>!document.querySelector('[data-continuation-download]').disabled,null,{timeout:45000});
         await page.locator('[data-continuation-calls]').fill('1');await page.locator('[data-continuation-minutes]').fill('1');await page.locator('[data-continuation-tokens]').selectOption('4000');
@@ -387,7 +386,7 @@ try{
         const focus='Browser QA only: inspect the stated hypotheses without submitting research.';
         await page.locator('[data-research-focus]').fill(focus);
         const prompt=await page.locator('[data-research-prompt]').inputValue();
-        for(const text of ['Entry: '+task.id,'Source edition: '+collaboration.edition,task.sourceUrl,focus])assert.ok(prompt.includes(text),'Prompt lost source context: '+task.id);
+        for(const text of ['Entry: '+task.id,'Source edition: '+(task.sourceEdition||collaboration.edition),task.sourceUrl,focus])assert.ok(prompt.includes(text),'Prompt lost source context: '+task.id);
         const slug=task.id.replace(/[^A-Za-z0-9._-]/g,'-');
         const brief=await downloadJSON(page,page.locator('[data-research-download]'),width+'/'+slug+'-brief.json');
         assert.equal(brief.schema,'openmath-project-task-brief/v1');assert.equal(brief.preparationOnly,true);assert.deepEqual(brief.task,task);assert.equal(brief.edition,collaboration.edition);assert.equal(brief.contribution.boundedFocus,focus);assert.deepEqual(brief.sourceBindings,collaboration.sourceBindings,'The downloaded brief lost source or R9 reading bindings');

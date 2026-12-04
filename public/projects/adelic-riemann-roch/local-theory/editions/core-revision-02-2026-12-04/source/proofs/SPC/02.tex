@@ -1,0 +1,136 @@
+
+We define a finite expression simultaneously on all objects of the
+retained category. Its leaves range over finitely many specified
+pole graphs $\mathcal P_{Z_j}^{a_j,b_j}(Y_j)_{\rm geo}$ of GCT.
+Its vertices may be any original fixed linear GKC operation,
+exchange, a finite sum in one current space, or $\pi_i$ applied
+to a current supported on $i(Y)$. All bidegrees and source/target
+varieties must match. Each expression is evaluated using the
+existing original current operations. At a $\pi_i$ vertex its
+support condition is an actual domain condition on the preceding
+current, not a formal relation.
+
+For an expression $e$, let $D_e$ be the subspace of the finite
+product of its leaf pole graphs on which every one of those
+support conditions holds. Give $D_e$ that subspace topology.
+Write $v_e:D_e\to C(X)$ for its value. Allowing a sum before
+a supported inverse is essential: the sum may be supported on
+$i(Y)$ even if its individual summands are not. We do not
+replace these expression trees by words that apply the inverse
+to each summand separately.
+
+Define $\mathcal F(X)$ to be the sum of all such value spaces
+with target $X$. Give it the final locally convex topology for
+all $v_e$, equivalently the quotient topology from the locally
+convex direct sum of all $D_e$. For a fixed smooth closed
+$Y\subseteq X$, put
+\[
+ \mathcal F_Y(X)=\mathcal F(X)\cap C_{Y^{\rm an}}(X)
+ \tag{SPC4}\label{r10spc:supported-domain}
+\]
+as a vector space. Its \emph{supported geometric topology} is
+the final locally convex topology of all restrictions
+\[
+ v_e:D_{e,Y}\longrightarrow\mathcal F_Y(X),\qquad
+ D_{e,Y}=\{v\in D_e:v_e(v)\text{ is supported on }Y\}.
+ \tag{SPC5}\label{r10spc:supported-topology}
+\]
+We do not identify this topology with the subspace topology
+induced by $\mathcal F(X)$ or by ambient strong currents.
+
+\begin{theorem}[Concrete closure and its full geometric topology]
+\label{r10spc:finite-closure}
+The expression domains $D_e$ and $D_{e,Y}$ are closed linear
+subspaces of their leaf products. The resulting spaces are
+Hausdorff locally convex spaces with continuous inclusions into
+the original weak current spaces. They satisfy
+\[
+ \mathcal E^{\rm ex}(X)\subseteq\mathcal F(X)
+                              \subseteq\mathcal R(X).
+ \tag{SPC6}\label{r10spc:regular-closure}
+\]
+Every fixed original operation and exchange is continuous on
+the appropriate $\mathcal F$ spaces. Both
+\[
+ i_*:\mathcal F^{a-c,b-c}(Y)\longrightarrow\mathcal F_Y^{a,b}(X),
+ \qquad \pi_i:\mathcal F_Y^{a,b}(X)
+                       \longrightarrow\mathcal F^{a-c,b-c}(Y)
+ \tag{SPC7}\label{r10spc:geometric-purity}
+\]
+are continuous and inverse. They are a strict double-complex
+isomorphism with the indicated supported geometric topology.
+The actual diagonal regularizer $R_X:\mathcal F(X)\to B(X)$
+is continuous for the original actual topology.
+\end{theorem}
+\begin{proof}
+The support space $C_Y(X)$ is weakly closed: it is the
+intersection of the kernels of evaluation on all compact actual
+tests supported in $X\setminus Y$. All original current
+operations and exchange are weakly continuous. On its supported
+domain $\pi_i$ is weakly continuous by PU. Induction up an
+expression tree therefore proves that each new support condition
+is the inverse image of a closed linear subspace under an
+already continuous linear map on the preceding closed domain.
+This proves the assertion for $D_e$, and the same argument at
+the root proves it for $D_{e,Y}$. It also proves weak continuity
+of their value maps.
+
+Leaves belong to $\mathcal R$ by APG/GKC. The original
+operations preserve $\mathcal R$, exchange does so by JGC,
+and each supported inverse does so by
+Lemma~\ref{r10spc:regularity}. Finite sums preserve it as
+well. Induction thus gives \eqref{r10spc:regular-closure}.
+The kernels of the sums of the value maps from the two locally
+convex direct sums are closed, since they map into Hausdorff
+weak-current spaces. Their quotients are precisely the two
+geometric spaces defined above. This proves their Hausdorffness
+and weak-current continuity; no image-closedness claim is used.
+
+Appending a fixed everywhere-defined original operation or
+exchange to any expression produces another allowed expression.
+The universal property proves continuity of these operations.
+Appending $i_*$ to an expression on $Y$ produces a root
+supported on $i(Y)$, so it is continuous into the topology
+\eqref{r10spc:supported-topology}. Conversely, append $\pi_i$
+to each root-supported expression. Its domain is exactly
+$D_{e,Y}$, and its value is an expression on $Y$. This proves
+continuity of $\pi_i$ for that topology. Their current identities
+$\pi_i i_*=1$ and $i_*\pi_i=1$ on supported currents are
+inherited PU identities. Thus they give
+\eqref{r10spc:geometric-purity}. PU commutation with the
+first differentials makes it a double-complex isomorphism.
+The same appending argument proves continuity of the differentials
+on the supported spaces. Notice why the root-supported final
+topology was specified: a subspace of a final topology need not
+itself have the final topology of all restricted presenters.
+
+It remains to prove actual-valued continuity of $R_X$, which
+does not follow from weak-current continuity alone. More generally,
+fix a whole actual kernel at the root of an expression. Move it
+back through the tree. An original operation has the finite kernel
+expansion of GCT. An exchange has the JGC expansion, with a
+possible parameter exchange. At a supported inverse vertex use
+\eqref{r10spc:kernel-inverse}: extend the whole kernel on the
+smaller variety times the parameter to one actual kernel on the
+larger variety times that same parameter. The equality is required
+only on the specified supported input at that vertex, exactly its
+domain in $D_e$. A sum distributes the resulting evaluations
+among its finitely many branches. It does not require the branches
+themselves to satisfy the support condition of their sum.
+
+After finitely many steps this expresses the root-kernel output,
+on all of $D_e$, as a finite sum of actual mates of differential
+and exchange words applied to leaf-kernel outputs. For each leaf,
+APG/GCT computes that output from a fixed off-pole cutoff
+coordinate by a continuous actual kernel adjoint. Their finite
+sum is consequently continuous on the whole leaf product and
+hence on $D_e$. The actual-kernel extensions at the finitely
+many inverse vertices are fixed by the kernels, never selected
+separately for individual test coefficients or input currents.
+This verifies every presenter and every full moment relation.
+Taking the original diagonal curvature kernel proves continuity
+of $R_X$ on every $D_e$, and hence on $\mathcal F$ by its
+final property. No uniform estimate over all trees or countable
+cofinal family is asserted.
+\end{proof}
+

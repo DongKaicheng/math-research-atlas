@@ -1,0 +1,159 @@
+\chapter{Flat Calibration and the Relative Diagonal Kernel}
+\label{r11:flatcal:section}
+
+The relative projective construction needs an actual representative
+of the algebraic relative diagonal. This requirement can be verified
+using the calibrated curved pairs and geometric comparison already
+proved. The argument does not use the finer arithmetic projective
+formula or a Whitney identity for arbitrary metrized bundles.
+
+\begin{proposition}[Calibration commutes with legal flat integration]
+\label{r11:flatcal:push}
+Let $f:Y\to X$ be a retained flat projective map of pure relative
+dimension $e$, with both varieties in the core category. Native
+actual integration induces a map on actual Bott--Chern cohomology,
+and for $z\in\mathrm{CH}^r(Y)_{\mathbf Q}$ it satisfies
+\[
+       I_f\mathfrak o_Y^r(z)=\mathfrak o_X^{r-e}(f_*z).
+\]
+Use the rank normalization in degree zero and zero groups in
+negative degrees. The proof uses geometric actual-curvature
+normalization and native proper cycle image, before an arithmetic
+product or projective decomposition is invoked.
+\end{proposition}
+\begin{proof}
+Commutation with $d',d''$ makes $I_f$ preserve separately closed
+forms and original actual $D$-boundaries, so the cohomology map
+is defined. Choose a rational representative of $z$. For $r>0$
+choose its prescribed curved Green pair $(g_z,\Omega_z)$.
+Its canonical current $T_z$ is geometric. Proper image preserves
+that geometric complex and native cycles, while flat actual
+integration gives
+\[
+          Df_*T_z+\delta_{f_*z}=I_X(I_f\Omega_z).
+\]
+If $r-e\geq1$, choose a prescribed curved pair for the literal
+cycle $f_*z$, with current $T_0$ and curvature $\Omega_0$.
+The geometric current $f_*T_z-T_0$ has actual double derivative
+$I_X(I_f\Omega_z-\Omega_0)$. Complete geometric normalization
+gives an actual form $\eta$ with
+$D\eta=I_f\Omega_z-\Omega_0$. This is the claimed equality
+in the actual Bott--Chern quotient.
+
+If $r-e=0$, the current $f_*T_z$ has bidegree $(-1,-1)$
+and is zero. The cycle $f_*z$ is a rational multiple $b[X]$,
+and the displayed equation becomes $I_X(I_f\Omega_z)=I_X(b)$.
+Faithful actual integration gives the literal equality
+$I_f\Omega_z=b$. For $r-e<0$ both output degrees are zero by
+dimension conventions. Finally a degree-zero input is a multiple
+of $[Y]$. When $e>0$ both pushforwards vanish in negative degree;
+when $e=0$ the native degree formula gives $I_f1=\deg(f)$.
+This treats all cases. The result depends only on the ordinary
+Chow class because its two sides already do.
+\end{proof}
+
+Let $p:P=\mathbf P_{\mathrm{lin},X}(E)\to X$ have relative
+dimension $d$, and let $h$ be the actual curvature of an allowed
+metric on $\mathcal O_P(1)$. Its divisor Green equation and the
+calibrated-curvature theorem give
+\[
+                 [h]_{\rm BC}=\mathfrak o_P(c_1(\mathcal O_P(1))).
+\]
+Set $S_0=1$, $S_k=I_p(h^{d+k})$ for $k>0$, and write
+\[
+       S(t)=\sum_{k\geq0}S_kt^k,
+       \qquad C(t)=S(t)^{-1}=\sum_{k\geq0}C_kt^k.
+\]
+All coefficients are separately closed actual forms. By
+Proposition~\ref{r11:flatcal:push} and multiplicativity of
+$\mathfrak o$, their actual Bott--Chern classes are the calibrated
+ordinary Segre coefficients and their inverse coefficients, with
+the same projective convention. These are the coefficients defined
+by the ordinary pushforward powers of the hyperplane class; no
+extra choice of a vector-bundle metric is needed.
+
+Put $Q=P\times_XP$, write $u,v:Q\to P$ for the projections,
+and let $b:Q\to X$ be the common base map. Define
+\[
+ \Delta_h=
+   \sum_{j=0}^d\sum_{k=j}^d
+        u^*h^j\,b^*C_{k-j}\,v^*h^{d-k}
+       \in B^{d,d}(Q).
+\]
+The factors are separately closed, so $\Delta_h$ is separately
+closed. This is a finite polynomial in actual forms on the
+relative fibre square. It does not assert that every actual
+kernel is a finite sum of exterior products.
+
+\begin{lemma}[The actual relative diagonal class]
+\label{r11:flatcal:relative-diagonal}
+The form $\Delta_h$ represents
+$\mathfrak o_Q([\Delta_{P/X}])$. Its integral operator on actual
+forms is exactly $J_BM_B$, with
+\[
+ J_B(\alpha_0,\ldots,\alpha_d)=\sum_{j=0}^d h^jp^*\alpha_j,
+ \qquad
+ M_{B,j}(\beta)=\sum_{k=j}^d C_{k-j}I_p(h^{d-k}\beta).
+\]
+The coefficient identity is $M_BJ_B=1$.
+\end{lemma}
+\begin{proof}
+The ordinary Chow projective-bundle formula identifies the relative
+diagonal with the same polynomial in the two hyperplane classes
+and inverse Segre coefficients. One way to verify its signs is
+to pair the proposed polynomial with the basis
+$1,\xi,\ldots,\xi^d$. For $0\leq i,j\leq d$, its coefficient
+operator gives
+\[
+ \sum_{k=j}^d C^{\rm alg}_{k-j}S^{\rm alg}_{i-k}
+                         =\delta_{ij},
+\]
+where $S^{\rm alg}_a=0$ for $a<0$. If $i<j$ the sum is zero;
+if $i\geq j$ it is the degree-$(i-j)$ coefficient of
+$C^{\rm alg}(t)S^{\rm alg}(t)=1$. The ordinary projective
+formula on the fibre square identifies a correspondence uniquely
+from these coefficients. Hence the polynomial is the diagonal.
+
+Apply the actual Chow calibration, its multiplication and pullback
+compatibilities, and the flat calibration proposition. This gives
+the asserted actual Bott--Chern class of $\Delta_h$. For its
+operator, use the legal projective-bundle base-change identity
+in the square defining $Q$, together with actual projection:
+\[
+ I_u(\Delta_h v^*\beta)
+ =\sum_{j=0}^d h^jp^*
+       \left(\sum_{k=j}^d C_{k-j}I_p(h^{d-k}\beta)\right).
+\]
+This is $J_BM_B\beta$. Finally, the same inverse-series
+calculation with actual $S,C$ gives $M_BJ_B=1$ literally;
+it uses $I_p(h^a)=0$ for $a<d$ and $I_p(h^d)=1$.
+\end{proof}
+
+Prescribed curved existence on $Q$ now supplies a Green form for
+the relative diagonal with curvature $\Delta_h$. For $d>0$, the
+relative diagonal-germ cutoff argument gives a continuous actual
+operator $G:B^{a,b}(P)\to B^{a-1,b-1}(P)$ satisfying
+\[
+          1-J_BM_B=-DG-d''Gd'+d'Gd''-GD.
+\]
+Here the two projections restrict to the identity on the relative
+diagonal. Put $N=\dim P=n+d$. Near that diagonal the two test
+factors pull back from $P$ and have total bidegree $(N+1,N+1)$.
+For the first-derivative kernels their bidegrees are $(N,N+1)$
+and $(N+1,N)$. They all vanish. A cutoff equal to zero near
+the diagonal and one outside this fixed zero collar therefore
+gives the global actual kernels, as in
+Theorem~\ref{r11:cal:graph-homotopy}. Native flat projective
+integration supplies their continuous actual outputs; the same
+Leibniz computation supplies the displayed identity. This argument
+is independent of an arithmetic projective-bundle theorem.
+For $d=0$, the projective
+bundle is $X$, the coefficient operator is the identity, and one
+takes $G=0$.
+
+Thus the relative homotopy used in the full arithmetic projective
+theorem is an analytic consequence of curved calibration,
+geometric comparison and native projective integration. The
+arithmetical theorem then adds the cycle exact sequence, the
+product and its legal flat projection. It does not enter the
+proof of this analytic kernel.

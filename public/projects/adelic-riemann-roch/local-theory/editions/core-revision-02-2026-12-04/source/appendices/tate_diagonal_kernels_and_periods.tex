@@ -1,0 +1,326 @@
+\chapter{Tate Diagonal Kernels and Complete Actual Periods}
+\label{sec:r8tdk}
+
+The characteristic-period obstruction of Chapter~\ref{r11app:tate-periods} does not prevent a
+complete actual-period calculation on the same product. We construct
+a finite external actual representative of its diagonal class. The
+construction uses the metric defined by a Tate theta function; it
+does not tensor abstract Poisson operators or assume a K\"unneth
+comparison for currents. The retained curved diagonal and its
+continuous actual adjoint then give the required comparison directly
+on the product.
+
+Keep the original finite extension $K/\mathbf Q_p$, the actual
+analytic sheaf, native integration, and the actual Chow calibration proved in
+Chapter~\ref{r11:cal:chapter}. All currents below are continuous on the
+full actual test space. Write $D=d'd''$.
+
+\section{The theta metric as an actual line metric}
+
+Let $E_q$ be a split Tate elliptic curve, $0<|q|<1$, put
+$\ell=-\log|q|$, and write $t=-\log|z|$ on
+$\mathbf G_m^{\rm an}$. Use the normalized forms
+$\lambda=\ell^{-1/2}d't$, $\rho=\ell^{-1/2}d''t$,
+$h=\lambda\wedge\rho$ of Lemma~\ref{r11app:tate-inputs}.
+
+\begin{lemma}[An actual theta metric]
+\label{r8tdk:theta-metric}
+The algebraic line bundle $L=\mathcal O_{E_q}([0])$ admits a
+locally smooth actual metric with literal curvature $h$.
+Consequently
+\[
+                       [h]_{BC}=\mathfrak o_{E_q}^1([0])
+                         \quad\hbox{in }H_{BC}^{1,1}(E_q;B).
+ \tag{TDK1}\label{r8tdk:actual-class}
+\]
+\end{lemma}
+\begin{proof}
+The Tate theta function may be chosen as
+\[
+ \theta(z)=(1-z)\prod_{m\ge1}
+          (1-q^m)(1-q^m z)(1-q^m z^{-1}).
+\]
+It is analytic on $\mathbf G_m^{\rm an}$, has simple zeros at
+$q^{\mathbf Z}$, and satisfies
+$\theta(qz)=-z^{-1}\theta(z)$; see
+\cite[pp.~14--15]{TPI-Tate}. Convergence is uniform on each closed
+annulus, so this is a statement about analytic functions over the
+original field, not merely values at classical points.
+
+Let $s$ be the canonical section of $L$. On the analytic cover
+$\mathbf G_m^{\rm an}\to E_q^{\rm an}$ the quotient
+$e=s/\theta$ is a nowhere vanishing analytic frame: the two
+sections have the same divisor, including its multiplicities.
+Set
+\[
+                 b(t)=\frac{t^2}{2\ell}-\frac t2,
+                 \qquad -\log\|e\|=b(t).
+ \tag{TDK2}\label{r8tdk:metric-potential}
+\]
+Under the deck transformation $z\mapsto qz$ one has
+$e(qz)=-z e(z)$ and
+$b(t+\ell)-b(t)=t=-\log|z|$. These two equalities are precisely
+the metric transformation law. The metric therefore descends.
+
+To check its actual regularity, use the finite ordinary-open
+annular cover constructed in the proof of Lemma~\ref{r11app:tate-inputs}. On each lift, $z$ is an invertible
+analytic moment and $b(-\log|z|)$ is a smooth function of its
+logarithm. This is an actual smooth local metric potential.
+Changing to any other analytic frame adds the logarithm of an
+invertible analytic function, which is an allowed actual potential
+and has zero $D$ on that chart. These statements hold through all
+moment refinements and sheaf relations. Thus the descended metric
+belongs to the retained actual metric class, including near $[0]$;
+the zero of $s$ has been removed in the frame $e$ and is not a
+metric singularity.
+
+The local curvature is
+$D b(t)=\ell^{-1}d't\wedge d''t=h$.
+The native Poincar\'e--Lelong identity for the specified line and
+section makes $(-\log\|s\|,h)$ an allowed Green pair for $[0]$:
+\[
+ D[-\log\|s\|]+\delta_{[0]}=Ih.
+\]
+The scalar Green function is actual away from $[0]$ and its canonical
+extension is continuous since $0<1$. The calibrated-curvature converse
+in Theorem~\ref{mono:normalization:prescribed-curvature} therefore gives
+(TDK1) in the original actual Bott--Chern quotient. This uses the
+proved strict-pole actual realization in that theorem; the current
+equation alone would not imply the actual class equality.
+\end{proof}
+
+\section{A finite representative of the diagonal}
+
+For a product $X=\prod_{i=1}^g E_{q_i}$ with $g\ge1$, denote the normalized
+one-forms pulled from the factors by $\lambda_i,\rho_i$, and put
+$h_i=\lambda_i\wedge\rho_i$. No isogeny assumption is imposed.
+On $X\times X$, superscripts $x,y$ indicate its two projections.
+Let
+\[
+ \kappa_X=
+ \prod_{i=1}^g
+  \bigl(h_i^x+h_i^y-\lambda_i^x\wedge\rho_i^y
+                         -\lambda_i^y\wedge\rho_i^x\bigr).
+ \tag{TDK3}\label{r8tdk:diagonal-kernel}
+\]
+Products are taken in increasing $i$; the factors have even total
+degree. Set
+\[
+ F_X^{a,b}=\operatorname{span}_{\mathbf R}
+ \{\lambda_{i_1}\wedge\cdots\wedge\lambda_{i_a}
+       \wedge\rho_{j_1}\wedge\cdots\wedge\rho_{j_b}:
+        i_1<\cdots<i_a,\ j_1<\cdots<j_b\}.
+ \tag{TDK4}\label{r8tdk:finite-space}
+\]
+Here $F_X^{a,b}=0$ outside $0\le a,b\le g$.
+
+\begin{proposition}[Actual diagonal class and finite projection]
+\label{r8tdk:finite-diagonal}
+The form $\kappa_X$ is separately closed and its actual
+Bott--Chern class is $\mathfrak o_{X\times X}^g([\Delta_X])$.
+It is a finite sum of external separately closed actual forms.
+The kernel operator
+\[
+                 P_X\beta=(p_x)_*
+                         (\kappa_X\wedge p_y^*\beta)
+ \tag{TDK5}\label{r8tdk:projection}
+\]
+is a continuous actual projection onto $F_X^{a,b}$ in each
+bidegree. The displayed monomials in (TDK4) are linearly
+independent, and
+\[
+                         \dim F_X^{a,b}={g\choose a}{g\choose b}.
+ \tag{TDK6}\label{r8tdk:dimension}
+\]
+The finite pairing with the complementary monomials is
+nondegenerate.
+\end{proposition}
+\begin{proof}
+For one factor, let $\delta:E_q\times E_q\to E_q$ be
+$\delta(x,y)=y-x$. Its inverse image of $[0]$ is the diagonal,
+with multiplicity one. On analytic lifts it is induced by
+$(z_x,z_y)\mapsto z_y/z_x$. Hence
+\[
+ \delta^*h=(\lambda^y-\lambda^x)\wedge(\rho^y-\rho^x)
+           =h^x+h^y-\lambda^x\wedge\rho^y
+                             -\lambda^y\wedge\rho^x.
+\]
+Actual algebraic naturality and (TDK1) identify its actual
+Bott--Chern class with the diagonal class. On the product, the
+$g$ pulled-back diagonal divisors meet in their regular
+scheme-theoretic intersection $\Delta_X$. The accepted actual
+Chow-class map is multiplicative, so their product (TDK3) has
+the asserted actual class. This proves the class statement
+without assuming any injectivity from actual into current
+cohomology.
+
+The formula is manifestly a finite external expansion with
+separately closed factors. For one curve, its operator fixes
+$1,\lambda,\rho,h$. For example, the term
+$-\lambda^x\wedge\rho^y$ gives $\lambda^x$ when applied to
+$\lambda^y$, since
+$-\lambda^x\wedge\rho^y\wedge\lambda^y
+ =\lambda^x\wedge h^y$; the other terms vanish by bidegree.
+The calculation for $\rho$ is the same, and those for $1,h$
+use $\int h=1$. On a product, expansion of (TDK3), the native
+product integration formula, and the usual exterior signs
+therefore fix every monomial (TDK4). Applied to an arbitrary
+actual form, the same finite external expansion takes its
+values in their span. Thus $P_X^2=P_X$ and the image is exactly
+$F_X^{a,b}$. All operations in (TDK5) are the accepted actual
+flat projective operations, so $P_X$ is continuous for the
+original final topology.
+
+Each monomial pairs with its complementary monomial to $1$
+or $-1$, according to the ordering of the one-forms, and pairs
+to zero with all other complementary monomials. This follows
+from the one-dimensional identities $\int h_i=1$ and from
+the repeated-one-form vanishing. Consequently the pairing
+matrix is a signed permutation matrix. This proves linear
+independence, (TDK6), and nondegeneracy. In particular these
+arguments do not require a pre-existing analytic K\"unneth
+theorem.
+\end{proof}
+
+\section{The continuous homotopy and its original primitives}
+
+\begin{theorem}[Full continuous comparison on products of Tate curves]
+\label{r8tdk:comparison}
+For $X$ as above, the original integration maps identify
+\[
+\begin{aligned}
+ H_{BC}^{a,b}(B(X))&\ \simeq\ F_X^{a,b}\ \simeq\
+ H_{BC}^{a,b}(C(X)),\\
+ H_A^{a,b}(B(X))&\ \simeq\ F_X^{a,b}\ \simeq\
+ H_A^{a,b}(C(X)).
+\end{aligned}
+ \tag{TDK7}\label{r8tdk:comparison-formula}
+\]
+These are homeomorphisms for the actual quotient topology and
+for either the weak or strong current quotient topology.
+There is a finite-rank continuous map from either current
+topology to actual forms representing the cohomology class.
+For a separately closed current, vanishing of its periods on
+all complementary monomials (TDK4) is equivalent to an
+expression $D U$ with an original continuous current $U$.
+For a $D$-closed current it is equivalent to an expression
+$d'U+d''W$ with original continuous currents. The respective
+boundary images are closed. The corresponding actual
+statements have actual primitives.
+\end{theorem}
+\begin{proof}
+Take the retained own-curvature diagonal Green pair of H22
+on $X\times X$. Write its curvature as $\Omega_\Delta$.
+Both it and $\kappa_X$ represent the same actual
+Bott--Chern diagonal class. By the definition of that quotient
+there is an actual $(g-1,g-1)$-form $\beta$ with
+$\Omega_\Delta-\kappa_X=D\beta$. Apply the accepted MG
+actual diagonal-kernel construction and subtract the actual
+kernel operator $L_\beta$ from its Green operator. The resulting
+continuous actual operator $H$ has a continuous actual adjoint
+and satisfies
+\[
+  1-P_X=-D H-d''H d'+d'H d''-H D.
+ \tag{TDK8}\label{r8tdk:homotopy}
+\]
+This is the existing MG identity with a changed actual
+curvature representative. No product of Green currents or
+parametric extension of a curve Poisson solver is used.
+
+Transpose (TDK8) on the full actual test space. The finite
+external kernel gives an operator $R_X$ from continuous
+currents to $F_X$, characterized by its finitely many
+complementary periods. The current kernel action equals
+$I R_X$, and on actual inputs $R_X I=P_X$. This can also be
+checked from (TDK3), which is invariant under exchanging $x$
+and $y$. For every current $T$ the transposed identity is
+\[
+ T-I R_XT=-H^\vee D T+d'H^\vee d''T
+                    -d''H^\vee d'T-DH^\vee T.
+ \tag{TDK9}\label{r8tdk:current-homotopy}
+\]
+If $d'T=d''T=0$, it reads
+$T-I R_XT=-D H^\vee T$. If $DT=0$, it reads
+\[
+ T-I R_XT=d'(H^\vee d''T-d''H^\vee T)
+                           +d''(-H^\vee d'T).
+\]
+These are identities in the original continuous current
+space. Transposes are continuous for both weak and strong
+topologies: the underlying actual operators are continuous
+and send bounded sets to bounded sets. The actual adjoint
+property gives the corresponding identities with actual
+primitives on actual inputs.
+
+Every form in $F_X$ is separately closed. Every current or
+actual boundary pairs to zero with its complementary forms,
+by Stokes. Conversely, all those periods vanish exactly when
+$R_XT=0$, by the nondegenerate pairing of the preceding
+proposition. The displayed identities then provide the
+asserted primitives. They prove both surjectivity and
+injectivity in (TDK7).
+
+Each coordinate of $R_X$ is evaluation on a fixed actual
+test. Thus $R_X$ is continuous for the weak and strong current
+topologies into the finite-dimensional space $F_X$, and its
+inclusion in the actual space is continuous. Inclusion of
+this finite-dimensional space into the strong current space
+is also continuous. The same finite projection on actual
+forms is continuous by (TDK5). Projection and inclusion
+therefore induce mutually inverse continuous maps on the
+cohomology quotients. In the closed subspace of separately
+closed currents, the $D$-boundary image is the common kernel
+of these finitely many period functionals. In the closed
+subspace $\ker D$, the first-boundary image is the same common
+kernel. These images are closed in the ambient current
+space. The identical argument applies to actual forms. No
+completion of an image occurs anywhere in this proof.
+\end{proof}
+
+\begin{corollary}[The exact missing characteristic-period sector]
+\label{r8tdk:missing-sector}
+Let $X=E_1\times E_2$ with the geometrically nonisogenous pair
+of Lemma~\ref{r11app:tate-inputs}. In either actual or continuous-current
+$H_A^{1,1}(X)$, the common kernel of all complementary
+algebraic characteristic-period functionals is exactly
+\[
+       \mathbf R[\lambda_1\wedge\rho_2]
+           \oplus\mathbf R[\lambda_2\wedge\rho_1].
+ \tag{TDK10}\label{r8tdk:missing-dimension}
+\]
+The same statement holds in Bott--Chern cohomology.
+\end{corollary}
+\begin{proof}
+By (TDK7) a class has a unique representative
+$a h_1+b h_2+c\lambda_1\wedge\rho_2
+                   +d\lambda_2\wedge\rho_1$.
+The actual class of a line bundle on one Tate curve is its
+degree times $[h]$: its one-dimensional actual
+Bott--Chern group is detected by integration, and the native
+first Chern integral is its algebraic degree. The external
+Picard decomposition in Lemma~\ref{r11app:tate-inputs} therefore shows that every
+degree-one algebraic characteristic class on $X$ lies in
+$\mathbf R[h_1]\oplus\mathbf R[h_2]$. Both generators occur,
+as the Chern classes of the pulled-back $\mathcal O_{E_i}([0])$
+with the metrics of (TDK1). Pairing the displayed representative
+with $h_1,h_2$ detects $b,a$, respectively, and kills its two
+mixed terms. The common kernel is consequently exactly
+(TDK10). The same finite representative and pairing describe
+both cohomologies, so the proof applies to each.
+\end{proof}
+
+\paragraph{Meaning for secondary normalization.}
+The missing actual periods of Chapter~\ref{r11app:tate-periods} are among the finite monomial
+tests (TDK4). Thus the full-period criterion and the
+characteristic-period counterexample hold on the same geometric
+class, and (TDK10) measures the missing sector exactly. None of
+these statements asserts arithmetic nonvanishing of the
+particular characteristic-invisible class, or a classical BGS realization assertion
+for that class.
+
+The result concerns continuous currents. It does not extend a
+transpose to an unrestricted algebraic dual. It also does not
+assert that arbitrary products of curves possess finite
+external actual diagonal representatives. For those curves,
+upgrading a separately constructed Poisson solver to such a
+geometric kernel remains a distinct problem.

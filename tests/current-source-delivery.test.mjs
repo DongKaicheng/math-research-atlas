@@ -121,3 +121,24 @@ test('The fragment reader requires the selected pointer, both manifests and actu
  assert.equal((await stat(frozenFile)).size,f.receipt.fixedSource.bytes);
  assert.equal(hash(await readFile(frozenFile)),frozenBefore,'Fixture corruption never changes the real frozen source');
 });
+
+test('The second allowed current source preserves its own frozen fallback and exact decoded HTML',async t=>{
+ const route='/projects/bedford-taylor/sources/view/e5cfb0148dc0/';
+ const temp=await mkdtemp(path.join(os.tmpdir(),'current-source-two-'));
+ t.after(()=>rm(temp,{recursive:true,force:true}));
+ const dist=path.join(root,'dist'),sourcePath=path.join(dist,route.slice(1),'index.html');
+ const existing=await readFile(sourcePath,'utf8');
+ const configuredOrigin=existing.match(receiptPattern);
+ const read=await createCurrentSourceFragmentReader({root,dist,origin:configuredOrigin?JSON.parse(configuredOrigin[2]).origin:origin});
+ const source=(await read(sourcePath,existing)).replace(/<link rel="canonical" href="[^"]+">/,'<link rel="canonical" href="'+origin+route+'">');
+ const target=path.join(temp,route.slice(1),'index.html');
+ await mkdir(path.dirname(target),{recursive:true});await writeFile(target,source);
+ const receipt=await compressCurrentSourceReading({root,output:temp,base:'',origin,route});
+ assert.equal(receipt.fixedSource.route,'/projects/bedford-taylor/editions/'+pointer.revision+'/sources/view/e5cfb0148dc0/');
+ const wrapper=await readFile(target,'utf8');
+ const restore=await createCurrentSourceFragmentReader({root,dist:temp,origin});
+ assert.equal(await restore(target,wrapper),source);
+ await assert.rejects(restore(path.join(temp,relative),wrapper),/outside its selected route/);
+ assert.throws(()=>validateCurrentSourceReceipt({...receipt,route:CURRENT_SOURCE_ROUTE}),/fixed source fallback/);
+ assert.ok(receipt.content.bytes-receipt.transport.bytes-Buffer.byteLength(wrapper)>12_000_000);
+});

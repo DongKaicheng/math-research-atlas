@@ -1,0 +1,594 @@
+\chapter{Complete Secondary Complexes and Finite Green Families}
+\label{ch:r11sec-theory}\label{mono:finite-green:chapter}
+
+The actual secondary quotient and the actual-curvature geometric
+secondary quotient have been identified in
+Chapter~\ref{mono:normalization:chapter} and the common recipient has
+been constructed in Chapter~\ref{sec:r11sec-joint}.  We now retain the
+whole two-sided complex and the explicit finite comparison formulas for
+Green products and changes of metric.  The lower-rectangle and normalized
+metric constructions of the following chapter remain useful specializations.
+
+Use \(D=d'd''\), negative bidegrees zero, and the original quotient
+topologies.  For a chosen geometric recipient \(\mathcal H\), write \(GI=Ig\), with
+\(R\) commuting with both first differentials, and recall
+\begin{equation}\label{r11ch:master-homotopy}
+1-IR=-GD+d'Gd''-d''Gd'-DG.
+\end{equation}
+The fixed operators are continuous on the geometric finite-expression
+spaces; their actual mates act on all original moment presentations.
+
+\section{A complex containing both cohomologies}
+
+Fix integers $a,b\geq1$.  For a double complex $V$ define
+\[
+ \mathbb S_{a,b}^{-k}(V)=
+ \bigoplus_{\substack{p+q=a+b-k-1\\0\leq p<a,\ 0\leq q<b}}V^{p,q}
+ \quad(k\geq1),
+\]
+and
+\[
+ \mathbb S_{a,b}^{j}(V)=
+ \bigoplus_{\substack{p+q=a+b+j\\p\geq a,\ q\geq b}}V^{p,q}
+ \quad(j\geq0).
+\]
+The differential is the projected $d'+d''$ in the negative
+rectangle, $D$ from degree $-1$ to degree zero, and $d'+d''$
+in the upper quadrant.  Directly,
+\[
+ H^{-1}(\mathbb S_{a,b}(V))=H_A^{a-1,b-1}(V),\qquad
+ H^0(\mathbb S_{a,b}(V))=H_{\rm BC}^{a,b}(V).
+\]
+In particular the degree-zero \emph{term} is all of $V^{a,b}$;
+its kernel, rather than its term, is separately closed.
+
+\begin{theorem}[The full continuous homotopy]
+\label{r11ch:full-complex}
+Integration and $R$ are continuous chain homotopy equivalences
+between $\mathbb S_{a,b}(B)$ and $\mathbb S_{a,b}(\mathcal H)$.
+Put $H=d'G-Gd'$.  A homotopy for $1-IR$ is
+\begin{equation}\label{r11ch:full-homotopy-formula}
+ h|_{V^{p,q}}=
+ \begin{cases}
+ H+\mathbf1_{q=b-1}Gd'',&\text{in the lower rectangle},\\
+ -G,&(p,q)=(a,b),\\
+ H,&p\geq a,\ q>b,\\
+ -d''G,&q=b,\ p>a.
+ \end{cases}
+\end{equation}
+The corresponding formula with $g$ gives the actual homotopy,
+and $hI=Ih_B$.  All cohomology comparisons use original
+boundaries and their unreduced quotient topologies.
+\end{theorem}
+
+\begin{proof}
+On the unrestricted double complex, expansion gives
+\[
+ d'H+Hd'=0,\qquad d''H+Hd''=1-IR.
+\]
+Inside the lower rectangle the first equality cancels horizontal
+off-diagonal terms.  On its top row the term that would be lost
+under projection is restored by $Gd''$; at its last vertex
+the outgoing differential is $D$.  Expanding there gives
+the same identity \eqref{r11ch:master-homotopy}.  More explicitly,
+on the top row $q=b-1$ with $p<a-1$, the diagonal component is
+\[
+ d''H+d'Gd''+Gd''d'
+   =-DG-d''Gd'+d'Gd''-GD=1-IR.
+\]
+At its last vertex $(p,q)=(a-1,b-1)$ the outgoing $D$ meets
+the corner homotopy $-G$, so it is instead
+\[
+ d''H+d'Gd''-GD=1-IR.
+\]
+The off-diagonal terms cancel by $d'H+Hd'=0$; along the
+right edge below this last vertex the same identity remains
+valid because both projected terms are zero.  On the bottom
+or left edge every out-of-range operator is zero.  The
+uncorrected $H$ lowers $q$, and the top-row correction lowers
+$p$, so these calculations have all the required target degrees.
+
+In the upper interior $H$ stays in the quadrant and the two
+commutator identities apply unchanged.  On the bottom row
+$H$ would leave the quadrant, and the valid replacement is
+$-d''G$.  Its direct calculation is
+\[
+ (dh+hd)T=-DGT-d''Gd'T+(d'G-Gd')d''T=(1-IR)T.
+\]
+At the corner the incoming differential of $h$ is $D$;
+its two outgoing inputs reach the bottom row and the interior.
+The identical displayed calculation therefore holds there, with
+both outgoing derivatives retained.  Out-of-range components
+are zero, so the argument covers width or height one as well.
+The actual proof replaces $G$ by $g$, and $GI=Ig$ proves
+compatibility.  Every component is a finite composition of
+continuous maps.  The resulting cocycle identities give
+continuous inverse maps on the original cohomology quotients.
+\end{proof}
+
+For smooth support of codimension $c$, purity shifts both
+bidegrees by $c$.  It gives the same secondary complex with
+parameters $a-c,b-c$ only when both are positive.  At the
+critical edges the correct object is an upper-quadrant complex
+with one starting index zero, with the unsigned regrading
+specified in the support chapter.  This distinction prevents
+an undefined complex $\mathbb S_{0,0}$ from entering a residue
+formula.
+
+\section{Actual metric differences in every finite arity}
+
+Write $\mathscr S_t$ for the closed-vertex truncation of
+$\mathbb S_{t,t}(B)$: its degree zero term is the separately
+closed part of $B^{t,t}$ and it has no positive terms.
+This truncation is appropriate for a family of curvatures,
+although it was not the complex used in the preceding
+localization argument.
+
+Let $\alpha_i\in B^{p_i-1,p_i-1}$, with $p_i\geq1$, and put
+$x_i=d'\alpha_i$, $y_i=d''\alpha_i$, $z_i=D\alpha_i$.
+For an ordered set $I=(i_1,\ldots,i_k)$ define
+\[
+ T_I=\sum_{r=0}^{k-1}
+ y_{i_1}\cdots y_{i_r}\alpha_{i_{r+1}}
+ x_{i_{r+2}}\cdots x_{i_k}.
+\]
+These summands are read in the direct sum of bidegrees
+$(t_I-r-1,t_I-k+r)$, where $t_I=\sum_{i\in I}p_i$.
+Thus $T_I\in\mathscr S_{t_I}^{-k}$.
+
+\begin{lemma}[The ordered differential word]
+\label{r11ch:word}
+For $k\geq2$,
+\[
+ \partial T_I=\sum_{j=1}^k(-1)^{j-1}z_{i_j}T_{I\setminus i_j}.
+\]
+For $k=1$ the differential is $D\alpha_i=z_i$.
+\end{lemma}
+
+\begin{proof}
+The even factors are $\alpha_i,z_i$, and the odd factors are
+$x_i,y_i$.  Use $d'y_i=z_i$, $d''x_i=-z_i$ and
+$d'x_i=d''y_i=0$.  Differentiating an odd factor before
+the undifferentiated position gives sign $(-1)^{j-1}$.
+After that position the Leibniz sign is $(-1)^{j-2}$,
+with the additional minus from $d''x_i$; the result is
+the same sign.  These are exactly the displayed omitted-index
+words.  The derivatives of the undifferentiated positions
+cancel between consecutive summands.  Their two remaining
+endpoints are
+$x_{i_1}\cdots x_{i_k}+(-1)^{k-1}y_{i_1}\cdots y_{i_k}$.
+One bidegree of each equals $t_I$, so both lie outside the
+lower rectangle and are removed by projection.  This proves
+the formula.  The last assertion uses the defined corner
+differential.
+\end{proof}
+
+Choose separately closed $a_i\in B^{p_i,p_i}$ and let
+$a_i^0=a_i$, $a_i^1=a_i+z_i$.  To an oriented face with
+increasing active coordinates $I$ and inactive endpoint
+choices $\epsilon$ assign
+\[
+ F_I(\epsilon)=T_I\prod_{j\notin I}a_j^{\epsilon_j},\qquad
+ F_\varnothing(\epsilon)=\prod_j a_j^{\epsilon_j}.
+\]
+All these faces are read in the single complex $\mathscr S_t$,
+where $t=\sum_{i=1}^m p_i$ includes the inactive weights as well.
+
+\begin{theorem}[The complete finite variation cube]
+\label{r11ch:cube}
+The assignment sends a $k$-face to degree $-k$ and satisfies
+$\partial F=F\partial_\square$, where each interval is
+oriented from $0$ to $1$.  It is compatible with actual
+pullback, subdivision of an additive change, and zero changes.
+For a permutation $\sigma$ the ordered variation is
+\[
+ V_\sigma=\sum_{r=1}^m\alpha_{\sigma(r)}
+     \prod_{s<r}a_{\sigma(s)}^1
+     \prod_{s>r}a_{\sigma(s)}^0,
+ \qquad
+ DV_\sigma=\prod_i a_i^1-\prod_i a_i^0.
+\]
+Two adjacent orders differ by the original first boundary of
+the corresponding two-face word.  The higher face words give
+the identities among these specified primitives in every arity.
+\end{theorem}
+
+\begin{proof}
+Multiplication by inactive closed even factors commutes with
+the indicated differential.  The difference between the two
+faces at coordinate $i$ is multiplication by $z_i$.
+The lemma is therefore exactly the cubical boundary formula.
+The one-face formula gives the endpoint curvature difference,
+and summing along an ordered path telescopes.  The oriented
+two-face boundary for $i$ followed by $j$ minus the reverse
+order is $z_i\alpha_j-\alpha_i z_j$, with the inactive
+factors.  Its two primitive components are
+$(d''\alpha_i)\alpha_j$ and $\alpha_i(d'\alpha_j)$.
+Applying the same face identity in degree three and above
+proves their coherences.  Each active factor occurs exactly
+once, proving additive subdivision and the zero-change
+assertion.  Actual pullback respects all operations used.
+\end{proof}
+
+This is an actual differential identity.  It does not by itself
+give a pentagon for singular product cutoffs.  The latter requires
+the finite collared construction below.
+
+\section{Finite coherence for collared Green formulas}
+
+Fix allowed Green pairs $(\mathsf z_i,g_i)$ of weights
+$p_1,\ldots,p_m$, with literal cycles $\mathsf z_i$ and algebraic
+envelopes $S_i$ such that every nonempty intersection has
+codimension at least the sum of its weights.  Supply a finite
+family of product trees, compatible cutoffs at their vertices,
+and a finite partition on the complement of $\bigcap_iS_i$
+whose $i$th function vanishes on a neighborhood of $S_i$.
+All choices are fixed in this statement.
+
+Put $t=\sum_i p_i$, $Z=\bigcap_iS_i$, and
+$U=X^{\rm an}\setminus Z^{\rm an}$.
+For the finite family of disjoint nonempty index sets $A,B$
+used in the trees, let $c_{A|B}$ be the supplied cutoff on
+$X\setminus S_{A\cup B}$, where $S_J=\bigcap_{j\in J}S_j$.
+It is zero near $S_A\setminus S_{A\cup B}$ and one near
+$S_B\setminus S_{A\cup B}$.  Distinct cutoff choices carry
+distinct labels.  Let $\lambda_i$ be the supplied partition
+on $U$, with $\lambda_i=0$ on a neighborhood of $S_i\cap U$.
+
+The formal calculation uses a four-dimensional double complex
+$L_i$ with labelled letters $(g_i,x_i,y_i,a_i)$ of bidegrees
+$(p_i-1,p_i-1)$, $(p_i,p_i-1)$, $(p_i-1,p_i)$ and
+$(p_i,p_i)$, respectively, and
+\[
+ d'g_i=x_i,\quad d''g_i=y_i,\quad
+ d'y_i=a_i,\quad d''x_i=-a_i,
+\]
+and all further first differentials zero.  Let $\mathscr R$
+be the graded-commutative bidifferential algebra generated by
+the scalar cutoff and partition letters, modulo
+$\sum_i\lambda_i=1$ and its differential consequences.
+Work in the \emph{full} complex
+$\mathbb S_{t,t}(\mathscr W)$, where
+$\mathscr W=\mathscr R\otimes L_1\otimes\cdots\otimes L_m$
+has the total-degree tensor signs.  A word contains exactly
+one letter from each leaf and may be polynomial in the
+coefficients.
+
+\begin{definition}[The full collar condition]
+For each proper subset $J\subsetneq\{1,\ldots,m\}$ make
+the following differential specialization of the coefficients:
+\[
+ \lambda_j=0\ (j\in J),\qquad
+ c_{A|B}=0\ (A\subseteq J,\ B\nsubseteq J),\qquad
+ c_{A|B}=1\ (B\subseteq J,\ A\nsubseteq J).
+\]
+All derivatives of the specialized constants are zero.
+A cochain is collar-valid if, after every such specialization,
+it has an expression which uses only the curvature letter
+$a_j$ from every singular leaf $j\in J$ and contains no
+cutoff $c_{A|B}$ or derivative of that cutoff when
+$A\cup B\subseteq J$.  This is an equality in the formal
+differential quotient, not a restriction on just one chosen
+monomial expansion.
+\end{definition}
+
+The last exclusion is necessary because an inner cutoff may
+itself be undefined where all of its leaf supports meet.
+It is not implied by the curvature-only condition for leaves.
+The collar-valid cochains form a subcomplex, since the
+allowed coefficient subalgebras are differential subalgebras
+and singular curvature letters are separately closed.
+
+Their actual evaluation on $U$ is well defined.  At a point
+$x\in U$ the set $J=\{j:x\in S_j\}$ is proper.  On a
+sufficiently small ordinary neighborhood the displayed constant
+specializations hold literally.  Every nonsingular leaf and
+every remaining cutoff is defined there; the singular leaves
+occur only through actual curvatures.  This gives an actual
+local evaluation.  On overlaps, impose the two sets of constant
+coefficient relations simultaneously.  Both expressions are
+the image of the same formal word, and their remaining
+undefined leaves and cutoffs have already been excluded.
+They agree literally and hence glue.  Differential substitutions
+show that evaluation commutes with the stated cochain
+differentials, without using density of the initial common
+complement.
+
+\begin{proposition}[A finite formal contraction]
+\label{r11ch:collared-contraction}
+The labelled collar-valid secondary word complex admits a
+degree-minus-one operator $\mathcal H$ satisfying
+$\partial\mathcal H+\mathcal H\partial=1$.
+It preserves collars and is a finite differential expression
+in the supplied coefficients.  It is a contraction before
+evaluation; no contraction of evaluated current cohomology
+is asserted.
+\end{proposition}
+
+\begin{proof}
+On the $i$th four-letter square let $g_i^{\rm f}$ send
+$a_i$ to $-g_i$ and kill the other three letters.  Substitution
+in the full-complex homotopy formula above gives a formal
+contraction $h_i$ for that leaf.  For example its commutator
+sends $y_i$ to $g_i$ and $a_i$ to $-x_i$ and satisfies
+the two elementary commutator identities.  Other leaf letters
+and coefficient differentials are handled with their total
+Leibniz signs.
+
+Let $\lambda_i$ be the supplied partition and put
+$A=\sum_i\lambda_i h_i$.  Its defect
+$E=\partial A+A\partial-1$ is the sum of the commutators
+of the secondary differential with multiplication by
+$\lambda_i$, followed by $h_i$.  Give the four leaf letters
+weights $0,1,1,2$.  Every term of $E$ lowers total leaf
+weight by at least one.  This also holds at the $D$ corner:
+a first derivative falling on the output of the corner
+homotopy restores at most one of the two lost leaf derivatives.
+The weight is between zero and $2m$, hence $E^{2m+1}=0$.
+Moreover $E$ commutes with $\partial$, by direct expansion
+using $\partial^2=0$.  Therefore
+\[
+ Q=\sum_{r=0}^{2m}(-E)^r,\qquad \mathcal H=AQ
+\]
+satisfies
+$\partial\mathcal H+\mathcal H\partial=(1+E)Q=1$.
+For a specialization indexed by $J$, the summand
+$\lambda_i h_i$ is zero when $i\in J$.  For $i\notin J$
+it changes only a nonsingular leaf; coefficient differentiation
+preserves the allowed coefficient subalgebra and creates no
+excluded cutoff letters.  Thus $A$ preserves both parts of
+the collar condition.  The differential already preserves
+them, so $E,Q,\mathcal H$ do as well.
+This proves the assertion in the labelled complex.  Different
+formal words can evaluate to the same actual form; the proof
+does not choose a word from such an evaluated class.
+\end{proof}
+
+\subsection{Comparing product trees}
+
+Let $G_T$ be a raw proper-product word for one of the supplied
+binary trees, and let $\boldsymbol\Omega=\prod_i a_i$ denote its
+labelled curvature word. Write
+\[
+ N=\operatorname{ev}(\mathcal H\boldsymbol\Omega),\qquad
+ B_T=\operatorname{ev}(\mathcal H G_T),
+\]
+where $\operatorname{ev}$ is the actual evaluation just constructed.
+The two components of $B_T$ have types $(t-2,t-1)$ and $(t-1,t-2)$.
+
+\begin{proposition}[Complete comparison of a finite product family]
+\label{rev:finite:tree-comparison}
+These forms are actual on $U=X^{\rm an}\setminus Z^{\rm an}$, and
+\[
+ [G_T]-[N]=d'[B_{T,1}]+d''[B_{T,2}]
+                  \quad\hbox{in }\mathcal E(X).
+\]
+The normalized product has the same cycle and literal curvature as
+$G_T$. The pairs $B_T-B_{T'}$ compare the complete products and
+satisfy the strict cocycle identity
+\[
+ (B_T-B_{T'})+(B_{T'}-B_{T''})=B_T-B_{T''}.
+\]
+The construction retains the labelled Green data; it is not a function
+only of the evaluated product curvature.
+\end{proposition}
+
+\begin{proof}
+The binary polar identity gives $\partial G_T=\boldsymbol\Omega$
+by induction on the tree. Its collar property follows by the same
+induction: a wholly singular subtree contributes only its curvature,
+and the cutoff is constant near the corresponding pole sets. Undefined
+inner cutoffs disappear with that subtree. Thus both words are in the
+collar-valid complex. Apply
+$\partial\mathcal H+\mathcal H\partial=1$ to $G_T$ to obtain
+$\partial(\mathcal H G_T)=G_T-\mathcal H\boldsymbol\Omega$.
+Actual evaluation and strict pole extension give the displayed global
+first-boundary identity. Its target degree has minimum $t-1$ and its
+primitive degrees have minimum $t-2$, both below
+$\operatorname{codim}Z\geq t$. The Green equation at the vertex
+comes from the proper-product residue calculation: applying $D$ to
+the already extended first boundary is zero, so that equation is
+preserved. No extension through the residue threshold is needed.
+Taking differences proves the cocycle identity. With a single leaf
+one has $N=g_1$, including its closed part when its evaluated
+curvature is zero. This proves the last distinction directly.
+\end{proof}
+
+The same comparison includes finitely many supplied partitions. Enlarge
+the finite coefficient algebra to contain every partition and its
+differential identities, and impose the collar specializations on all
+of them. If $\mathcal H_a$ is the contraction from the $a$th partition,
+its normalized word $N_a^{\rm f}=\mathcal H_a\boldsymbol\Omega$
+is collar-valid and satisfies $\partial N_a^{\rm f}=\boldsymbol\Omega$.
+Fix one reference contraction $\mathcal H_0$ in this common algebra and
+put $C_a^{\rm f}=\mathcal H_0N_a^{\rm f}$. Then
+\[
+ \partial C_a^{\rm f}=N_a^{\rm f}-N_0^{\rm f}.
+\]
+Actual evaluation and strict pole extension give original comparison
+primitives for all the normalized products. The difference
+$C_a-C_b$ compares the $a$th and $b$th normalizations, and these
+differences satisfy the same strict cocycle identity. This is a
+comparison for finitely supplied partitions, not a continuous choice
+of partitions on a varying space of Green data.
+
+\subsection{Joint product choices and actual changes}
+
+Prescribed first comparison edges in this assertion must be
+collar-valid labelled words whose boundary equations hold
+\emph{before evaluation}; equalities only after evaluation
+are insufficient.  For such supplied edges, each next obstruction is a
+closed labelled cochain.  Applying $\mathcal H$ supplies its
+filler.  The boundary calculation is inductive: if lower fillers
+satisfy the required equations, applying $\partial$ to the next
+obstruction gives zero by cellular boundary cancellation.
+In particular the sum of the specified associativity edges around
+a pentagon has a specified original primitive.
+
+Let $K$ be a supplied finite oriented cellular choice complex.
+Its vertices are product trees with permitted cutoffs; its edges are
+specified cutoff-change or associativity comparisons, possibly
+transported through larger trees. Fix global actual changes $\alpha_i$
+at the leaves, and use the same finite coefficient family on the
+variation cube $Q=[0,1]^m$. Its complete actual faces are those of
+Theorem~\ref{r11ch:cube}. No moving cycle is included in this datum.
+
+\begin{theorem}[Joint finite comparison with prescribed first edges]
+\label{rev:finite:joint-hierarchy}
+There are collar-valid labelled cochains $N_j$ on $j$-cells of
+$K\times Q$, with values in secondary degree $-j-1$, such that
+\[
+ \partial N_j+N_{j-1}\partial_C=F_j.
+\]
+Here $N_{-1}=0$, $N_0$ consists of the raw product-tree words,
+and $F_j$ is the metric face word on a vertex of $K$ times a
+$j$-face of $Q$, and is zero on cells with positive-dimensional
+choice factor. The degree-one cochains can be taken to be the
+negatives of the prescribed first primitive pairs. Actual evaluation
+and strict pole extension give original geometric comparison
+primitives in every positive cell degree. At a vertex the global
+equation retains its residue:
+\[
+ D[N_0(v)]=I F_0(v)-\delta_{\mathsf z_1\cdots\mathsf z_m}.
+\]
+For $j\geq1$ the global equation is
+$\partial[N_j]+[N_{j-1}]\partial_C=I F_j$, without a cycle term.
+In particular this includes the
+fourfold pentagon and its compatibility with the supplied metric
+changes.
+\end{theorem}
+
+\begin{proof}
+The joint metric and choice construction is a finite recurrence.  Replace each $L_i$ by the direct sum
+of its Green square and a square
+$(\alpha_i,d'\alpha_i,d''\alpha_i,z_i)$ for the actual
+change.  The second square has the same bidegrees; its evaluated
+forms are global and therefore have no singular-leaf restriction.
+The formal Green operator sends its curvature letter to
+$-\alpha_i$, as it sends the original curvature letter to
+$-g_i$.  Each word still has one letter from each leaf and
+leaf weight at most $2m$.  The same finite correction therefore
+gives a contraction $\mathcal H$ on the augmented collar-valid
+subcomplex $\mathscr L$ of the full formal
+$\mathbb S_{t,t}(\mathscr W_{\rm aug})$.
+
+Let $C_\bullet$ be the cellular chains of a supplied finite
+choice complex times the variation cube, with boundary
+$\partial_C(c\times f)=(\partial_Cc)\times f+
+(-1)^{\dim c}c\times\partial_Cf$.
+Define $F_j:C_j\to\mathscr L^{-j}$
+to equal the \emph{labelled formal metric face word} when the choice factor
+is a vertex, and zero when that factor has positive dimension.
+The formulas of Lemma~\ref{r11ch:word} give
+$\partial F_j=F_{j-1}\partial_C$ before evaluation.
+The labelled vertices $N_0:C_0\to\mathscr L^{-1}$ are
+the chosen raw product-tree words.  We next construct their
+first primitives rather than assuming them.
+
+At a binary node write $a=Dg$, $b=Dh$ and use its actual
+cutoff word
+\[
+ \Gamma_\chi(g,h)=(1-\chi)ah+\chi gb
+           -d'\chi(d''g)h-d''\chi g(d'h).
+\]
+For a boundary pair $P=(u,v)$ put $\Delta=d'u+d''v$ and
+define the original transport pairs
+\begin{align*}
+ L_{\chi,h}(u,v)_1
+   &=\chi ub-d'\chi(d''u)h+d''\chi u(d'h),\\
+ L_{\chi,h}(u,v)_2
+   &=\chi vb+d'\chi u(d'h)+d''\chi v(d'h),\\
+ R_{\chi,g}(u,v)
+   &=L_{1-\chi,g}(u,v)+(d''\chi g\Delta,d'\chi g\Delta).
+\end{align*}
+Their first boundaries are respectively
+$\Gamma_\chi(\Delta,h)$ and $\Gamma_\chi(g,\Delta)$.
+This follows directly by the first Leibniz rule, using that
+$u,v$ have odd total degree, $g,h$ even total degree, and
+$a,b$ are separately closed.  The paired $D\chi$ and mixed
+first-derivative terms cancel.  These are the input-boundary
+identities of the proper-product transgression theorem.
+
+For a metric edge, begin at the changed leaf with actual part
+$\alpha_i$ and primitive pair zero.  If a changed left
+subtree has change $\eta+d'P_1+d''P_2$, its parent has
+actual part $\eta b$ and primitive pair
+\[
+ L_{\chi,h}P+
+ ((1-\chi)(d''\eta)h,(1-\chi)\eta(d'h)).
+\]
+If the changed subtree is the right one, the actual part is
+$a\eta$ and the pair is
+\[
+ R_{\chi,g}P+(-\chi(d''g)\eta,-\chi g(d'\eta)).
+\]
+Indeed the additional pairs are respectively the cutoff changes
+from $\Gamma_1(\eta,h)=\eta b$ and
+$\Gamma_0(g,\eta)=a\eta$, while $L$ and $R$ transport
+the preceding boundary.  This proves the required edge identity
+by induction on the ancestors of the changed leaf.
+
+The same induction verifies the full collar condition, including
+undefined inner cutoffs.  If the opposite subtree is wholly
+singular, the extra pair is killed by its collar multiplier.
+If the changed subtree is wholly singular and the opposite
+one is not, the transport cutoff kills its unavailable
+primitive, and the surviving actual term $\eta$ and the
+opposite subtree are defined.  At other strata both subtrees
+are already regular.  The globally actual change letters are
+allowed on every stratum.  Thus no undefined inner-cutoff
+letter survives in any specialization.
+
+For a choice edge, substitute the endpoint sums into the already
+proved universal cutoff and associativity primitives from the
+proper-product transgression theorem.  Their Leibniz identities
+hold before evaluation, and their same node-collar argument
+removes undefined inner cutoffs.  Multilinearity puts every
+resulting monomial in the enlarged alphabet.  Orient each such
+pair consistently with its edge.  The constructed pairs $P_e$
+therefore satisfy, before evaluation,
+\[
+ \partial N_0=F_0,\qquad
+ \partial P_e=N_0(\partial_C e)-F_1(e).
+\]
+Put $N_1(e)=-P_e$ and, for $j\geq2$, set
+\[
+ N_j=\mathcal H\bigl(F_j-N_{j-1}\partial_C\bigr).
+\]
+If the relation holds in lower degrees, then
+\[
+ \partial\bigl(F_j-N_{j-1}\partial_C\bigr)
+ =F_{j-1}\partial_C-
+   (F_{j-1}-N_{j-2}\partial_C)\partial_C=0.
+\]
+The contraction proves
+$\partial N_j+N_{j-1}\partial_C=F_j$.
+This supplies every finite mixed filler while preserving the
+given first edges.  It keeps the cycles fixed; it does not
+claim coherent variation of arbitrary moving or principal
+cycle families.
+
+Extension of the evaluated higher primitives uses the strict-pole
+inequality in their degrees.  The literal vertex residue is supplied
+by the already proved proper Green-product theorem; it is not
+obtained by commuting $D$ past the pole-extension threshold.
+\end{proof}
+
+
+For a pure choice complex, with no active metric coordinates, the
+recurrence has a useful specialization. If $P$ is the supplied edge
+assignment with $\partial P_e=N_0(\partial_Ce)$, take
+\[
+ N_1=-P,\qquad N_2=\mathcal H(P\partial_C),\qquad N_j=0\quad(j\geq3).
+\]
+The two-cell boundary $P\partial_C$ is universally closed. Thus the
+contraction gives $\partial N_2=P\partial_C$, as required. Since the
+same linear $\mathcal H$ is used on every cell,
+$N_2\partial_C=\mathcal H(P\partial_C^2)=0$; all higher equations
+then hold with the displayed zero cochains. This retains the prescribed
+cutoff and corrected associativity edges, including their pentagon
+filler. It is an additive cellular compatibility. No compatibility
+with separately chosen lower-arity fillers under operadic substitution
+is asserted.
+
+\input{chapters/finite_formula_continuity.tex}

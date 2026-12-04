@@ -1,0 +1,1 @@
+document.addEventListener('DOMContentLoaded',()=>{if(!window.katex)return;for(const e of document.querySelectorAll('.avb-math')){window.katex.render(e.textContent,e,{displayMode:e.dataset.display==='true',throwOnError:false,strict:'ignore',trust:false,macros:{'\\longhookrightarrow':'\\hookrightarrow'}});}});
