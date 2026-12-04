@@ -1,4 +1,5 @@
 import {collaborationRoute, contentsRoute, coverageRoute, escape, foundationsPdfLink, foundationsSearchForm, foundationsShell, link, project} from './foundations-layout.mjs';
+import {companionRoute,indexedDownloadRoute} from './foundations-reading-companion.mjs';
 import {bookDownload} from './foundations-book-version.mjs';
 
 export const foundationsContentsRoute = contentsRoute;
@@ -20,7 +21,7 @@ export function foundationsHome({release, title, description, history, url, cano
       <h1>${escape(title)}</h1>
       <p class="page-lead">An open reference for definitions, theorems and proofs in non-Archimedean geometry.</p>
       ${foundationsSearchForm({id:'foundations-query',url})}
-      ${foundationsPdfLink(reader)}
+      ${book ? '<p class="reader-download">'+link(url(indexedDownloadRoute),'Download the indexed English PDF')+' · '+link(url(companionRoute),'Reading companion')+'</p>'+foundationsPdfLink(reader).replace('Download the English PDF','Original version 3 PDF') : foundationsPdfLink(reader)}
       ${book ? '<p>'+link(url(book.root),book.pointer.state==='candidate'?'Version 3 release candidate':'Version 3 and offline HTML source')+'</p>' : ''}
     </header>
     <div class="home-information">

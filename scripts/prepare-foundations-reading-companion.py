@@ -13,6 +13,8 @@ import zlib
 from lxml import html
 import pymupdf
 
+from foundations_pdf_index import locate_passages, printed_index
+
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / 'content/foundations/releases/version-3'
 PDF = SOURCE / 'Foundations-Active-English-Reader.pdf'
@@ -62,7 +64,8 @@ def generate():
         page_text.append(normalized(page.get_text('text', flags=pymupdf.TEXTFLAGS_TEXT)))
         if i % 100 == 0:
             pymupdf.TOOLS.store_shrink(100)
-    units, refs, terms, section_at = [], [], [], {}
+    units, refs, terms, printed_labels = [], [], [], []
+    passage_pages = {anchor: dest["page"] + 1 for anchor, dest in named.items()}
     outline = []
     with ZipFile(ZIP) as archive:
         chapters = json.loads(archive.read('source-receipt.json'))['chapters']
@@ -71,6 +74,7 @@ def generate():
             targets = [urlsplit(a.get('href')).fragment for a in entry.xpath('.//a')]
             assert targets and all(targets)
             terms.append([entry.text.strip(), targets])
+            printed_labels.extend(zip([a.text.strip() for a in entry.xpath('.//a')], targets))
         needed = {anchor for _, anchors in terms for anchor in anchors}
         assert len(old_outline) == len(chapters)
         for i, unit in enumerate(chapters):
@@ -80,6 +84,7 @@ def generate():
             stop = old_outline[i + 1][2] if i + 1 < len(chapters) else len(pdf) + 1
             restrict = [(n, page_text[n - 1]) for n in range(start, stop)]
             sections = []
+            missing = {}
             units.append(dict(slug=slug, title=unit['title'], route=unit['route'], page=start, sections=sections))
             outline.append([1, unit['title'], start])
             current_page, ancestors = start, [2]
@@ -87,8 +92,8 @@ def generate():
                 anchor = node.get('id')
                 if not anchor:
                     continue
-                if anchor in needed:
-                    section_at[anchor] = current_page
+                if anchor in needed and anchor not in passage_pages:
+                    missing[anchor] = node
                 if node.tag not in ('h3', 'h4', 'h5', 'h6'):
                     continue
                 title = visible(node)
@@ -104,6 +109,7 @@ def generate():
                 ancestors.append(level)
                 sections.append([len(ancestors), anchor.split('--', 1)[1], title, current_page])
                 outline.append([len(ancestors), title, current_page])
+            passage_pages.update(locate_passages(missing, sections, restrict, pdf))
         appendix_sections = next(unit['sections'] for unit in units if unit['slug'] == 'appendix-a')
         landmarks = {fragment: page for _, fragment, _, page in appendix_sections}
         bib_pages = range(landmarks['bibliography'], landmarks['subject-index'] + 1)
@@ -128,17 +134,18 @@ def generate():
     for term, anchors in terms:
         locations = []
         for anchor in anchors:
-            assert anchor in section_at
+            assert anchor in passage_pages
             unit, fragment = anchor.removeprefix('book-').split('--', 1)
-            exact = anchor in named
-            page = named[anchor]['page'] + 1 if exact else section_at[anchor]
-            locations.append([unit, fragment, page, exact])
+            locations.append([unit, fragment, passage_pages[anchor], True])
         subjects.append([term, locations])
     # Use an incremental update to retain every byte of the published source PDF.
     with tempfile.TemporaryDirectory() as temp:
         enhanced = Path(temp) / 'bookmarked.pdf'
         shutil.copyfile(PDF, enhanced)
         with pymupdf.open(enhanced) as copy:
+            start = landmarks['subject-index']
+            stop = next(unit['page'] for unit in units if unit['slug'] == 'appendix-b')
+            index_pages = printed_index(copy, start, stop, [(old, anchor, passage_pages[anchor]) for old, anchor in printed_labels])
             copy.set_toc(outline, collapse=1)
             copy.save(enhanced, incremental=True, encryption=pymupdf.PDF_ENCRYPT_KEEP, no_new_id=True)
         enhanced_bytes = enhanced.read_bytes()
@@ -146,7 +153,18 @@ def generate():
         with pymupdf.open(enhanced) as checked:
             assert len(checked) == len(pdf) and checked.get_toc() == outline
             assert checked.resolve_names() == named
-            assert all(checked[i].get_contents() == pdf[i].get_contents() for i in range(len(pdf)))
+            for i in range(len(pdf)):
+                if i not in index_pages:
+                    assert checked[i].get_contents() == pdf[i].get_contents()
+                    continue
+                before, after = pdf[i], checked[i]
+                assert len(before.get_links()) == len(after.get_links())
+                internal = [a for a in after.get_links() if a['kind'] == pymupdf.LINK_GOTO]
+                assert len(internal) >= index_pages[i]
+                words = lambda p: [w[4] for w in p.get_text('words', sort=True)]
+                # The textual index and bibliography must survive every redaction.
+                letters = lambda p: ''.join(c for word in words(p) for c in word if c.isalpha())
+                assert letters(before) == letters(after), i
     record = dict(edition='version-3', pdfSha256=pdf_hash, zipSha256=zip_hash, pages=len(pdf), units=units,
                   references=refs, subjects=subjects, bookmarks=len(outline), bookmarkedSha256=checksum(enhanced_bytes))
     OUT.mkdir(exist_ok=True)

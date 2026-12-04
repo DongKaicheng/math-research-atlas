@@ -11,7 +11,7 @@ import {bindReviewedProofs, createProofDependencies} from './build-foundations-d
 import {restoreFoundationsPdfCaptions} from './foundations-reading-editor.mjs';
 import {link, searchRoute} from './foundations-layout.mjs';
 import {tagRoute} from './foundations-tag-register.mjs';
-import {companionRoute} from './foundations-reading-companion.mjs';
+import {companionRoute,indexedDownloadRoute} from './foundations-reading-companion.mjs';
 
 const edition = 'sealed-1097';
 const editionManifest = 'ca3238c1f7a5f15f97bc2d976133e07796c0a0839796731772af0f86109a0b2d';
@@ -281,7 +281,7 @@ export async function buildFoundationsRelease({release, output, url, origin, bas
   const presentations=new Set();
   async function emitCurrent(route,page) {
     if (release.bookVersion && [publicHome+'contents/',publicHome+'guide/',publicHome+'reader/'].includes(route)) {
-      const entry = '<p class="reader-download">'+link(companionRoute,'Version 3 reading companion, bibliography and PDF bookmarks')+'</p>';
+      const entry = '<p class="reader-download">'+link(indexedDownloadRoute,'Download the indexed English PDF')+' · '+link(companionRoute,'Reading companion and bibliography')+'</p>';
       page = page.replace(/(<header class="page-intro">[\s\S]*?)<\/header>/, (_, intro) => intro+entry+'</header>');
     }
     const rendered=renderFoundationsPage(page,url,origin,null);

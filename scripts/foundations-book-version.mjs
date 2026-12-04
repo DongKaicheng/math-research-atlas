@@ -1,10 +1,11 @@
 import {createHash} from 'node:crypto';
+import {readFileSync} from 'node:fs';
 import {readFile,readdir,lstat} from 'node:fs/promises';
 import path from 'node:path';
 import {gunzipSync} from 'node:zlib';
 import {presentationResource,restoreMathPresentation} from './foundations-math-delivery.mjs';
 import {collaborationRoute,escape,foundationsShell,foundationsFeedback,link} from './foundations-layout.mjs';
-import {companionRoute,emitReadingCompanion} from './foundations-reading-companion.mjs';
+import {companionRoute,emitReadingCompanion,indexedDownloadRoute} from './foundations-reading-companion.mjs';
 
 const project='/projects/foundations/';
 const versionRoot=project+'editions/version-3/';
@@ -13,8 +14,21 @@ const versionRoot=project+'editions/version-3/';
 export function projectBookFeedback(page,route,book,url,restoreSource=false){
   if (route===project+'chapters/appendix-a/') {
     const heading = '<h2 id="subject-index">Subject index</h2>';
-    const locatorNote = '<p data-edition-navigation="version-3">The numbers in this index follow the earlier manuscript pagination. For version 3 PDF pages, use the '+link(url(companionRoute+'#subjects'),'version 3 subject index')+'.</p>';
+    const locatorNote = '<p data-edition-navigation="version-3">Page numbers refer to the version 3 PDF. Open the '+link(url(companionRoute+'#subjects'),'subject index with direct PDF links')+'.</p>';
     page = restoreSource ? page.replace(heading+locatorNote,heading) : page.replace(heading,heading+locatorNote);
+    page = page.replace(/<ul class="book-index">[\s\S]*?<\/ul>/, list => {
+      if (restoreSource) return list.replace(/ data-earlier-page="(\d+)">(\d+)<\/a>/g, '>$1</a>');
+      const index = JSON.parse(readFileSync(new URL('../content/reading-companions/foundations-v3.json',import.meta.url),'utf8'));
+      const rows = index.subjects.flatMap(([,locations])=>locations);
+      let i=0;
+      const result=list.replace(/(<a href="[^"]*?\/chapters\/([^/]+)\/#([^"]+)")(>)(\d+)<\/a>/g, (_,prefix,slug,id,close,old)=>{
+        const loc=rows[i++];
+        if (!loc || loc[0]!==slug || loc[1]!==id || !loc[3]) throw Error('Unbound version 3 subject index target '+slug+'#'+id);
+        return prefix+' data-earlier-page="'+old+'">'+loc[2]+'</a>';
+      });
+      if(i!==rows.length)throw Error('Incomplete version 3 chapter index');
+      return result;
+    });
   }
   const entry=route.match(/^\/r\/(NAG-\d{6})\/$/)?.[1];
   // Current navigation is a reversible presentation layer. Version 3 chapter
@@ -156,10 +170,10 @@ export async function emitBookVersion({book,output,emit,url,origin,base}){
   if(!book.manifest.delivery)for(const [name,bytes] of book.payloads)await emit(pageRoute.slice(1)+name,bytes);
   await emit(pageRoute.slice(1)+'edition.json',book.raw);
   const state=book.pointer.state==='published'?'Published '+escape(book.pointer.publishedAt.slice(0,10)):'Release candidate';
-  const cards=book.manifest.downloads.map((v,i)=>'<li>'+link(bookDownload(book,v.file,url),i===0?'English reader (PDF)':'Offline English HTML source and assets (ZIP)')+
+  const cards=book.manifest.downloads.map((v,i)=>'<li>'+link(bookDownload(book,v.file,url),i===0?'Original English reader (PDF)':'Offline English HTML source and assets (ZIP)')+
     ' · '+v.bytes.toLocaleString('en-US')+' bytes · SHA-256 <code style="overflow-wrap:anywhere">'+v.sha256+'</code></li>').join('');
   await emit(pageRoute.slice(1)+'index.html',page(pageRoute,'Foundations, version 3','<p>'+state+'</p><p>'+escape(book.pointer.changeSummary)+
-    '</p><ul>'+cards+'</ul><p>For cited page numbers and named destinations in the original manuscript, use the '+
+    '</p><p>'+editionLink(indexedDownloadRoute,'Download the English PDF with corrected index and bookmarks')+' · '+editionLink(companionRoute,'Browse the reading companion')+'</p><ul>'+cards+'</ul><p>For cited page numbers and named destinations in the original manuscript, use the '+
     editionLink(project+'editions/sealed-1174/reader-en.pdf','seal 1174 English PDF')+'.</p><p>'+editionLink(pageRoute+'edition.json','Version 3 source and download checksums')+
     ' · '+editionLink(older,'Version 2 archive')+' · '+editionLink(project+'versions/1/','Version 1')+'</p>'));
   await emit(alias.slice(1)+'index.html','<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex,follow"><link rel="canonical" href="'+

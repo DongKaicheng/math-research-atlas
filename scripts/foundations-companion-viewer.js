@@ -6,7 +6,7 @@
   const open = document.getElementById('open-page');
   const max = Number(viewer.dataset.pages);
   const pageNumber = () => {
-    const value = Number(new URLSearchParams(location.hash.slice(1)).get('page'));
+    const value = Number(new URLSearchParams(location.search).get('page') || new URLSearchParams(location.hash.slice(1)).get('page'));
     return Number.isInteger(value) && value >= 1 && value <= max ? value : 1;
   };
   try {
@@ -16,7 +16,14 @@
     const sha = Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', bytes)),
       byte => byte.toString(16).padStart(2,'0')).join('');
     if (sha !== viewer.dataset.sha256) throw new Error('Checksum mismatch');
-    const file = URL.createObjectURL(new Blob([bytes], {type:'application/pdf'}));
+    const patchResponse = await fetch(viewer.dataset.delta);
+    if (!patchResponse.ok) throw new Error('Index unavailable');
+    const patch = await new Response(patchResponse.body.pipeThrough(new DecompressionStream('deflate'))).arrayBuffer();
+    const indexed = new Blob([bytes, patch], {type:'application/pdf'});
+    const actual = Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', await indexed.arrayBuffer())),
+      byte => byte.toString(16).padStart(2,'0')).join('');
+    if (actual !== viewer.dataset.result) throw new Error('Indexed PDF checksum mismatch');
+    const file = URL.createObjectURL(indexed);
     function showPage() {
       const page = pageNumber();
       const destination = file+'#page='+page;
