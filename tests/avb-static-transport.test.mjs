@@ -63,3 +63,19 @@ test('Static link compaction leaves comments, code and ambiguous HTML entities i
  assert.equal(compactAvbStaticHTML(html,page),html);
  assert.throws(()=>compactAvbStaticHTML('<base href="https://example.org/">',page),/document base/);
 });
+
+test('Current static disclosures retain typeset TeX before scripts run',()=>{
+ const source='<span class="avb-math display" data-display="true">x &lt; y</span>';
+ const html=compactAvbStaticHTML(source,'https://openmath-atlas.org'+P+'/map/');
+ assert.match(html,/<math[^>]*display="block"/);
+ assert.match(html,/<annotation encoding="application\/x-tex">x &lt; y<\/annotation>/);
+ assert.equal(compactAvbStaticHTML(html,'https://openmath-atlas.org'+P+'/map/'),html);
+ assert.equal(compactAvbStaticHTML(source,'https://openmath-atlas.org'+P+'/editions/v1.0.0/map/'),source);
+});
+
+test('A formula-local definition cannot affect a subsequent reader formula',()=>{
+ const macros={};
+ assert.match(renderReaderFormula(String.raw`\gdef\atlaslocal{X}\atlaslocal`,false,{macros}),/<mi>X<\/mi>/);
+ assert.deepEqual(macros,{});
+ assert.throws(()=>renderReaderFormula(String.raw`\atlaslocal`,false,{macros}));
+});

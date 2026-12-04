@@ -1,3 +1,4 @@
+import {buildStaticBooks} from '../lib/avb-static-books.mjs';
 import {compactSearchText} from '../lib/avb-search-vocabulary.mjs';
 import {compactAvbStaticHTML} from './deliver-avb-edition.mjs';
 import {cp, mkdir, readFile, writeFile} from 'node:fs/promises';
@@ -38,6 +39,9 @@ export async function buildSharedEditions({root, output, base, origin, loadPage,
   }
   const localLabels=JSON.parse(await readFile(path.join(localRoot,'labels.json'),'utf8'));
   const routeList=[guidePath+'/',localPath+'/',applicationsRoute,searchRoute];
+  const localChapters = JSON.parse(await readFile(path.join(localRoot,'chapters.json'),'utf8'));
+  await cp(path.join(root,'assets/avb-static-math.css'),path.join(output,'assets/avb-static-math.css'));
+  routeList.push(...await buildStaticBooks({root,output,book,localChapters,origin}));
   const labels=(project,edition,index) => Object.entries(index).map(([label,entry])=>{
     const href=entry.href;
     if(typeof href!=='string'||!href.startsWith(P+'/'))throw Error('Unbound source label '+label);
@@ -67,7 +71,7 @@ export async function buildSharedEditions({root, output, base, origin, loadPage,
       preceding.text=clean(fragment.slice(start));
     }
   }
-  await indexChapters(JSON.parse(await readFile(path.join(localRoot,'chapters.json'),'utf8')),naRows,'NA_ANALYTIC_ARAK',localEdition);
+  await indexChapters(localChapters,naRows,'NA_ANALYTIC_ARAK',localEdition);
   await indexChapters(book.chapters,avbRows,'AVB',book.manifest.edition);
   for(const row of guideRows){
     const section=sections.find(s=>s.id===row.label);

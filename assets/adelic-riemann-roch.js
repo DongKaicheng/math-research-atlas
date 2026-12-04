@@ -32,10 +32,10 @@ import {normalizeAvbMath,avbMathMacros} from './avb-math.mjs';
     if(!window.katex)return;
     const nodes=[...(root.matches?.('.avb-math')?[root]:[]),...root.querySelectorAll('.avb-math')];
     for(const node of nodes){
-      if(renderedMath.has(node))continue;
+      if(renderedMath.has(node)||node.querySelector('math'))continue;
       renderedMath.add(node);
       const tex=normalizeAvbMath(node.textContent);
-      try {window.katex.render(tex,node,{displayMode:node.dataset.display==='true',throwOnError:true,strict:'ignore',trust:false,maxExpand:1500,macros:avbMathMacros});}
+      try {window.katex.render(tex,node,{displayMode:node.dataset.display==='true',throwOnError:true,strict:'ignore',trust:false,maxExpand:1500,macros:{...avbMathMacros}});}
       catch {node.classList.add('avb-retained-tex');node.title='Exact source notation; see the TeX download.';}
     }
   }

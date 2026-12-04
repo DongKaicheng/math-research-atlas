@@ -7,6 +7,7 @@ import {
   CONTRIBUTION_KINDS,buildContributionPrompt,buildTaskBrief,contributionFeedbackUrl,
   matchingTaskIds,sourceStatusLabel,taskPreview,
 } from '../assets/research-collaboration.js';
+import {renderAvbSourceProse} from '../lib/avb-collaboration-reading.mjs';
 import {escapeHTML,jsonForHTML,serializeSourceTask,taskBriefFilename} from '../scripts/build-research-collaboration.mjs';
 
 const root = path.resolve(import.meta.dirname,'..');
@@ -108,7 +109,8 @@ for (const project of projects) {
       assert.ok(sourceDisclosure?.[1].includes(statement[0]),task.id + ': long source text stays inside its disclosure');
       const preview = taskPreview(task);
       assert.ok(preview.text.length <= 281,task.id + ': compact preview');
-      assert.ok(card.includes('<span>' + escapeHTML(preview.label) + '</span>' + escapeHTML(preview.text)));
+      const previewHTML = project === 'adelic-riemann-roch' ? renderAvbSourceProse(preview.text,escapeHTML) : escapeHTML(preview.text);
+      assert.ok(card.includes('<span>' + escapeHTML(preview.label) + '</span>' + previewHTML));
       assert.ok(card.includes('Source status: ' + escapeHTML(sourceStatusLabel(task))));
       const destinations = links(card).map(link => link.href);
       for (const href of [task.sourceUrl,task.currentSourceUrl,task.briefHref]) assert.ok(destinations.includes(href),task.id + ': static source destination');
@@ -187,6 +189,22 @@ for (const project of projects) {
     }
   });
 }
+
+test('AVB task disclosures typeset source-bound equations before the literal source',async () => {
+  const {html,config} = await projectData('adelic-riemann-roch');
+  for (const [id,tex] of [['AVB-000070',String.raw`\sum_{j+k=i}`],['P6',String.raw`\Omega_\Delta=\frac{a_Mv_1}{a_Lv_0v_2}`]]) {
+    const card = element(html,'data-research-task',id);
+    const start = card.indexOf('<div class="research-collab-statement-reading">');
+    assert.ok(start >= 0,id);
+    const reading = rangeAt(card,start,'div');
+    assert.ok(reading.includes('<math') && reading.includes('class="katex-html"'),id);
+    const equations = [...reading.matchAll(/<annotation encoding="application\/x-tex">([\s\S]*?)<\/annotation>/g)].map(match => decode(match[1]));
+    assert.ok(equations.some(equation => equation.includes(tex)),id);
+    const raw = card.indexOf('<summary>Original source text</summary>',start + reading.length);
+    assert.ok(raw > start,id);
+    assert.ok(card.slice(raw).includes(escapeHTML(config.tasks.find(task => task.id === id).exactSource.text)),id);
+  }
+});
 
 test('The shared collaboration hub and global navigation reach the Foundations and Research workspaces',async () => {
   const [{config},hub,home] = await Promise.all([projectData('strong-green'),readPage('/collaborate/'),readPage('/')]);

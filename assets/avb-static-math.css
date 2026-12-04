@@ -1,0 +1,19 @@
+/* MathML Core delegates mathematical alphabets to fonts. Use the same glyphs as KaTeX. */
+:where(math [mathvariant]:not([mathvariant="normal"])) { text-transform: none; font-style: normal; }
+math [mathvariant="script"] { font-family: KaTeX_Caligraphic, math; }
+math.avb-script [mathvariant="script"] { font-family: KaTeX_Script, math; }
+math [mathvariant="double-struck"] { font-family: KaTeX_AMS, math; }
+math [mathvariant="fraktur"] { font-family: KaTeX_Fraktur, math; }
+math [mathvariant="bold"] { font-family: KaTeX_Main, math; font-weight: bold; }
+math [mathvariant="bold-italic"] { font-family: KaTeX_Math, math; font-weight: bold; font-style: italic; }
+math [mathvariant="sans-serif"] { font-family: KaTeX_SansSerif, sans-serif; }
+math [mathvariant="monospace"] { font-family: KaTeX_Typewriter, monospace; }
+
+.avb-book-equation { display: block; max-width: 100%; overflow-x: auto; padding: .4em 0; }
+.block-equation math, .avb-book-equation math { width: max-content; min-width: 100%; }
+math > mtable[width="100%"] { width: 100%; }
+math mtable[columnalign="right left"] mtd:nth-child(odd) { text-align: right; }
+math mtable[columnalign="right left"] mtd:nth-child(even) { text-align: left; }
+.avb-book-equation:focus-visible { outline: 2px solid currentColor; }
+
+article math:not([display=block]) { max-width: 100%; overflow-x: auto; }

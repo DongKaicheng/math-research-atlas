@@ -35,10 +35,17 @@
       for(const el of clone.querySelectorAll('[id]'))el.removeAttribute('id');
       clone.removeAttribute('id');
       for(const a of clone.querySelectorAll('a[href]'))a.href=new URL(a.getAttribute('href'),u).href;
-      const {normalizeAvbMath,avbMathMacros}=await import(mathModule.href);
-      for(const el of clone.querySelectorAll('.avb-math')){
-        if(!window.katex)break;
-        window.katex.render(normalizeAvbMath(el.textContent),el,{displayMode:el.dataset.display==='true',throwOnError:false,strict:'ignore',trust:false,macros:{...avbMathMacros,'\\longhookrightarrow':'\\hookrightarrow'}});
+      const formulas=clone.querySelectorAll('.avb-math');
+      if(formulas.length){
+        const {avbMathMacros}=await import(mathModule.href);
+        const macros=u.pathname.includes('/local-theory/editions/')?{'\\longhookrightarrow':'\\hookrightarrow'}:avbMathMacros;
+        for(const el of formulas){
+          if(el.querySelector('math'))continue;
+          window.katex.render(el.dataset.numberedTex||el.textContent,el,{
+            displayMode:el.dataset.display==='true',throwOnError:true,strict:'ignore',
+            trust:false,maxExpand:1500,macros:{...macros}
+          });
+        }
       }
       host.replaceChildren(clone);host.dataset.loaded='true';
     }catch{host.removeAttribute('data-loaded');}
