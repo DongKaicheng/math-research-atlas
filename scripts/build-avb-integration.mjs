@@ -5,6 +5,7 @@ import path from 'node:path';
 import {createHash} from 'node:crypto';
 import {applicationsRoute, searchRoute, guidePath, localPath, localEdition, guideEdition, projectPath as P} from '../lib/avb-integration.mjs';
 import {books, topicRoute} from '../lib/avb-theory-sources.mjs';
+import {readerLayers, definitionAnchor} from '../lib/avb-reader-layers.mjs';
 import {renderTheoryUnit} from '../lib/avb-theory-reader.mjs';
 import {renderAvbR9Navigation} from '../assets/avb-r9-navigation.mjs';
 
@@ -100,7 +101,12 @@ export async function buildSharedEditions({root, output, base, origin, loadPage,
       topicRows.push({source:volume.name,edition:volume.edition,identity:'Theory and proof diagram',label:unit.title,title:unit.overview,text:unit.statement,href:route});
     }
   }
-  rows.unshift(...topicRows);
+  const definitions=readerLayers.flatMap(layer=>layer.definitions.map(def=>{
+    const href=P+'/theory/#'+definitionAnchor(def);
+    searchIndex.push({title:def.term,summary:layer.title,keywords:['Definition',layer.short],body:def.body,link:base+href,category:'research',project:'adelic-riemann-roch'});
+    return {source:'Theory',edition:'Current reader',identity:'Definition',label:def.term,title:layer.title,text:def.body,href};
+  }));
+  rows.unshift(...definitions,...topicRows);
   const applications=sections.find(s=>s.id==='applications');
   if(!applications)throw Error('Missing applications in the shared reader');
   const routesByExample={'point-quotient':'point-and-regulator','projective-line':'projective-line-calculations'};

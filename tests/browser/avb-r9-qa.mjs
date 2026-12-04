@@ -350,6 +350,19 @@ try{
         assert.ok(await page.locator('#shared-reading-paths').isVisible());
       }
       if(route==='/'||route==='/theory/'){
+        const layers=page.locator('.avb-layer-map a');
+        assert.equal(await layers.count(),6);
+        const first=layers.first();
+        await first.focus();await page.keyboard.press('Enter');
+        assert.ok(page.url().endsWith('#layer-analytic-calculus'));
+        if(route==='/theory/'){
+          const glossary=page.locator('#glossary');
+          await glossary.locator('summary').focus();await page.keyboard.press('Enter');
+          const entry=glossary.locator('a[href="#def-green-object"]');
+          await entry.focus();await page.keyboard.press('Enter');
+          assert.ok(await page.locator('#def-green-object dt').isVisible());
+          assert.ok(await page.locator('#def-green-object math').count()>0);
+        }
         for(const source of ['NA','R9','guide']){
           const volume=page.locator('#book-'+source);
           assert.ok(await volume.isVisible());

@@ -11,7 +11,8 @@ import {renderAvbR9Page,avbR9Routes} from '../lib/avb-r9-pages.mjs';
 import {feedbackContext} from '../lib/feedback.mjs';
 import {createHash} from 'node:crypto';
 import {books,theoryCatalogue,topicRoute} from '../lib/avb-theory-sources.mjs';
-import {researchQuestions} from '../lib/avb-research-questions.mjs';
+import {readerLayers, layerForTopic, earlierSubjects, definitionAnchor} from '../lib/avb-reader-layers.mjs';
+import {source} from '../lib/avb-theory-sources.mjs';
 import {renderAtlasOverview,renderAtlasDirectory,renderTheoryUnit} from '../lib/avb-theory-reader.mjs';
 
 const root=path.resolve(import.meta.dirname,'..'),P='/projects/adelic-riemann-roch',F=P+'/editions/v1.0.0';
@@ -157,20 +158,39 @@ test('The two-book reader gives each fixed result a subject and each subject its
  }
 });
 
-test('The mathematical reading order connects both monographs and covers each subject exactly once',()=>{
- const editions=new Map(Object.entries(books).flatMap(([code,book])=>book.topics.map(unit=>[unit.slug,code])));
- const ordered=researchQuestions.flatMap(q=>q.topics);
- assert.deepEqual([...ordered].sort(),[...editions.keys()].sort());
- for(const question of researchQuestions){
-  const inputs=new Set(question.topics.map(slug=>editions.get(slug)));
-  assert.ok(inputs.has('NA')&&inputs.has('R9'),question.title);
-  assert.ok(question.topics.includes(question.featured));
-  assert.doesNotMatch(question.title+' '+question.overview,/[?？]/);
+test('Six layers define their objects before the results and cover every proof topic once',()=>{
+ const editions=Object.values(books).flatMap(book=>book.topics.map(unit=>unit.slug)).sort();
+ assert.deepEqual(readerLayers.map(l=>l.id),['analytic-calculus','green-secondary','local-intersections','adelic-objects','metric-riemann-roch','controlled-limits']);
+ assert.deepEqual(readerLayers.flatMap(l=>l.topics).sort(),editions);
+ const definitions=readerLayers.flatMap(l=>l.definitions.map(definitionAnchor));
+ assert.equal(definitions.length,new Set(definitions).size);
+ for(const base of ['', '/math-research-atlas']){
+  const context={base,a:()=>''};
+  const overview=renderAtlasOverview(context),theory=renderAtlasDirectory(context);
+  for(const page of [overview,theory]){
+   const targets=ids(page);
+   assert.equal(targets.length,new Set(targets).size);
+   for(const layer of readerLayers)assert.ok(targets.includes('layer-'+layer.id));
+   for(const old of Object.values(earlierSubjects).flat())assert.ok(targets.includes('question-'+old));
+   for(const link of page.matchAll(/href="#([^"]+)"/g))assert.ok(targets.includes(link[1]),link[1]);
+  }
+  for(const layer of readerLayers){
+   const start=theory.indexOf('id="layer-'+layer.id+'"');
+   const result=theory.indexOf('<section class="avb-layer-result">',start);
+   assert.ok(start>=0&&result>start);
+   for(const def of layer.definitions){
+    const id=definitionAnchor(def),entry=theory.indexOf('id="'+id+'"');
+    assert.ok(entry>start&&entry<result,def.term);
+    assert.ok(theory.includes('href="#'+id+'"'));
+   }
+   for(const item of [...layer.definitions,layer.result,...layer.notes??[]]){
+    assert.ok(theory.includes('href="'+base+source(...item.source).href+'"'));
+    assert.doesNotMatch(item.title??item.term,/[?？]/);
+   }
+   for(const slug of layer.topics)assert.equal(layerForTopic.get(slug),layer);
+  }
+  const goal=overview.indexOf('Our goal');
+  assert.ok(goal>=0&&goal<overview.indexOf('<math'));
+  assert.ok(overview.includes('href="#long-term-goal"')&&overview.includes('/results/AVB-000218/'));
  }
- const overview=renderAtlasOverview({base:'',a:()=>''});
- const goal=overview.indexOf('Our goal');
- assert.ok(goal>=0&&goal<overview.indexOf('<math'));
- assert.ok(overview.indexOf('<math')<overview.indexOf('id="shared-results"'));
- assert.ok(overview.includes('href="#long-term-goal"')&&overview.includes('id="long-term-goal"'));
- assert.ok(overview.includes('/results/AVB-000218/'));
 });
