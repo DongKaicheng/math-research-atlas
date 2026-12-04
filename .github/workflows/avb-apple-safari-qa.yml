@@ -9,7 +9,7 @@ jobs:
   safari:
     name: Apple Safari (${{ matrix.platform }})
     runs-on: macos-15
-    timeout-minutes: 18
+    timeout-minutes: 35
     strategy:
       fail-fast: false
       matrix:
@@ -51,6 +51,26 @@ jobs:
           open -a "$(xcode-select -p)/Applications/Simulator.app" --args -CurrentDeviceUDID "$sim_id"
           xcrun simctl spawn "$sim_id" defaults write com.apple.webinspectord RemoteInspectionEnabled -bool YES
           xcrun simctl spawn "$sim_id" defaults write com.apple.webinspectord RemoteAutomationEnabled -bool YES
+      - name: Wait for the checked release to reach the public domain
+        shell: bash
+        run: |
+          python3 -u - <<'PYTHON'
+          import json, time, urllib.request
+          url='https://openmath-atlas.org/assets/avb-delivery.json'
+          deadline=time.monotonic()+900
+          while time.monotonic()<deadline:
+              try:
+                  request=urllib.request.Request(url,headers={'Cache-Control':'no-cache'})
+                  with urllib.request.urlopen(request,timeout=12) as response:
+                      if json.load(response)['presentation']['revision']=='2026-12-04.9':
+                          print('Release 2026-12-04.9 is available at the canonical origin.')
+                          break
+              except (OSError,ValueError,KeyError) as error:
+                  print(type(error).__name__)
+              time.sleep(20)
+          else:
+              raise SystemExit('The expected production presentation was not available within 15 minutes.')
+          PYTHON
       - name: Inspect the published reader with the native Safari driver
         shell: bash
         run: |
@@ -124,7 +144,7 @@ jobs:
 
           def verify(kind, route):
               wd('POST', '/url', {'url':site + route})
-              wait("return document.readyState !== 'loading' && !!document.querySelector('main')")
+              wait("return document.readyState === 'complete' && !!document.querySelector('main')", limit=65)
               if kind == 'theory':
                   wait("""const d=document.getElementById('statement-point:quotient'); if(!d) return false;
                        if(!d.open)d.querySelector('summary').click();
@@ -135,6 +155,9 @@ jobs:
                        const m=a.closest('.avb-math');m.scrollIntoView({block:'center'});
                        return !![...m.querySelectorAll('.katex-html .mop')].find(n=>n.textContent==='Sym'&&n.getBoundingClientRect().width>0)""")
               wait("return document.fonts.status==='loaded' && !!document.querySelector('main math')")
+              wd('POST','/execute/async',{'script':"""const done=arguments[arguments.length-1];
+                document.body.getBoundingClientRect();
+                document.fonts.ready.then(()=>requestAnimationFrame(()=>requestAnimationFrame(()=>done(true))));""",'args':[]})
               info = js(r"""
                 const main=document.querySelector('main'), math=[...main.querySelectorAll('math')];
                 const e=math.find(m=>m.querySelector('annotation')?.textContent===String.raw`\mathcal E(X)`)?.querySelector('mi');
@@ -172,6 +195,237 @@ jobs:
                   require(all(c['moved'] for c in info['scrollChecks']),info)
               print('PASS', kind, json.dumps(info,ensure_ascii=False), flush=True)
 
+          # Per-page counts come from the byte-verified edition. Re-run the checks in each
+          # native Safari session against the canonical origin, sequentially.
+          book_pages = [
+              ('local-theory/read/chapters/actual_calculus_and_currents/', 139),
+              ('local-theory/read/chapters/actual_periods_and_correspondences/', 627),
+              ('local-theory/read/chapters/analytic_chow_correspondences/', 60),
+              ('local-theory/read/chapters/bibliography/', 2),
+              ('local-theory/read/chapters/blowup_actual_return_application/', 73),
+              ('local-theory/read/chapters/bounded_continuous_metric_hierarchies/', 89),
+              ('local-theory/read/chapters/calibrated_classes_and_flat_secondary_terms/', 121),
+              ('local-theory/read/chapters/calibration_and_diagonal_order/', 270),
+              ('local-theory/read/chapters/common_geometric_recipient/', 210),
+              ('local-theory/read/chapters/complete_secondary_complexes_and_finite_families/', 322),
+              ('local-theory/read/chapters/composable_return_and_compared_recipients/', 89),
+              ('local-theory/read/chapters/construction_index/', 1),
+              ('local-theory/read/chapters/conventions/', 33),
+              ('local-theory/read/chapters/core_categories_and_foundations/', 34),
+              ('local-theory/read/chapters/critical_residues_and_marked_localization/', 275),
+              ('local-theory/read/chapters/flat_calibration_and_projective_kernel/', 83),
+              ('local-theory/read/chapters/flat_projective_transport/', 195),
+              ('local-theory/read/chapters/foundational_sources/', 0),
+              ('local-theory/read/chapters/generically_finite_descent_and_birational_return/', 46),
+              ('local-theory/read/chapters/geometric_currents_and_secondary_normalization/', 195),
+              ('local-theory/read/chapters/geometric_recipients_and_symmetric_normalization/', 379),
+              ('local-theory/read/chapters/graph_pullback_and_arithmetic_functoriality/', 173),
+              ('local-theory/read/chapters/higher_secondary_data_and_metrics/', 193),
+              ('local-theory/read/chapters/highest_secondary_weight/', 216),
+              ('local-theory/read/chapters/intersection_variation_and_energy/', 91),
+              ('local-theory/read/chapters/intrinsic_arithmetic_chow_ring/', 449),
+              ('local-theory/read/chapters/open_interfaces/', 7),
+              ('local-theory/read/chapters/original_product_primitives/', 648),
+              ('local-theory/read/chapters/positive_curvature_and_continuous_calculus/', 201),
+              ('local-theory/read/chapters/preface/', 108),
+              ('local-theory/read/chapters/prime_exchange_and_higher_weights/', 360),
+              ('local-theory/read/chapters/projective_base_change_and_relative_coherence/', 192),
+              ('local-theory/read/chapters/projective_coefficients_and_euler/', 257),
+              ('local-theory/read/chapters/projective_top_normalization/', 140),
+              ('local-theory/read/chapters/proper_projection_and_actual_return/', 168),
+              ('local-theory/read/chapters/raw_intrinsic_kernel_pullback/', 40),
+              ('local-theory/read/chapters/relative_secondary_complexes/', 208),
+              ('local-theory/read/chapters/scalar_intersections_and_finite_detection/', 170),
+              ('local-theory/read/chapters/support_and_residues/', 101),
+              ('local-theory/read/chapters/tate_characteristic_period_application/', 71),
+              ('local-theory/read/chapters/tate_diagonal_kernels_and_periods/', 118),
+              ('local-theory/read/chapters/weighted_energy_and_detection/', 539),
+              ('local-theory/read/', 0),
+              ('monograph/read/chapters/00_introduction/', 119),
+              ('monograph/read/chapters/01_models_and_towers/', 391),
+              ('monograph/read/chapters/02_arithmetic_objects/', 96),
+              ('monograph/read/chapters/03_direct_images/', 80),
+              ('monograph/read/chapters/04_intersection_lines/', 78),
+              ('monograph/read/chapters/05_structural_norms/', 297),
+              ('monograph/read/chapters/06_calibration/', 170),
+              ('monograph/read/chapters/06_transfer_algebra/', 164),
+              ('monograph/read/chapters/07_descent/', 272),
+              ('monograph/read/chapters/08_controlled_immersions/', 309),
+              ('monograph/read/chapters/09_determinants/', 161),
+              ('monograph/read/chapters/10_projective_computations/', 260),
+              ('monograph/read/chapters/11_closed_secondary_algebra/', 277),
+              ('monograph/read/chapters/12_controlled_line_limits/', 141),
+              ('monograph/read/chapters/13_finite_comparison_sectors/', 418),
+              ('monograph/read/chapters/14_normalization_dictionary/', 108),
+              ('monograph/read/chapters/15_polynomial_completion/', 46),
+              ('monograph/read/chapters/16_weight_one_examples/', 235),
+              ('monograph/read/chapters/17_public_foundations/', 4),
+              ('monograph/read/chapters/18_projective_maximum_metric/', 86),
+              ('monograph/read/chapters/19_full_test_currents/', 89),
+              ('monograph/read/chapters/20_hajli_normalization_comparison/', 29),
+              ('monograph/read/chapters/21_global_model_lines/', 114),
+              ('monograph/read/chapters/22_weight_one_model_realization/', 182),
+              ('monograph/read/chapters/autonomy_kernel_lemmas/', 126),
+              ('monograph/read/chapters/notation/', 22),
+              ('monograph/read/chapters/preface/', 0),
+              ('monograph/read/chapters/references/', 2),
+              ('monograph/read/', 0),
+              ('monograph/read/scope/', 16),
+          ]
+
+          def require_current_receipt(stage):
+              import hashlib
+              path='https://openmath-atlas.org/assets/avb-delivery.json'
+              req=urllib.request.Request(path,headers={'Cache-Control':'no-cache','User-Agent':'OpenMath-Safari-Production-QA/1'})
+              with urllib.request.urlopen(req,timeout=45) as response:
+                  raw=response.read()
+                  status=response.status
+              revision=json.loads(raw)['presentation']['revision']
+              observation=dict(status=status,revision=revision,sha256=hashlib.sha256(raw).hexdigest())
+              report.setdefault('delivery',{})[stage]=observation
+              print('PRODUCTION RECEIPT',stage,observation,flush=True)
+              require(status==200 and revision=='2026-12-04.9',observation)
+              save()
+
+
+          def load_production_page(route):
+              for attempt in range(3):
+                  wd('POST','/url',{'url':site+route})
+                  wait("return document.readyState==='complete'",limit=65)
+                  observation=js("""return {status:performance.getEntriesByType('navigation')[0]?.responseStatus||0,
+                    limited:/too many requests|rate limit exceeded/i.test((document.title+' '+document.body?.innerText).slice(0,500))}""")
+                  if observation['status']!=429 and not observation['limited']:
+                      break
+                  if attempt==2:
+                      raise RuntimeError('Production returned 429 after spaced retries')
+                  retry=wd('POST','/execute/async',{'script':"""const done=arguments[0];fetch(location.href,{method:'HEAD'}).then(r=>done(r.headers.get('Retry-After'))).catch(()=>done(null))""",'args':[]})
+                  delay=60
+                  if retry:
+                      if str(retry).isdigit():
+                          delay=max(1,int(retry))
+                      else:
+                          from email.utils import parsedate_to_datetime
+                          delay=max(1,int(parsedate_to_datetime(retry).timestamp()-time.time())+1)
+                  print('RATE LIMIT',route,'waiting seconds',delay,flush=True)
+                  time.sleep(delay)
+              require(js("return location.href").rstrip('/')==(site+route).rstrip('/'),route)
+              return observation['status']
+
+          layout_probe = r"""
+          const inFrame=arguments[0], win=inFrame?document.querySelector('#avb-test-width').contentWindow:window;
+          const doc=win.document, main=doc.querySelector('main');
+          if(!main)throw Error('Book main missing: '+doc.title);
+          const all=[...main.querySelectorAll('.avb-book-equation,.block-equation,.avb-inline-equation')];
+          const scroll=all.filter(n=>n.clientWidth>0&&n.scrollWidth>n.clientWidth+2);
+          const checks=scroll.map(n=>{const x=n.scrollLeft;n.scrollLeft=16;const moved=n.scrollLeft>x;n.scrollLeft=x;
+              const inline=n.classList.contains('avb-inline-equation');
+              let focused=false,atEnd=false;
+              if(inline){
+                n.focus({preventScroll:true});focused=doc.activeElement===n;
+                n.scrollLeft=n.scrollWidth;atEnd=n.scrollLeft>=n.scrollWidth-n.clientWidth-2;
+                n.scrollLeft=x;n.blur();
+              }
+              return {moved,offset:n.offsetWidth,client:n.clientWidth,body:n.scrollWidth,cls:n.className,inline,focused,atEnd};});
+          const width=doc.documentElement.clientWidth, docWidth=doc.documentElement.scrollWidth;
+          const horizontal=docWidth>width+2?[...main.querySelectorAll('p,table,pre,div,li,span,math')].filter(n=>{
+              const b=n.getBoundingClientRect();if(!b.width||b.right<=width+2)return false;
+              let a=n.parentElement;while(a&&a!==main){if(['auto','scroll','hidden','clip'].includes(win.getComputedStyle(a).overflowX))return false;a=a.parentElement;}return true;
+          }).slice(0,8).map(n=>({tag:n.tagName,cls:n.getAttribute('class'),text:n.textContent.trim().slice(0,100),
+              right:Math.round(n.getBoundingClientRect().right)})):[];
+          return {math:main.querySelectorAll('math').length,scriptTags:doc.scripts.length,
+              errors:main.querySelectorAll('.katex-error,.math-error,.avb-retained-tex,merror').length,
+              raw:[...main.querySelectorAll('.avb-math')].filter(n=>!n.querySelector('math')).length,
+              inner:win.innerWidth,layout:width,documentWidth:docWidth,visual:win.visualViewport?.width,
+              scrollables:checks.length,unscrollable:checks.filter(n=>!n.moved),
+              inlineChecked:checks.filter(n=>n.inline).length,inlineFocusEnd:checks.filter(n=>n.inline&&n.focused&&n.atEnd).length,
+              inlineIssues:checks.filter(n=>n.inline&&(!n.focused||!n.atEnd)),horizontal};
+          """
+
+          def settle_layout(frame=False):
+              wd('POST','/execute/async',{'script':"""
+                const frame=arguments[0],done=arguments[arguments.length-1];
+                const w=frame?document.querySelector('#avb-test-width').contentWindow:window;
+                w.document.body.getBoundingClientRect();
+                w.document.fonts.ready.then(()=>requestAnimationFrame(()=>requestAnimationFrame(()=>done(true))));
+              """,'args':[frame]})
+
+          def check_book(route,count,frame=False):
+              settle_layout(frame)
+              data=js(layout_probe,frame)
+              problems=[]
+              if data['math']!=count:problems.append('formula count')
+              if data['scriptTags']:problems.append('book scripts')
+              if data['errors'] or data['raw']:problems.append('math rendering')
+              if data['documentWidth']>data['layout']+2:problems.append('page horizontal overflow')
+              if data['unscrollable']:problems.append('long equation cannot scroll')
+              if data['inlineIssues']:problems.append('inline equation cannot focus or scroll to end')
+              return dict(route=route,expected=count,problems=problems,**data)
+
+          def native_books():
+              census=[]
+              report['books']=census
+              for route,expected in book_pages:
+                  try:
+                      status=load_production_page(route)
+                      data=check_book(route,expected)
+                      data['status']=status
+                      if status and status!=200:data['problems'].append('HTTP '+str(status))
+                  except Exception as e:
+                      data=dict(route=route,expected=expected,problems=[str(e)])
+                  census.append(data)
+                  if data['problems']:
+                      print('BOOK ISSUE',json.dumps(data,ensure_ascii=False),flush=True)
+                      if sum(bool(x['problems']) for x in census)<=5:
+                          try:screenshot('book-issue-'+route.rstrip('/').split('/')[-1])
+                          except Exception:pass
+                  save()
+                  time.sleep(.20)
+              totals={'pages':len(census),'math':sum(x.get('math',0) for x in census),
+                      'clear':sum(not x['problems'] for x in census),'issues':sum(bool(x['problems']) for x in census),
+                      'scrollableLongFormulas':sum(x.get('scrollables',0) for x in census),
+                      'scrollableInlineFormulas':sum(x.get('inlineChecked',0) for x in census),
+                      'reachableInlineEnds':sum(x.get('inlineFocusEnd',0) for x in census)}
+              report['bookSummary']=totals
+              print('BOOK TOTALS',json.dumps(totals),flush=True)
+              return totals['issues']==0 and totals['pages']==73 and totals['math']==11985
+
+          def narrow_safari():
+              route='local-theory/read/chapters/common_geometric_recipient/'
+              expected=dict(book_pages)[route]
+              load_production_page(route)
+              samples=[]
+              report['narrowRecipient']=samples
+              # Native iPhone Safari contributes its top-level device viewport; desktop
+              # Safari additionally renders the same URL in truly 320/390-CSS-pixel
+              # nested viewports. These are distinguished explicitly in the evidence.
+              for width in [None,320,390]:
+                  try:
+                      if width:
+                          mounted=wd('POST','/execute/async',{'script':"""
+                              const width=arguments[0],done=arguments[arguments.length-1];
+                              document.getElementById('avb-test-width')?.remove();
+                              const f=document.createElement('iframe');
+                              f.id='avb-test-width';f.style.cssText='position:fixed;top:0;left:0;border:0;z-index:99999;height:75vh;width:'+width+'px';
+                              f.onload=()=>done(true);f.onerror=()=>done(false);f.src=location.href;
+                              document.body.appendChild(f);""",'args':[width]})
+                          require(mounted,'frame did not load')
+                      data=check_book(route,expected,bool(width))
+                      data.update(requestedWidth=width,context='iframe' if width else 'native')
+                      if width and abs(data['layout']-width)>1:
+                          # Classic scrollbar on desktop consumes clientWidth. The viewport
+                          # used for media queries is innerWidth; report both dimensions.
+                          if abs(data['inner']-width)>1:data['problems'].append('wrong frame viewport')
+                      if width==320 and data['inlineFocusEnd']<1:
+                          data['problems'].append('320px did not exercise a focusable inline equation through its horizontal end')
+                      if data['problems']:screenshot('narrow-issue-'+str(width or 'native'))
+                  except Exception as e:
+                      data={'requestedWidth':width,'problems':[str(e)]}
+                  samples.append(data)
+                  print('RECIPIENT VIEWPORT',json.dumps(data,ensure_ascii=False),flush=True)
+                  save()
+              return not any(row['problems'] for row in samples)
+
+
           proc = subprocess.Popen(['/usr/bin/safaridriver','-p','4444'])
           try:
               for _ in range(50):
@@ -180,6 +434,7 @@ jobs:
                       break
                   except Exception:
                       time.sleep(.25)
+              require_current_receipt('start')
               created=start_driver()
               session=created['sessionId']
               report['capabilities']=created['capabilities']
@@ -203,6 +458,9 @@ jobs:
                       print('FAIL',kind, str(e)[:2100], flush=True)
                       try:screenshot('failure-'+kind)
                       except Exception:pass
+              if not native_books():errors.append(('books','See per-page census'))
+              if not narrow_safari():errors.append(('recipient','See narrow viewport diagnostics'))
+              require_current_receipt('end')
               report['userAgent']=js("return navigator.userAgent")
               report['errors']=errors
               require(not errors,errors)
