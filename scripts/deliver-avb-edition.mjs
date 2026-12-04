@@ -1,3 +1,5 @@
+import {renderCompactMath} from '../lib/avb-static-math.mjs';
+import {normalizeAvbMath} from '../lib/avb-math.mjs';
 import {loadSharedReading,guideEdition} from '../lib/avb-integration.mjs';
 import {readFile,writeFile,mkdir,readdir,rm,cp} from 'node:fs/promises';
 import path from 'node:path';
@@ -49,6 +51,17 @@ export function compactAvbMath(html){
  return out+html.slice(at);
 }
 
+// Current presentation templates use plain-text TeX spans. Typeset them at
+// build time so opening a disclosure works before scripts or fonts finish loading.
+function typesetCurrentMath(html){
+ const placeholder=/<span class="avb-math(?: display)?"([^>]*)>([^<]+)<\/span>/g;
+ return html.replace(placeholder,(span,attrs,encoded)=>{
+  const display=attrs.includes('data-display="true"');
+  const formula=renderCompactMath(normalizeAvbMath(decode(encoded)),display,{retainAnnotation:true});
+  return span.slice(0,span.indexOf('>')+1)+formula+'</span>';
+ });
+}
+
 /** Shorten only anchor destinations that resolve to the identical same-host URL.
  * An explicit relative path clears an inherited query, just like the original
  * root-relative link. Canonical metadata, scripts, other assets and frozen
@@ -64,7 +77,14 @@ export function compactAvbStaticHTML(html,pageURL){
   if(entity.startsWith('&#'))return String.fromCodePoint(Number.parseInt(entity.slice(entity[2].toLowerCase()==='x'?3:2,-1),entity[2].toLowerCase()==='x'?16:10));
   return {'&amp;':'&','&quot;':'"','&apos;':"'",'&lt;':'<','&gt;':'>'}[entity.toLowerCase()];
  });
- return compactAvbMath(html).replace(/<!--[\s\S]*?-->|<(?:script|style)\b[^>]*>[\s\S]*?<\/(?:script|style)\s*>|<a\b(?:[^>"']|"[^"]*"|'[^']*')*>/gi,tag=>{
+ const compact=compactAvbMath(html);
+ const current=page.pathname.includes('/projects/adelic-riemann-roch/')&&!page.pathname.includes('/editions/');
+ let typeset=current?typesetCurrentMath(compact):compact;
+ if(current&&typeset.includes('<math')&&!typeset.includes('/avb-static-math.css')){
+  const asset=path.posix.relative(directory,page.pathname.split('/projects/adelic-riemann-roch/')[0]+'/assets/avb-static-math.css');
+  typeset=typeset.replace('</head>','<link rel="stylesheet" href="'+esc(asset)+'"></head>');
+ }
+ return typeset.replace(/<!--[\s\S]*?-->|<(?:script|style)\b[^>]*>[\s\S]*?<\/(?:script|style)\s*>|<a\b(?:[^>"']|"[^"]*"|'[^']*')*>/gi,tag=>{
   if(!/^<a\s/i.test(tag))return tag;
   return tag.replace(/(\s+href\s*=\s*)(["'])(.*?)\2/i,(attribute,prefix,quote,encoded)=>{
    // Unknown/semicolon-free entities are deliberately left untouched.

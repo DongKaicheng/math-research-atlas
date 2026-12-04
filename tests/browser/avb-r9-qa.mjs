@@ -20,6 +20,7 @@ const ORIGIN=env.AVB_QA_ORIGIN||'https://openmath-atlas.org';
 const P='/projects/adelic-riemann-roch';
 const WIDTHS=[1440,390,320];
 const BOOK_WIDTHS=[1440,390];
+const FORMULA_WIDTHS=[320,390,768,1440];
 const ROUTES=['/','/theory/','/conjecture/','/monograph/'];
 const NAV=['Overview','Theory','Conjecture','Monographs','Collaborate'];
 const NAV_ROUTES=['/','/theory/','/conjecture/','/monograph/','/collaboration/'];
@@ -74,9 +75,9 @@ async function shot(page,name,{fullPage=false}={}){
   report.screenshots.push({file,url:page.url(),viewport:page.viewportSize(),fullPage,bytes:bytes.length,sha256:sha(bytes)});
 }
 
-async function withPage(fn,width=390){
+async function withPage(fn,width=390,javaScriptEnabled=true){
   // Ignore only the ephemeral runner's self-signed TLS certificate in this context.
-  const context=await browser.newContext({viewport:{width,height:width===1440?1000:844},deviceScaleFactor:1,ignoreHTTPSErrors:true,acceptDownloads:true,serviceWorkers:'block',reducedMotion:'reduce'});
+  const context=await browser.newContext({viewport:{width,height:width===1440?1000:844},javaScriptEnabled,deviceScaleFactor:1,ignoreHTTPSErrors:true,acceptDownloads:true,serviceWorkers:'block',reducedMotion:'reduce'});
   const auditStart=responseAudits.length;
   const page=await context.newPage();page.setDefaultTimeout(15000);observe(page);
   try{return await fn(page,context);}
@@ -89,10 +90,10 @@ async function withPage(fn,width=390){
   finally{await Promise.all(responseAudits.slice(auditStart));await context.close();}
 }
 
-async function settle(page){
-  await page.waitForFunction(()=>[...document.querySelectorAll('.avb-math')].every(node=>node.querySelector('.katex')||node.classList.contains('avb-retained-tex')||node.classList.contains('math-error')),null,{timeout:45000});
+async function settle(page,{waitForNetworkIdle=true}={}){
+  await page.waitForFunction(()=>[...document.querySelectorAll('.avb-math')].every(node=>node.querySelector('math')||node.classList.contains('avb-retained-tex')||node.classList.contains('math-error')),null,{timeout:45000});
   await page.evaluate(async()=>{document.body.getBoundingClientRect();await document.fonts.ready;await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));});
-  await page.waitForLoadState('networkidle',{timeout:45000});
+  if(waitForNetworkIdle)await page.waitForLoadState('networkidle',{timeout:45000});
 }
 
 async function go(page,route,{kind='r9'}={}){
@@ -103,9 +104,14 @@ async function go(page,route,{kind='r9'}={}){
     await page.waitForSelector('main[data-avb-reading-edition]');
     assert.equal(await page.locator('main').getAttribute('data-avb-reading-edition'),book.edition);
   }else if(kind==='collaboration'){
-    await page.waitForFunction(()=>document.querySelector('[data-research-task-select]')&&!document.querySelector('[data-research-workbench]').hidden&&document.querySelector('[data-research-continuation]')?.dataset.initialized==='true');
+    await page.waitForFunction(()=>{
+      const download=document.querySelector('[data-continuation-download]');
+      return document.querySelector('[data-research-task-select]')&&!document.querySelector('[data-research-workbench]').hidden&&
+        document.querySelector('[data-research-continuation]')?.dataset.initialized==='true'&&download&&!download.disabled;
+    });
   }else await page.waitForSelector('main article');
-  await settle(page);
+  // The collaboration workbench signals that its inventory and controls are ready.
+  await settle(page,{waitForNetworkIdle:kind!=='collaboration'});
   assert.equal(await page.locator('.katex-error,.math-error').count(),0,'Rendered mathematics contains an error');
 }
 
@@ -312,8 +318,8 @@ try{
   assert.equal(readerBinding.PDFURL,ORIGIN+book.fixedPath+'/AVB_Restricted_Theory.pdf');assert.equal(readerBinding.sourceURL,ORIGIN+book.fixedPath+'/AVB_Restricted_Theory_Source.zip');
   report.monographEdition=book.edition;report.monographManifestSHA256=pointer.manifestSHA256;
   // Identity, delayed task-inventory loading, and the final browser audit each run once.
-  const singleChecks=3;
-  report.expectedCheckCount=singleChecks+WIDTHS.length*ROUTES.length+WIDTHS.length+2+2+BOOK_WIDTHS.length*bookPages.length;
+  const singleChecks=4;
+  report.expectedCheckCount=singleChecks+WIDTHS.length*ROUTES.length+WIDTHS.length+2+2+BOOK_WIDTHS.length*bookPages.length+FORMULA_WIDTHS.length*2;
   const module=await import(pathToFileURL(path.resolve(env.AVB_PLAYWRIGHT_MODULE)).href);
   const chromium=module.chromium||module.default?.chromium;assert.ok(chromium);
   browser=await chromium.launch({headless:true,args:['--no-proxy-server']});report.browserVersion=browser.version();
@@ -380,6 +386,72 @@ try{
       return {navigation,layout};
     },width));
   }
+
+  for(const width of FORMULA_WIDTHS)for(const javaScriptEnabled of [false,true]){
+    await check('Mathematical alphabets and current monograph chapters, '+width+'px, JavaScript '+(javaScriptEnabled?'on':'off'),()=>withPage(async page=>{
+      const overview=await page.goto(ORIGIN+P+'/');
+      assert.equal(overview.status(),200);
+      await page.evaluate(()=>document.fonts.ready);
+      const calligraphic=await page.locator('main math').evaluateAll(nodes=>{
+        const formula=nodes.find(node=>node.querySelector('annotation')?.textContent==='\\mathcal E(X)');
+        if(!formula)return false;
+        const glyph=formula.closest('.katex')?.querySelector('.katex-html .mathcal');
+        const readable=element=>!!element && element.getBoundingClientRect().width>0 && getComputedStyle(element).visibility==='visible';
+        if(glyph?.textContent==='E' && readable(glyph))return true;
+        return [...formula.querySelectorAll('mi')].some(letter=>readable(letter) &&
+          (letter.textContent==='ℰ' || (letter.textContent==='E' &&
+          getComputedStyle(letter).fontFamily.includes('KaTeX_Caligraphic') &&
+          document.fonts.check('16px KaTeX_Caligraphic','E'))));
+      });
+      assert.ok(calligraphic,'The geometric current space must show a calligraphic E');
+
+      for(const [route,expectedFormulas] of [
+        ['/monograph/read/chapters/00_introduction/',119],
+        ['/local-theory/read/chapters/calibrated_classes_and_flat_secondary_terms/',121],
+      ]){
+        const response=await page.goto(ORIGIN+P+route);
+        assert.equal(response.status(),200,route);
+        const result=await page.locator('main').evaluate(main=>({
+          formulas:main.querySelectorAll('math').length,
+          errors:main.querySelectorAll('merror,.math-error,.katex-error,.avb-retained-tex').length,
+          raw:[...main.querySelectorAll('.avb-math')].filter(node=>!node.querySelector('math')).length,
+          overflow:document.documentElement.scrollWidth-innerWidth,
+        }));
+        assert.equal(result.formulas,expectedFormulas,route);
+        assert.equal(result.errors,0,route);
+        assert.equal(result.raw,0,route);
+        assert.ok(result.overflow<=2,'Page-wide horizontal overflow: '+route+' '+result.overflow);
+      }
+    },width,javaScriptEnabled));
+  }
+
+  await check('Equation numbers and original annotations in an expanded R9 statement',()=>withPage(async page=>{
+    await go(page,P+'/theory/arithmetic-point-lattices/',{kind:'topic'});
+    const box=page.locator(idSelector('statement-point:quotient'));
+    await box.locator('summary').click();
+    const host=box.locator('[data-avb-statement]');
+    await host.locator('math').first().waitFor({state:'attached'});
+    const chapter=await readFile(path.join(DIST,fileFor(book.fixedPath+'/chapters/16_weight_one_examples/')),'utf8');
+    const reference=await page.evaluate(markup=>{
+      const chapter=new DOMParser().parseFromString(markup,'text/html');
+      const statement=chapter.getElementById('point:quotient').closest('.proposition,.theorem');
+      return [...statement.querySelectorAll('[data-numbered-tex]')].map(node=>node.dataset.numberedTex);
+    },chapter);
+    assert.deepEqual(reference.map(tex=>tex.match(/\\tag\{([^}]+)\}/)?.[1]),['18.4','18.5','18.6']);
+    const rendered=await host.locator('math').evaluateAll(nodes=>nodes.map(formula=>{
+      const annotation=formula.querySelector('annotation')?.textContent||'';
+      const visual=formula.closest('.katex')?.querySelector('.katex-html .tag');
+      const tagNodes=visual?[visual]:[...formula.querySelectorAll('mtd,mtext')];
+      const tags=tagNodes.filter(node=>node.getBoundingClientRect().width>0)
+        .map(node=>node.textContent.replace(/[\s\u200b]+/g,''));
+      return {annotation,tags};
+    }));
+    for(const tex of reference){
+      const number=tex.match(/\\tag\{([^}]+)\}/)[1];
+      const row=rendered.find(({annotation})=>annotation===tex);
+      assert.ok(row?.tags.includes('('+number+')'),'Source and displayed number for R9 equation '+number);
+    }
+  }));
 
   for(const width of WIDTHS)await check('Independent theory diagrams and source reading-'+width,()=>withPage(async page=>{
     for(const slug of ['proper-projection-and-return','finite-grid-completion','point-and-regulator']){
