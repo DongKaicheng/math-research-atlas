@@ -21,8 +21,8 @@ const asJSON=value=>JSON.stringify(value)+'\n';
 export async function buildFoundationsCollaboration({root,output,base,url,origin,rows,book}) {
   const edition=book.pointer.edition;
   const editionURL=atlas+book.root+'edition.json';
-  const sourceFile=book.manifest.downloads.find(item=>item.file.endsWith('.zip'));
-  const archive={url:bookDownload(book,sourceFile.file),sha256:sourceFile.sha256,label:'Offline English HTML, '+edition};
+  const sourceFile=book.manifest.downloads.find(item=>item.file.endsWith('HTML.zip'));
+  const archive={url:book.pointer.revision===4?atlas+book.root+sourceFile.file:bookDownload(book,sourceFile.file),sha256:sourceFile.sha256,label:'Offline English HTML, '+edition};
   const chapters=new Map(book.manifest.readerReceipt.chapters.map(item=>[item.route,item]));
   const {tags}=JSON.parse(await readFile(path.join(output,project.slice(1),'reader/tags.json'),'utf8'));
   const entries=rows.filter(row=>groups.has(row.status)).map(row=>{
@@ -31,14 +31,16 @@ export async function buildFoundationsCollaboration({root,output,base,url,origin
     const [chapterRoute,fragment]=href.slice(base.length).split('#');
     const chapter=chapters.get(chapterRoute);
     if(!chapter || !fragment || !/^[a-zA-Z0-9._:-]+$/.test(fragment))throw Error('Missing archived chapter locator: '+row.id);
+    const note=book.manifest.editorialNotes?.[row.id];
     return {id:row.id,title:row.title,status:row.status,coverage:row.coverage,chapter:chapter.slug,
+      ...(note?{editorialNote:note.text}:{}),
       chapterHref:chapterRoute+'#'+fragment,offlineLocator:'chapters/'+chapter.slug+'.html#book-'+chapter.slug+'--'+fragment};
   });
   if(!entries.length || new Set(entries.map(item=>item.id)).size!==entries.length)throw Error('Empty or duplicate Foundations collaboration register');
   const directory=path.join(output,route.slice(1));
   await mkdir(path.join(directory,'briefs'),{recursive:true});
   const projectId='foundations',programmeId='foundations-research',title='Non-Archimedean Foundations';
-  const description='Find an open proof obligation or a proof awaiting review, read its exact chapter passage, and contribute to the third edition.';
+  const description='Find an open proof obligation or a proof awaiting review, read its exact chapter passage, and contribute to '+(book.pointer.revision===4?'Version 4.':'the third edition.');
   const counts=Object.fromEntries(categories.map(group=>[group.id,entries.filter(item=>item.status===group.id).length]));
   const context=asJSON({project:projectId,edition,edition_manifest:{url:editionURL,sha256:book.pointer.editionManifestSha256},offline_html:archive,entries});
   const contextHash=sha256(context),sourceName='sources-'+contextHash+'.json';
@@ -72,7 +74,7 @@ export async function buildFoundationsCollaboration({root,output,base,url,origin
     commonScope:{edition,proofSeal:book.manifest.proofSeal,authority:'The permanent Tag records mathematical status. A maintainer examines each submitted proof or review.'}};
   const tasks=entries.map(item=>({...item,permanentId:item.id,category:item.status,sourceStatus:item.coverage,anchor:item.id,
     statement:item.title,exactSource:{kind:'heading',label:'Published register heading',text:item.title},
-    nextStep:groups.get(item.status).action+' Open '+item.offlineLocator+' in the checksummed HTML archive for the full source.',
+    nextStep:(item.editorialNote?item.editorialNote+' ':'')+groups.get(item.status).action+' Open '+item.offlineLocator+' in the checksummed HTML archive for the full source.',
     sourceUrl:editionURL,currentSourceUrl:url('/r/'+item.id+'/'),collaborationHref:url(route+'#'+item.id),
     briefHref:url(route+'briefs/'+item.id.toLowerCase()+'.json'),sourceFiles:[{...archive,locator:item.offlineLocator}],
     feedback:{project:projectId,entry:item.id,version:edition,page:atlas+item.chapterHref}}));
@@ -91,7 +93,7 @@ export async function buildFoundationsCollaboration({root,output,base,url,origin
     const brief={
       schema:'openmath-foundations-tag-brief/v1',project:projectId,edition,preparationOnly:true,
       task:{id:task.id,title:task.title,status:task.status,sourceStatus:task.coverage,
-        passageUrl:task.feedback.page,sourceFiles:task.sourceFiles},
+        ...(task.editorialNote?{editorialNote:task.editorialNote}:{}),passageUrl:task.feedback.page,sourceFiles:task.sourceFiles},
       guide:{url:atlas+route+guideFile,sha256:guideHash},
       contribution:{kind},
       participation:{feedbackUrl:contributionFeedbackUrl(task,config,kind)},
@@ -103,6 +105,7 @@ export async function buildFoundationsCollaboration({root,output,base,url,origin
   function renderEntry(task){
     const feedback=contributionFeedbackUrl(task,{...config,links:{...config.links,feedback:url('/feedback/')}},task.status==='pending'?'source-audit':'proof');
     return '<li id="'+task.id+'" data-foundations-task><div><code>'+task.id+'</code> '+link(task.currentSourceUrl,task.title)+'</div>'+
+      (task.editorialNote?'<p>'+link('#known-obstructions','Read the mathematical objection')+'</p>':'')+
       '<div class="contribution-links">'+link(url(task.chapterHref),'Chapter passage')+link(task.briefHref,'Agent brief')+link(feedback,'Contribute')+
       '<button type="button" data-run-tag="'+task.id+'" hidden>Run settings</button></div></li>';
   }
@@ -117,13 +120,32 @@ export async function buildFoundationsCollaboration({root,output,base,url,origin
     return '<section id="'+group.id+'" data-task-group><h2>'+esc(group.title)+' <span>'+counts[group.id]+'</span></h2><p>'+esc(group.action)+'</p>'+sections.join('')+'</section>';
   }
   const runtimeHref=url('/agents/research-agent/v'+runtime.agent_version+'/');
+  const readingSuggestions=book.pointer.revision===4?['NAG-900166','NAG-901404','NAG-901436'].map(id=>{
+    const task=tasks.find(t=>t.id===id);
+    if(!task || task.status!=='pending')throw Error('Review suggestion has a different status: '+id);
+    return '<li>'+link(task.currentSourceUrl,id+' · '+task.title)+' · '+link('#'+id,'Contribute a reading')+'</li>';
+  }):[];
+  const focus=readingSuggestions.length?'<section id="independent-readings"><h2>Suggested independent readings</h2><p>These statements await review. The requested readings concern the hypotheses on analytic images, the semistable model in the pluriharmonicity criterion, and the residual coefficient in a flat presentation.</p><ul>'+readingSuggestions.join('')+'</ul></section>':'';
+  const objections=tasks.filter(task=>task.editorialNote);
+  const obstructions=objections.length?'<section id="known-obstructions"><h2>Known mathematical obstructions</h2><ul>'+
+    objections.map(task=>'<li>'+link(task.currentSourceUrl,task.id+' · '+task.title)+'<p>'+esc(task.editorialNote)+'</p></li>').join('')+'</ul></section>':'';
+  const foundationsQuestions=book.pointer.revision===4?[
+    ['NAG-900373','Check which residual tests prove the criterion in pure dimension.'],
+    ['NAG-901250','Identify the precise admissible-current input for harmonic graph intersections.'],
+    ['NAG-900103','Determine when positivity of the current gives local smooth plurisubharmonic approximation.'],
+  ].map(([id,prompt])=>{
+    const task=tasks.find(t=>t.id===id);
+    if(!task)throw Error('Missing foundational question: '+id);
+    return '<li>'+link(task.currentSourceUrl,id+' · '+task.title)+' <span>'+esc(task.coverage)+'. '+esc(prompt)+'</span></li>';
+  }):[];
+  const questions=foundationsQuestions.length?'<section id="foundational-questions"><h2>Foundational questions</h2><ul>'+foundationsQuestions.join('')+'</ul></section>':'';
   const html='<header class="page-intro"><nav aria-label="Breadcrumb">'+link(url(project),title)+' / Collaboration</nav>'+
     '<h1>Collaboration</h1><p class="page-lead">'+esc(description)+'</p>'+
     '<nav class="page-actions" aria-label="Collaboration sections">'+categories.map(group=>link('#'+group.id,group.title)).join('')+link('#agents','Work with an agent')+'</nav></header>'+
     '<p>Each entry links to its permanent NAG Tag and chapter passage. Use <strong>Contribute</strong> to prepare a public GitHub Issue with the Tag, edition and source already filled in. A maintainer reviews contributions before changing a result’s status.</p>'+
     '<form id="collaboration-filter" hidden role="search"><label>Find a Tag or title <input type="search" name="query" maxlength="200"></label><label>Proof status <select name="status"><option value="">All statuses</option>'+
     categories.map(g=>'<option value="'+g.id+'">'+esc(g.title)+'</option>').join('')+'</select></label><output aria-live="polite"></output></form>'+
-    categories.map(renderGroup).join('')+
+    focus+obstructions+questions+categories.map(renderGroup).join('')+
     '<section id="agents"><h2>Work with an agent</h2><p>Download the agent brief beside a Tag and open it with your own assistant. It includes the offline chapter file and anchor, SHA-256, edition and a source-specific review or proof prompt. Use '+
     link(agent.sourceUrl,'OpenMath Collaborator')+' to prepare a contribution. Consult the '+link(url(project+'reading-companion/'),'reading companion')+' for references and the subject index.</p>'+
     '<p>For a portable local checkpoint, choose <strong>Run settings</strong> beside a Tag and save the file as <code>run-config.json</code>. Extract the '+link(runtimeHref+'openmath-research-agent.zip','OpenMath Research Agent')+

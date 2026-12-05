@@ -23,9 +23,10 @@ test('Foundations collaboration preserves every actionable Tag, its source statu
     json(directory+'programme.json'),text(directory+'index.html'),
   ]);
   const expected=new Map(table.filter(row=>row.project==='foundations' && /^NAG-\d{6}$/.test(row.id) && projectedStatuses.has(row.status)).map(row=>[row.id,row]));
-  assert.equal(inventory.edition,'version-3');
+  const pointer=JSON.parse(await readFile(path.join(root,'content/foundations/current.json')));
+  assert.equal(inventory.edition,pointer.edition);
   assert.equal(inventory.tasks.length,expected.size);
-  assert.deepEqual(inventory.counts,{open:86,partial:5,conditional:10,comparison:3,pending:1199,total:1303});
+  assert.deepEqual(inventory.counts,Object.fromEntries([...['open','partial','conditional','comparison','pending'].map(status=>[status,[...expected.values()].filter(row=>row.status===status).length]),['total',expected.size]]));
   validateProgramme(programme);
   const frontier=new Map(programme.frontier.map(item=>[item.id,item]));
   const anchors=new Set([...page.matchAll(/<li id="(NAG-\d{6})" data-foundations-task>/g)].map(match=>match[1]));
@@ -73,7 +74,7 @@ test('Foundations collaboration preserves every actionable Tag, its source statu
   assert.equal(guides.size,1);
   // The archived book has its own file and fragment namespace. A matching
   // live chapter link alone would miss a dead link in every affected brief.
-  const zip=path.join(root,'content/foundations/releases/version-3/Foundations-Active-English-Reader-HTML.zip');
+  const zip=path.join(root,'content/foundations/releases',pointer.edition,pointer.revision===4?'Foundations-Version-4-HTML.zip':'Foundations-Active-English-Reader-HTML.zip');
   const verify=String.raw`import json,re,sys,zipfile
 with zipfile.ZipFile(sys.argv[1]) as archive:
     for member, fragments in json.load(sys.stdin).items():
