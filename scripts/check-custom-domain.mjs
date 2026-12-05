@@ -8,6 +8,7 @@ import {loadAvbPresentation,decodeAvbPresentationAsset} from '../lib/avb-present
 import {projectAvbHTML} from '../assets/avb-delivery-utils.mjs';
 import {renderAvbLogic} from '../assets/avb-logic.mjs';
 import {verifyAvbReaderWrapper,avbReaderEdition} from './check-avb-release.mjs';
+import {unpackFoundationsReading} from './foundations-v4-transport.mjs';
 import {createCurrentSourceFragmentReader} from '../lib/current-source-delivery.mjs';
 
 /** Resolve a verified reader's content before checking its real fragment IDs. */
@@ -130,7 +131,7 @@ async function checkLink(href,relative,{frozen=false,fragment=false}={}){
     if(anchor){
       if(!anchorCache.has(target)){
         let content;
-        try{content=await readFragmentContent(target,await text(target));}
+        try{content=await readFragmentContent(target,await unpackFoundationsReading(dist,await text(target)));}
         catch(error){fail('Unverified fragment target: '+relative+' -> '+href+' ('+error.message+')');return;}
         anchorCache.set(target,new Set([...content.matchAll(/\b(?:id|name)\s*=\s*(["'])(.*?)\1/gs)].map(match=>decode(match[2]))));
       }
@@ -248,7 +249,9 @@ for await(const file of files(dist)){
   if(relative.startsWith('math-research-atlas/'))continue;
   const frozen=isFrozen(relative),extension=path.extname(relative);
   if(!['.html','.svg','.css','.js'].includes(extension))continue;
-  const content=await text(file);
+  const raw=await text(file);
+  const content=extension==='.html'?await unpackFoundationsReading(dist,raw):raw;
+  if(content!==raw)for(const href of attributes(raw))await checkLink(href,relative,{frozen});
   if(extension==='.html')counts[frozen?'frozenPages':'currentPages']++;
   if(extension==='.svg')counts.svg++;
   if(extension==='.html'||extension==='.svg'){

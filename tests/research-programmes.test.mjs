@@ -41,7 +41,7 @@ test('Discovery never fabricates research progress or mathematical acceptance',a
   const row=directory.programmes.find(row=>row.project_id==='foundations');
   const programme=JSON.parse(await readFile(path.join(root,'dist/projects/foundations/collaboration/programme.json'),'utf8'));
   assert.equal(row.source_support_sha256,sourceSupportSha256(programme));
-  assert.equal(row.edition,'version-3');
+  assert.equal(row.edition,JSON.parse(await readFile(path.join(root,'content/foundations/current.json'))).edition);
   for(const {programme} of programmes){
     const state=JSON.parse(await readFile(path.join(root,'dist/projects',programme.project_id,'collaboration/research-state.json')));
     assert.equal(state.checkpoint_count,null);assert.equal(state.publication_state,'exploration_only');

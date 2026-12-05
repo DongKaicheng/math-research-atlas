@@ -9,11 +9,14 @@ import {escape} from '../scripts/foundations-layout.mjs';
 import {presentationResource,restoreMathPresentation} from '../scripts/foundations-math-delivery.mjs';
 import {restoreFoundationsNumberedLinks, restoreFoundationsPdfCaptions} from '../scripts/foundations-reading-editor.mjs';
 
-const dist = path.resolve(import.meta.dirname, '../dist');
+const selectedPointer=JSON.parse(await readFile(new URL('../content/foundations/current.json',import.meta.url),'utf8'));
+// These assertions preserve the version-specific third-edition typography, status and chapter bindings.
+const v3Fixture=selectedPointer.revision===4;
+const dist = path.resolve(import.meta.dirname, v3Fixture?'../.cache/foundations-version-3':'../dist');
 const base = (process.env.SITE_BASE_PATH ?? '/math-research-atlas').replace(/\/$/, '');
 const project = '/projects/foundations/';
 const fixed = project + 'editions/sealed-1097/';
-const current = JSON.parse(await readFile(new URL('../content/foundations/current.json',import.meta.url),'utf8'));
+const current = v3Fixture ? JSON.parse(await readFile(new URL('../content/foundations/releases/version-4/previous.json',import.meta.url),'utf8')) : selectedPointer;
 const bookVersion = current.revision===3 ? JSON.parse(await readFile(new URL('../content/foundations/releases/version-3/edition.json',import.meta.url),'utf8')) : null;
 const selected = project + 'editions/' + (bookVersion?.proofSeal ?? current.edition) + '/';
 const update = current.revision>=2

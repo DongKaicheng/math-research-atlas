@@ -1,3 +1,4 @@
+import {loadVersion4, emitVersion4} from './foundations-version4.mjs';
 import {createHash} from 'node:crypto';
 import {loadBookVersion,emitBookVersion,projectBookFeedback} from './foundations-book-version.mjs';
 import {lstat, mkdir, readFile, readdir, writeFile} from 'node:fs/promises';
@@ -72,10 +73,11 @@ async function optionalRegular(file) {
   catch (error) { if (error.code==='ENOENT') return null; throw error; }
 }
 
-export async function loadFoundationsRelease(root) {
+export async function loadFoundationsRelease(root,{previousFoundationsFixture=false}={}) {
   const dir=path.join(root,'content','foundations');
   const selection=await optionalRegular(path.join(dir,'current.json'));
-  const requested = selection ? JSON.parse(selection) : null;
+  let requested = selection ? JSON.parse(selection) : null;
+  if(previousFoundationsFixture && requested?.revision===4)requested=JSON.parse(await regular(path.join(dir,'releases','version-4','previous.json')));
   const earlier = requested?.revision > 1
     ? await regular(path.join(dir,'releases','sealed-1174','previous.json'))
     : selection;
@@ -174,7 +176,8 @@ export async function loadFoundationsRelease(root) {
   if (current) loaded.historicalStatements = loadHistoricalStatements(loaded,
     await regular(path.join(dir,'historical-gap-statements.json')));
   if (requested?.revision > 1) {
-      if(requested.revision===3) loaded.bookVersion=await loadBookVersion(dir,requested);
+    if(requested.revision===4) loaded.version4=await loadVersion4(dir,requested);
+    if(requested.revision>=3) loaded.bookVersion=await loadBookVersion(dir,loaded.version4?.previous ?? requested);
       loaded.update = await loadFoundationsUpdate(dir,loaded.bookVersion?.previous ?? requested,loaded);
     loaded.activeReadingLocators=JSON.parse(await regular(path.join(dir,'active-reading-locators-1174.json')));
     loaded.bodyTagRegistrations=JSON.parse(await regular(path.join(dir,'body-tag-registrations.json')));
@@ -356,6 +359,7 @@ export async function buildFoundationsRelease({release, output, url, origin, bas
     editionRoutes.push(newVersion,...projection.frozen.keys());
   }
   if(release.bookVersion)editionRoutes.push(...await emitBookVersion({book:release.bookVersion,output,emit,url,origin,base}));
+  if(release.version4)editionRoutes.push(...await emitVersion4({book:release.version4,native,output,url,origin}));
   const active = native ? [publicHome,...native.pages.keys()] : [];
   return {
     rows:native ? native.rows.map(({id,link,title,project,category,summary,coverage,keywords,body,status})=>
@@ -363,6 +367,6 @@ export async function buildFoundationsRelease({release, output, url, origin, bas
     routes:[...fixed.values(),versionRoute,...editionRoutes,...active,...retired.keys()],
     // The reader root retains saved bookmarks but shares the contents canonical.
     // Search is a utility page; its individual results have permanent Tag URLs.
-    indexableRoutes:[...active.filter(route=>route!==foundationsBookRoute&&route!==searchRoute),...(release.bookVersion?[companionRoute]:[])],
+    indexableRoutes:[...active.filter(route=>route!==foundationsBookRoute&&route!==searchRoute),...(release.bookVersion?[companionRoute]:[]),...(release.version4?[publicHome+'proof-map/',release.version4.root]:[])],
   };
 }

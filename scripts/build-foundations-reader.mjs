@@ -1,3 +1,4 @@
+import {version4Home} from './foundations-version4.mjs';
 import {collaborationRoute, contentsRoute, coverageRoute, escape, foundationsPdfLink, foundationsSearchForm, foundationsShell, link, project} from './foundations-layout.mjs';
 import {companionRoute,indexedDownloadRoute} from './foundations-reading-companion.mjs';
 import {bookDownload} from './foundations-book-version.mjs';
@@ -5,6 +6,7 @@ import {bookDownload} from './foundations-book-version.mjs';
 export const foundationsContentsRoute = contentsRoute;
 
 export function foundationsHome({release, title, description, history, url, canonical, redirect, brand}) {
+  if(release.version4)return version4Home({book:release.version4,title,url,canonical,description,redirect,brand});
   const book = release.bookVersion;
   const current = book?.pointer ?? release.update?.current ?? release.current;
   const reader = book ? bookDownload(book,book.manifest.downloads[0].file,url) : url(release.update?.readerPath ?? release.meta.reader.path);

@@ -21,7 +21,9 @@ import {compressCurrentSourceReadings} from '../lib/current-source-delivery.mjs'
 import {createHash} from 'node:crypto';
 
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
-const output=path.join(root,'dist');
+// The v3 navigation regression suite reads a separately rebuilt historical site.
+const previousFoundationsFixture=process.argv.includes('--foundations-v3-fixture');
+const output=path.join(root,previousFoundationsFixture?'.cache/foundations-version-3':'dist');
 const base=(process.env.SITE_BASE_PATH??'/math-research-atlas').replace(/\/$/,'');
 const origin=(process.env.SITE_ORIGIN??'https://dongkaicheng.github.io/math-research-atlas').replace(/\/$/,'');
 const brand=process.env.SITE_BRAND||'Conjecture Atlas';
@@ -268,13 +270,13 @@ const projectFiles=(await readdir(path.join(root,'content','projects'))).filter(
 const bundles=await Promise.all(projectFiles.map(async f=>JSON.parse(await readFile(path.join(root,'content','projects',f),'utf8'))));
 if(new Set(bundles.map(x=>x.project.id)).size!==bundles.length)throw Error('Duplicate project ID');
 if(bundles.some(x=>x.schemaVersion!==1||!Array.isArray(x.entries)))throw Error('Invalid project bundle');
-const foundationsRelease=await loadFoundationsRelease(root);
-const foundationsCurrent=foundationsRelease?.bookVersion?.pointer ?? foundationsRelease?.update?.current ?? foundationsRelease?.current;
+const foundationsRelease=await loadFoundationsRelease(root,{previousFoundationsFixture});
+const foundationsCurrent=foundationsRelease?.version4?.pointer ?? foundationsRelease?.bookVersion?.pointer ?? foundationsRelease?.update?.current ?? foundationsRelease?.current;
 if(foundationsCurrent){
   const project=bundles.find(bundle=>bundle.project.id==='foundations');
   if(!project||project.revision!==0)throw Error('Unexpected Foundations project baseline');
   Object.assign(project,{revision:foundationsCurrent.revision,edition:foundationsCurrent.edition,
-    publishedAt:foundationsCurrent.revision===3 ? foundationsCurrent.publishedAt : foundationsCurrent.releaseDate+'T00:00:00Z',changeSummary:foundationsCurrent.changeSummary});
+    publishedAt:foundationsCurrent.revision>=3 ? foundationsCurrent.publishedAt : foundationsCurrent.releaseDate+'T00:00:00Z',changeSummary:foundationsCurrent.changeSummary});
 }
 const histories=new Map();
 for(const current of bundles){
@@ -286,6 +288,10 @@ for(const current of bundles){
   records.sort((a,b)=>a.revision-b.revision);
   const preservedFoundationBaseline=current.project.id==='foundations'&&!foundationsCurrent&&
     current.revision===0&&records.length===1&&JSON.stringify(records[0])===JSON.stringify(current);
+  if(previousFoundationsFixture && current.project.id==='foundations') {
+    const last=records.at(-1);
+    if(last?.revision===current.revision)records.pop();
+  }
   for(const snapshot of records){
     if(snapshot.project?.id!==current.project.id||(!preservedFoundationBaseline&&snapshot.revision>=current.revision))throw Error('Invalid historical snapshot: '+current.project.id);
     if(!files.includes('v'+snapshot.revision+'.json'))throw Error('Version filename does not match revision');
@@ -419,7 +425,7 @@ for(const bundle of bundles){
   await save(route,isCurrentFoundations ? foundationsHome({release:foundationsRelease,title:p.title,description:searchSummary,
     history:histories.get(p.id),url,canonical,redirect:legacyRedirect,brand}) : loadPage(p.title,searchSummary,content,route,'',legacyRedirect));
   for(const snapshot of histories.get(p.id)){
-    if (isCurrentFoundations && [1,2].includes(snapshot.revision)) continue;
+    if (isCurrentFoundations && [1,2,3].includes(snapshot.revision)) continue;
     const versionRoute='/projects/'+p.id+'/versions/'+snapshot.revision+'/';
     const old=snapshot.project;
     const oldEntries=snapshot.entries.map(e=>`<li class="entry-row"><strong>${esc(e.id)} · ${esc(e.kind)} · ${esc(e.status)}</strong><h3>${esc(e.title)}</h3><div class="prose-math">${markdown(e.statement)}</div>${e.proof?`<h4>Proof</h4><div class="prose-math">${markdown(e.proof)}</div>`:''}</li>`).join('');
@@ -544,7 +550,7 @@ const strongGreen=await buildStrongGreen({root,output,base,origin,repository});
 const bedfordTaylor=await buildBedfordTaylor({root,output,base,origin,repository});
 const foundationsEdition=await buildFoundationsRelease({release:foundationsRelease,output,url,origin,base});
 const foundationsCollaboration=foundationsRelease?.bookVersion ? await buildFoundationsCollaboration({
-  root,output,base,url,origin,rows:foundationsEdition.rows,book:foundationsRelease.bookVersion,
+  root,output,base,url,origin,rows:foundationsEdition.rows,book:foundationsRelease.version4 ?? foundationsRelease.bookVersion,
 }) : null;
 const adelicRiemannRoch=await buildAdelicRiemannRoch({root,output,base,origin,repository,loadPage});
 const researchCollaborations=await buildResearchCollaborations({root,output,base,origin,repository,loadPage,strongGreen,foundationsCollaboration});
